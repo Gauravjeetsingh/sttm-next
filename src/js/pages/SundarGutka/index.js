@@ -1,4 +1,3 @@
-/* globals BANIS_API_URL */
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Route, Link } from 'react-router-dom';
@@ -168,7 +167,7 @@ class SundarGutka extends React.PureComponent {
       pageView('/sundar-gutka');
     }
 
-    fetch(BANIS_API_URL)
+    fetch(process.env.BANIS_API_URL)
       .then((r) => r.json())
       .then((baanies) =>
         this.setState({

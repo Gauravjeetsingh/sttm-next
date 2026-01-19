@@ -194,17 +194,17 @@ class ShareButtons extends React.PureComponent {
       ),
     };
 
-    if (window !== undefined && 'share' in window.navigator) {
+    if (typeof window !== 'undefined' && 'share' in window.navigator) {
       return (
         <div id="controls-menu">
           <ul className="share-buttons">
-            <li>
+            <li key="share">
               <a title="Open Share Dialog" onClick={ShareButtons.handleShare}>
                 <ShareIcon />
                 <span className="sr-only">Open Share Dialog</span>
               </a>
-              {media.map(item => (item === 'whatsapp' ? null : mediaMap[item]))}
             </li>
+            {media.map(item => (item === 'whatsapp' ? null : mediaMap[item]))}
           </ul>
         </div>
       );

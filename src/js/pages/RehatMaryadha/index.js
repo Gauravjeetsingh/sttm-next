@@ -1,5 +1,4 @@
 /* eslint-disable react/prop-types */
-/* globals API_URL */
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom'
 
@@ -18,7 +17,7 @@ const RehatMaryadha = ({ location: { pathname } }) => {
   const [state, setState] = useState(false)
   const [rehatId, setRehatId] = useState(getRehatId());
 
-  let url = API_URL + '/rehats/' + rehatId + '/chapters';
+  let url = process.env.API_URL + '/rehats/' + rehatId + '/chapters';
 
   useEffect(() => {
     pageView('/rehat-maryadha');

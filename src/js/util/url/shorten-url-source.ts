@@ -1,4 +1,3 @@
-/* globals API_URL */
 import {
   SHORT_DOMAIN,
 } from '../../constants';

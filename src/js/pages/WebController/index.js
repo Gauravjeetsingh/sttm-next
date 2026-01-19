@@ -1,6 +1,3 @@
-/* globals SYNC_API_URL */
-/* globals CEREMONIES_URL */
-/* globals BANIS_API_URL */
 import React from 'react';
 import cx from 'classnames';
 
@@ -57,7 +54,7 @@ export default class WebControllerPage extends React.PureComponent {
     if (currentCeremony !== ceremonyID) {
        this.setState({ loading: true, shabadData: null });
     }
-    fetch(`${CEREMONIES_URL}${ceremonyID}`)
+    fetch(`${process.env.CEREMONIES_URL}${ceremonyID}`)
       .then(r => r.json())
       .then((data) => {
         if (data) {
@@ -78,7 +75,7 @@ export default class WebControllerPage extends React.PureComponent {
     if (currentBani !== baniID) {
        this.setState({ loading: true, shabadData: null });
     }
-    fetch(`${BANIS_API_URL}/${baniID}`)
+    fetch(`${process.env.BANIS_API_URL}/${baniID}`)
       .then(r => r.json())
       .then((data) => {
         if (data) {
@@ -104,7 +101,7 @@ export default class WebControllerPage extends React.PureComponent {
 
   handleSubmit = (code, pin) => {
     this.setState({ loading: true });
-    fetch(`${SYNC_API_URL}sync/join/${code}`)
+    fetch(`${process.env.SYNC_API_URL}sync/join/${code}`)
       .then(r => r.json())
       .then(({ data, error }) => {
         if (error || data === undefined) {
@@ -114,7 +111,7 @@ export default class WebControllerPage extends React.PureComponent {
           const { namespaceString } = data;
 
           if (window.io !== undefined) {
-            this._socket = window.io(`${SYNC_API_URL}${namespaceString}`);
+            this._socket = window.io(`${process.env.SYNC_API_URL}${namespaceString}`);
 
             this._socket.emit('data', {
               host: "sttm-web",
@@ -312,7 +309,7 @@ export default class WebControllerPage extends React.PureComponent {
   componentDidMount() {
     pageView('/control');
     this._mounted = true;
-    const src = `${SYNC_API_URL}socket.io/socket.io.js`;
+    const src = `${process.env.SYNC_API_URL}socket.io/socket.io.js`;
     if (document.querySelector(`script[src="${src}"]`) === null) {
       const script = document.createElement('script');
       script.src = src;

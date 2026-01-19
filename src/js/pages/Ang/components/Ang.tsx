@@ -1,4 +1,3 @@
-/* globals API_URL */
 import React, { useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useHistory, useLocation } from 'react-router-dom';

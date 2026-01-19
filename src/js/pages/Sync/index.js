@@ -1,4 +1,3 @@
-/* globals SYNC_API_URL */
 import React from 'react';
 import PropTypes from 'prop-types';
 import { TEXTS, LOCAL_STORAGE_KEY_FOR_SYNC_CODE } from '../../constants';
@@ -99,7 +98,7 @@ class Sync extends React.PureComponent {
 
   componentDidMount() {
     this._mounted = true;
-    const src = `${SYNC_API_URL}socket.io/socket.io.js`;
+    const src = `${process.env.SYNC_API_URL}socket.io/socket.io.js`;
     if (document.querySelector(`script[src="${src}"]`) === null) {
       const script = document.createElement('script');
       script.src = src;
@@ -180,7 +179,7 @@ class Sync extends React.PureComponent {
    * @memberof ItemList
    */
   handleSubmit = code => {
-    fetch(`${SYNC_API_URL}sync/join/${code}`)
+    fetch(`${process.env.SYNC_API_URL}sync/join/${code}`)
       .then(r => r.json())
       .then(({ data, error }) => {
         if (error || data === undefined) {
@@ -198,7 +197,7 @@ class Sync extends React.PureComponent {
           saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_SYNC_CODE, code);
 
           if (window.io !== undefined) {
-            this._socket = window.io(`${SYNC_API_URL}${namespaceString}`);
+            this._socket = window.io(`${process.env.SYNC_API_URL}${namespaceString}`);
 
             this._socket.on('data', data => this._setState({ data }));
 

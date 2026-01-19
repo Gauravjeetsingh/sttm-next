@@ -110,7 +110,7 @@ class RelatedShabads extends React.PureComponent<IRelatedShabadsProps, IRelatedS
     } = this.state;
 
     return (
-      <Fetch url={`${SYNC_API_URL}related/shabad/${forShabadID}`}>
+      <Fetch url={`${process.env.SYNC_API_URL}related/shabad/${forShabadID}`}>
         {({ data, loading, error }) => {
           if (loading || error || data.error) {
             return null;

@@ -104,6 +104,9 @@ module.exports = {
       {
         test: /\.(tsx?)|(js)$/,
         loader: 'babel-loader',
+        options: {
+          configFile: path.resolve(__dirname, 'babel.config.webpack.js'),
+        },
       },
       {
         test: /\.less$/,

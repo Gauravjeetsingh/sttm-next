@@ -69,8 +69,11 @@ import {
   getStringFromLocalStorage,
 } from '../../util';
 
+// Check if we're in a browser environment
+const isBrowser = typeof window !== 'undefined';
+
 export const initialState = {
-  online: window !== undefined ? window.navigator.onLine : true,
+  online: isBrowser ? window.navigator.onLine : true,
   showAdvancedOptions: false,
   showTransliterationOptions: false,
   showTranslationOptions: false,
@@ -204,7 +207,7 @@ export const initialState = {
   ),
 };
 
-const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
+const composeEnhancers = (isBrowser && window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) || compose;
 const enhancer = composeEnhancers(applyMiddleware(createDebounce(), thunk));
 const store = createStore(reducer, initialState, enhancer);
 

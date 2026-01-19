@@ -1,6 +1,8 @@
 import { isFalsy } from "../misc";
 
-export const getArrayFromLocalStorage = (key: string, defaultValue = []) => {
+export const getArrayFromLocalStorage = (key: string, defaultValue: any[] = []) => {
+  if (typeof window === 'undefined') return defaultValue;
+
   const value = localStorage.getItem(key) as string;
 
   if (isFalsy(value)) {

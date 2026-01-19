@@ -25,7 +25,7 @@ export const useFetchAngData = ({ ang, source, isSehajPaathMode }: IUseFetchAngD
   const [errorFetchingAngData, setErrorFetchingAngData] = useState<string>('');
   const [angsDataMap, setAngsDataMap] = useState<any>({});
   const angToFetch = prefetchAng || ang;
-  const url = useMemo(() => buildApiUrl({ ang: angToFetch, source, API_URL }), [angToFetch, source, API_URL]);
+  const url = useMemo(() => buildApiUrl({ ang: angToFetch, source, API_URL: process.env.API_URL }), [angToFetch, source]);
 
   useEffect(() => {
     const fetchAngData = async (url: string) => {

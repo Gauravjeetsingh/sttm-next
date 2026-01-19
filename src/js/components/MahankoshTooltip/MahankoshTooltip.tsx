@@ -1,4 +1,3 @@
-/* globals API_URL */
 import React from 'react';
 import {Tooltip as ReactTooltip} from 'react-tooltip';
 import { useDispatch } from 'react-redux';
@@ -41,7 +40,7 @@ export const MahankoshTooltip = (props: Props) => {
   
   const gurbaniLine: string = props.gurbaniWord ? props.gurbaniLineInfo[0].verse.unicode : '';
   const gurbaniQuery: string = props.gurbaniWord ? gurbaniLine.split(' ')[props.wordIndex] : '';
-  const url = props.gurbaniWord ? `${API_URL}kosh/word/${gurbaniQuery}` : '';
+  const url = props.gurbaniWord ? `${process.env.API_URL}kosh/word/${gurbaniQuery}` : '';
 
   const { data: mahankoshExplaination, isLoading: isFetchingMahankoshExplaination, isSuccess } = useQuery({
     queryKey: ['mahakosh-shabad', props.gurbaniWord ],

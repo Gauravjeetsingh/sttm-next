@@ -1,4 +1,3 @@
-/* globals AMRIT_KEERTAN_API_URL */
 import React from 'react';
 import { AmritKeertanIndexRow } from './AmritKeertanIndexRow';
 import { IAmritKeertanHeader } from './types';
@@ -13,7 +12,7 @@ interface IAmritKeertanProps {
 }
 
 const AmritKeertanIndex: React.FC = () => {
-  const url = AMRIT_KEERTAN_API_URL;
+  const url = process.env.AMRIT_KEERTAN_API_URL;
   return (
     <PageLoader url={url}>
       {({ data, loading }: { data: IAmritKeertanProps, loading: boolean }) =>

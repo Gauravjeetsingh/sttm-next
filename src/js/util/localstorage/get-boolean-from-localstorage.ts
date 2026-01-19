@@ -1,5 +1,6 @@
+export const getBooleanFromLocalStorage = (key: string, defaultValue: any = null): boolean | any => {
+  if (typeof window === 'undefined') return defaultValue;
 
-export const getBooleanFromLocalStorage = (key: string, defaultValue: string = null): boolean | string => {
   const value = localStorage.getItem(key);
   if (value === null) return defaultValue;
   return value === 'true';

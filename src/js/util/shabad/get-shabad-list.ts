@@ -17,7 +17,7 @@ export const getShabadList = (q, { type, source, writer, isGurmukhi }) => {
     type === SEARCH_TYPES.ROMANIZED_FIRST_LETTERS_ANYWHERE;
   const livesearch = !isSearchTypeRomanizedFirstLetters;
 
-  const apiParams = { q, type, source, writer, offset, API_URL, livesearch };
+  const apiParams = { q, type, source, writer, offset, API_URL: process.env.API_URL, livesearch };
   // Add isGurmukhi parameter if provided
   if (isGurmukhi) {
     apiParams.isGurmukhi = 1;

@@ -16,3 +16,8 @@ cypress/videos/**/*.*
 .env
 .env.develop
 venv-gyp/*
+
+# Next.js
+.next/
+out/
+next-env.d.ts

@@ -1,4 +1,3 @@
-/* globals BANIS_API_URL */
 import React from 'react';
 import PropTypes from 'prop-types';
 import cx from 'classnames';
@@ -73,7 +72,7 @@ export default class SlideControls extends React.PureComponent {
 
   componentDidMount() {
     this.mounted = true;
-    fetch(BANIS_API_URL)
+    fetch(process.env.BANIS_API_URL)
       .then(r => r.json())
       .then(baniList => {
         this.setState({ baniList });

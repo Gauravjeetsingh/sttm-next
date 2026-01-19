@@ -1,0 +1,38 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // Disable strict mode initially for legacy compatibility
+  reactStrictMode: false,
+
+  // Environment variables (matching existing webpack DefinePlugin)
+  env: {
+    API_URL: process.env.API_URL || 'https://api.banidb.com/v2/',
+    SYNC_API_URL: process.env.SYNC_API_URL || 'https://api.sikhitothemax.org/',
+    BANIS_API_URL: process.env.BANIS_API_URL || 'https://api.banidb.com/v2/banis',
+    CEREMONIES_URL: process.env.CEREMONIES_URL || 'https://api.sikhitothemax.org/ceremonies/',
+    AMRIT_KEERTAN_API_URL: process.env.AMRIT_KEERTAN_API_URL || 'https://api.banidb.com/v2/amritkeertan',
+    AMRIT_KEERTAN_SHABADS_API_URL: process.env.AMRIT_KEERTAN_SHABADS_API_URL || 'https://api.banidb.com/v2/shabads',
+    GURBANIBOT_URL: process.env.GURBANIBOT_URL || 'https://gurbanichatbot.sikhitothemax.org/',
+    WRITERS_API_URL: process.env.WRITERS_API_URL || 'https://api.banidb.com/v2/writers/',
+    BANNERS_URL: process.env.BANNERS_URL || 'https://api.sikhitothemax.org/messages/web',
+    DOODLE_URL: process.env.DOODLE_URL || 'https://api.sikhitothemax.org/doodle/',
+    SP_API: process.env.SP_API || 'https://serviceprovider.khalis.net',
+    PRODUCTION: process.env.NODE_ENV === 'production' ? 'true' : 'false',
+  },
+
+  // Transpile legacy modules if needed
+  transpilePackages: ['react-device-detect'],
+
+  // Allow legacy imports from src/js
+  webpack: (config, { isServer }) => {
+    // Add alias for @ to point to src/js (matching existing babel config)
+    config.resolve.alias['@'] = require('path').resolve(__dirname, 'src/js');
+    return config;
+  },
+
+  // Disable image optimization for now (keep existing behavior)
+  images: {
+    unoptimized: true,
+  },
+};
+
+module.exports = nextConfig;

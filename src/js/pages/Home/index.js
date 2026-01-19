@@ -1,4 +1,3 @@
-/* globals DOODLE_URL */
 import React from 'react';
 import PropTypes from 'prop-types';
 
@@ -57,7 +56,7 @@ class Home extends React.PureComponent {
   searchButtonRef = React.createRef();
 
   fetchDoodle = () => {
-    fetch(`${DOODLE_URL}`)
+    fetch(`${process.env.DOODLE_URL}`)
       .then((r) => r.json())
       .then(
         (data) => {

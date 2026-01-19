@@ -1,4 +1,3 @@
-/* globals API_URL */
 import React, { useState, useEffect } from 'react'
 
 import { buildApiUrl } from '@sttm/banidb';
@@ -36,7 +35,7 @@ const FavouriteShabads = () => {
   useEffect(() => {
     if (favouriteShabads.length) {
       const id = favouriteShabadIds.join(',')
-      const url = encodeURI(buildApiUrl({ API_URL, id }));
+      const url = encodeURI(buildApiUrl({ API_URL: process.env.API_URL, id }));
 
       apiClient(url)
         .then(data => {

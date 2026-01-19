@@ -1,4 +1,3 @@
-/* globals BANNERS_URL */
 import React from 'react';
 
 import {
@@ -20,7 +19,7 @@ export default class Banner extends React.PureComponent {
     const currentDate = new Date();
     const date = currentDate.toLocaleDateString('zh-tw').replace(/\//g, "-");
 
-    fetch(`${BANNERS_URL}/${date}`)
+    fetch(`${process.env.BANNERS_URL}/${date}`)
       .then(r => r.json())
       .then(messages => {
         const { rows } = messages;

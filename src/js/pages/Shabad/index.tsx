@@ -1,4 +1,3 @@
-/* globals API_URL, GURBANIBOT_URL */
 import React, { useEffect, useState } from 'react';
 import { buildApiUrl } from '@sttm/banidb';
 import { useSelector } from 'react-redux';
@@ -61,7 +60,7 @@ const Shabad = (props: Props) => {
 
     if (isFromAskQuestion && hasQuery) {
       const processedQuery = (props.q as string).replace(/[^a-zA-Z0-9 ]/g, '');
-      const semanticApi = `${GURBANIBOT_URL}rephrase/?query=${processedQuery}&shabad_id=${props.id}&verse_id=${props.highlight}`;
+      const semanticApi = `${process.env.GURBANIBOT_URL}rephrase/?query=${processedQuery}&shabad_id=${props.id}&verse_id=${props.highlight}`;
 
       fetch(semanticApi)
         .then((response) => response.json())
@@ -85,8 +84,8 @@ const Shabad = (props: Props) => {
 
   const url = buildApiUrl(
     props.random
-      ? { random: props.random, API_URL }
-      : { random: props.random, id: props.id as unknown as number, API_URL }
+      ? { random: props.random, API_URL: process.env.API_URL }
+      : { random: props.random, id: props.id as unknown as number, API_URL: process.env.API_URL }
   );
 
   return (

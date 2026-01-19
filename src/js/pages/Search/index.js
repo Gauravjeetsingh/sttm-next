@@ -1,4 +1,3 @@
-/* globals API_URL, GURBANIBOT_URL */
 import React from 'react';
 import PropTypes from 'prop-types';
 import { buildApiUrl } from '@sttm/banidb';
@@ -36,7 +35,7 @@ export default class Search extends React.PureComponent {
     if (isChatBot) {
       const processedQuery = [...q.matchAll(/[a-zA-Z0-9 ]/g)].join('');
       const semanticApi = encodeURI(
-        `${GURBANIBOT_URL}search/?query=${processedQuery}&count=100`
+        `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=100`
       );
       try {
         const semanticReq = fetch(semanticApi).then((response) =>
@@ -53,7 +52,7 @@ export default class Search extends React.PureComponent {
           });
 
           this.setState({
-            searchURL: `${API_URL}search-results/${this.verseIdList.toString()}?page=${offset}`,
+            searchURL: `${process.env.API_URL}search-results/${this.verseIdList.toString()}?page=${offset}`,
           });
         });
       } catch (err) {
@@ -87,7 +86,7 @@ export default class Search extends React.PureComponent {
     const isChatBot = type === SEARCH_TYPES.ASK_A_QUESTION;
 
     // Prepare API parameters
-    const apiParams = { q, type, source, offset, writer, API_URL };
+    const apiParams = { q, type, source, offset, writer, API_URL: process.env.API_URL };
     // Add isGurmukhi parameter if it's provided and equals "1"
     if (autoDetectGurmukhi) {
       apiParams.isGurmukhi = 1;

@@ -16,7 +16,7 @@ export const AmritKeertanIndexRow: React.FC<IAmritKeertanIndexRowProps> = ({ hea
   const fetchShabads = async () => {
     setLoadingShabads(true);
     try {
-      const res = await fetch(`${AMRIT_KEERTAN_API_URL}/index/${headerId}`);
+      const res = await fetch(`${process.env.AMRIT_KEERTAN_API_URL}/index/${headerId}`);
       if (res.status === 200) {
         const data = await res.json();
         setShabads(data.index);

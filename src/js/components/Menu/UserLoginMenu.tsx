@@ -1,5 +1,3 @@
-/* globals SP_API */
-
 import React from 'react';
 import { useGetUser, useOnClickOutside } from '@/hooks';
 import BackIcon from '../Icons/Back';
@@ -33,7 +31,7 @@ const UserLoginMenu: React.FC<UserLoginMenuProps> = ({ toggleMenu }) => {
 
   const onLogin = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    window.location.href = `${SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
+    window.location.href = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
   };
 
   return user ? (

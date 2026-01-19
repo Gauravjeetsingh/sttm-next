@@ -59,9 +59,9 @@ const HomePageIcons = () => {
         {appRoutes.map(appRoute => {
             if(appRoute.to) {
                 return (
-                        <div className="">
+                        <div key={appRoute.title} className="">
                             <button className="fp-buttons apps-item" aria-label={appRoute.title}>
-                                <Link key={appRoute.title} to={appRoute.to}>
+                                <Link to={appRoute.to}>
                                     <div className="apps-icon-container">
                                         {appRoute.icon}
                                     </div>

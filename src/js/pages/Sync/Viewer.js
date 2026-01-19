@@ -1,6 +1,3 @@
-/* globals API_URL */
-/* globals BANIS_API_URL */
-/* globals CEREMONIES_URL */
 import React from 'react';
 import PropTypes from 'prop-types';
 import ShabadContent from '../../components/ShabadContent';
@@ -34,20 +31,20 @@ export default class Viewer extends React.PureComponent {
 
   _fetchShabad = id =>
     Promise.resolve(this.setState({ response: null }))
-      .then(() => fetch(buildApiUrl({ id, API_URL })))
+      .then(() => fetch(buildApiUrl({ id, API_URL: process.env.API_URL })))
       .then(r => r.json())
       .then(res => this.setState({ response: res }));
 
 
   _fetchBani = id =>
     Promise.resolve(this.setState({ response: null }))
-      .then(() => fetch(`${BANIS_API_URL}/${id}`))
+      .then(() => fetch(`${process.env.BANIS_API_URL}/${id}`))
       .then(r => r.json())
       .then(res => this.setState({ response: res }));
 
   _fetchCeremony = id =>
     Promise.resolve(this.setState({ response: null }))
-      .then(() => fetch(`${CEREMONIES_URL}${id}`))
+      .then(() => fetch(`${process.env.CEREMONIES_URL}${id}`))
       .then(r => r.json())
       .then(res => this.setState({ response: res }));
 

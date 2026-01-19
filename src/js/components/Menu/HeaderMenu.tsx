@@ -115,7 +115,7 @@ const Menu = (props: Props) => {
           >
             <BarsIcon />
           </button>
-          <button style={{ marginLeft: 8 }}>
+          <div style={{ marginLeft: 8, display: 'inline-block' }}>
             <FloatingActions
               isNoFloat
               onIconButtonClick={() => dispatch(toggleDarkMode())}
@@ -127,7 +127,7 @@ const Menu = (props: Props) => {
                 height: '18px',
               }}
             />
-          </button>
+          </div>
         </div>
 
         <ul className="menu header-menu">

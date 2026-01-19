@@ -1,4 +1,3 @@
-/* globals API_URL */
 import React from 'react';
 import PropTypes from 'prop-types';
 import { buildApiUrl } from '@sttm/banidb';
@@ -95,7 +94,7 @@ export default class ControllerSearch extends React.PureComponent {
     let url;
 
     if (shabadId || searchData.id) {
-      url = buildApiUrl({ id: this.state.shabadId || searchData.id, API_URL });
+      url = buildApiUrl({ id: this.state.shabadId || searchData.id, API_URL: process.env.API_URL });
     } else {
       const { query, type, source } = searchData;
       if (query === '') {
@@ -107,7 +106,7 @@ export default class ControllerSearch extends React.PureComponent {
           />
         );
       }
-      const apiParams = { q: query, type, source, offset, API_URL };
+      const apiParams = { q: query, type, source, offset, API_URL: process.env.API_URL };
       // Add isGurmukhi parameter if Auto Detect with Gurmukhi is enabled
       if (type === SEARCH_TYPES.AUTO_DETECT && searchData.isGurmukhi) {
         apiParams.isGurmukhi = 1;

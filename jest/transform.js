@@ -1,5 +1,5 @@
 const { alias } = require('../webpack.config').resolve;
-const { presets, plugins } = require('../.babelrc');
+const { presets, plugins } = require('../babel.config.webpack.js');
 
 module.exports = require('babel-jest').createTransformer({
   // we don't need any config for `@babel/preset-env`
