@@ -12,6 +12,8 @@ import ClearSearchButton from '@/components/ClearSearchButton';
 import Reset from '@/components/Icons/Reset';
 import GurmukhiKeyboardToggleButton from '@/components/GurmukhiKeyboardToggleButton';
 import AutoDetectGurmukhiToggle from '@/components/AutoDetectGurmukhiToggle';
+import { Button, Search, Select } from '@sikhi-ui/core';
+import "@sikhi-ui/core/styles.css";
 
 import HomePageIcons from './HomePageIcons';
 import {
@@ -73,22 +75,22 @@ class Home extends React.PureComponent {
 
   onSubmit =
     ({ handleSubmit, autoDetectGurmukhi, ...data }) =>
-    (e) => {
-      e.preventDefault();
-      handleSubmit();
+      (e) => {
+        e.preventDefault();
+        handleSubmit();
 
-      // Remove the last space in from the searched query.
-      const isNotAngSearch = SEARCH_TYPES[data.type] !== SEARCH_TYPES.ANG;
-      if (isNotAngSearch) {
-        data.query = data.query.trim();
-      }
-      const searchParams = { ...data, autoDetectGurmukhi };
-      if (data.type === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi) {
-        searchParams.autoDetectGurmukhi = true;
-      }
+        // Remove the last space in from the searched query.
+        const isNotAngSearch = SEARCH_TYPES[data.type] !== SEARCH_TYPES.ANG;
+        if (isNotAngSearch) {
+          data.query = data.query.trim();
+        }
+        const searchParams = { ...data, autoDetectGurmukhi };
+        if (data.type === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi) {
+          searchParams.autoDetectGurmukhi = true;
+        }
 
-      this.props.history.push(toSearchURL(searchParams));
-    };
+        this.props.history.push(toSearchURL(searchParams));
+      };
 
   handleRecordingStateChange = (isRecording, stream) => {
     this.setState({
@@ -225,6 +227,12 @@ class Home extends React.PureComponent {
                           onToggle={handleAutoDetectGurmukhiToggle}
                         />
                       )}
+                      {isShowKeyboard && (
+                        <GurmukhiKeyboardToggleButton
+                          clickHandler={setGurmukhiKeyboardVisibilityAs}
+                          isVisible={displayGurmukhiKeyboard}
+                        />
+                      )}
                       <MicIcon
                         isRecording={isRecording}
                         onTranscriptionResult={(result) => {
@@ -248,19 +256,14 @@ class Home extends React.PureComponent {
                         }}
                         onRecordingStateChange={this.handleRecordingStateChange}
                       />
-                      {isShowKeyboard && (
-                        <GurmukhiKeyboardToggleButton
-                          clickHandler={setGurmukhiKeyboardVisibilityAs}
-                          isVisible={displayGurmukhiKeyboard}
-                        />
-                      )}
-                      <button
+                      <Button
                         type="submit"
                         disabled={disabled}
                         ref={this.searchButtonRef}
+                        position="right"
                       >
-                        <SearchIcon />
-                      </button>
+                        <Search />
+                      </Button>
 
                       {isShowKeyboard && (
                         <EnhancedGurmukhiKeyboard
@@ -274,16 +277,7 @@ class Home extends React.PureComponent {
                         />
                       )}
                     </div>
-                    {!displayGurmukhiKeyboard && (
-                      <a
-                        target="blank"
-                        rel="noopener noreferrer"
-                        href="https://support.khalisfoundation.org/support/solutions"
-                        className="question-icon-wrapper"
-                      >
-                        <span className="question-icon">?</span>
-                      </a>
-                    )}
+
                   </div>
                   <Autocomplete
                     isShowFullResults
@@ -299,96 +293,76 @@ class Home extends React.PureComponent {
                     isHome={isHome}
                   />
                   <div className="search-options">
-                    <div
-                      className="search-option"
-                    >
-                      <select
+                    <div className="search-option">
+                      <Select
                         name="type"
                         id="search-type"
                         value={type}
                         onChange={handleSearchTypeChange}
-                      >
-                        {reformatSearchTypes(TYPES).map(({ type, value }) => (
-                          <option key={value} value={value}>
-                            {type}
-                          </option>
-                        ))}
-                      </select>
+                        options={reformatSearchTypes(TYPES).map(({ type: label, value }) => ({
+                          value: String(value),
+                          label,
+                        }))}
+                      />
                     </div>
                     <div className="search-option">
-                      {type === SEARCH_TYPES['ANG'] ? (
-                        <select
-                          name="source"
-                          value={
-                            Object.keys(SOURCES_WITH_ANG).includes(source)
+                      <Select
+                        name="source"
+                        value={
+                          type === SEARCH_TYPES['ANG']
+                            ? Object.keys(SOURCES_WITH_ANG).includes(source)
                               ? source
                               : 'G'
-                          }
-                          className={[isSourceChanged ? 'selected' : null]}
-                          onChange={handleSearchSourceChange}
-                          disabled={type === SEARCH_TYPES.ASK_A_QUESTION}
-                        >
-                          {Object.entries(SOURCES_WITH_ANG).map(
-                            ([value, children]) => (
-                              <option key={value} value={value}>
-                                {children}
-                              </option>
-                            )
-                          )}
-                        </select>
-                      ) : (
-                        <select
-                          name="source"
-                          value={source}
-                          className={[isSourceChanged ? 'selected' : null]}
-                          onChange={handleSearchSourceChange}
-                        >
-                          {Object.entries(SOURCES).map(([value, children]) => (
-                            <option key={value} value={value}>
-                              {children}
-                            </option>
-                          ))}
-                        </select>
-                      )}
+                            : source
+                        }
+                        className={isSourceChanged ? 'selected' : ''}
+                        onChange={handleSearchSourceChange}
+                        disabled={type === SEARCH_TYPES.ASK_A_QUESTION}
+                        options={
+                          type === SEARCH_TYPES['ANG']
+                            ? Object.entries(SOURCES_WITH_ANG).map(([value, label]) => ({
+                              value,
+                              label,
+                            }))
+                            : Object.entries(SOURCES).map(([value, label]) => ({
+                              value,
+                              label,
+                            }))
+                        }
+                      />
                     </div>
                     <div className="search-option">
-                      <select
+                      <Select
                         name="writer"
                         value={writer}
-                        className={[isWriterChanged ? 'selected' : null]}
+                        className={isWriterChanged ? 'selected' : ''}
                         disabled={type === SEARCH_TYPES.ASK_A_QUESTION}
                         onChange={handleSearchWriterChange}
-                      >
-                        {writers
-                          ?.filter((e) =>
-                            source === 'G' || source === 'A'
-                              ? !SOURCE_WRITER_FILTER[source].includes(
-                                  e.writerID
-                                )
-                              : source !== 'all'
-                              ? SOURCE_WRITER_FILTER[source].includes(
-                                  e.writerID
-                                )
-                              : true
-                          )
-                          .map((writer) => (
-                            <option
-                              key={writer.writerID}
-                              value={writer.writerID}
-                            >
-                              {writer.writerEnglish}
-                            </option>
-                          ))}
-                      </select>
+                        options={
+                          writers
+                            ?.filter((e) =>
+                              source === 'G' || source === 'A'
+                                ? !SOURCE_WRITER_FILTER[source].includes(e.writerID)
+                                : source !== 'all'
+                                  ? SOURCE_WRITER_FILTER[source].includes(e.writerID)
+                                  : true
+                            )
+                            .map((w) => ({
+                              value: String(w.writerID),
+                              label: w.writerEnglish,
+                            })) || []
+                        }
+                      />
                     </div>
-                    <button
+                    <Button
                       className="reset"
                       onClick={handleReset}
                       title="Reset"
+                      variant='ghost'
                       aria-label="Reset"
                     >
                       <Reset />
-                    </button>
+                    </Button>
                   </div>
                 </form>
               </div>

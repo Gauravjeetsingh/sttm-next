@@ -120,11 +120,10 @@ export default ({ url, bodyClass, title, description, language }) => marinate`
   <!-- ServiceWorker -->
   <script>
     if ("serviceWorker" in navigator) {
-      ${
-        process.env.kill_service_worker
-          ? unregisterServiceWorker
-          : registerServiceWorker
-      }
+      ${process.env.kill_service_worker
+    ? unregisterServiceWorker
+    : registerServiceWorker
+  }
     }
   </script>
   <script>
@@ -169,7 +168,7 @@ const preloadFontsHTML = preloadFonts
   .join('');
 
 const stylesheets = [
-  '/assets/css/vendor/foundation.min.css?v=6.2.4',
+  // '/assets/css/vendor/foundation.min.css?v=6.2.4',
   '/assets/css/bundle.css',
   'https://fonts.googleapis.com/css?family=Muli:300&display=swap',
   'https://fonts.googleapis.com/css?family=Lato&display=swap',

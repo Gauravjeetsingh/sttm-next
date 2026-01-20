@@ -1,12 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { SilenceDetector, createAudioAnalyser } from './utils/silence';
 import { clickEvent, errorEvent } from '@/util';
+import { Button, Mic } from '@sikhi-ui/core';
 
 interface MicIconProps {
   isRecording: boolean;
-  fill?: string;
-  width?: string | number;
-  height?: string | number;
   onTranscriptionResult?: (result: { ascii: string; unicode: string }) => void;
   onError?: (error: string) => void;
   onRecordingStateChange: (
@@ -17,13 +15,9 @@ interface MicIconProps {
 
 const MicIcon: React.FC<MicIconProps> = ({
   isRecording,
-  fill = '#666',
-  width = '1.2em',
-  height = '1.2em',
   onTranscriptionResult,
   onError,
   onRecordingStateChange,
-  ...props
 }) => {
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -35,7 +29,7 @@ const MicIcon: React.FC<MicIconProps> = ({
 
   const startRecording = async () => {
     try {
-      clickEvent({action: 'start_recording', label: 'mic_icon'});
+      clickEvent({ action: 'start_recording', label: 'mic_icon' });
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
 
@@ -80,7 +74,7 @@ const MicIcon: React.FC<MicIconProps> = ({
   };
 
   const stopRecording = () => {
-    clickEvent({action: 'stop_recording', label: 'mic_icon'});
+    clickEvent({ action: 'stop_recording', label: 'mic_icon' });
     const mediaRecorder = mediaRecorderRef.current;
 
     if (!mediaRecorder || mediaRecorder.state === 'inactive') return;
@@ -132,14 +126,14 @@ const MicIcon: React.FC<MicIconProps> = ({
 
           const data = await response.json();
           if (data.status === 'success') {
-            clickEvent({action: 'voice-search-success', label: JSON.stringify(data.transcriptInitials)});
+            clickEvent({ action: 'voice-search-success', label: JSON.stringify(data.transcriptInitials) });
             onTranscriptionResult?.(data.transcriptInitials);
           } else {
-            errorEvent({action: 'voice-search-failed', label: data.message || 'Transcription failed' });
+            errorEvent({ action: 'voice-search-failed', label: data.message || 'Transcription failed' });
             onError?.(data.message || 'Transcription failed');
           }
         } catch (err) {
-          errorEvent({action: 'voice-search-failed', label: 'Network error' });
+          errorEvent({ action: 'voice-search-failed', label: 'Network error' });
           onError?.('Network error');
         } finally {
           setIsProcessing(false);
@@ -165,7 +159,7 @@ const MicIcon: React.FC<MicIconProps> = ({
         silenceDetectorRef.current.destroy();
       }
       if (audioContextRef.current) {
-        audioContextRef.current.close().catch(() => {});
+        audioContextRef.current.close().catch(() => { });
       }
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
@@ -181,73 +175,33 @@ const MicIcon: React.FC<MicIconProps> = ({
 
   if (isProcessing) {
     return (
-      <button
+      <Button
+        variant='ghost'
         type="button"
         style={{ color: 'inherit' }}
         disabled
         onClick={handleClick}
         title="Processing audio..."
       >
-        <svg
-          fill={fill}
-          width={width}
-          height={height}
-          viewBox="0 0 24 24"
-          {...props}
-        >
-          <circle
-            cx="12"
-            cy="12"
-            r="10"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeDasharray="31.416"
-            strokeDashoffset="31.416"
-          >
-            <animate
-              attributeName="stroke-dasharray"
-              dur="2s"
-              values="0 31.416;15.708 15.708;0 31.416"
-              repeatCount="indefinite"
-            />
-            <animate
-              attributeName="stroke-dashoffset"
-              dur="2s"
-              values="0;-15.708;-31.416"
-              repeatCount="indefinite"
-            />
-          </circle>
-        </svg>
-      </button>
+        <Mic />
+      </Button>
     );
   }
 
   if (isRecording) {
     return (
-      <button type="button" onClick={handleClick} title="Stop recording">
-        <svg fill={fill} width={width} height={height} viewBox="0 0 24 24" {...props}>
-          <rect x="6" y="6" width="12" height="12" rx="2" />
-        </svg>
-      </button>
+      <Button variant='ghost' type="button" onClick={handleClick} title="Stop recording">
+        <Mic />
+      </Button>
     );
   }
 
   return (
-    <button type="button" onClick={handleClick} title="Start voice recording">
+    <Button variant='ghost' type="button" onClick={handleClick} title="Start voice recording">
       <div className="mic-icon-container">
-        <svg
-          fill={fill}
-          width={width}
-          height={height}
-          viewBox="0 0 24 24"
-          {...props}
-        >
-          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
-          <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
-        </svg>
+        <Mic />
       </div>
-    </button>
+    </Button>
   );
 };
 

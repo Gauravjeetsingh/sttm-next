@@ -46,10 +46,10 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="//api.banidb.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="//api.banidb.com" />
-        <link
+        {/* <link
           href="/assets/css/vendor/foundation.min.css?v=6.2.4"
           rel="stylesheet"
-        />
+        /> */}
         <link href="/assets/css/bundle.css" rel="stylesheet" />
         <link
           href="https://fonts.googleapis.com/css?family=Muli:300&display=swap"

@@ -1,18 +1,18 @@
 import React from 'react'
-import KeyboardIcon from './Icons/Keyboard';
 import { TEXTS } from '@/constants';
+import { Button, Keyboard } from '@sikhi-ui/core';
 
-const GurmukhiKeyboardToggleButton = ({clickHandler, isVisible}) => {
-  return <button
+const GurmukhiKeyboardToggleButton = ({ clickHandler, isVisible }) => {
+  return <Button
     type="button"
+    variant='ghost'
     aria-label={TEXTS.TOGGLE_GURMUKHI_KEYBOARD}
-    className={`gurmukhi-keyboard-toggle ${
-      isVisible ? 'active' : ''
+    className={`gurmukhi-keyboard-toggle ${isVisible ? 'active' : ''
       }`}
     onClick={clickHandler(!isVisible)}
   >
-    <KeyboardIcon />
-  </button>
+    <Keyboard />
+  </Button>
 }
 
 export default GurmukhiKeyboardToggleButton;
