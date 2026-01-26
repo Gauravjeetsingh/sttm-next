@@ -172,6 +172,7 @@ const stylesheets = [
   '/assets/css/bundle.css',
   'https://fonts.googleapis.com/css?family=Muli:300&display=swap',
   'https://fonts.googleapis.com/css?family=Lato&display=swap',
+  'https://fonts.googleapis.com/css2?family=Baloo+Paaji+2:wght@400;500;600;700;800&display=swap',
 ];
 const stylesheetsHTML = stylesheets
   .map((s) => `<link href="${s}" rel="stylesheet" />`)

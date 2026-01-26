@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { SilenceDetector, createAudioAnalyser } from './utils/silence';
 import { clickEvent, errorEvent } from '@/util';
-import { Button, Mic } from '@sikhi-ui/core';
+import { Mic, PrimaryButton } from '@sikhi-ui/core';
 
 interface MicIconProps {
   isRecording: boolean;
@@ -175,7 +175,7 @@ const MicIcon: React.FC<MicIconProps> = ({
 
   if (isProcessing) {
     return (
-      <Button
+      <PrimaryButton
         variant='ghost'
         type="button"
         style={{ color: 'inherit' }}
@@ -184,24 +184,24 @@ const MicIcon: React.FC<MicIconProps> = ({
         title="Processing audio..."
       >
         <Mic />
-      </Button>
+      </PrimaryButton>
     );
   }
 
   if (isRecording) {
     return (
-      <Button variant='ghost' type="button" onClick={handleClick} title="Stop recording">
+      <PrimaryButton variant='ghost' type="button" onClick={handleClick} title="Stop recording">
         <Mic />
-      </Button>
+      </PrimaryButton>
     );
   }
 
   return (
-    <Button variant='ghost' type="button" onClick={handleClick} title="Start voice recording">
+    <PrimaryButton variant='ghost' type="button" onClick={handleClick} title="Start voice recording">
       <div className="mic-icon-container">
         <Mic />
       </div>
-    </Button>
+    </PrimaryButton>
   );
 };
 

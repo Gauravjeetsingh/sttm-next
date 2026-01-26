@@ -1,9 +1,9 @@
 import React from 'react'
 import { TEXTS } from '@/constants';
-import { Button, Keyboard } from '@sikhi-ui/core';
+import { PrimaryButton, Keyboard } from '@sikhi-ui/core';
 
 const GurmukhiKeyboardToggleButton = ({ clickHandler, isVisible }) => {
-  return <Button
+  return <PrimaryButton
     type="button"
     variant='ghost'
     aria-label={TEXTS.TOGGLE_GURMUKHI_KEYBOARD}
@@ -12,7 +12,7 @@ const GurmukhiKeyboardToggleButton = ({ clickHandler, isVisible }) => {
     onClick={clickHandler(!isVisible)}
   >
     <Keyboard />
-  </Button>
+  </PrimaryButton>
 }
 
 export default GurmukhiKeyboardToggleButton;

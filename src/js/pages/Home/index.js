@@ -6,14 +6,12 @@ import SehajPaathLink from '@/components/SehajPaathLink';
 import { BaaniLinks } from '@/components/BaaniLinks/';
 import SearchForm from '@/components/SearchForm';
 import Logo from '@/components/Icons/Logo';
-import SearchIcon from '@/components/Icons/Search';
 import Autocomplete from '@/components/Autocomplete';
 import ClearSearchButton from '@/components/ClearSearchButton';
 import Reset from '@/components/Icons/Reset';
 import GurmukhiKeyboardToggleButton from '@/components/GurmukhiKeyboardToggleButton';
 import AutoDetectGurmukhiToggle from '@/components/AutoDetectGurmukhiToggle';
-import { Button, Search, Select } from '@sikhi-ui/core';
-import "@sikhi-ui/core/styles.css";
+import { PrimaryButton, Search, SimpleSelect } from '@sikhi-ui/core';
 
 import HomePageIcons from './HomePageIcons';
 import {
@@ -256,14 +254,14 @@ class Home extends React.PureComponent {
                         }}
                         onRecordingStateChange={this.handleRecordingStateChange}
                       />
-                      <Button
+                      <PrimaryButton
                         type="submit"
                         disabled={disabled}
                         ref={this.searchButtonRef}
                         position="right"
                       >
                         <Search />
-                      </Button>
+                      </PrimaryButton>
 
                       {isShowKeyboard && (
                         <EnhancedGurmukhiKeyboard
@@ -294,7 +292,7 @@ class Home extends React.PureComponent {
                   />
                   <div className="search-options">
                     <div className="search-option">
-                      <Select
+                      <SimpleSelect
                         name="type"
                         id="search-type"
                         value={type}
@@ -306,7 +304,7 @@ class Home extends React.PureComponent {
                       />
                     </div>
                     <div className="search-option">
-                      <Select
+                      <SimpleSelect
                         name="source"
                         value={
                           type === SEARCH_TYPES['ANG']
@@ -332,7 +330,7 @@ class Home extends React.PureComponent {
                       />
                     </div>
                     <div className="search-option">
-                      <Select
+                      <SimpleSelect
                         name="writer"
                         value={writer}
                         className={isWriterChanged ? 'selected' : ''}
@@ -354,7 +352,7 @@ class Home extends React.PureComponent {
                         }
                       />
                     </div>
-                    <Button
+                    <PrimaryButton
                       className="reset"
                       onClick={handleReset}
                       title="Reset"
@@ -362,7 +360,7 @@ class Home extends React.PureComponent {
                       aria-label="Reset"
                     >
                       <Reset />
-                    </Button>
+                    </PrimaryButton>
                   </div>
                 </form>
               </div>

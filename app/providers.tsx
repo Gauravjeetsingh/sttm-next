@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { ThemeProvider } from '@sikhi-ui/core';
 
 // Lazy load all providers to ensure they only run on client
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -37,9 +38,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  if (!mounted || !ProvidersComponent) {
-    return <div id="app-root"><div className="spinner" /></div>;
-  }
-
-  return <ProvidersComponent>{children}</ProvidersComponent>;
+  // ThemeProvider wraps everything including loading state so CSS variables are injected early
+  return (
+    <ThemeProvider defaultTheme="khalis-blue-light">
+      {(!mounted || !ProvidersComponent) ? (
+        <div id="app-root"><div className="spinner" /></div>
+      ) : (
+        <ProvidersComponent>{children}</ProvidersComponent>
+      )}
+    </ThemeProvider>
+  );
 }
