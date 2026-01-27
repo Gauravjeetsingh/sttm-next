@@ -15,34 +15,34 @@ export const SearchBarWithVoice: React.FC<SearchBarWithVoiceProps> = ({
   const { isRecording, isProcessing, stream, toggleRecording } = useVoiceRecorder({
     onRecordingComplete: async (audioBlob) => {
       try {
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const base64Audio = reader.result?.toString().split(',')[1];
-          if (!base64Audio) {
-            onTranscriptionError?.('Failed to process audio');
-            return;
-          }
-
-          try {
-            const response = await fetch('/api/transcribe', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ audioData: base64Audio }),
-            });
-
-            const data = await response.json();
-            if (data.status === 'success') {
-              onTranscriptionResult?.(data.transcriptInitials);
+        const base64Audio = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = reader.result?.toString().split(',')[1];
+            if (result) {
+              resolve(result);
             } else {
-              onTranscriptionError?.(data.message || 'Transcription failed');
+              reject(new Error('Failed to process audio'));
             }
-          } catch {
-            onTranscriptionError?.('Network error');
-          }
-        };
-        reader.readAsDataURL(audioBlob);
-      } catch {
-        onTranscriptionError?.('Failed to process audio');
+          };
+          reader.onerror = () => reject(new Error('Failed to read audio'));
+          reader.readAsDataURL(audioBlob);
+        });
+
+        const response = await fetch('/api/transcribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ audioData: base64Audio }),
+        });
+
+        const data = await response.json();
+        if (data.status === 'success') {
+          onTranscriptionResult?.(data.transcriptInitials);
+        } else {
+          onTranscriptionError?.(data.message || 'Transcription failed');
+        }
+      } catch (error) {
+        onTranscriptionError?.(error instanceof Error ? error.message : 'Network error');
       }
     },
     onError: onTranscriptionError,

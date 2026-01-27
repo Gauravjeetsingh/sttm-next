@@ -4,7 +4,10 @@
   padding-top: 5vh;
 
   .search-form {
+    display: flex;
+    flex-direction: column;
     max-width: 625px;
+    width: 100%;
   }
 
   &.doodle-logo-page {
@@ -21,11 +24,6 @@
     &-blue {
       color: $sttm-blue;
     }
-  }
-
-  .logo-long {
-    margin: 1rem 0 0;
-    max-height: 125px;
   }
 }
 
@@ -114,5 +112,20 @@
         color: $sttm-white;
       }
     }
+  }
+}
+
+.search-bar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 36px;
+  max-width: 625px;
+  width: 100%;
+
+  .sui-search-bar {
+    width: 100%;
+    flex: 1;
   }
 }

@@ -1,17 +1,10 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { EnhancedGurmukhiKeyboard } from '@/components/EnhancedGurmukhiKeyboard';
 import SehajPaathLink from '@/components/SehajPaathLink';
 import { BaaniLinks } from '@/components/BaaniLinks/';
 import SearchForm from '@/components/SearchForm';
-import Logo from '@/components/Icons/Logo';
 import Autocomplete from '@/components/Autocomplete';
-import ClearSearchButton from '@/components/ClearSearchButton';
-import Reset from '@/components/Icons/Reset';
-import GurmukhiKeyboardToggleButton from '@/components/GurmukhiKeyboardToggleButton';
-import AutoDetectGurmukhiToggle from '@/components/AutoDetectGurmukhiToggle';
-import { PrimaryButton, Search } from '@sikhi-ui/core';
 
 import HomePageIcons from './HomePageIcons';
 import {
@@ -19,16 +12,13 @@ import {
   SEARCH_TYPES,
   TYPES,
   SOURCES_WITH_ANG,
-  MAX_ANGS,
   SOURCE_WRITER_FILTER,
 } from '../../constants';
 import { toSearchURL, getShabadList, reformatSearchTypes } from '../../util';
 import { pageView } from '../../util/analytics';
 import { setModalOpen } from '@/features/actions';
 import { connect } from 'react-redux';
-import MicIcon from '@/components/Icons/MicIcon';
-import Waveform from '@/components/Waveform';
-import { GhostTabs } from '@sikhi-ui/components';
+import { GhostTabs, Logo } from '@sikhi-ui/components';
 import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
 import { AskKhalisAI } from '@/components/Modals';
 
@@ -108,39 +98,26 @@ class Home extends React.PureComponent {
   };
 
   render() {
-    const { showDoodle, doodleData, isRecording, audioStream } = this.state;
+    const { showDoodle, doodleData } = this.state;
     const { isHome } = this.props;
     return (
       <SearchForm>
         {({
-          pattern,
-          disabled,
-          title,
-          className,
-          displayGurmukhiKeyboard,
           query,
           type,
-          inputType,
           source,
           writer,
           writers,
           action,
-          name,
           placeholder,
           isShowKeyboard,
-          setGurmukhiKeyboardVisibilityAs,
           setQueryAs,
-          isSourceChanged,
-          isWriterChanged,
-          handleKeyDown,
-          handleSearchChange,
           handleSearchSourceChange,
           handleSubmit,
           handleSearchTypeChange,
           handleSearchWriterChange,
           handleReset,
           autoDetectGurmukhi,
-          handleAutoDetectGurmukhiToggle,
         }) => (
           <>
             <div className="row" id="content-root">
@@ -161,29 +138,11 @@ class Home extends React.PureComponent {
                     autoDetectGurmukhi,
                   })}
                 >
-                  <div className="flex justify-center align-center">
-                    <div className="flex flex-direction-column">
-                      <Logo
-                        className="logo-long"
-                        doodle={showDoodle ? doodleData : null}
-                      />
 
-                      <span className="new-text">
-                        <b className="new-text-blue">NEW </b>
-                        <span
-                          style={{ cursor: 'pointer' }}
-                          onClick={() => {
-                            this.props.setModalOpen('AskGurbaniBotQuestion');
-                          }}
-                        >
-                          Get your questions answered by our AI Gurbani bot!{' '}
-                          <u>Try it now.</u>
-                        </span>
-                      </span>
-                    </div>
-                  </div>
+                  <Logo className="logo-long" />
 
                   <GhostTabs
+                    className='tabs-container'
                     activeKey={this.state.activeTab}
                     onChange={(key) => this.setState({ activeTab: key })}
                     tabs={[
@@ -202,218 +161,113 @@ class Home extends React.PureComponent {
                     ]}
                   />
 
-                  {this.state.activeTab === HOME_TABS.ASK_KHALIS_AI && (
-                    <AskKhalisAI />
-                  )}
+                  <div className='search-bar-container'>
+                    {this.state.activeTab === HOME_TABS.ASK_KHALIS_AI && (
+                      <AskKhalisAI className='search-bar-with-voice' />
+                    )}
 
-                  {this.state.activeTab === HOME_TABS.SEARCH_GURBANI && (
-                    <div className="search-container-wrapper">
-                      <div
-                        id="search-container"
-                        className={displayGurmukhiKeyboard ? 'kb-active' : ''}
-                      >
-                        {isRecording ? (
-                          <div className="waveform-container">
-                            <Waveform
-                              stream={audioStream}
-                              isRecording={isRecording}
-                              stopRecording={() => {
-                                this.setState({
-                                  isRecording: false,
-                                  audioStream: null,
-                                });
-                              }}
-                              width={200}
-                              height={30}
-                              barColor="#007bff"
-                            />
-                          </div>
-                        ) : (
-                          <input
-                            autoFocus={true}
-                            name={name}
-                            id="search"
-                            type={inputType}
-                            autoCapitalize="none"
-                            autoComplete="off"
-                            autoCorrect="off"
-                            spellCheck={false}
-                            required="required"
-                            value={query}
-                            onKeyDown={handleKeyDown}
-                            onChange={handleSearchChange}
-                            className={className}
-                            placeholder={placeholder}
-                            title={title}
-                            pattern={pattern}
-                            min={name === 'ang' ? 1 : undefined}
-                            max={name === 'ang' ? MAX_ANGS[source] : undefined}
-                          />
-                        )}
-                        {!isRecording && query.length > 0 && (
-                          <ClearSearchButton clickHandler={setQueryAs} />
-                        )}
-                        {type === SEARCH_TYPES.AUTO_DETECT && (
-                          <AutoDetectGurmukhiToggle
-                            isActive={autoDetectGurmukhi}
-                            onToggle={handleAutoDetectGurmukhiToggle}
-                          />
-                        )}
-                        {isShowKeyboard && (
-                          <GurmukhiKeyboardToggleButton
-                            clickHandler={setGurmukhiKeyboardVisibilityAs}
-                            isVisible={displayGurmukhiKeyboard}
-                          />
-                        )}
-                        <MicIcon
-                          isRecording={isRecording}
+                    {this.state.activeTab === HOME_TABS.SEARCH_GURBANI && (
+                      <>
+                        <SearchBarWithVoice
+                          className='search-bar-with-voice'
+                          values={{
+                            query,
+                            type: String(type),
+                            source: String(source),
+                            writer: String(writer),
+                          }}
+                          filters={{
+                            type: reformatSearchTypes(TYPES).map(({ type: label, value }) => ({
+                              value: String(value),
+                              label,
+                            })),
+                            source: Object.entries(
+                              type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SOURCES
+                            ).map(([value, label]) => ({ value, label })),
+                            writer: writers
+                              ?.filter((e) =>
+                                source === 'G' || source === 'A'
+                                  ? !SOURCE_WRITER_FILTER[source].includes(e.writerID)
+                                  : source !== 'all'
+                                    ? SOURCE_WRITER_FILTER[source].includes(e.writerID)
+                                    : true
+                              )
+                              .map((w) => ({
+                                value: String(w.writerID),
+                                label: w.writerEnglish,
+                              })) || [],
+                          }}
+                          placeholder={placeholder}
+                          onChange={(values) => {
+                            if (values.query !== query) {
+                              setQueryAs(values.query || '')();
+                            }
+                            if (values.type !== String(type)) {
+                              handleSearchTypeChange({
+                                currentTarget: { value: values.type },
+                              });
+                            }
+                            if (values.source !== String(source)) {
+                              handleSearchSourceChange({
+                                target: { value: values.source },
+                              });
+                            }
+                            if (values.writer !== String(writer)) {
+                              handleSearchWriterChange({
+                                target: { value: values.writer },
+                              });
+                            }
+                          }}
+                          onSearch={() => {
+                            handleSubmit();
+                            this.props.history.push(toSearchURL({
+                              query: query.trim(),
+                              type,
+                              source,
+                              writer,
+                              autoDetectGurmukhi,
+                            }));
+                          }}
                           onTranscriptionResult={(result) => {
                             if (type !== SEARCH_TYPES.FIRST_LETTERS_ANYWHERE) {
                               handleSearchTypeChange({
-                                currentTarget: {
-                                  value: SEARCH_TYPES.FIRST_LETTERS_ANYWHERE,
-                                },
+                                currentTarget: { value: SEARCH_TYPES.FIRST_LETTERS_ANYWHERE },
                               });
                             }
                             setQueryAs(result.unicode)();
-
-                            setTimeout(() => {
-                              if (this.searchButtonRef.current) {
-                                this.searchButtonRef.current.click();
-                              }
-                            }, 100);
                           }}
-                          onError={(error) => {
+                          onTranscriptionError={(error) => {
                             console.error('Transcription error:', error);
                           }}
-                          onRecordingStateChange={this.handleRecordingStateChange}
+                          enableKeyboard={isShowKeyboard}
+                          showMatras={type === SEARCH_TYPES.GURMUKHI_WORD}
+                          showLanguageToggle={type === SEARCH_TYPES.AUTO_DETECT}
+                          keyboardHelpLink="/help#keyboard"
+                          onReset={handleReset}
                         />
-                        <PrimaryButton
-                          type="submit"
-                          disabled={disabled}
-                          ref={this.searchButtonRef}
-                          position="right"
-                        >
-                          <Search />
-                        </PrimaryButton>
+                        <Autocomplete
+                          isShowFullResults
+                          getSuggestions={getShabadList}
+                          searchOptions={{
+                            type,
+                            source,
+                            writer,
+                            isGurmukhi:
+                              type === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+                          }}
+                          value={query}
+                          isHome={isHome}
+                        />
+                      </>
+                    )}
 
-                        {isShowKeyboard && (
-                          <EnhancedGurmukhiKeyboard
-                            value={query}
-                            searchType={type}
-                            active={displayGurmukhiKeyboard}
-                            onKeyClick={(newValue) => {
-                              setQueryAs(newValue)();
-                            }}
-                            onClose={setGurmukhiKeyboardVisibilityAs(false)}
-                          />
-                        )}
-                      </div>
-
-                    </div>
-                  )}
-                  <Autocomplete
-                    isShowFullResults
-                    getSuggestions={getShabadList}
-                    searchOptions={{
-                      type,
-                      source,
-                      writer,
-                      isGurmukhi:
-                        type === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
-                    }}
-                    value={query}
-                    isHome={isHome}
-                  />
-                  <div className="search-options">
-                    <PrimaryButton
-                      className="reset"
-                      onClick={handleReset}
-                      title="Reset"
-                      variant='ghost'
-                      aria-label="Reset"
-                    >
-                      <Reset />
-                    </PrimaryButton>
+                    {this.state.activeTab === HOME_TABS.AUTO_SEARCH && (
+                      <p>Coming Soon...</p>
+                    )}
                   </div>
                 </form>
               </div>
-              <SearchBarWithVoice
-                className='search-bar-with-voice'
-                values={{
-                  query,
-                  type: String(type),
-                  source,
-                  writer,
-                }}
-                filters={{
-                  type: reformatSearchTypes(TYPES).map(({ type: label, value }) => ({
-                    value: String(value),
-                    label,
-                  })),
-                  source: Object.entries(
-                    type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SOURCES
-                  ).map(([value, label]) => ({ value, label })),
-                  writer: writers
-                    ?.filter((e) =>
-                      source === 'G' || source === 'A'
-                        ? !SOURCE_WRITER_FILTER[source].includes(e.writerID)
-                        : source !== 'all'
-                          ? SOURCE_WRITER_FILTER[source].includes(e.writerID)
-                          : true
-                    )
-                    .map((w) => ({
-                      value: String(w.writerID),
-                      label: w.writerEnglish,
-                    })) || [],
-                }}
-                placeholder={placeholder}
-                onChange={(values) => {
-                  if (values.query !== query) {
-                    setQueryAs(values.query || '')();
-                  }
-                  if (values.type !== String(type)) {
-                    handleSearchTypeChange({
-                      currentTarget: { value: values.type },
-                    });
-                  }
-                  if (values.source !== source) {
-                    handleSearchSourceChange({
-                      currentTarget: { value: values.source },
-                    });
-                  }
-                  if (values.writer !== writer) {
-                    handleSearchWriterChange({
-                      currentTarget: { value: values.writer },
-                    });
-                  }
-                }}
-                onSearch={() => {
-                  handleSubmit();
-                  this.props.history.push(toSearchURL({
-                    query: query.trim(),
-                    type,
-                    source,
-                    writer,
-                    autoDetectGurmukhi,
-                  }));
-                }}
-                onTranscriptionResult={(result) => {
-                  if (type !== SEARCH_TYPES.FIRST_LETTERS_ANYWHERE) {
-                    handleSearchTypeChange({
-                      currentTarget: { value: SEARCH_TYPES.FIRST_LETTERS_ANYWHERE },
-                    });
-                  }
-                  setQueryAs(result.unicode)();
-                }}
-                onTranscriptionError={(error) => {
-                  console.error('Transcription error:', error);
-                }}
-                enableKeyboard={isShowKeyboard}
-                showMatras={type === SEARCH_TYPES.GURMUKHI_WORD}
-                showLanguageToggle={type === SEARCH_TYPES.AUTO_DETECT}
-                keyboardHelpLink="/help#keyboard"
-              />
+
 
               <div className="apps-container">
                 <SehajPaathLink />

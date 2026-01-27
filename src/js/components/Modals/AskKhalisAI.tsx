@@ -4,7 +4,7 @@ import { SearchBar } from '@sikhi-ui/components';
 import { toSearchURL } from '@/util';
 import { SEARCH_TYPES } from '@/constants';
 
-export const AskKhalisAI = () => {
+export const AskKhalisAI = ({ className }: { className?: string }) => {
   const history = useHistory();
   const [query, setQuery] = useState('');
 
@@ -24,6 +24,7 @@ export const AskKhalisAI = () => {
 
   return (
     <SearchBar
+      className={className}
       values={{ query }}
       onChange={(values) => setQuery(values.query || '')}
       onSearch={handleSearch}
