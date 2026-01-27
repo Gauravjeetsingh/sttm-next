@@ -11,7 +11,7 @@ import ClearSearchButton from '@/components/ClearSearchButton';
 import Reset from '@/components/Icons/Reset';
 import GurmukhiKeyboardToggleButton from '@/components/GurmukhiKeyboardToggleButton';
 import AutoDetectGurmukhiToggle from '@/components/AutoDetectGurmukhiToggle';
-import { PrimaryButton, Search, SimpleSelect } from '@sikhi-ui/core';
+import { PrimaryButton, Search } from '@sikhi-ui/core';
 
 import HomePageIcons from './HomePageIcons';
 import {
@@ -312,8 +312,6 @@ class Home extends React.PureComponent {
 
                     </div>
                   )}
-
-
                   <Autocomplete
                     isShowFullResults
                     getSuggestions={getShabadList}
@@ -328,67 +326,6 @@ class Home extends React.PureComponent {
                     isHome={isHome}
                   />
                   <div className="search-options">
-                    <div className="search-option">
-                      <SimpleSelect
-                        name="type"
-                        id="search-type"
-                        value={type}
-                        onChange={handleSearchTypeChange}
-                        options={reformatSearchTypes(TYPES).map(({ type: label, value }) => ({
-                          value: String(value),
-                          label,
-                        }))}
-                      />
-                    </div>
-                    {/* <div className="search-option">
-                      <SimpleSelect
-                        name="source"
-                        value={
-                          type === SEARCH_TYPES['ANG']
-                            ? Object.keys(SOURCES_WITH_ANG).includes(source)
-                              ? source
-                              : 'G'
-                            : source
-                        }
-                        className={isSourceChanged ? 'selected' : ''}
-                        onChange={handleSearchSourceChange}
-                        disabled={type === SEARCH_TYPES.ASK_A_QUESTION}
-                        options={
-                          type === SEARCH_TYPES['ANG']
-                            ? Object.entries(SOURCES_WITH_ANG).map(([value, label]) => ({
-                              value,
-                              label,
-                            }))
-                            : Object.entries(SOURCES).map(([value, label]) => ({
-                              value,
-                              label,
-                            }))
-                        }
-                      />
-                    </div> */}
-                    {/* <div className="search-option">
-                      <SimpleSelect
-                        name="writer"
-                        value={writer}
-                        className={isWriterChanged ? 'selected' : ''}
-                        disabled={type === SEARCH_TYPES.ASK_A_QUESTION}
-                        onChange={handleSearchWriterChange}
-                        options={
-                          writers
-                            ?.filter((e) =>
-                              source === 'G' || source === 'A'
-                                ? !SOURCE_WRITER_FILTER[source].includes(e.writerID)
-                                : source !== 'all'
-                                  ? SOURCE_WRITER_FILTER[source].includes(e.writerID)
-                                  : true
-                            )
-                            .map((w) => ({
-                              value: String(w.writerID),
-                              label: w.writerEnglish,
-                            })) || []
-                        }
-                      />
-                    </div> */}
                     <PrimaryButton
                       className="reset"
                       onClick={handleReset}
@@ -402,6 +339,7 @@ class Home extends React.PureComponent {
                 </form>
               </div>
               <SearchBarWithVoice
+                className='search-bar-with-voice'
                 values={{
                   query,
                   type: String(type),
@@ -473,7 +411,7 @@ class Home extends React.PureComponent {
                 }}
                 enableKeyboard={isShowKeyboard}
                 showMatras={type === SEARCH_TYPES.GURMUKHI_WORD}
-                showLanguageToggle={true}
+                showLanguageToggle={type === SEARCH_TYPES.AUTO_DETECT}
                 keyboardHelpLink="/help#keyboard"
               />
 
