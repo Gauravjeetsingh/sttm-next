@@ -1,6 +1,5 @@
 import React from 'react';
 import MultiViewHomeButton from '@/components/MultiViewHomeButton';
-import AskGurbaniBotQuestion from '@/components/AskGurbaniBotQuestion/AskGurbaniBotQuestion';
 import { Icon, LabeledButton, ShortcutTray, IconProps } from '@sikhi-ui/core';
 
 const appRoutes: Array<{
@@ -9,9 +8,6 @@ const appRoutes: Array<{
   name?: string;
   to?: string;
 }> = [{
-  icon: <AskGurbaniBotQuestion />,
-  title: 'Ask a Question'
-}, {
   icon: "sundar-gutka",
   title: 'Sundar Gutka',
   name: 'Sundar Gutka',
@@ -32,9 +28,6 @@ const appRoutes: Array<{
   name: "Rehat",
   to: '/rehat-maryadha'
 }, {
-  icon: <MultiViewHomeButton />,
-  title: "Multi-view",
-}, {
   icon: "bani-index",
   title: "Bani Index",
   name: "Bani Index",
@@ -49,6 +42,9 @@ const appRoutes: Array<{
   title: "Bani Controller",
   name: "Bani Controller",
   to: '/control',
+}, {
+  icon: <MultiViewHomeButton />,
+  title: "Multi-view",
 }];
 
 const HomePageIcons = () => {
