@@ -518,3 +518,14 @@ body:not(.dark-mode) a {
 .logo-long {
   margin: 0 auto 36px auto;
 }
+
+// App layout with sidebar
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-main-content {
+  flex: 1;
+  min-width: 0; // Prevent flex item from overflowing
+}

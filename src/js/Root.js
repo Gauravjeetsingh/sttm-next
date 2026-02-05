@@ -1,7 +1,9 @@
 import React from 'react';
 import { BrowserRouter as Router, Switch, Route } from 'react-router-dom';
 import { GlobalHotKeys, configure } from 'react-hotkeys';
+import { connect } from 'react-redux';
 import { Notifier } from '@/components/Notifier';
+import { AppSidebar } from '@/components/AppSidebar';
 import routes, { NotFound } from './routes';
 import { LOCAL_STORAGE_KEY_FOR_GDPR_NOTICE, TEXTS } from './constants';
 import { GlobalHandlers, GlobalShortcuts } from './Shortcuts';
@@ -11,7 +13,7 @@ import {
   saveToLocalStorage,
 } from './util';
 
-export default class Root extends React.PureComponent {
+class Root extends React.PureComponent {
   constructor() {
     super();
 
@@ -24,16 +26,22 @@ export default class Root extends React.PureComponent {
     })
   }
   render() {
+    const { isSidebarOpen } = this.props;
     return (
       <Router>
         <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
-          <Switch>
-            {routes.map((props, key) => (
-              <Route key={key} {...props} />
-            ))}
-            <Route render={() => <NotFound />} />
-          </Switch>
-          <Notifier />
+          <div className="app-layout">
+            <div className="app-main-content">
+              <Switch>
+                {routes.map((props, key) => (
+                  <Route key={key} {...props} />
+                ))}
+                <Route render={() => <NotFound />} />
+              </Switch>
+              <Notifier />
+            </div>
+            <AppSidebar />
+          </div>
         </GlobalHotKeys>
       </Router>
     );
@@ -56,3 +64,7 @@ export default class Root extends React.PureComponent {
     }
   }
 }
+
+const mapStateToProps = ({ isSidebarOpen }) => ({ isSidebarOpen });
+
+export default connect(mapStateToProps)(Root);
