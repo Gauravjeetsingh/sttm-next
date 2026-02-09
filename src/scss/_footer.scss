@@ -2,19 +2,13 @@
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  padding: 12px 24px;
-  background-color: $sttm-white;
-  border-top: 1px solid $sttm-lighter-grey;
+  padding: 8px;
+  border-top: 1px solid #EEEEEE;
   position: fixed;
   bottom: 0;
   left: 0;
   width: 100%;
   z-index: 2;
-
-  .dark-mode & {
-    background-color: $sttm-light-black;
-    border-top: 1px solid $sttm-lighter-black;
-  }
 
   .fullscreen-view & {
     display: none;

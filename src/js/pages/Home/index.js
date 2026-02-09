@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 import SearchForm from '@/components/SearchForm';
-import Autocomplete from '@/components/Autocomplete';
+import { SearchAutocomplete } from '@/components/SearchAutocomplete';
 import { Shortcuts } from './Shortcuts';
 import {
   SOURCES,
@@ -218,7 +218,7 @@ class Home extends React.PureComponent {
                         keyboardHelpLink="/help#keyboard"
                         onReset={handleReset}
                       />
-                      <Autocomplete
+                      {/* <Autocomplete
                         isShowFullResults
                         getSuggestions={getShabadList}
                         searchOptions={{
@@ -230,6 +230,18 @@ class Home extends React.PureComponent {
                         }}
                         value={query}
                         isHome={isHome}
+                      /> */}
+                      <SearchAutocomplete
+                        isShowFullResults
+                        getSuggestions={getShabadList}
+                        searchOptions={{
+                          type,
+                          source,
+                          writer,
+                          isGurmukhi:
+                            type === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+                        }}
+                        value={query}
                       />
                     </FatehTabPanel>
 

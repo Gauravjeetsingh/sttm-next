@@ -3,6 +3,8 @@
 .top-bar {
   border-bottom: 1px solid $sttm-lighter-grey;
   padding-bottom: 14px;
+  padding-left: 12px;
+  padding-right: 12px;
   position: relative;
   display: flex;
 
@@ -317,46 +319,6 @@
       }
     }
   }
-}
-
-#suggestions {
-  background-color: $sttm-white;
-  border: none;
-  box-shadow:
-    0 2px 2px 0 $sttm-transparent-black,
-    0 0 0 1px $sttm-transparent-light-black;
-  list-style-type: none;
-  margin: 0;
-  max-height: 250px;
-  overflow-y: scroll;
-  padding: 8px 0 0 0;
-  z-index: 2;
-
-  .dark-mode & {
-    background-color: $sttm-lighter-black;
-
-    >.suggestion-active {
-      background-color: $sttm-transparent-black;
-    }
-  }
-
-  >li {
-    display: flex;
-
-    >a {
-      display: block;
-      padding: 10px;
-      width: 100%;
-    }
-  }
-
-  >.suggestion-active {
-    background-color: $sttm-lighter-grey;
-  }
-}
-
-.search-result-home {
-  margin-right: 30px !important;
 }
 
 #search {
