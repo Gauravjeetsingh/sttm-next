@@ -153,9 +153,8 @@ class Layout extends React.PureComponent {
           <AddFavouriteShabadModal open={isAddFavoriteShabadModalOpen} />
         )}
         <div
-          className={`pusher ${
-            showMultiViewPanel ? 'enable' : ''
-          } pin-settings ${showPinSettings ? 'active' : ''}`}
+          className={`pusher ${showMultiViewPanel ? 'enable' : ''
+            } pin-settings ${showPinSettings ? 'active' : ''}`}
         >
           <Header
             defaultQuery={this.props.defaultQuery}

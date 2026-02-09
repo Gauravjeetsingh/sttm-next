@@ -3,6 +3,8 @@ import { useHistory, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Sidebar, Icon } from '@sikhi-ui/core';
 import { setSidebarOpen } from '@/features/actions';
+import { useGetUser } from '@/hooks';
+import { IUser } from '@/types/user';
 
 interface NavRoute {
   icon: string;
@@ -23,11 +25,18 @@ const navRoutes: NavRoute[] = [
   { icon: 'settings', label: 'Settings', to: '/settings' },
 ];
 
+const indexRoutes: NavRoute[] = [
+  { icon: 'bani-index', label: 'Sri Guru Granth Sahib Jee', to: '/index/sri-guru-granth-sahib' },
+  { icon: 'bani-index', label: 'Sri Dasam Granth', to: '/index/sri-dasam-granth-sahib' },
+  { icon: 'bani-index', label: 'Amrit Keertan', to: '/index/amrit-keertan' },
+];
+
 export const AppSidebar = () => {
   const history = useHistory();
   const location = useLocation();
   const dispatch = useDispatch();
   const isSidebarOpen = useSelector((state: { isSidebarOpen: boolean }) => state.isSidebarOpen);
+  const { user } = useGetUser<IUser>();
 
   const handleClose = () => {
     dispatch(setSidebarOpen(false));
@@ -39,6 +48,14 @@ export const AppSidebar = () => {
     if (window.innerWidth <= 768) {
       dispatch(setSidebarOpen(false));
     }
+  };
+
+  const handleLogin = () => {
+    window.location.href = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
+  };
+
+  const handleLogout = () => {
+    window.location.href = '/?logout=success';
   };
 
   return (
@@ -56,7 +73,41 @@ export const AppSidebar = () => {
           onClick={() => handleNavClick(route.to)}
         />
       ))}
+
       <Sidebar.Divider />
+      {indexRoutes.map((route) => (
+        <Sidebar.Item
+          key={route.to}
+          icon={<Icon name={route.icon as any} size={20} />}
+          label={route.label}
+          isActive={location.pathname === route.to}
+          onClick={() => handleNavClick(route.to)}
+        />
+      ))}
+
+      <Sidebar.Divider />
+      {user ? (
+        <>
+          <Sidebar.Item
+            icon={<Icon name="favorites" size={20} />}
+            label={`${user.firstname} ${user.lastname}`}
+            onClick={() => handleNavClick('/user/favourite-shabads')}
+            isActive={location.pathname === '/user/favourite-shabads'}
+          />
+          <Sidebar.Item
+            icon={<Icon name="settings" size={20} />}
+            label="Logout"
+            onClick={handleLogout}
+          />
+        </>
+      ) : (
+        <Sidebar.Item
+          icon={<Icon name="settings" size={20} />}
+          label="Login"
+          onClick={handleLogin}
+        />
+      )}
+
       <Sidebar.Item
         icon={<Icon name="dark-mode" size={20} />}
         label="Help"
