@@ -16,7 +16,7 @@ import {
 } from '../constants';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
-import { Icon, SideLabeledButton, PrimaryButton } from '@sikhi-ui/core';
+import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo } from '@sikhi-ui/core';
 
 import SearchForm from './SearchForm';
 import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
@@ -46,14 +46,15 @@ const ProfileButton = () => {
 
   return (
     <PrimaryButton
-      variant="ghost"
+      variant="image"
       shape="circle"
       status={user ? 'green' : 'red'}
       onClick={handleClick}
+      imageSrc='/assets/images/sttm_logo.png'
+      imageAlt="Profile"
       aria-label={user ? `${user.firstname} ${user.lastname}` : 'Login'}
-    >
-      <Icon name="favorites" size={20} />
-    </PrimaryButton>
+    />
+
   );
 };
 
@@ -188,9 +189,7 @@ class Header extends React.PureComponent {
 
             return (
               <React.Fragment>
-                <Link to="/" className="top-bar-logo">
-                  <img src="/assets/images/sttm_logo.png" alt="STTM" height={32} />
-                </Link>
+                <DoodleLogo height={48} width={150} />
                 <div className="top-bar-menu">
                   <div id="responsive-menu">
                     <div className="top-bar-left">
@@ -302,8 +301,17 @@ class Header extends React.PureComponent {
             );
           }}
         </SearchForm>
+        <PrimaryButton
+          variant="ghost"
+          shape="circle"
+          aria-label="Notifications"
+          className="header-notification-btn"
+        >
+          <Icon name="notification" size={20} />
+        </PrimaryButton>
         <ProfileButton />
         <SideLabeledButton
+          className="header-menu-btn"
           label="Menu"
           icon={<Icon name="menu" size={20} />}
           direction="right"
