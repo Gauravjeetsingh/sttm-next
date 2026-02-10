@@ -2,21 +2,14 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 import SearchForm from '@/components/SearchForm';
-import { SearchAutocomplete } from '@/components/SearchAutocomplete';
+import SearchBarGroup from '@/components/SearchBarGroup';
 import { Shortcuts } from './Shortcuts';
-import {
-  SOURCES,
-  SEARCH_TYPES,
-  TYPES,
-  SOURCES_WITH_ANG,
-  SOURCE_WRITER_FILTER,
-} from '../../constants';
-import { toSearchURL, getShabadList, reformatSearchTypes } from '../../util';
+import { SEARCH_TYPES } from '../../constants';
+import { toSearchURL } from '../../util';
 import { pageView } from '../../util/analytics';
 import { setModalOpen } from '@/features/actions';
 import { connect } from 'react-redux';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo } from '@sikhi-ui/components';
-import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
 import { AskKhalisAI } from '@/components/Modals';
 
 /**
@@ -89,7 +82,6 @@ class Home extends React.PureComponent {
 
   render() {
     const { showDoodle, doodleData } = this.state;
-    const { isHome } = this.props;
     return (
       <SearchForm>
         {({
@@ -141,107 +133,26 @@ class Home extends React.PureComponent {
                     </FatehTabList>
 
                     <FatehTabPanel>
-                      <SearchBarWithVoice
-                        className='search-bar-with-voice'
-                        values={{
+                      <SearchBarGroup
+                        {...{
                           query,
-                          type: String(type),
-                          source: String(source),
-                          writer: String(writer),
-                        }}
-                        filters={{
-                          type: reformatSearchTypes(TYPES).map(({ type: label, value }) => ({
-                            value: String(value),
-                            label,
-                          })),
-                          source: Object.entries(
-                            type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SOURCES
-                          ).map(([value, label]) => ({ value, label })),
-                          writer: writers
-                            ?.filter((e) =>
-                              source === 'G' || source === 'A'
-                                ? !SOURCE_WRITER_FILTER[source].includes(e.writerID)
-                                : source !== 'all'
-                                  ? SOURCE_WRITER_FILTER[source].includes(e.writerID)
-                                  : true
-                            )
-                            .map((w) => ({
-                              value: String(w.writerID),
-                              label: w.writerEnglish,
-                            })) || [],
-                        }}
-                        placeholder={placeholder}
-                        onChange={(values) => {
-                          if (values.query !== query) {
-                            setQueryAs(values.query || '')();
-                          }
-                          if (values.type !== String(type)) {
-                            handleSearchTypeChange({
-                              currentTarget: { value: values.type },
-                            });
-                          }
-                          if (values.source !== String(source)) {
-                            handleSearchSourceChange({
-                              target: { value: values.source },
-                            });
-                          }
-                          if (values.writer !== String(writer)) {
-                            handleSearchWriterChange({
-                              target: { value: values.writer },
-                            });
-                          }
-                        }}
-                        onSearch={() => {
-                          handleSubmit();
-                          this.props.history.push(toSearchURL({
-                            query: query.trim(),
-                            type,
-                            source,
-                            writer,
-                            autoDetectGurmukhi,
-                          }));
-                        }}
-                        onTranscriptionResult={(result) => {
-                          if (type !== SEARCH_TYPES.FIRST_LETTERS_ANYWHERE) {
-                            handleSearchTypeChange({
-                              currentTarget: { value: SEARCH_TYPES.FIRST_LETTERS_ANYWHERE },
-                            });
-                          }
-                          setQueryAs(result.unicode)();
-                        }}
-                        onTranscriptionError={(error) => {
-                          console.error('Transcription error:', error);
-                        }}
-                        enableKeyboard={isShowKeyboard}
-                        showMatras={type === SEARCH_TYPES.GURMUKHI_WORD}
-                        showLanguageToggle={type === SEARCH_TYPES.AUTO_DETECT}
-                        keyboardHelpLink="/help#keyboard"
-                        onReset={handleReset}
-                      />
-                      {/* <Autocomplete
-                        isShowFullResults
-                        getSuggestions={getShabadList}
-                        searchOptions={{
                           type,
                           source,
                           writer,
-                          isGurmukhi:
-                            type === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+                          writers,
+                          placeholder,
+                          isShowKeyboard,
+                          setQueryAs,
+                          handleSearchSourceChange,
+                          handleSearchTypeChange,
+                          handleSearchWriterChange,
+                          handleSubmit,
+                          handleReset,
+                          autoDetectGurmukhi,
                         }}
-                        value={query}
-                        isHome={isHome}
-                      /> */}
-                      <SearchAutocomplete
+                        history={this.props.history}
+                        className="search-bar-with-voice"
                         isShowFullResults
-                        getSuggestions={getShabadList}
-                        searchOptions={{
-                          type,
-                          source,
-                          writer,
-                          isGurmukhi:
-                            type === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
-                        }}
-                        value={query}
                       />
                     </FatehTabPanel>
 

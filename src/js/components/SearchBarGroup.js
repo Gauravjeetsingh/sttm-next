@@ -1,0 +1,166 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+
+import {
+  SOURCES,
+  SEARCH_TYPES,
+  TYPES,
+  SOURCES_WITH_ANG,
+  SOURCE_WRITER_FILTER,
+} from '../constants';
+
+import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
+import { SearchAutocomplete } from '@/components/SearchAutocomplete';
+import { toSearchURL, getShabadList, reformatSearchTypes } from '@/util';
+
+const SearchBarGroup = ({
+  query,
+  type,
+  source,
+  writer,
+  writers,
+  placeholder,
+  isShowKeyboard,
+  setQueryAs,
+  handleSearchSourceChange,
+  handleSearchTypeChange,
+  handleSearchWriterChange,
+  handleSubmit,
+  handleReset,
+  autoDetectGurmukhi,
+  history,
+  className,
+  plain,
+  enableFilters,
+  isShowFullResults,
+}) => {
+  const filters = {
+    type: reformatSearchTypes(TYPES).map(({ type: label, value }) => ({
+      value: String(value),
+      label,
+    })),
+    source: Object.entries(
+      type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SOURCES
+    ).map(([value, label]) => ({ value, label })),
+    writer: writers
+      ?.filter((e) =>
+        source === 'G' || source === 'A'
+          ? !SOURCE_WRITER_FILTER[source].includes(e.writerID)
+          : source !== 'all'
+            ? SOURCE_WRITER_FILTER[source].includes(e.writerID)
+            : true
+      )
+      .map((w) => ({
+        value: String(w.writerID),
+        label: w.writerEnglish,
+      })) || [],
+  };
+
+  const handleChange = (values) => {
+    if (values.query !== query) {
+      setQueryAs(values.query || '')();
+    }
+    if (values.type !== String(type)) {
+      handleSearchTypeChange({
+        currentTarget: { value: values.type },
+      });
+    }
+    if (values.source !== String(source)) {
+      handleSearchSourceChange({
+        target: { value: values.source },
+      });
+    }
+    if (values.writer !== String(writer)) {
+      handleSearchWriterChange({
+        target: { value: values.writer },
+      });
+    }
+  };
+
+  const handleSearch = () => {
+    handleSubmit();
+    history.push(toSearchURL({
+      query: query.trim(),
+      type,
+      source,
+      writer,
+      autoDetectGurmukhi,
+    }));
+  };
+
+  const handleTranscriptionResult = (result) => {
+    if (type !== SEARCH_TYPES.FIRST_LETTERS_ANYWHERE) {
+      handleSearchTypeChange({
+        currentTarget: { value: SEARCH_TYPES.FIRST_LETTERS_ANYWHERE },
+      });
+    }
+    setQueryAs(result.unicode)();
+  };
+
+  const handleTranscriptionError = (error) => {
+    console.error('Transcription error:', error);
+  };
+
+  return (
+    <>
+      <SearchBarWithVoice
+        className={className}
+        plain={plain}
+        enableFilters={enableFilters}
+        values={{
+          query,
+          type: String(type),
+          source: String(source),
+          writer: String(writer),
+        }}
+        filters={filters}
+        placeholder={placeholder}
+        onChange={handleChange}
+        onSearch={handleSearch}
+        onTranscriptionResult={handleTranscriptionResult}
+        onTranscriptionError={handleTranscriptionError}
+        enableKeyboard={isShowKeyboard}
+        showMatras={type === SEARCH_TYPES.GURMUKHI_WORD}
+        showLanguageToggle={type === SEARCH_TYPES.AUTO_DETECT}
+        keyboardHelpLink="/help#keyboard"
+        onReset={handleReset}
+      />
+      <SearchAutocomplete
+        isShowFullResults={isShowFullResults}
+        getSuggestions={getShabadList}
+        searchOptions={{
+          type: parseInt(type),
+          source,
+          writer,
+          isGurmukhi:
+            parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+        }}
+        value={query}
+      />
+    </>
+  );
+};
+
+SearchBarGroup.propTypes = {
+  query: PropTypes.string,
+  type: PropTypes.number,
+  source: PropTypes.string,
+  writer: PropTypes.number,
+  writers: PropTypes.array,
+  placeholder: PropTypes.string,
+  isShowKeyboard: PropTypes.bool,
+  setQueryAs: PropTypes.func,
+  handleSearchSourceChange: PropTypes.func,
+  handleSearchTypeChange: PropTypes.func,
+  handleSearchWriterChange: PropTypes.func,
+  handleSubmit: PropTypes.func,
+  handleReset: PropTypes.func,
+  autoDetectGurmukhi: PropTypes.bool,
+  history: PropTypes.shape({ push: PropTypes.func }).isRequired,
+  className: PropTypes.string,
+  plain: PropTypes.bool,
+  enableFilters: PropTypes.bool,
+  isShowFullResults: PropTypes.bool,
+};
+
+export default SearchBarGroup;
