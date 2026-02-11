@@ -1,16 +1,20 @@
+@import '../../node_modules/@sikhi-ui/theme/scss/mixins';
+
 .footer {
   display: flex;
   justify-content: flex-end;
   align-items: center;
   padding: 8px;
   border-top: 1px solid #EEEEEE;
-  position: fixed;
+  position: sticky;
   bottom: 0;
-  left: 0;
-  width: 100%;
   z-index: 2;
 
   .fullscreen-view & {
+    display: none;
+  }
+
+  @include mobile {
     display: none;
   }
 }

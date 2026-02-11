@@ -1,4 +1,6 @@
 /* stylelint-disable at-rule-no-unknown */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+Paaji+2:wght@400;500;600;700;800&display=swap');
+
 @import "reset",
 "mixin",
 "colours",
@@ -49,10 +51,10 @@ body {
 
 body {
   background-color: $sttm-pure-white;
+  font-family: 'Baloo Paaji 2', sans-serif;
   font-size: 18px;
   height: auto;
   min-height: 100%;
-  padding-bottom: 100px;
 
   &.dark-mode {
     background-color: $sttm-light-black;
@@ -470,7 +472,9 @@ body:not(.dark-mode) a {
 // }
 
 #app-root {
-  overflow: hidden;
+  overflow: clip;
+  display: flex;
+  min-height: 100vh;
 }
 
 .pusher {
@@ -520,13 +524,50 @@ body:not(.dark-mode) a {
   margin: 0 auto 36px auto;
 }
 
-// App layout with sidebar
-.app-layout {
-  display: flex;
-  min-height: 100vh;
+.shortcut-tray {
+  width: 100%;
+  max-width: 625px;
+
+  .sui-shortcut-tray {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 48px);
+    justify-content: center;
+
+    .sui-labeled-button__title {
+      white-space: nowrap;
+    }
+  }
+}
+
+.sui-sidebar {
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  overflow-y: auto;
 }
 
 .app-main-content {
   flex: 1;
   min-width: 0; // Prevent flex item from overflowing
+  display: flex;
+  flex-direction: column;
+  transition: padding var(--sui-transitions-duration-slow) var(--sui-transitions-timing-ease);
+  background: var(--sui-atom-sidebar-background);
+
+  #app-root:has(.sui-sidebar:not(.sui-sidebar--closed)) & {
+    padding-top: 12px;
+    padding-left: 12px;
+    padding-bottom: 12px;
+  }
+
+  .layout {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    .pusher {
+      flex: 1;
+    }
+  }
 }

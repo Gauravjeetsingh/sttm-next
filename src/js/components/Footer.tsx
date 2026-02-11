@@ -1,17 +1,10 @@
 import React from 'react';
-import { PrimaryButton, Icon } from '@sikhi-ui/core';
+import DonateButton from './DonateButton';
 
-interface IProps { }
-
-const Footer: React.FC<IProps> = () => {
-  const handleDonateClick = () => {
-    window.open('https://khalisfoundation.org/donate/', '_blank', 'noopener,noreferrer');
-  };
+const Footer: React.FC = () => {
   return (
     <footer className="footer">
-      <PrimaryButton variant="pill" onClick={handleDonateClick}>
-        <Icon name="heart" size={24} /> Donate
-      </PrimaryButton>
+      <DonateButton />
     </footer>
   );
 };

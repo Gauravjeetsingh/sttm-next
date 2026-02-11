@@ -4,32 +4,48 @@ import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo } from '@sikhi-ui/core';
 
-import TopBarSearch from './TopBarSearch';
 import { setSidebarOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 
 
-const ProfileButton = () => {
+const HeaderActions = () => {
   const { user } = useGetUser();
-  const handleClick = () => {
-    if (user) {
-      window.location.href = '/user/favourite-shabads';
-    } else {
-      window.location.href = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
-    }
-  };
+  const loginUrl = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
+
+  if (user) {
+    return (
+      <>
+        <PrimaryButton
+          variant="light"
+          shape="circle"
+          aria-label="Notifications"
+          className="header-notification-btn"
+        >
+          <Icon name="notification" size={20} />
+        </PrimaryButton>
+        <PrimaryButton
+          variant="image"
+          shape="circle"
+          status="green"
+          onClick={() => { window.location.href = '/user/favourite-shabads'; }}
+          imageSrc='/assets/images/sttm_icon.png'
+          imageAlt="Profile"
+          aria-label={`${user.firstname} ${user.lastname}`}
+        />
+      </>
+    );
+  }
 
   return (
     <PrimaryButton
-      variant="image"
-      shape="circle"
-      status={user ? 'green' : 'red'}
-      onClick={handleClick}
-      imageSrc='/assets/images/sttm_logo.png'
-      imageAlt="Profile"
-      aria-label={user ? `${user.firstname} ${user.lastname}` : 'Login'}
-    />
-
+      variant="secondary"
+      aria-label="Sign In"
+      shape='circle'
+      className="header-signin-btn"
+      onClick={() => { window.location.href = loginUrl; }}
+    >
+      Sign In
+    </PrimaryButton>
   );
 };
 
@@ -37,10 +53,8 @@ class Header extends React.PureComponent {
   static defaultProps = { isHome: false, location: { search: '' } };
 
   static propTypes = {
-    defaultQuery: PropTypes.string,
     isHome: PropTypes.bool,
     isController: PropTypes.bool,
-    isAng: PropTypes.bool,
     fullScreenMode: PropTypes.bool,
     location: PropTypes.shape({
       search: PropTypes.string,
@@ -54,9 +68,7 @@ class Header extends React.PureComponent {
   render() {
     const {
       props: {
-        defaultQuery,
         isHome,
-        isAng,
         fullScreenMode,
         isController,
       },
@@ -86,27 +98,15 @@ class Header extends React.PureComponent {
         id="nav-bar"
         className={`top-bar no-select ${isHome ? 'top-bar-naked' : ''}`}
       >
-        <DoodleLogo height={48} width={150} />
-        <TopBarSearch
-          defaultQuery={defaultQuery}
-          isHome={isHome}
-          isAng={isAng}
-          history={this.props.history}
-        />
-        <PrimaryButton
-          variant="ghost"
-          shape="circle"
-          aria-label="Notifications"
-          className="header-notification-btn"
-        >
-          <Icon name="notification" size={20} />
-        </PrimaryButton>
-        <ProfileButton />
+        <Link to="/" aria-label="back to home">
+          <DoodleLogo height={48} width={150} />
+        </Link>
+        <HeaderActions />
         {!this.props.isSidebarOpen && (
           <SideLabeledButton
             className="header-menu-btn"
             label="Menu"
-            icon={<Icon name="menu" size={20} />}
+            icon={<Icon name="menu" size={24} />}
             direction="right"
             variant='filled'
             onClick={() => this.props.setSidebarOpen(true)}

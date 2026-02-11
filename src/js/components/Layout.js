@@ -24,6 +24,7 @@ import {
 } from '../features/actions';
 import { FloatingActions } from './FloatingActions';
 import MultipleShabadsDisplay from './MultipleShabadsDisplay';
+import TopBarSearch from './TopBarSearch';
 
 import {
   addVisraamClass,
@@ -157,12 +158,19 @@ class Layout extends React.PureComponent {
             } pin-settings ${showPinSettings ? 'active' : ''}`}
         >
           <Header
-            defaultQuery={this.props.defaultQuery}
             isHome={isHome}
-            isAng={isAng}
             isController={isController}
             {...props}
           />
+
+          {!isHome && !isController && (
+            <TopBarSearch
+              defaultQuery={this.props.defaultQuery}
+              isHome={isHome}
+              isAng={isAng}
+              history={this.props.history}
+            />
+          )}
 
           {this.state.error ? (
             <GenericError {...this.state.errorProps} />

@@ -26,22 +26,19 @@ class Root extends React.PureComponent {
     })
   }
   render() {
-    const { isSidebarOpen } = this.props;
     return (
       <Router>
         <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
-          <div className="app-layout">
-            <div className="app-main-content">
-              <Switch>
-                {routes.map((props, key) => (
-                  <Route key={key} {...props} />
-                ))}
-                <Route render={() => <NotFound />} />
-              </Switch>
-              <Notifier />
-            </div>
-            <AppSidebar />
+          <div className="app-main-content">
+            <Switch>
+              {routes.map((props, key) => (
+                <Route key={key} {...props} />
+              ))}
+              <Route render={() => <NotFound />} />
+            </Switch>
+            <Notifier />
           </div>
+          <AppSidebar />
         </GlobalHotKeys>
       </Router>
     );

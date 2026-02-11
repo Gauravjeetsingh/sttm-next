@@ -8,6 +8,10 @@
   position: relative;
   display: flex;
 
+  > a:first-child {
+    margin-right: auto;
+  }
+
   &-wrapper {
     display: flex;
     flex-wrap: wrap;
@@ -54,6 +58,11 @@
 
 .header-notification-btn {
   margin-right: 12px;
+}
+
+.header-signin-btn {
+  font-size: 18px;
+  font-weight: normal;
 }
 
 .header-menu-btn {
