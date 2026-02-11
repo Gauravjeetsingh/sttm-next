@@ -1,11 +1,18 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
-const PreviewShabad = (props) => {
-  const { verses } = props;
+interface Verse {
+  verseId: string;
+  verse: { gurmukhi: string };
+}
+
+interface PreviewShabadProps {
+  verses: Verse[];
+}
+
+const PreviewShabad: React.FC<PreviewShabadProps> = ({ verses }) => {
   const displayVerseCount = 12;
   const totalVerseCount = verses?.length;
-  const versesNotPreviewedCount = totalVerseCount - displayVerseCount; 
+  const versesNotPreviewedCount = totalVerseCount - displayVerseCount;
   return (
     <div className="preview-shabad-background">
       <div className="preview-shabad-container">
@@ -31,10 +38,6 @@ const PreviewShabad = (props) => {
       </div>
     </div>
   );
-};
-
-PreviewShabad.propTypes = {
-  verses: PropTypes.array,
 };
 
 export default PreviewShabad;

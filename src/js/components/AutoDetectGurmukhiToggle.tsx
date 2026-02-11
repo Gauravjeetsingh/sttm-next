@@ -1,6 +1,11 @@
 import React, { useMemo } from 'react';
 
-const AutoDetectGurmukhiToggle = ({ isActive, onToggle }) => {
+interface AutoDetectGurmukhiToggleProps {
+  isActive: boolean;
+  onToggle: () => void;
+}
+
+const AutoDetectGurmukhiToggle: React.FC<AutoDetectGurmukhiToggleProps> = ({ isActive, onToggle }) => {
   const memoizedComponent = useMemo(() => {
     return (
       <button
