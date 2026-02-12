@@ -35,6 +35,7 @@ import {
   isFalsy,
 } from '../util';
 import { AddFavouriteShabadModal } from './Modals';
+import { MobileNavBar } from './MobileNavBar';
 import { SEARCH_TYPES } from '../constants';
 
 class Layout extends React.PureComponent {
@@ -224,6 +225,7 @@ class Layout extends React.PureComponent {
           </div>
         )}
 
+        <MobileNavBar />
         <Footer showPinSettings={showPinSettings} />
       </div>
     ) : (
@@ -235,6 +237,7 @@ class Layout extends React.PureComponent {
             image={SachKaur}
           />
         </div>
+        <MobileNavBar />
         <Footer showPinSettings={showPinSettings} />
       </>
     );

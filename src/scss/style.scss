@@ -2,6 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Baloo+Paaji+2:wght@400;500;600;700;800&display=swap');
 
 @import "reset",
+"../../node_modules/@sikhi-ui/theme/scss/mixins",
 "mixin",
 "colours",
 "auto-scroll-control",
@@ -36,7 +37,10 @@
 "preview-shabad",
 "favourite-shabads",
 "modals",
-"waveform";
+"waveform",
+"side-search",
+"mobile-navbar",
+"layout";
 @import 'smartbanner';
 @import 'node_modules/react-toastify/dist/ReactToastify.css';
 @import 'react-h5-audio-player';
@@ -471,13 +475,6 @@ body:not(.dark-mode) a {
 //   width: 40px;
 // }
 
-#app-root {
-  overflow: clip;
-  display: flex;
-  min-height: 100vh;
-}
-
-
 .pin-settings {
   min-height: 85vh;
   right: 0;
@@ -523,44 +520,6 @@ body:not(.dark-mode) a {
 
     .sui-labeled-button__title {
       white-space: nowrap;
-    }
-  }
-}
-
-.sui-sidebar {
-  height: 100vh;
-  position: sticky;
-  top: 0;
-  align-self: flex-start;
-}
-
-.app-main-content {
-  flex: 1;
-  min-width: 0; // Prevent flex item from overflowing
-  display: flex;
-  flex-direction: column;
-  transition: padding var(--sui-transitions-duration-slow) var(--sui-transitions-timing-ease);
-  background: var(--sui-atom-sidebar-background);
-
-  #app-root:has(.sui-sidebar:not(.sui-sidebar--closed)) & {
-    padding-top: 12px;
-    padding-left: 12px;
-    padding-bottom: 12px;
-  }
-
-  .layout {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background-color: var(--sui-semantic-background-page);
-    transition: border-radius var(--sui-transitions-duration-slow) var(--sui-transitions-timing-ease);
-
-    #app-root:has(.sui-sidebar:not(.sui-sidebar--closed)) & {
-      border-radius: var(--sui-radii-xl);
-    }
-
-    .pin-settings {
-      flex: 1;
     }
   }
 }
