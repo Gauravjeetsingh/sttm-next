@@ -6,11 +6,11 @@
   align-items: center;
   padding: 8px;
   border-top: 1px solid #EEEEEE;
+  margin-top: auto;
   position: sticky;
   bottom: 0;
-  z-index: 2;
 
-  .fullscreen-view & {
+  @include fullscreen-mode {
     display: none;
   }
 

@@ -52,7 +52,7 @@ export default class WebControllerPage extends React.PureComponent {
   handleCeremony = (ceremonyID, highlight) => {
     const currentCeremony = this.state?.shabadData?.ceremonyInfo?.ceremonyID;
     if (currentCeremony !== ceremonyID) {
-       this.setState({ loading: true, shabadData: null });
+      this.setState({ loading: true, shabadData: null });
     }
     fetch(`${process.env.CEREMONIES_URL}${ceremonyID}`)
       .then(r => r.json())
@@ -73,7 +73,7 @@ export default class WebControllerPage extends React.PureComponent {
   handleBani = (baniID, highlight, baniLength = 'extralong', mangalPosition = 'above') => {
     const currentBani = this.state?.shabadData?.baniInfo?.baniID;
     if (currentBani !== baniID) {
-       this.setState({ loading: true, shabadData: null });
+      this.setState({ loading: true, shabadData: null });
     }
     fetch(`${process.env.BANIS_API_URL}/${baniID}`)
       .then(r => r.json())
@@ -298,7 +298,7 @@ export default class WebControllerPage extends React.PureComponent {
                 />
                 <button className="sync-form--button">Connect to Desktop</button>
               </form>
-              <hr /><h3>Instructions</h3><ol><li>Make sure both your mobile device and the computer running SikhiToTheMax are connected to the internet. They do <b>not</b> need to be on the same WiFi network meaning you could control SikhiToTheMax from anywhere in the world with just an internet connection.</li><li>Click on the controller icon <img src="/assets/images/sync-icon.png" width="28px" alt="sync icon" /> in SikhiToTheMax destop application. You can find this in SikhiToTheMax near the bottom-left corner.</li><li>Take a note of the code and PIN number displayed.<br /><img src="/assets/images/sync-code.png" width="125px" alt="sync code" /></li><li>Open any browser on your mobile device and go to <a href="http://sttm.co/control" target="_blank">sttm.co/control</a>.</li><li>Enter in the code and PIN number in the fields at the top of this page and click "Connect to Desktop" button.</li><li>Search for any Shabad and control! Click on the individual Panktees (lines) to display it on your projector or external monitor.</li></ol>
+              <hr /><h3>Instructions</h3><ol><li>Make sure both your mobile device and the computer running SikhiToTheMax are connected to the internet. They do <b>not</b> need to be on the same WiFi network meaning you could control SikhiToTheMax from anywhere in the world with just an internet connection.</li><li>Click on the controller icon <img src="/assets/images/sync-icon.png" width="28px" alt="sync icon" /> in SikhiToTheMax destop application. You can find this in SikhiToTheMax near the bottom-left corner.</li><li>Take a note of the code and PIN number displayed.<br /><img src="/assets/images/sync-code.png" width="125px" alt="sync code" /></li><li>Open any browser on your mobile device and go to <a href="http://sttm.co/control" target="_blank" rel="noreferrer">sttm.co/control</a>.</li><li>Enter in the code and PIN number in the fields at the top of this page and click "Connect to Desktop" button.</li><li>Search for any Shabad and control! Click on the individual Panktees (lines) to display it on your projector or external monitor.</li></ol>
             </React.Fragment>
           )}
         </div>

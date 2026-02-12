@@ -56,7 +56,6 @@ class Layout extends React.PureComponent {
     isController: PropTypes.bool,
     isAng: PropTypes.bool,
     multipleShabads: PropTypes.array,
-    showMultiViewPanel: PropTypes.bool,
     showPinSettings: PropTypes.bool,
     isModalOpen: PropTypes.bool,
     setOnlineMode: PropTypes.func.isRequired,
@@ -108,7 +107,6 @@ class Layout extends React.PureComponent {
       isHome = false,
       isController = false,
       autoScrollMode,
-      showMultiViewPanel,
       showPinSettings,
       location: { pathname = '/' } = {},
       ...props
@@ -154,8 +152,7 @@ class Layout extends React.PureComponent {
           <AddFavouriteShabadModal open={isAddFavoriteShabadModalOpen} />
         )}
         <div
-          className={`pusher ${showMultiViewPanel ? 'enable' : ''
-            } pin-settings ${showPinSettings ? 'active' : ''}`}
+          className={`pin-settings ${showPinSettings ? 'active' : ''}`}
         >
           <Header
             isHome={isHome}
@@ -340,14 +337,12 @@ export default connect(
     online,
     darkMode,
     autoScrollMode,
-    showMultiViewPanel,
     showPinSettings,
     modalOpened,
   }) => ({
     online,
     darkMode,
     autoScrollMode,
-    showMultiViewPanel,
     showPinSettings,
     modalOpened,
   }),

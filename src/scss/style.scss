@@ -477,18 +477,6 @@ body:not(.dark-mode) a {
   min-height: 100vh;
 }
 
-.pusher {
-  left: 0;
-  min-height: 85vh;
-  position: relative;
-  top: 0;
-  transition: transform 0.5s;
-
-  &.enable {
-    transform: translate(10%, 0);
-    transform-origin: 0 0;
-  }
-}
 
 .pin-settings {
   min-height: 85vh;
@@ -544,7 +532,6 @@ body:not(.dark-mode) a {
   position: sticky;
   top: 0;
   align-self: flex-start;
-  overflow-y: auto;
 }
 
 .app-main-content {
@@ -565,8 +552,14 @@ body:not(.dark-mode) a {
     flex: 1;
     display: flex;
     flex-direction: column;
+    background-color: var(--sui-semantic-background-page);
+    transition: border-radius var(--sui-transitions-duration-slow) var(--sui-transitions-timing-ease);
 
-    .pusher {
+    #app-root:has(.sui-sidebar:not(.sui-sidebar--closed)) & {
+      border-radius: var(--sui-radii-xl);
+    }
+
+    .pin-settings {
       flex: 1;
     }
   }

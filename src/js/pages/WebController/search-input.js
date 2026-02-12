@@ -42,18 +42,18 @@ export default class SearchInput extends React.PureComponent {
 
   onSubmit =
     ({ handleSubmit, query, type, source, autoDetectGurmukhi }) =>
-    (e) => {
-      e.preventDefault();
-      handleSubmit();
+      (e) => {
+        e.preventDefault();
+        handleSubmit();
 
-      const searchData = { query, type, source, offset: 0 };
-      // Add isGurmukhi if Auto Detect with Gurmukhi is enabled
-      if (type === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi) {
-        searchData.isGurmukhi = true;
-      }
+        const searchData = { query, type, source, offset: 0 };
+        // Add isGurmukhi if Auto Detect with Gurmukhi is enabled
+        if (type === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi) {
+          searchData.isGurmukhi = true;
+        }
 
-      this.props.onSearch(searchData);
-    };
+        this.props.onSearch(searchData);
+      };
 
   render() {
     return (

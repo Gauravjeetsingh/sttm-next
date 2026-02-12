@@ -2,7 +2,6 @@ import React from 'react';
 import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Icon, LabeledButton, ShortcutTray, IconProps } from '@sikhi-ui/core';
-import { Multiview } from '@/components/Icons/Multiview';
 import { TIMED_BAANI_LINKS, TEXTS, IBAANI_LINK } from '@/constants';
 import { toAngURL, readAng, timeMath } from '@/util';
 import { ACTIONS, clickEvent } from '@/util/analytics';
@@ -66,7 +65,7 @@ export const Shortcuts = () => {
       title: "Bani Controller",
       to: '/control',
     }, {
-      icon: <Multiview />,
+      icon: "list",
       title: "Multi-view",
       onClick: () => dispatch(setMultiViewPanel(!showMultiViewPanel)),
     }

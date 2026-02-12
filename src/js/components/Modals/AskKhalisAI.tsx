@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useHistory } from 'react-router-dom';
-import { SearchBar } from '@sikhi-ui/components';
+import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
 import { toSearchURL } from '@/util';
 import { SEARCH_TYPES } from '@/constants';
 
@@ -23,13 +23,15 @@ export const AskKhalisAI = ({ className }: { className?: string }) => {
   };
 
   return (
-    <SearchBar
+    <SearchBarWithVoice
       className={className}
+      variant="chat"
       values={{ query }}
       onChange={(values) => setQuery(values.query || '')}
       onSearch={handleSearch}
       placeholder="Ask a question about Gurbani..."
-      inputProps={{
+      enableFilters
+      textareaProps={{
         autoFocus: true,
         autoCapitalize: 'none',
         autoComplete: 'off',

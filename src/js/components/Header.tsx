@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo } from '@sikhi-ui/core';
@@ -16,6 +16,7 @@ interface HeaderProps {
 const HeaderActions: React.FC = () => {
   const { user } = useGetUser<IUser>();
   const loginUrl = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
+  const profilePicture = "";
 
   if (user) {
     return (
@@ -27,18 +28,20 @@ const HeaderActions: React.FC = () => {
           aria-label="Notifications"
           className="header-notification-btn"
         >
-          <Icon name="notification" size={20} />
+          <Icon name="notification" size={24} />
         </PrimaryButton>
         <PrimaryButton
           variant="light"
           shape="circle"
-          mode="image"
+          mode={profilePicture ? "image" : "icon"}
           status="green"
+          className="header-profile-btn"
           onClick={() => { window.location.href = '/user/favourite-shabads'; }}
-          imageSrc='/assets/images/sttm_icon.png'
-          imageAlt="Profile"
+          {...(profilePicture ? { imageSrc: profilePicture, imageAlt: "Profile" } : {})}
           aria-label={`${user?.firstname} ${user?.lastname}`}
-        />
+        >
+          {!profilePicture && <Icon name="user" size={24} />}
+        </PrimaryButton>
       </>
     );
   }
@@ -59,16 +62,16 @@ const HeaderActions: React.FC = () => {
 export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = false, fullScreenMode = false }) => {
   const dispatch = useDispatch();
   const isSidebarOpen = useSelector((state: { isSidebarOpen: boolean }) => state.isSidebarOpen);
-
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   if (fullScreenMode) {
     return null;
   }
 
   if (isController) {
     return (
-      <div className="top-bar no-select" id="controller-bar">
-        <div className="top-bar-wrapper row controller-header">
-          <div className="top-bar-title">
+      <div className="header no-select" id="controller-bar">
+        <div className="header-wrapper row controller-header">
+          <div className="header-title">
             <Link id="sync-logo" to="/" aria-label="back to home" />
             <span className="logo-text">
               <span className="bolder">Bani</span> Controller
@@ -82,22 +85,57 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
   return (
     <div
       id="nav-bar"
-      className={`top-bar no-select ${isHome ? 'top-bar-naked' : ''}`}
+      className={`header no-select ${isHome ? 'header-clean' : ''}`}
     >
+      {!isHome && (
+        <div className="header-section">
+          {isSearchOpen ? (
+            <PrimaryButton
+              key={0}
+              className='header-close-search-btn'
+              variant="ghost"
+              aria-label="Close"
+              onClick={() => setIsSearchOpen(false)}
+            >
+              <Icon name="left-arrow" size={30} />
+              Close Search
+            </PrimaryButton>
+          ) : (
+            <PrimaryButton
+              key={1}
+              mode='icon'
+              shape='circle'
+              onClick={() => setIsSearchOpen(true)}
+            >
+              <Icon name="search" size={24} />
+            </PrimaryButton>
+          )}
+        </div>
+      )}
       <Link to="/" aria-label="back to home">
         <DoodleLogo height={48} width={150} />
       </Link>
-      <HeaderActions />
-      {!isSidebarOpen && (
-        <SideLabeledButton
-          className="header-menu-btn"
-          label="Menu"
-          icon={<Icon name="menu" size={24} />}
-          direction="right"
-          variant='filled'
+      <div className="header-section">
+        <HeaderActions />
+        {!isSidebarOpen && (
+          <SideLabeledButton
+            className="header-menu-btn"
+            label="Menu"
+            icon={<Icon name="menu" size={24} />}
+            direction="right"
+            variant='filled'
+            onClick={() => dispatch(setSidebarOpen(true))}
+          />
+        )}
+        <PrimaryButton
+          className='header-menu-btn-mobile'
+          mode='icon'
+          shape='circle'
           onClick={() => dispatch(setSidebarOpen(true))}
-        />
-      )}
+        >
+          <Icon name="menu" size={24} />
+        </PrimaryButton>
+      </div>
     </div>
   );
 };
