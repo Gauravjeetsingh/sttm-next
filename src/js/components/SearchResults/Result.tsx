@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { useLocation } from 'react-router-dom';
 import Larivaar from '../../components/Larivaar';
 import {
   toShabadURL,
@@ -159,7 +160,7 @@ const SearchResult: React.FC<IShabadResultProps> = ({
               fontSize: `${fontSize}em`,
               fontFamily: `${fontFamily}`,
             }}
-            to={toShabadURL({ shabad, q, type, source, autoDetectGurmukhi })}
+            href={toShabadURL({ shabad, q, type, source, autoDetectGurmukhi })}
             className="gurbani-font gurbani-display shabad-title"
             onMouseEnter={() => handleMouseEnter(shabad.shabadId)}
             onMouseLeave={() => setIsShabadPreview(false)}
@@ -267,20 +268,20 @@ const SearchResult: React.FC<IShabadResultProps> = ({
             {_source && (
               <div className="search-result-icon-wrap">
                 <SourceIcon />
-                <Link to={handleSourceClick}>{_source}</Link>
+                <Link href={handleSourceClick()}>{_source}</Link>
               </div>
             )}
             {shabadPageNo && (
               <div className="search-result-icon-wrap">
                 <Play className="search-result-icon" />
-                <Link to={toAngURL({ ang: shabadPageNo, source: sourceId })}>
+                <Link href={toAngURL({ ang: shabadPageNo, source: sourceId })}>
                   {shabadPageNo}
                 </Link>
               </div>
             )}
             <div className="search-result-icon-wrap">
               <WriterIcon className="search-result-icon" />
-              <Link to={handleWriterClick}>{getWriter(shabad)['english']}</Link>
+              <Link href={handleWriterClick()}>{getWriter(shabad)['english']}</Link>
             </div>
             {getRaag(shabad)['english'] === 'No Raag' ||
             getRaag(shabad)['english'] === null ? (

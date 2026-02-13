@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 // import { IAmritKeertanHeader } from '../types';
 
 interface IAmritKeertanIndexRowProps {
@@ -56,13 +56,7 @@ export const AmritKeertanIndexRow: React.FC<IAmritKeertanIndexRowProps> = ({ hea
             {shabads.map(({ GurmukhiUni: shabadName, ShabadID }) => {
               return (
                 <li key={shabadName} className="amritKeertanIndexRowShabad">
-                  <Link to={
-                    {
-                      pathname: `/amrit-keertan/shabads/${ShabadID}`,
-                      state: {
-                        prevPath: `/directory/#${headerName}`
-                      }
-                    }} >
+                  <Link href={`/amrit-keertan/shabads/${ShabadID}`} >
                     {shabadName}
                   </Link>
                 </li>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useGetUser, useOnClickOutside } from '@/hooks';
 import BackIcon from '../Icons/Back';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { IUser } from '@/types/user';
 
 interface UserLoginMenuProps {
@@ -48,10 +48,10 @@ const UserLoginMenu: React.FC<UserLoginMenuProps> = ({ toggleMenu }) => {
         </span>
       </button>
       <div className="submenu-items" ref={displayAreaRefProfile}>
-        <Link to="/user/favourite-shabads" onClick={toggleMenu}>
+        <Link href="/user/favourite-shabads" onClick={toggleMenu}>
           Favourite Shabads
         </Link>
-        <Link to="/logout" onClick={handleLogout} className="submenu-logout">
+        <Link href="/logout" onClick={handleLogout} className="submenu-logout">
           Logout
         </Link>
       </div>

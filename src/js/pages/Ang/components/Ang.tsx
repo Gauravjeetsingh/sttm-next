@@ -1,6 +1,7 @@
 import React, { useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { Link, useHistory, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { useHistory, useLocation } from 'react-router-dom';
 
 import GenericError, { BalpreetSingh } from '@/components/GenericError';
 import ShabadContent from '@/components/ShabadContent';
@@ -81,12 +82,12 @@ const Ang: React.FC<IAngProps> = ({
         description={
           <>
             {TEXTS.ANG_NOT_FOUND_DESCRIPTION(ang.toString(), SOURCES[source])}
-            <Link to="/help#Desktop-i-cant-find-my-shabad.">
+            <Link href="/help#Desktop-i-cant-find-my-shabad.">
               {' '}
               {TEXTS.HELP_SECTION}
             </Link>{' '}
             or
-            <Link to="/directory"> {TEXTS.INDEX_SECTION}</Link>.
+            <Link href="/directory"> {TEXTS.INDEX_SECTION}</Link>.
           </>
         }
         image={BalpreetSingh}

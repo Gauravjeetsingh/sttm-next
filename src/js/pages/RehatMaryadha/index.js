@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 
 import PageLoader from '../PageLoader';
 import BreadCrumb from '@/components/Breadcrumb';
@@ -42,8 +42,8 @@ const RehatMaryadha = ({ location: { pathname } }) => {
                   <div>
                     Available Languages:
                     <ul className="languages">
-                      <li><Link to="/rehat-maryadha/en" className={rehatId === 1 ? 'active' : ''}>English</Link></li>
-                      <li><Link to="/rehat-maryadha/pb" className={rehatId === 2 ? 'active' : ''}>Punjabi</Link></li>
+                      <li><Link href="/rehat-maryadha/en" className={rehatId === 1 ? 'active' : ''}>English</Link></li>
+                      <li><Link href="/rehat-maryadha/pb" className={rehatId === 2 ? 'active' : ''}>Punjabi</Link></li>
                     </ul>
                   </div>
                 </div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 
 import ArrowIcon from '../Icons/Arrow';
 import SpaceBar from '../Icons/Spacebar';
@@ -124,7 +124,7 @@ export class EnhancedGurmukhiKeyboard extends React.PureComponent {
         >
           <ArrowIcon />
         </button>
-        <Link to="/help#Web-how-to-type-gurmukhi-with-keyboard">
+        <Link href="/help#Web-how-to-type-gurmukhi-with-keyboard">
           <button type="button" key="help-key">?</button>
         </Link>
       </React.Fragment>

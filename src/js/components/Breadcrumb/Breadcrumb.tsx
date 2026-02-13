@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { TEXTS } from '../../constants';
 
 interface BreadcrumbLink {
@@ -18,7 +18,7 @@ const BreadCrumb: React.FC<BreadCrumbProps> = ({ links }) => (
       .map(({ url, title }, index, { length }) =>
         index < length - 1 ? (
           <React.Fragment key={index}>
-            <Link to={url}>{title}</Link>
+            <Link href={url}>{title}</Link>
             {' › '}
           </React.Fragment>
         ) : (

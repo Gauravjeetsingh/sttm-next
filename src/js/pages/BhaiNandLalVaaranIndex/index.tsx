@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from "react-router-dom";
+import Link from 'next/link';
 import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';
 import { chapterIndices } from "./constants/chapter-indices";
@@ -23,7 +23,7 @@ const BhaiNandLalVaaranIndex: React.FC = () => {
                   Object.entries(chapterIndices).map(([key, { path }]) => {
                     return (
                       <tr key={key}>
-                        <td><Link to={path}>{key}</Link></td>
+                        <td><Link href={path}>{key}</Link></td>
                       </tr>
                     )
                   })

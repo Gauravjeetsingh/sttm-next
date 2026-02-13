@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Route, Link } from 'react-router-dom';
+import Link from 'next/link';
+import { Route } from 'react-router-dom';
 import { connect } from 'react-redux';
 import SmartBanner from '@/components/SmartBanner';
 
@@ -88,7 +89,7 @@ class SundarGutka extends React.PureComponent {
                       SG_MULTIPLE_VERSION_BAANIS.some((bId) => bId == ID);
                     return (
                       <Link
-                        to={`/sundar-gutka/${sanitizeBaani(transliteration)
+                        href={`/sundar-gutka/${sanitizeBaani(transliteration)
                           .split(' ')
                           .join('-')}`}
                         key={ID}

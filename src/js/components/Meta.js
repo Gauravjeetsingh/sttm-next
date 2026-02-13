@@ -1,7 +1,8 @@
 import React, { createRef } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { Link, withRouter } from 'react-router-dom';
+import Link from 'next/link';
+import { withRouter } from 'react-router-dom';
 import DatePicker from 'react-date-picker';
 import AudioPlayer from 'react-h5-audio-player';
 
@@ -100,7 +101,7 @@ class Meta extends React.PureComponent {
       if (isShowPreviousArrow) {
         return (
           <div className="shabad-nav left">
-            <Link to={link + nav.previous}>
+            <Link href={link + nav.previous}>
               {isHukamnama ? (
                 <div className="hukamnama-nav-icon">
                   <Hour24 direction="previous" />
@@ -290,7 +291,7 @@ class Meta extends React.PureComponent {
                   <div className="meta-hukamnama-left-gotoshabad">
                     <Link
                       className="hukamnama-right-link"
-                      to={`/shabad?id=${info.shabadId}`}
+                      href={`/shabad?id=${info.shabadId}`}
                     >
                       <ForwardIcon />
                       {TEXTS.GO_TO_SHABAD}
@@ -326,7 +327,7 @@ class Meta extends React.PureComponent {
             {info.source.pageNo !== null && (
               <Item last>
                 <Link
-                  to={toAngURL({
+                  href={toAngURL({
                     ang: info.source.pageNo,
                     source: getSourceId(info),
                   })}
@@ -353,7 +354,7 @@ class Meta extends React.PureComponent {
               {info.source.pageNo !== null && (
                 <Item last>
                   <Link
-                    to={toAngURL({
+                    href={toAngURL({
                       ang: info.source.pageNo,
                       source: getSourceId(info),
                     })}

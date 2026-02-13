@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 
 import { ACTIONS, clickEvent } from '@/util/analytics';
 import { toShabadURL } from '@/util';
@@ -52,7 +52,7 @@ export default class BaaniLineActions extends React.PureComponent<
           aria-label="Go to Shabad"
           title="Go to Shabad"
           onClick={openShabad}
-          to={toShabadURL({ shabad })}
+          href={toShabadURL({ shabad })}
         >
           <ExternalLinkIcon />
         </Link>

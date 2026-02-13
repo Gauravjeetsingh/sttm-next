@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 import { pageView, toAngURL } from '@/util';
 import { raagIndices, IRaagIndex } from '../BaniIndex/constants/raag-indices';
 import { sanitizeHash, scrollToHash } from '../BaniIndex/util';
@@ -46,12 +46,12 @@ export default function GranthIndex({ location }) {
                       <td>{name}</td>
                       <td className="GranthRows" >
                         <Link
-                          to={toAngURL({ ang: from, source: granth.source, highlight })}
+                          href={toAngURL({ ang: from, source: granth.source, highlight })}
                         >
                           {from}
                         </Link>{' '}
                         to{' '}
-                        <Link to={toAngURL({ ang: to, source: granth.source })}>{to}</Link>
+                        <Link href={toAngURL({ ang: to, source: granth.source })}>{to}</Link>
                       </td>
                     </tr>
                   ))}

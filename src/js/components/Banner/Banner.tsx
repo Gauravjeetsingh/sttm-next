@@ -1,5 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+
+
 
 import CrossIcon from '../Icons/Times';
 
@@ -34,14 +35,14 @@ const Banner = (props: Props) => {
           </div>
           {props.banner.label &&
             <button className={`banner-link-button type-${props.banner.type}`}>
-              <Link
+              <a
                 className="banner-link-button-text"
-                to={{ pathname: `https://${props.banner.link}` }}
+                href={`https://${props.banner.link}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 {props.banner.label}
-              </Link>
+              </a>
             </button>}
         </div>
         <button className="banner-cross-bg" onClick={(e) => handleBannerCrossClick(e)}>

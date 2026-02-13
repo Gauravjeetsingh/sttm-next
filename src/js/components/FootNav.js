@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withRouter, Link } from 'react-router-dom';
+import Link from 'next/link';
+import { withRouter } from 'react-router-dom';
 import { toNavURL, dateMath } from '../util';
 import Chevron from './Icons/Chevron';
 import Hour24 from './Icons/Hour24';
@@ -26,7 +27,7 @@ class FootNav extends React.PureComponent {
         {/* Previous navigation */}
         {nav.previous ? (
           <div className="shabad-nav left">
-            <Link to={link + nav.previous}>
+            <Link href={link + nav.previous}>
               {isHukamnama ? (
                 <Hour24 direction="previous" />
               ) : (

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useSelector, useDispatch } from 'react-redux';
 import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo } from '@sikhi-ui/core';
 
@@ -72,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
       <div className="header no-select" id="controller-bar">
         <div className="header-wrapper row controller-header">
           <div className="header-title">
-            <Link id="sync-logo" to="/" aria-label="back to home" />
+            <Link id="sync-logo" href="/" aria-label="back to home" />
             <span className="logo-text">
               <span className="bolder">Bani</span> Controller
             </span>
@@ -112,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
           )}
         </div>
       )}
-      <Link to="/" aria-label="back to home">
+      <Link href="/" aria-label="back to home">
         <DoodleLogo height={48} width={150} />
       </Link>
       <div className="header-section">

@@ -1,7 +1,7 @@
 import React, { Component, Fragment } from "react";
 import { connect } from 'react-redux';
 import PropTypes from "prop-types";
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { setMultipleShabads, setMultiViewPanel } from '@/features/actions';
 
 import Larivaar from '../components/Larivaar';
@@ -202,7 +202,7 @@ class Autocomplete extends Component {
                 >
                   {isShowFullResultsListItem ?
                     <Link
-                      to={suggestion.url}
+                      href={suggestion.url}
                     >
                       {suggestion.name}
                     </Link>
