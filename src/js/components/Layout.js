@@ -113,7 +113,7 @@ class Layout extends React.PureComponent {
       ...props
     } = this.props;
 
-    const queryParams = getQueryParams(this.props.location.search);
+    const queryParams = getQueryParams(this.props?.location?.search);
     const isShowAI =
       queryParams.type &&
       parseInt(queryParams.type, 10) === SEARCH_TYPES.ASK_A_QUESTION &&

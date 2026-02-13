@@ -33,6 +33,15 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+
+  async redirects() {
+    return [
+      { source: '/random', destination: '/shabad?random', permanent: true },
+      { source: '/search.asp', destination: '/', permanent: true },
+      { source: '/rehat.asp', destination: 'https://khalisfoundation.org/portfolio/maryada/', permanent: true },
+      { source: '/tabla.asp', destination: 'https://tabla.pro', permanent: true },
+    ];
+  },
 };
 
 module.exports = nextConfig;

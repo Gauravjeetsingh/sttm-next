@@ -93,45 +93,12 @@ export default [
   },
   {
     path: '/ang',
-    render(props) {
-      const [ang, source, highlight] = ['ang', 'source', 'highlight'].map((v) =>
-        getParameterByName(v)
-      );
-
-      return (
-        <Layout
-          defaultQuery={ang}
-          title={`Ang ${ang} of ${
-            SOURCES[source] || SOURCES.G
-          } Ang/Page Viewer - SikhiToTheMax`}
-          isAng={true}
-          {...props}
-        >
-          <RenderPromise
-            promise={() => import(/* webpackChunkName: "Ang" */ './pages/Ang')}
-          >
-            {({ pending, resolved: { default: Ang } = {}, rejected }) =>
-              pending ? null : Ang ? (
-                <Ang
-                  ang={parseInt(ang, 10)}
-                  source={source}
-                  highlight={
-                    highlight === undefined
-                      ? undefined
-                      : parseInt(highlight, 10)
-                  }
-                  {...props}
-                />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      // Ang page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace('/ang' + window.location.search);
+      }
+      return null;
     },
   },
   {
@@ -205,36 +172,11 @@ export default [
 
   {
     path: '/sundar-gutka',
-    render(props) {
-      // update the meta tags to display banner for sundar-gutka
-      updateSmartAppBannerMetaTags({
-        appIdApple: 431446112,
-        appIdGoogle: 'com.WahegurooNetwork.SundarGutka',
-        appIconPath: '/assets/images/sundar-gutka-flat-icon.png',
-      });
-
-      return (
-        <Layout title="Sundar Gutka - SikhiToTheMax" {...props}>
-          <RenderPromise
-            promise={() =>
-              import(
-                /* webpackChunkName: "SundarGutka" */ './pages/SundarGutka'
-              )
-            }
-          >
-            {({ pending, resolved: { default: SundarGutka } = {}, rejected }) =>
-              pending ? null : SundarGutka ? (
-                <SundarGutka {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      if (typeof window !== 'undefined') {
+        window.location.replace('/sundar-gutka');
+      }
+      return null;
     },
   },
   {
@@ -276,28 +218,12 @@ export default [
   },
   {
     path: '/hukamnama',
-    render(props) {
-      const date = getParameterByName('date') || 'today';
-      return (
-        <Layout title="Hukamnama - SikhiToTheMax" {...props}>
-          <RenderPromise
-            promise={() =>
-              import(/* webpackChunkName: "Hukamnama" */ './pages/Hukamnama')
-            }
-          >
-            {({ pending, resolved: { default: Hukamnama } = {}, rejected }) =>
-              pending ? null : Hukamnama ? (
-                <Hukamnama date={date} {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      // Hukamnama page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace('/hukamnama' + window.location.search);
+      }
+      return null;
     },
   },
   {
@@ -312,64 +238,12 @@ export default [
   },
   {
     path: '/search',
-    render(props) {
-      const {
-        location: { search },
-      } = props;
-      const params = [
-        'type',
-        'source',
-        'q',
-        'offset',
-        'writer',
-        'autoDetectGurmukhi',
-      ];
-
-      const [
-        type = DEFAULT_SEARCH_TYPE,
-        source = DEFAULT_SEARCH_SOURCE,
-        q = '',
-        offset = 1,
-        writer = DEFAULT_SEARCH_WRITER,
-        autoDetectGurmukhi = false,
-      ] = params.map((v) => getParameterByName(v, search));
-
-      if (parseInt(type, 10) === SEARCH_TYPES.ANG) {
-        return <Redirect to={toAngURL({ ang: q, source })} />;
+    render() {
+      // Search page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace('/search' + window.location.search);
       }
-
-      return (
-        <Layout
-          defaultQuery={q}
-          title="Search Results - SikhiToTheMax"
-          {...props}
-        >
-          <RenderPromise
-            promise={() =>
-              import(/* webpackChunkName: "Search" */ './pages/Search')
-            }
-          >
-            {({ pending, resolved: { default: Search } = {}, rejected }) =>
-              pending ? null : Search ? (
-                <Search
-                  q={q && decodeURIComponent(q)}
-                  type={parseInt(type, 10)}
-                  source={source}
-                  offset={parseInt(offset)}
-                  writer={writer}
-                  autoDetectGurmukhi={autoDetectGurmukhi}
-                  {...props}
-                />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+      return null;
     },
   },
   {
@@ -429,76 +303,61 @@ export default [
   {
     path: '/random',
     render() {
-      return <Redirect to="/shabad?random" />;
+      // Migrated to next.config.js redirect
+      if (typeof window !== 'undefined') {
+        window.location.replace('/shabad?random');
+      }
+      return null;
     },
   },
   {
     path: ['/control/:namespaceString', '/control'],
-    render(props) {
-      const {
-        match: {
-          params: { namespaceString },
-        },
-      } = props;
-      const codeRegex = new RegExp('[A-Z,a-z]{3}-[A-Z,a-z]{3}');
-      return (
-        <Layout
-          title={`${TEXTS.CONTROLLER} - SikhiToTheMax`}
-          isController={true}
-          {...props}
-        >
-          <WebControllerPage
-            namespaceString={
-              codeRegex.test(namespaceString) ? namespaceString : ''
-            }
-          />
-        </Layout>
-      );
+    render() {
+      // Control page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace(window.location.pathname);
+      }
+      return null;
     },
   },
   {
     path: '/search.asp',
     render() {
-      return <Redirect to="/" />;
+      // Migrated to next.config.js redirect
+      if (typeof window !== 'undefined') {
+        window.location.replace('/');
+      }
+      return null;
     },
   },
   {
     path: '/page.asp',
     render() {
-      const query = getQueryParams();
-      let url = '';
-
-      if (query.SourceID && query.PageNo) {
-        url = toAngURL({ ang: query.PageNo, source: query.SourceID });
-      } else if (query.ShabadID) {
-        url = `/shabad?id=${query.ShabadID}`;
-      } else if (query.random) {
-        url = '/shabad?random';
+      // Migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace('/page.asp' + window.location.search);
       }
-      return <Redirect to={url} />;
+      return null;
     },
   },
   {
     path: '/rehat.asp',
     render() {
-      return (
-        <Layout>
-          <RedirectExternal
-            to="https://khalisfoundation.org/portfolio/maryada/"
-            name="Maryada page"
-          />
-        </Layout>
-      );
+      // Migrated to next.config.js redirect
+      if (typeof window !== 'undefined') {
+        window.location.replace('/rehat.asp');
+      }
+      return null;
     },
   },
   {
     path: '/tabla.asp',
     render() {
-      return (
-        <Layout>
-          <RedirectExternal to="https://tabla.pro" name="Tabla Page" />
-        </Layout>
-      );
+      // Migrated to next.config.js redirect
+      if (typeof window !== 'undefined') {
+        window.location.replace('/tabla.asp');
+      }
+      return null;
     },
   },
   {

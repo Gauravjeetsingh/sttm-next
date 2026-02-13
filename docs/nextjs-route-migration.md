@@ -15,26 +15,27 @@
 | `/index/sri-dasam-granth-sahib` | `app/index/sri-dasam-granth-sahib/page.tsx` |
 | `/index/bhai-nand-lal-vaaran` | `app/index/bhai-nand-lal-vaaran/page.tsx` |
 | `/index/amrit-keertan` | `app/index/amrit-keertan/page.tsx` |
+| `/search` | `app/search/page.tsx` |
+| `/sundar-gutka` | `app/sundar-gutka/[...subpath]/page.tsx` |
+| `/hukamnama` | `app/hukamnama/page.tsx` |
+| `/ang` | `app/ang/page.tsx` |
+| `/control` | `app/control/page.tsx` |
+| `/control/:namespaceString` | `app/control/[namespaceString]/page.tsx` |
 
 ## Not Yet Migrated
 
 | Route | Notes |
 |-------|-------|
-| `/index` | Side-effect: `updateSmartAppBannerMetaTags()` |
-| `/sundar-gutka` | Side-effect: `updateSmartAppBannerMetaTags()` |
-| `/hukamnama` | Reads `?date` query param |
-| `/search` | Parses multiple query params, conditional redirect |
-| `/ang` | Parses query params, dynamic title |
+| `/index` | Next.js treats "index" as reserved path |
 | `/shabad` | Parses query params, conditional redirect |
-| `/control/:namespaceString` | Dynamic route param |
-| `/amrit-keertan/shabads/:shabadId` | Dynamic route param |
+| `/amrit-keertan/shabads/:shabadId` | Layout receives undefined location — needs investigation |
 
-## Legacy Redirects (no migration needed)
+## Legacy Redirects (migrated)
 
-| Route | Redirects To |
-|-------|-------------|
-| `/random` | `/shabad?random` |
-| `/search.asp` | `/` |
-| `/page.asp` | Dynamic (based on query params) |
-| `/rehat.asp` | External: `khalisfoundation.org/portfolio/maryada/` |
-| `/tabla.asp` | External: `tabla.pro` |
+| Route | Redirects To | Method |
+|-------|-------------|--------|
+| `/random` | `/shabad?random` | `next.config.js` redirect |
+| `/search.asp` | `/` | `next.config.js` redirect |
+| `/rehat.asp` | External: `khalisfoundation.org/portfolio/maryada/` | `next.config.js` redirect |
+| `/tabla.asp` | External: `tabla.pro` | `next.config.js` redirect |
+| `/page.asp` | Dynamic (based on query params) | `app/page.asp/page.tsx` |
