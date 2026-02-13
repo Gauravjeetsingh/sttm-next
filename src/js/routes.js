@@ -2,10 +2,8 @@
 
 import React from 'react';
 import {
-  getParameterByName,
   throwError,
 } from './util';
-import { Redirect } from 'react-router-dom';
 
 import RenderPromise from './components/RenderPromise';
 import Layout from './components/Layout';
@@ -144,29 +142,12 @@ export default [
   },
   {
     path: '/amrit-keertan/shabads/:shabadId',
-    render(props) {
-      return (
-        <Layout title="Amrit Keertan shabads - SikhiToTheMax" {...props}>
-          <RenderPromise
-            promise={() =>
-              import(
-                /* webpackChunkName: "AmritKeertan" */ './pages/AmritKeertanShabads'
-              )
-            }
-          >
-            {({ pending, resolved: { AmritKeertanShabads } = {}, rejected }) =>
-              pending ? null : AmritKeertanShabads ? (
-                <AmritKeertanShabads {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      // Amrit Keertan Shabads page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace(window.location.pathname);
+      }
+      return null;
     },
   },
   {
@@ -211,56 +192,12 @@ export default [
   },
   {
     path: '/shabad',
-    render(props) {
-      const {
-        location: { search },
-      } = props;
-
-      if (location.search === '') {
-        return <Redirect to="/random" />;
+    render() {
+      // Shabad page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace('/shabad' + window.location.search);
       }
-
-      const [random, id, q, type, highlight] = [
-        'random',
-        'id',
-        'q',
-        'type',
-        'highlight',
-      ].map((v) => getParameterByName(v, search));
-
-      const otherProps = {
-        id,
-        q,
-        type,
-        random: random !== undefined && random === '' ? true : false,
-        highlight:
-          highlight === undefined
-            ? undefined
-            : highlight.includes(',')
-            ? highlight
-            : parseInt(highlight, 10),
-      };
-
-      return (
-        <Layout defaultQuery={q} title="Shabad - SikhiToTheMax" {...props}>
-          <RenderPromise
-            promise={() =>
-              import(/* webpackChunkName: "Shabad" */ './pages/Shabad')
-            }
-          >
-            {({ pending, resolved: { default: Shabad } = {}, rejected }) =>
-              pending ? null : Shabad ? (
-                <Shabad {...otherProps} {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+      return null;
     },
   },
   {

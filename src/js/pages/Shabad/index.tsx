@@ -16,8 +16,8 @@ interface Props {
   random: boolean;
   highlight: string | number;
   id: string;
-  isVisraam: boolean;
-  isLarivaarAssist: boolean;
+  isVisraam?: boolean;
+  isLarivaarAssist?: boolean;
   q?: string;
   type?: string;
 }
