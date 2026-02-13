@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { useHistory } from 'react-router-dom';
 import { AutoCompleteList, Icon } from '@sikhi-ui/core';
 import { toSearchURL } from '@/util';
@@ -29,18 +29,25 @@ interface SearchAutocompleteProps {
   isShowFullResults?: boolean;
 }
 
-export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
+export interface SearchAutocompleteHandle {
+  close: () => void;
+}
+
+export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAutocompleteProps>(({
   getSuggestions,
   searchOptions,
   value,
   isShowFullResults = false,
-}) => {
+}, ref) => {
   const history = useHistory();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useImperativeHandle(ref, () => ({
+    close: () => setShowSuggestions(false),
+  }));
 
   const isQueryValid = useCallback((query: string) => {
     const isSearchTypeAng = searchOptions.type === 5;
@@ -87,17 +94,6 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
     };
   }, [value, searchOptions.type, searchOptions.source, searchOptions.writer]);
 
-  // Close on outside click
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
-        setShowSuggestions(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   if (!showSuggestions || !value) {
     return null;
   }
@@ -141,19 +137,19 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
   ) : undefined;
 
   return (
-    <div ref={wrapperRef}>
-      <AutoCompleteList
-        items={items}
-        defaultIcon={<Icon name="plus" size={16} />}
-        onSelect={handleSelect}
-        onIconClick={handleSelect}
-        maxHeight={300}
-        isLoading={isLoading}
-        loadingMessage="Searching..."
-        emptyMessage="No matched results."
-        footer={footer}
-        className={isEnglishSearch ? '' : 'gurbani-font'}
-      />
-    </div>
+    <AutoCompleteList
+      items={items}
+      defaultIcon={<Icon name="plus" size={16} />}
+      onSelect={handleSelect}
+      onIconClick={handleSelect}
+      maxHeight={300}
+      isLoading={isLoading}
+      loadingMessage="Searching..."
+      emptyMessage="No matched results."
+      footer={footer}
+      className={isEnglishSearch ? '' : 'gurbani-font'}
+    />
   );
-};
+});
+
+SearchAutocomplete.displayName = 'SearchAutocomplete';

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -34,6 +34,7 @@ const SearchBarGroup = ({
   enableFilters,
   isShowFullResults,
 }) => {
+  const autocompleteRef = useRef(null);
   const filters = {
     type: reformatSearchTypes(TYPES).map(({ type: label, value }) => ({
       value: String(value),
@@ -102,42 +103,44 @@ const SearchBarGroup = ({
   };
 
   return (
-    <>
-      <SearchBarWithVoice
-        className={className}
-        plain={plain}
-        enableFilters={enableFilters}
-        values={{
-          query,
-          type: String(type),
-          source: String(source),
-          writer: String(writer),
-        }}
-        filters={filters}
-        placeholder={placeholder}
-        onChange={handleChange}
-        onSearch={handleSearch}
-        onTranscriptionResult={handleTranscriptionResult}
-        onTranscriptionError={handleTranscriptionError}
-        enableKeyboard={isShowKeyboard}
-        showMatras={type === SEARCH_TYPES.GURMUKHI_WORD}
-        showLanguageToggle={type === SEARCH_TYPES.AUTO_DETECT}
-        keyboardHelpLink="/help#keyboard"
-        onReset={handleReset}
-      />
-      <SearchAutocomplete
-        isShowFullResults={isShowFullResults}
-        getSuggestions={getShabadList}
-        searchOptions={{
-          type: parseInt(type),
-          source,
-          writer,
-          isGurmukhi:
-            parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
-        }}
-        value={query}
-      />
-    </>
+    <SearchBarWithVoice
+      className={className}
+      plain={plain}
+      enableFilters={enableFilters}
+      values={{
+        query,
+        type: String(type),
+        source: String(source),
+        writer: String(writer),
+      }}
+      filters={filters}
+      placeholder={placeholder}
+      onChange={handleChange}
+      onSearch={handleSearch}
+      onTranscriptionResult={handleTranscriptionResult}
+      onTranscriptionError={handleTranscriptionError}
+      enableKeyboard={isShowKeyboard}
+      showMatras={type === SEARCH_TYPES.GURMUKHI_WORD}
+      showLanguageToggle={type === SEARCH_TYPES.AUTO_DETECT}
+      keyboardHelpLink="/help#keyboard"
+      onReset={handleReset}
+      dropdown={
+        <SearchAutocomplete
+          ref={autocompleteRef}
+          isShowFullResults={isShowFullResults}
+          getSuggestions={getShabadList}
+          searchOptions={{
+            type: parseInt(type),
+            source,
+            writer,
+            isGurmukhi:
+              parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+          }}
+          value={query}
+        />
+      }
+      onDropdownClose={() => autocompleteRef.current?.close()}
+    />
   );
 };
 
