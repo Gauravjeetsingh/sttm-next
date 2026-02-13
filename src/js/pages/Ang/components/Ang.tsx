@@ -86,7 +86,7 @@ const Ang: React.FC<IAngProps> = ({
               {TEXTS.HELP_SECTION}
             </Link>{' '}
             or
-            <Link to="/index"> {TEXTS.INDEX_SECTION}</Link>.
+            <Link to="/directory"> {TEXTS.INDEX_SECTION}</Link>.
           </>
         }
         image={BalpreetSingh}

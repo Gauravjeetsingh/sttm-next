@@ -60,7 +60,7 @@ export const AmritKeertanIndexRow: React.FC<IAmritKeertanIndexRowProps> = ({ hea
                     {
                       pathname: `/amrit-keertan/shabads/${ShabadID}`,
                       state: {
-                        prevPath: `/index/#${headerName}`
+                        prevPath: `/directory/#${headerName}`
                       }
                     }} >
                     {shabadName}

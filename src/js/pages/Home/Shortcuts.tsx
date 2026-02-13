@@ -55,7 +55,7 @@ export const Shortcuts = () => {
     }, {
       icon: "bani-index",
       title: "Bani Index",
-      to: '/index',
+      to: '/directory',
     }, {
       icon: "sangat-sync",
       title: "Sangat Sync",

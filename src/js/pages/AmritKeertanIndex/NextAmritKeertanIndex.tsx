@@ -23,7 +23,7 @@ export default function NextAmritKeertanIndex() {
   const searchParams = useSearchParams();
 
   const history = useMemo(() => {
-    const h = createMemoryHistory({ initialEntries: ['/index/amrit-keertan'] });
+    const h = createMemoryHistory({ initialEntries: ['/directory/amrit-keertan'] });
     const originalPush = h.push.bind(h);
     const originalReplace = h.replace.bind(h);
 
@@ -44,7 +44,7 @@ export default function NextAmritKeertanIndex() {
   }, []);
 
   const location = useMemo(() => ({
-    pathname: '/index/amrit-keertan',
+    pathname: '/directory/amrit-keertan',
     search: searchParams.toString() ? `?${searchParams.toString()}` : '',
     hash: '',
     state: undefined,

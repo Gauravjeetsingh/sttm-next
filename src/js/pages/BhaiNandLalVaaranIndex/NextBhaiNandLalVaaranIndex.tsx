@@ -23,7 +23,7 @@ export default function NextBhaiNandLalVaaranIndex() {
   const searchParams = useSearchParams();
 
   const history = useMemo(() => {
-    const h = createMemoryHistory({ initialEntries: ['/index/bhai-nand-lal-vaaran'] });
+    const h = createMemoryHistory({ initialEntries: ['/directory/bhai-nand-lal-vaaran'] });
     const originalPush = h.push.bind(h);
     const originalReplace = h.replace.bind(h);
 
@@ -44,7 +44,7 @@ export default function NextBhaiNandLalVaaranIndex() {
   }, []);
 
   const location = useMemo(() => ({
-    pathname: '/index/bhai-nand-lal-vaaran',
+    pathname: '/directory/bhai-nand-lal-vaaran',
     search: searchParams.toString() ? `?${searchParams.toString()}` : '',
     hash: '',
     state: undefined,

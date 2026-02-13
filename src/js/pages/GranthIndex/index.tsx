@@ -28,7 +28,7 @@ export default function GranthIndex({ location }) {
     granth
     && (
       <div className="row" id="content-root">
-        <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: '/index' }, { title: granth.name }]} />
+        <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: '/directory' }, { title: granth.name }]} />
         <div id="help">
           <div id="sidebar</div>">
             <div className="granthIndex">

@@ -2,8 +2,6 @@
 
 import React from 'react';
 import {
-  toAngURL,
-  getQueryParams,
   getParameterByName,
   throwError,
 } from './util';
@@ -11,18 +9,6 @@ import { Redirect } from 'react-router-dom';
 
 import RenderPromise from './components/RenderPromise';
 import Layout from './components/Layout';
-import RedirectExternal from './components/RedirectExternal';
-
-import WebControllerPage from './pages/WebController';
-import { updateSmartAppBannerMetaTags } from '@/util';
-import {
-  DEFAULT_SEARCH_SOURCE,
-  DEFAULT_SEARCH_TYPE,
-  DEFAULT_SEARCH_WRITER,
-  SEARCH_TYPES,
-  SOURCES,
-  TEXTS,
-} from './constants';
 
 // TODO: Rely on `../../seo/` for titles.
 
@@ -102,71 +88,48 @@ export default [
     },
   },
   {
-    path: '/index/sri-guru-granth-sahib',
+    path: '/directory/sri-guru-granth-sahib',
     render() {
       if (typeof window !== 'undefined') {
-        window.location.replace('/index/sri-guru-granth-sahib');
+        window.location.replace('/directory/sri-guru-granth-sahib');
       }
       return null;
     },
   },
   {
-    path: '/index/sri-dasam-granth-sahib',
+    path: '/directory/sri-dasam-granth-sahib',
     render() {
       if (typeof window !== 'undefined') {
-        window.location.replace('/index/sri-dasam-granth-sahib');
+        window.location.replace('/directory/sri-dasam-granth-sahib');
       }
       return null;
     },
   },
   {
-    path: '/index/bhai-nand-lal-vaaran',
+    path: '/directory/bhai-nand-lal-vaaran',
     render() {
       if (typeof window !== 'undefined') {
-        window.location.replace('/index/bhai-nand-lal-vaaran');
+        window.location.replace('/directory/bhai-nand-lal-vaaran');
       }
       return null;
     },
   },
   {
-    path: '/index/amrit-keertan',
+    path: '/directory/amrit-keertan',
     render() {
       if (typeof window !== 'undefined') {
-        window.location.replace('/index/amrit-keertan');
+        window.location.replace('/directory/amrit-keertan');
       }
       return null;
     },
   },
   {
-    path: '/index',
-    render(props) {
-      // update the meta tags to display banner for amrit-keertan
-      updateSmartAppBannerMetaTags({
-        appIdApple: 1393849213,
-        appIdGoogle: 'com.KhalisFoundation.AmritKeertan',
-        appIconPath: '/assets/images/amrit-keertan-icon.png',
-      });
-
-      return (
-        <Layout title="Index - SikhiToTheMax" {...props}>
-          <RenderPromise
-            promise={() =>
-              import(/* webpackChunkName: "BaniIndex" */ './pages/BaniIndex')
-            }
-          >
-            {({ pending, resolved: { default: Index } = {}, rejected }) =>
-              pending ? null : Index ? (
-                <Index {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    path: '/directory',
+    render() {
+      if (typeof window !== 'undefined') {
+        window.location.replace('/directory');
+      }
+      return null;
     },
   },
 

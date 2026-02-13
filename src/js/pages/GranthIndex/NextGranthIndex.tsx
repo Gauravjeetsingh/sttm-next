@@ -51,7 +51,7 @@ export default function NextGranthIndex({ title, pathname }: Props) {
   const location = useMemo(() => ({
     pathname,
     search: searchParams.toString() ? `?${searchParams.toString()}` : '',
-    hash: '',
+    hash: typeof window !== 'undefined' ? window.location.hash : '',
     state: undefined,
     key: 'default',
   }), [searchParams]);
@@ -62,7 +62,7 @@ export default function NextGranthIndex({ title, pathname }: Props) {
         <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
           <div className="app-main-content">
             <Layout title={title} location={location} history={history}>
-              <GranthIndex />
+              <GranthIndex location={location} />
             </Layout>
             <Notifier />
           </div>

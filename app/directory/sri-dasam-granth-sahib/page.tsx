@@ -16,5 +16,5 @@ const NextGranthIndex = dynamic(
 );
 
 export default function SriDasamGranthSahibRoute() {
-  return <NextGranthIndex title="Index - Sri Dasam Granth Sahib Ji - SikhiToTheMax" pathname="/index/sri-dasam-granth-sahib" />;
+  return <NextGranthIndex title="Index - Sri Dasam Granth Sahib Ji - SikhiToTheMax" pathname="/directory/sri-dasam-granth-sahib" />;
 }

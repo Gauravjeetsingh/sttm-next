@@ -9,7 +9,7 @@ import { TEXTS } from '../../constants';
 
 export const BaniIndex: React.FC = () => {
   useEffect(() => {
-    pageView('/index');
+    pageView('/directory');
   }, []);
 
   return (
@@ -27,7 +27,7 @@ export const BaniIndex: React.FC = () => {
                     <ul>
                       {indices.map(({ name }: { name: string }) => (
                         <li key={name}>
-                          <a href={`/index/${path}#${sanitizeHash(name)}`}>
+                          <a href={`/directory/${path}#${sanitizeHash(name)}`}>
                             {name}
                           </a>
                         </li>
@@ -39,11 +39,11 @@ export const BaniIndex: React.FC = () => {
             )}
             {/* Bhai Nand Lal Ji Index */}
             <li>
-              <a href="/index/bhai-nand-lal-vaaran">Bhai Nand Lal Ji Vaaran</a>
+              <a href="/directory/bhai-nand-lal-vaaran">Bhai Nand Lal Ji Vaaran</a>
             </li>
             {/* Amrit keertan Index */}
             <li>
-              <a href="/index/amrit-keertan">Amrit Keertan</a>
+              <a href="/directory/amrit-keertan">Amrit Keertan</a>
             </li>
           </ul>
         </div>
