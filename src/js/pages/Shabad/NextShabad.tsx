@@ -91,7 +91,7 @@ export default function NextShabad() {
   }), [pathname, searchParams]);
 
   // If no search params at all, redirect to /random
-  if (typeof window !== 'undefined' && !window.location.search) {
+  if (typeof window !== 'undefined' && !id && !isRandom) {
     window.location.replace('/random');
   }
 
