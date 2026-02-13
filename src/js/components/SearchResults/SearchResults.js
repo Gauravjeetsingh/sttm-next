@@ -5,7 +5,7 @@ import cx from 'classnames';
 import SearchResult from './Result';
 import { SEARCH_TYPES } from '@/constants';
 import { getVerseId } from '@/util/api/shabad';
-import AskGurbaniBotSearch from './AskGurbaniBotSearch';
+import { AskKhalisAI } from '@/components/Modals/AskKhalisAI';
 
 export default class SearchResults extends React.PureComponent {
   static propTypes = {
@@ -13,6 +13,7 @@ export default class SearchResults extends React.PureComponent {
     q: PropTypes.string.isRequired,
     type: PropTypes.number.isRequired,
     source: PropTypes.string.isRequired,
+    writer: PropTypes.string,
     translationLanguages: PropTypes.array.isRequired,
     transliterationLanguages: PropTypes.array.isRequired,
     larivaarAssist: PropTypes.bool.isRequired,
@@ -51,7 +52,12 @@ export default class SearchResults extends React.PureComponent {
     return (
       <>
         {askGurbaniBotSearchType && (
-          <AskGurbaniBotSearch query={this.props.q || ''} />
+          <AskKhalisAI
+            defaultQuery={this.props.q ? decodeURIComponent(this.props.q) : ''}
+            defaultType={this.props.type}
+            defaultSource={this.props.source || 'all'}
+            defaultWriter={this.props.writer || 'all'}
+          />
         )}
         {warning}
         <ul className={searchResultsClassName}>

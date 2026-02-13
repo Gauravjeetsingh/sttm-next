@@ -119,6 +119,11 @@ class Layout extends React.PureComponent {
       parseInt(queryParams.type, 10) === SEARCH_TYPES.ASK_A_QUESTION &&
       pathname.includes('/shabad');
 
+    const isAskAISearch =
+      queryParams.type &&
+      parseInt(queryParams.type, 10) === SEARCH_TYPES.ASK_A_QUESTION &&
+      pathname.includes('/search');
+
     const isShowFullScreen = isShowFullscreenRoute(pathname);
     const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
     const isShowSettings = isShowSettingsRoute(location.pathname);
@@ -161,7 +166,7 @@ class Layout extends React.PureComponent {
             {...props}
           />
 
-          {!isHome && !isController && (
+          {!isHome && !isController && !isAskAISearch && (
             <TopBarSearch
               defaultQuery={this.props.defaultQuery}
               isHome={isHome}
