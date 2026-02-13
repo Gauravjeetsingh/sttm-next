@@ -12,7 +12,7 @@ import { Redirect } from 'react-router-dom';
 import RenderPromise from './components/RenderPromise';
 import Layout from './components/Layout';
 import RedirectExternal from './components/RedirectExternal';
-import Home from './pages/Home';
+
 import WebControllerPage from './pages/WebController';
 import { updateSmartAppBannerMetaTags } from '@/util';
 import {
@@ -53,93 +53,42 @@ export default [
   {
     path: '/',
     exact: true,
-    render(props) {
-      return (
-        <Layout title="SikhiToTheMax" isHome {...props}>
-          <Home isHome {...props} />
-        </Layout>
-      );
+    render() {
+      // Home page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace('/');
+      }
+      return null;
     },
   },
   {
     path: '/terms-of-service',
-    render(props) {
-      return (
-        <Layout title="Terms Of Service" {...props}>
-          <RenderPromise
-            promise={() =>
-              import(
-                /* webpackChunkName: "TermsOfService" */ './pages/TermsOfService'
-              )
-            }
-          >
-            {({
-              pending,
-              resolved: { default: TermsOfService } = {},
-              rejected,
-            }) =>
-              pending ? null : TermsOfService ? (
-                <TermsOfService {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      // Terms of Service page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace('/terms-of-service');
+      }
+      return null;
     },
   },
   {
     path: '/about',
-    render(props) {
-      return (
-        <Layout title="About - SikhiToTheMax" {...props}>
-          <RenderPromise
-            promise={() =>
-              import(/* webpackChunkName: "About" */ './pages/About')
-            }
-          >
-            {({ pending, resolved: { default: About } = {}, rejected }) =>
-              pending ? null : About ? (
-                <About {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      // About page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace('/about');
+      }
+      return null;
     },
   },
   {
     path: '/rehat-maryadha',
-    render(props) {
-      return (
-        <Layout title="Sikh Rehat Maryadha - SikhiToTheMax" {...props}>
-          <RenderPromise
-            promise={() =>
-              import(/* webpackChunkName: "Maryada" */ './pages/RehatMaryadha')
-            }
-          >
-            {({ pending, resolved: { default: Maryada } = {}, rejected }) =>
-              pending ? null : Maryada ? (
-                <Maryada {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      // Rehat Maryadha page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace('/rehat-maryadha');
+      }
+      return null;
     },
   },
   {
@@ -187,119 +136,38 @@ export default [
   },
   {
     path: '/index/sri-guru-granth-sahib',
-    render(props) {
-      return (
-        <Layout
-          title="Index - Sri Guru Granth Sahib Ji - SikhiToTheMax"
-          {...props}
-        >
-          <RenderPromise
-            promise={() =>
-              import(
-                /* webpackChunkName: "GranthIndex" */ './pages/GranthIndex'
-              )
-            }
-          >
-            {({ pending, resolved: { default: Index } = {}, rejected }) =>
-              pending ? null : Index ? (
-                <Index {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      if (typeof window !== 'undefined') {
+        window.location.replace('/index/sri-guru-granth-sahib');
+      }
+      return null;
     },
   },
   {
     path: '/index/sri-dasam-granth-sahib',
-    render(props) {
-      return (
-        <Layout
-          title="Index - Sri Dasam Granth Sahib Ji - SikhiToTheMax"
-          {...props}
-        >
-          <RenderPromise
-            promise={() =>
-              import(
-                /* webpackChunkName: "GranthIndex" */ './pages/GranthIndex'
-              )
-            }
-          >
-            {({ pending, resolved: { default: Index } = {}, rejected }) =>
-              pending ? null : Index ? (
-                <Index {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      if (typeof window !== 'undefined') {
+        window.location.replace('/index/sri-dasam-granth-sahib');
+      }
+      return null;
     },
   },
   {
     path: '/index/bhai-nand-lal-vaaran',
-    render(props) {
-      return (
-        <Layout
-          title="Index - Bhai Nand Lal Ji Vaaran - SikhiToTheMax"
-          {...props}
-        >
-          <RenderPromise
-            promise={() =>
-              import(
-                /* webpackChunkName: "GranthIndex" */ './pages/BhaiNandLalVaaranIndex'
-              )
-            }
-          >
-            {({ pending, resolved: { default: Index } = {}, rejected }) =>
-              pending ? null : Index ? (
-                <Index {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      if (typeof window !== 'undefined') {
+        window.location.replace('/index/bhai-nand-lal-vaaran');
+      }
+      return null;
     },
   },
   {
     path: '/index/amrit-keertan',
-    render(props) {
-      return (
-        <Layout title="Index - Amrit Keertan - SikhiToTheMax" {...props}>
-          <RenderPromise
-            promise={() =>
-              import(
-                /* webpackChunkName: "AmritKeertanIndex" */ './pages/AmritKeertanIndex'
-              )
-            }
-          >
-            {({ pending, resolved: { default: Index } = {}, rejected }) =>
-              pending ? null : Index ? (
-                <Index {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      if (typeof window !== 'undefined') {
+        window.location.replace('/index/amrit-keertan');
+      }
+      return null;
     },
   },
   {
@@ -398,27 +266,12 @@ export default [
   },
   {
     path: '/help',
-    render(props) {
-      return (
-        <Layout title="Help - SikhiToTheMax" {...props}>
-          <RenderPromise
-            promise={() =>
-              import(/* webpackChunkName: "Help" */ './pages/Help')
-            }
-          >
-            {({ pending, resolved: { default: Help } = {}, rejected }) =>
-              pending ? null : Help ? (
-                <Help {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      // Help page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace('/help');
+      }
+      return null;
     },
   },
   {
@@ -449,27 +302,12 @@ export default [
   },
   {
     path: '/sync',
-    render(props) {
-      return (
-        <Layout title="Sync - SikhiToTheMax" {...props}>
-          <RenderPromise
-            promise={() =>
-              import(/* webpackChunkName: "Sync" */ './pages/Sync')
-            }
-          >
-            {({ pending, resolved: { default: Sync } = {}, rejected }) =>
-              pending ? null : Sync ? (
-                <Sync {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      // Sync page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace('/sync');
+      }
+      return null;
     },
   },
   {
@@ -665,33 +503,12 @@ export default [
   },
   {
     path: '/user/favourite-shabads',
-    render(props) {
-      return (
-        <Layout title="Favourite Shabads - SikhiToTheMax" {...props}>
-          <RenderPromise
-            promise={() =>
-              import(
-                /* webpackChunkName: "FavouriteShabads" */ './pages/FavouriteShabads'
-              )
-            }
-          >
-            {({
-              pending,
-              resolved: { default: FavouriteShabads } = {},
-              rejected,
-            }) =>
-              pending ? null : FavouriteShabads ? (
-                <FavouriteShabads {...props} />
-              ) : (
-                throwError(
-                  `We are having trouble in rendering this route.`,
-                  rejected
-                )
-              )
-            }
-          </RenderPromise>
-        </Layout>
-      );
+    render() {
+      // Favourite Shabads page migrated to Next.js — force full-page navigation
+      if (typeof window !== 'undefined') {
+        window.location.replace('/user/favourite-shabads');
+      }
+      return null;
     },
   },
 ];
