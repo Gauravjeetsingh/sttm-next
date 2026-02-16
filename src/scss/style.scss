@@ -518,6 +518,10 @@ body:not(.dark-mode) a {
     grid-template-columns: repeat(auto-fill, 48px);
     justify-content: center;
 
+    .sui-labeled-button {
+      width: 48px;
+    }
+
     .sui-labeled-button__title {
       white-space: nowrap;
     }

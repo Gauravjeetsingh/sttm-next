@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Icon, LabeledButton, ShortcutTray, IconProps } from '@sikhi-ui/core';
+import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps } from '@sikhi-ui/core';
+import { Adorner } from '@sikhi-ui/components';
 import { TIMED_BAANI_LINKS, TEXTS, IBAANI_LINK } from '@/constants';
 import { toAngURL, readAng, timeMath } from '@/util';
 import { ACTIONS, clickEvent } from '@/util/analytics';
@@ -19,6 +20,7 @@ export const Shortcuts = () => {
   const history = useHistory();
   const dispatch = useDispatch();
   const showMultiViewPanel = useSelector((state: { showMultiViewPanel: boolean }) => state.showMultiViewPanel);
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const previouslyReadAng = readAng();
   const hasPreviouslyReadAng = !Number.isNaN(previouslyReadAng) && previouslyReadAng > 0;
 
@@ -86,7 +88,8 @@ export const Shortcuts = () => {
   });
 
   return (
-    <ShortcutTray className='shortcut-tray' title='SHORTCUTS'>
+    <>
+    <ShortcutTray className='shortcut-tray' title='SHORTCUTS' onAdd={() => setIsAddDialogOpen(true)}>
       {/* Timed Baani Links */}
       {activeTimedBaanis.map((baani, index) => (
         <LabeledButton
@@ -109,5 +112,64 @@ export const Shortcuts = () => {
         />
       ))}
     </ShortcutTray>
+
+    <Dialog
+      isOpen={isAddDialogOpen}
+      onClose={() => setIsAddDialogOpen(false)}
+      headerLeft={
+        <PrimaryButton variant="plain" size="xs" aria-label="Back" onClick={() => setIsAddDialogOpen(false)}>
+          <Icon name="left-arrow" size={20} />
+          Back
+        </PrimaryButton>
+      }
+      headerRight={
+        <button
+          onClick={() => setIsAddDialogOpen(false)}
+          aria-label="Close"
+          style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', color: 'var(--sui-semantic-accent-default)' }}
+        >
+          <Icon name="cross-circle" size={24} />
+        </button>
+      }
+    >
+      <ShortcutTray className="shortcut-tray" variant="default" title="CURRENT SHORTCUT TRAY:">
+        {activeTimedBaanis.map((baani, index) => (
+          <Adorner
+            key={`current-baani-${index}`}
+            topRight={
+              <PrimaryButton variant="default" mode="icon" size="xs" shape="circle">
+                <Icon name="cross" size={12} />
+              </PrimaryButton>
+            }
+          >
+            <LabeledButton
+              title={baani.name}
+              icon={<Icon name="notification" size={24} />}
+              aria-label={baani.name}
+            />
+          </Adorner>
+        ))}
+        {shortcutTrayOptions.map(appRoute => (
+          <Adorner
+            key={`current-${appRoute.title}`}
+            topRight={
+              <PrimaryButton variant="default" mode="icon" size="xs" shape="circle">
+                <Icon name="cross" size={12} />
+              </PrimaryButton>
+            }
+          >
+            <LabeledButton
+              title={appRoute.title}
+              icon={typeof appRoute.icon === 'string' ? <Icon name={appRoute.icon as IconProps["name"]} size={24} /> : appRoute.icon}
+              aria-label={appRoute.title}
+            />
+          </Adorner>
+        ))}
+      </ShortcutTray>
+
+      <ShortcutTray className="shortcut-tray" variant="default" title="ADD TO SHORTCUT TRAY:">
+      </ShortcutTray>
+    </Dialog>
+    </>
   )
 }
