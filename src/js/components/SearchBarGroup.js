@@ -7,6 +7,7 @@ import {
   TYPES,
   SOURCES_WITH_ANG,
   SOURCE_WRITER_FILTER,
+  PLACEHOLDERS,
 } from '../constants';
 
 import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
@@ -102,6 +103,12 @@ const SearchBarGroup = ({
     console.error('Transcription error:', error);
   };
 
+  const typeInt = parseInt(type);
+  const useEnglish = typeInt === SEARCH_TYPES.AUTO_DETECT
+    ? !autoDetectGurmukhi
+    : Boolean(PLACEHOLDERS[typeInt]?.[1]);
+  const gurmukhiInputStyle = useEnglish ? undefined : { fontFamily: 'gurmukhi_heavy' };
+
   return (
     <SearchBarWithVoice
       className={className}
@@ -115,6 +122,7 @@ const SearchBarGroup = ({
       }}
       filters={filters}
       placeholder={placeholder}
+      inputProps={{ style: gurmukhiInputStyle }}
       onChange={handleChange}
       onSearch={handleSearch}
       onTranscriptionResult={handleTranscriptionResult}

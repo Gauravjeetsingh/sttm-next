@@ -89,87 +89,95 @@ export const Shortcuts = () => {
 
   return (
     <>
-    <ShortcutTray className='shortcut-tray' title='SHORTCUTS' onAdd={() => setIsAddDialogOpen(true)}>
-      {/* Timed Baani Links */}
-      {activeTimedBaanis.map((baani, index) => (
-        <LabeledButton
-          key={`baani-${index}`}
-          title={baani.name}
-          icon={<Icon name="notification" size={24} />}
-          aria-label={baani.name}
-          onClick={handleBaaniLinkClick(baani)}
-        />
-      ))}
-
-      {/* Standard app routes */}
-      {shortcutTrayOptions.map(appRoute => (
-        <LabeledButton
-          key={appRoute.title}
-          title={appRoute.title}
-          icon={typeof appRoute.icon === 'string' ? <Icon name={appRoute.icon as IconProps["name"]} size={24} /> : appRoute.icon}
-          aria-label={appRoute.title}
-          onClick={appRoute.onClick ?? (() => appRoute.to && history.push(appRoute.to))}
-        />
-      ))}
-    </ShortcutTray>
-
-    <Dialog
-      isOpen={isAddDialogOpen}
-      onClose={() => setIsAddDialogOpen(false)}
-      headerLeft={
-        <PrimaryButton variant="plain" size="xs" aria-label="Back" onClick={() => setIsAddDialogOpen(false)}>
-          <Icon name="left-arrow" size={20} />
-          Back
-        </PrimaryButton>
-      }
-      headerRight={
-        <button
-          onClick={() => setIsAddDialogOpen(false)}
-          aria-label="Close"
-          style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', color: 'var(--sui-semantic-accent-default)' }}
-        >
-          <Icon name="cross-circle" size={24} />
-        </button>
-      }
-    >
-      <ShortcutTray className="shortcut-tray" variant="default" title="CURRENT SHORTCUT TRAY:">
+      <ShortcutTray className='shortcut-tray' title='SHORTCUTS' onAdd={() => setIsAddDialogOpen(true)}>
+        {/* Timed Baani Links */}
         {activeTimedBaanis.map((baani, index) => (
-          <Adorner
-            key={`current-baani-${index}`}
-            topRight={
-              <PrimaryButton variant="default" mode="icon" size="xs" shape="circle">
-                <Icon name="cross" size={12} />
-              </PrimaryButton>
-            }
-          >
-            <LabeledButton
-              title={baani.name}
-              icon={<Icon name="notification" size={24} />}
-              aria-label={baani.name}
-            />
-          </Adorner>
+          <LabeledButton
+            key={`baani-${index}`}
+            title={baani.name}
+            icon={<Icon name="bell" size={24} />}
+            aria-label={baani.name}
+            onClick={handleBaaniLinkClick(baani)}
+          />
         ))}
+
+        {/* Standard app routes */}
         {shortcutTrayOptions.map(appRoute => (
-          <Adorner
-            key={`current-${appRoute.title}`}
-            topRight={
-              <PrimaryButton variant="default" mode="icon" size="xs" shape="circle">
-                <Icon name="cross" size={12} />
-              </PrimaryButton>
-            }
-          >
-            <LabeledButton
-              title={appRoute.title}
-              icon={typeof appRoute.icon === 'string' ? <Icon name={appRoute.icon as IconProps["name"]} size={24} /> : appRoute.icon}
-              aria-label={appRoute.title}
-            />
-          </Adorner>
+          <LabeledButton
+            key={appRoute.title}
+            title={appRoute.title}
+            icon={typeof appRoute.icon === 'string' ? <Icon name={appRoute.icon as IconProps["name"]} size={24} /> : appRoute.icon}
+            aria-label={appRoute.title}
+            onClick={appRoute.onClick ?? (() => appRoute.to && history.push(appRoute.to))}
+          />
         ))}
       </ShortcutTray>
 
-      <ShortcutTray className="shortcut-tray" variant="default" title="ADD TO SHORTCUT TRAY:">
-      </ShortcutTray>
-    </Dialog>
+      <Dialog
+        isOpen={isAddDialogOpen}
+        onClose={() => setIsAddDialogOpen(false)}
+        headerLeft={
+          <PrimaryButton variant="plain" size="xs" aria-label="Back" onClick={() => setIsAddDialogOpen(false)}>
+            <Icon name="left-arrow" size={20} />
+            Back
+          </PrimaryButton>
+        }
+        headerRight={
+          <button
+            onClick={() => setIsAddDialogOpen(false)}
+            aria-label="Close"
+            style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', color: 'var(--sui-semantic-accent-default)' }}
+          >
+            <Icon name="x-circle-solid" size={24} />
+          </button>
+        }
+      >
+        <ShortcutTray className="shortcut-tray" variant="default" title="CURRENT SHORTCUT TRAY:" showAdd={false}>
+          {activeTimedBaanis.map((baani, index) => (
+            <Adorner
+              key={`current-baani-${index}`}
+              topRight={
+                <PrimaryButton variant="default" mode="icon" size="xs" shape="circle">
+                  <Icon name="x-circle-solid" size={12} />
+                </PrimaryButton>
+              }
+            >
+              <LabeledButton
+                title={baani.name}
+                icon={<Icon name="bell" size={24} />}
+                aria-label={baani.name}
+              />
+            </Adorner>
+          ))}
+          {shortcutTrayOptions.map(appRoute => (
+            <Adorner
+              key={`current-${appRoute.title}`}
+              topRight={
+                <Icon name="x-circle-solid" size={24} />
+              }
+            >
+              <LabeledButton
+                title={appRoute.title}
+                icon={typeof appRoute.icon === 'string' ? <Icon name={appRoute.icon as IconProps["name"]} size={24} /> : appRoute.icon}
+                aria-label={appRoute.title}
+              />
+            </Adorner>
+          ))}
+        </ShortcutTray>
+
+        <ShortcutTray className="shortcut-tray" variant="default" title="ADD TO SHORTCUT TRAY:" showAdd={false}>
+          <LabeledButton
+            title="Add Shabad"
+            icon={<Icon name="plus" size={24} />}
+            aria-label="Add Shabad"
+          />
+          <LabeledButton
+            title="Add Bani"
+            icon={<Icon name="plus" size={24} />}
+            aria-label="Add Bani"
+          />
+        </ShortcutTray>
+      </Dialog>
     </>
   )
 }

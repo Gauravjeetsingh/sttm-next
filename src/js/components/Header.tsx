@@ -6,6 +6,7 @@ import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo } from '@sikhi-ui/co
 import { setSidebarOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
+import { Adorner, Indicator } from '@sikhi-ui/components';
 
 interface HeaderProps {
   isHome?: boolean;
@@ -21,27 +22,30 @@ const HeaderActions: React.FC = () => {
   if (user) {
     return (
       <>
-        <PrimaryButton
-          variant="light"
-          shape="circle"
-          mode="icon"
-          aria-label="Notifications"
-          className="header-notification-btn"
-        >
-          <Icon name="notification" size={24} />
-        </PrimaryButton>
-        <PrimaryButton
-          variant="light"
-          shape="circle"
-          mode={profilePicture ? "image" : "icon"}
-          status="green"
-          className="header-profile-btn"
-          onClick={() => { window.location.href = '/user/favourite-shabads'; }}
-          {...(profilePicture ? { imageSrc: profilePicture, imageAlt: "Profile" } : {})}
-          aria-label={`${user?.firstname} ${user?.lastname}`}
-        >
-          {!profilePicture && <Icon name="user" size={24} />}
-        </PrimaryButton>
+        <Adorner bottomLeft={<Indicator color="red" />} placement="circle">
+          <PrimaryButton
+            variant="light"
+            shape="circle"
+            mode="icon"
+            aria-label="Notifications"
+            className="header-notification-btn"
+          >
+            <Icon name="bell" size={24} />
+          </PrimaryButton>
+        </Adorner>
+        <Adorner bottomLeft={<Indicator color="green" />} placement="circle">
+          <PrimaryButton
+            variant="light"
+            shape="circle"
+            mode={profilePicture ? "image" : "icon"}
+            className="header-profile-btn"
+            onClick={() => { window.location.href = '/user/favourite-shabads'; }}
+            {...(profilePicture ? { imageSrc: profilePicture, imageAlt: "Profile" } : {})}
+            aria-label={`${user?.firstname} ${user?.lastname}`}
+          >
+            {!profilePicture && <Icon name="user" size={24} />}
+          </PrimaryButton>
+        </Adorner>
       </>
     );
   }

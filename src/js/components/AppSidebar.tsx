@@ -26,14 +26,14 @@ const navRoutes: NavRoute[] = [
   { icon: 'sangat-sync', label: 'Sangat Sync', to: '/sync' },
   { icon: 'bani-controller', label: 'Bani Controller', to: '/control', divider: true },
   { icon: 'pothi', label: 'My Pothi', to: '/pothi', auth: 'loggedIn' },
-  { icon: 'favorites', label: 'My Favorites', to: '/favourite-shabads', auth: 'loggedIn' },
-  { icon: 'settings', label: 'Settings', to: '/settings', auth: 'loggedIn', divider: true },
+  { icon: 'star', label: 'My Favorites', to: '/favourite-shabads', auth: 'loggedIn' },
+  { icon: 'cog', label: 'Settings', to: '/settings', auth: 'loggedIn', divider: true },
   { icon: 'bani-index', label: 'Sri Guru Granth Sahib Jee', to: '/directory/sri-guru-granth-sahib' },
   { icon: 'bani-index', label: 'Sri Dasam Granth', to: '/directory/sri-dasam-granth-sahib' },
   { icon: 'bani-index', label: 'Amrit Keertan', to: '/directory/amrit-keertan', divider: true },
   { icon: 'settings', label: 'Login', action: 'login', auth: 'loggedOut', divider: true },
   { icon: 'power', label: 'Logout', action: 'logout', auth: 'loggedIn', divider: true },
-  { icon: 'dark-mode', label: 'Help', to: '/help' },
+  { icon: 'sundar-gutka', label: 'Help', to: '/help' },
 ];
 
 export const AppSidebar = () => {
