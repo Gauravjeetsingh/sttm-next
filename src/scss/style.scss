@@ -40,7 +40,8 @@
 "waveform",
 "side-search",
 "mobile-navbar",
-"layout";
+"layout",
+"shortcuts";
 @import 'smartbanner';
 @import 'node_modules/react-toastify/dist/ReactToastify.css';
 @import 'react-h5-audio-player';
@@ -436,7 +437,9 @@ body:not(.dark-mode) a {
   flex-wrap: wrap;
   justify-content: center;
   margin: auto;
-  max-width: 45em;
+  width: 100%;
+  padding: 0 8px;
+  max-width: 684px;
 }
 
 .apps-item {
@@ -507,23 +510,4 @@ body:not(.dark-mode) a {
 
 .logo-long {
   margin: 0 auto 36px auto;
-}
-
-.shortcut-tray {
-  width: 100%;
-  max-width: 625px;
-
-  .sui-shortcut-tray {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, 48px);
-    justify-content: center;
-
-    .sui-labeled-button {
-      width: 48px;
-    }
-
-    .sui-labeled-button__title {
-      white-space: nowrap;
-    }
-  }
 }

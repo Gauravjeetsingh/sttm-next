@@ -22,7 +22,7 @@ const HeaderActions: React.FC = () => {
   if (user) {
     return (
       <>
-        <Adorner bottomLeft={<Indicator color="red" />} placement="circle">
+        <Adorner className="header-notification-adorner" bottomLeft={<Indicator color="red" />} placement="circle">
           <PrimaryButton
             variant="light"
             shape="circle"
@@ -33,7 +33,7 @@ const HeaderActions: React.FC = () => {
             <Icon name="bell" size={24} />
           </PrimaryButton>
         </Adorner>
-        <Adorner bottomLeft={<Indicator color="green" />} placement="circle">
+        <Adorner className="header-profile-adorner" bottomLeft={<Indicator color="green" />} placement="circle">
           <PrimaryButton
             variant="light"
             shape="circle"

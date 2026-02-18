@@ -1,0 +1,102 @@
+import React from 'react';
+import { PrimaryButton } from '@sikhi-ui/core';
+import _SearchForm from '@/components/SearchForm';
+import SearchBarGroup from '@/components/SearchBarGroup';
+import { Suggestion } from '@/components/SearchAutocomplete';
+import { CustomShabadData } from './shortcut-types';
+
+// SearchForm uses PropTypes with defaultProps; TS infers required props too strictly
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const SearchForm = _SearchForm as unknown as React.ComponentType<{ children: (props: any) => React.ReactNode }>;
+
+interface ShabadSearchPanelProps {
+  onAddShabad: (data: CustomShabadData) => void;
+}
+
+const POPULAR_SHABADS: CustomShabadData[] = [
+  { shabadId: 1, title: '<> siq nwmu krqw purKu', url: '/shabad?id=1' },
+  { shabadId: 2891, title: 'so dru rwgu Awsw mhlw 1', url: '/shabad?id=2891' },
+  { shabadId: 3993, title: 'sloku mhlw 9', url: '/shabad?id=3993' },
+  { shabadId: 2556, title: 'gauVI kI vwr mhlw 4', url: '/shabad?id=2556' },
+];
+
+const noopHistory = { push: () => { } };
+
+export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
+  const handleSuggestionSelect = (suggestion: Suggestion) => {
+    const title =
+      suggestion.pankti.length > 40
+        ? suggestion.pankti.slice(0, 40) + '...'
+        : suggestion.pankti;
+    onAddShabad({
+      shabadId: suggestion.shabadId,
+      title,
+      url: suggestion.url,
+    });
+  };
+
+  return (
+    <>
+      <p className="suggestion-list__title">
+        Add Shabads
+      </p>
+      <SearchForm>
+        {({
+          query,
+          type,
+          source,
+          writer,
+          writers,
+          placeholder,
+          isShowKeyboard,
+          setQueryAs,
+          handleSearchSourceChange,
+          handleSearchTypeChange,
+          handleSearchWriterChange,
+          handleSubmit,
+          handleReset,
+          autoDetectGurmukhi,
+        }) => (
+          <SearchBarGroup
+            query={query}
+            type={type}
+            source={source}
+            writer={writer}
+            writers={writers}
+            placeholder={placeholder}
+            isShowKeyboard={isShowKeyboard}
+            setQueryAs={setQueryAs}
+            handleSearchSourceChange={handleSearchSourceChange}
+            handleSearchTypeChange={handleSearchTypeChange}
+            handleSearchWriterChange={handleSearchWriterChange}
+            handleSubmit={handleSubmit}
+            handleReset={handleReset}
+            autoDetectGurmukhi={autoDetectGurmukhi}
+            history={noopHistory}
+            plain
+            onSuggestionSelect={handleSuggestionSelect}
+          />
+        )}
+      </SearchForm>
+
+      <div className="suggestion-list">
+        <p className="suggestion-list__title">
+          Popular Shabads
+        </p>
+        <div className="suggestion-list__list">
+          {POPULAR_SHABADS.map((shabad) => (
+            <PrimaryButton
+              key={shabad.shabadId}
+              size='xs'
+              variant="plain"
+              className="gurbani-font suggestion-list__button"
+              onClick={() => onAddShabad(shabad)}
+            >
+              {shabad.title}
+            </PrimaryButton>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+};

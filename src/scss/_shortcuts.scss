@@ -1,0 +1,76 @@
+.shortcut-tray {
+  width: 100%;
+
+  .sui-shortcut-tray {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 48px);
+    justify-content: center;
+
+    .sui-labeled-button {
+      width: 48px;
+    }
+
+    .sui-labeled-button__title {
+      max-width: 80px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+.shortcut-edit-dialog {
+  min-height: 450px;
+
+  .sui-search-bar {
+    padding: 0;
+    margin-bottom: 18px;
+  }
+
+  .sui-shortcut-tray {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .sui-divider {
+    margin-top: 18px;
+    margin-bottom: 18px;
+  }
+
+  .suggestion-list {
+    &__title {
+      margin: 4px 0 8px;
+      text-transform: uppercase;
+      font-family: var(--sui-typography-fonts-primary);
+      font-weight: var(--sui-typography-font-weights-semibold);
+      font-size: var(--sui-typography-font-sizes-xs);
+      line-height: var(--sui-typography-line-heights-normal);
+      letter-spacing: 0.1em;
+      color: var(--sui-atom-shortcut-tray-icon-color);
+    }
+
+    &__list {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    &__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    &__button {
+      padding: 0;
+      font-size: var(--sui-typography-font-sizes-xs);
+      color: var(--sui-atom-fateh-tabs-text);
+      width: fit-content;
+
+      &-english {
+        text-transform: uppercase;
+      }
+    }
+  }
+}

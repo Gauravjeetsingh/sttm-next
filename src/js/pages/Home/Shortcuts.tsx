@@ -2,182 +2,189 @@ import React, { useState } from 'react';
 import { useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps } from '@sikhi-ui/core';
-import { Adorner } from '@sikhi-ui/components';
-import { TIMED_BAANI_LINKS, TEXTS, IBAANI_LINK } from '@/constants';
-import { toAngURL, readAng, timeMath } from '@/util';
-import { ACTIONS, clickEvent } from '@/util/analytics';
-import { setMultiViewPanel } from '@/features/actions';
+import { Adorner, Divider } from '@sikhi-ui/components';
+import { useShortcutTray } from './use-shortcut-tray';
+import { ShortcutDefinition, CustomShabadData, CustomBaaniData } from './shortcut-types';
+import { ShabadSearchPanel } from './ShabadSearchPanel';
+import { BaaniSearchPanel } from './BaaniSearchPanel';
 
-interface AppRoute {
-  icon: React.ReactNode | IconProps["name"];
-  title: string;
-  name?: string;
-  to?: string;
-  onClick?: () => void;
-}
+type DialogView = 'browse' | 'search-shabad' | 'search-bani';
 
 export const Shortcuts = () => {
   const history = useHistory();
   const dispatch = useDispatch();
   const showMultiViewPanel = useSelector((state: { showMultiViewPanel: boolean }) => state.showMultiViewPanel);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const previouslyReadAng = readAng();
-  const hasPreviouslyReadAng = !Number.isNaN(previouslyReadAng) && previouslyReadAng > 0;
+  const [dialogView, setDialogView] = useState<DialogView>('browse');
 
-  const shortcutTrayOptions: AppRoute[] = [
-    // Sehaj Paath - Continue reading (conditional)
-    ...(hasPreviouslyReadAng ? [{
-      icon: "pothi",
-      title: TEXTS.SEHAJ_PAATH(String(previouslyReadAng)),
-      onClick: () => {
-        clickEvent({
-          action: ACTIONS.SEHAJ_PAATH_LINK,
-          label: String(previouslyReadAng),
-        });
-        history.push(toAngURL({ ang: previouslyReadAng, source: 'G', highlight: '' }));
-      },
-    }] : []),
-    // Standard routes
-    {
-      icon: "sundar-gutka",
-      title: 'Sundar Gutka',
-      to: '/sundar-gutka'
-    }, {
-      icon: "hukamnama",
-      title: "Hukamnama",
-      to: '/hukamnama'
-    }, {
-      icon: "random",
-      title: "Random",
-      to: '/random'
-    }, {
-      icon: "rehat-maryada",
-      title: "Rehat Maryada",
-      to: '/rehat-maryadha'
-    }, {
-      icon: "bani-index",
-      title: "Bani Index",
-      to: '/directory',
-    }, {
-      icon: "sangat-sync",
-      title: "Sangat Sync",
-      to: '/sync',
-    }, {
-      icon: "bani-controller",
-      title: "Bani Controller",
-      to: '/control',
-    }, {
-      icon: "list",
-      title: "Multi-view",
-      onClick: () => dispatch(setMultiViewPanel(!showMultiViewPanel)),
-    }
-  ];
+  const {
+    trayShortcuts,
+    enabledShortcuts,
+    addableShortcuts,
+    addShortcut,
+    removeShortcut,
+    addCustomShabad,
+    addCustomBaani,
+  } = useShortcutTray();
 
-  const handleBaaniLinkClick = (baani: IBAANI_LINK) => () => {
-    clickEvent({
-      action: baani.action,
-      label: `timed baani - ${baani.name}`,
-    });
-    history.push(baani.link);
+  const runAction = (shortcut: ShortcutDefinition) => {
+    shortcut.getAction(history, { dispatch, showMultiViewPanel });
   };
 
-  // Get active timed baani links
-  const activeTimedBaanis = TIMED_BAANI_LINKS.filter((baani) => {
-    const timeRange = timeMath.parseTime(baani.startTimeInMinutes, baani.endTimeInMinutes);
-    return timeMath.isInRange(timeRange[0], timeRange[1]);
-  });
+  const handleClose = () => {
+    setIsAddDialogOpen(false);
+    setDialogView('browse');
+  };
+
+  const handleBack = () => {
+    if (dialogView !== 'browse') {
+      setDialogView('browse');
+    } else {
+      handleClose();
+    }
+  };
+
+  const handleAddShabad = (data: CustomShabadData) => {
+    addCustomShabad(data);
+    setDialogView('browse');
+  };
+
+  const handleAddBaani = (data: CustomBaaniData) => {
+    addCustomBaani(data);
+    setDialogView('browse');
+  };
 
   return (
     <>
       <ShortcutTray className='shortcut-tray' title='SHORTCUTS' onAdd={() => setIsAddDialogOpen(true)}>
-        {/* Timed Baani Links */}
-        {activeTimedBaanis.map((baani, index) => (
-          <LabeledButton
-            key={`baani-${index}`}
-            title={baani.name}
-            icon={<Icon name="bell" size={24} />}
-            aria-label={baani.name}
-            onClick={handleBaaniLinkClick(baani)}
-          />
-        ))}
-
-        {/* Standard app routes */}
-        {shortcutTrayOptions.map(appRoute => (
-          <LabeledButton
-            key={appRoute.title}
-            title={appRoute.title}
-            icon={typeof appRoute.icon === 'string' ? <Icon name={appRoute.icon as IconProps["name"]} size={24} /> : appRoute.icon}
-            aria-label={appRoute.title}
-            onClick={appRoute.onClick ?? (() => appRoute.to && history.push(appRoute.to))}
-          />
-        ))}
+        {trayShortcuts.map((shortcut) => {
+          const isGurmukhi = shortcut.category === 'custom-shabad';
+          return (
+            <LabeledButton
+              key={shortcut.id}
+              titleClassName={isGurmukhi ? 'gurbani-font' : undefined}
+              title={shortcut.getTitle()}
+              icon={<Icon name={shortcut.icon as IconProps["name"]} size={24} />}
+              aria-label={shortcut.getTitle()}
+              onClick={() => runAction(shortcut)}
+            />
+          );
+        })}
       </ShortcutTray>
 
       <Dialog
+        className="shortcut-edit-dialog"
         isOpen={isAddDialogOpen}
-        onClose={() => setIsAddDialogOpen(false)}
+        onClose={handleClose}
+        variant='dashed'
         headerLeft={
-          <PrimaryButton variant="plain" size="xs" aria-label="Back" onClick={() => setIsAddDialogOpen(false)}>
-            <Icon name="left-arrow" size={20} />
-            Back
-          </PrimaryButton>
+          dialogView !== 'browse' ? (
+            <PrimaryButton variant="plain" size="xs" aria-label="Back" onClick={handleBack}>
+              <Icon name="left-arrow" size={20} />
+              Back to shortcuts
+            </PrimaryButton>
+          ) : undefined
         }
         headerRight={
-          <button
-            onClick={() => setIsAddDialogOpen(false)}
-            aria-label="Close"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', color: 'var(--sui-semantic-accent-default)' }}
-          >
-            <Icon name="x-circle-solid" size={24} />
-          </button>
+          <PrimaryButton variant="plain" mode="icon" size="xs" aria-label="Close" onClick={handleClose}>
+            <Icon name="x-circle-solid" size={24} fill="var(--sui-semantic-accent-default)" />
+          </PrimaryButton>
         }
       >
-        <ShortcutTray className="shortcut-tray" variant="default" title="CURRENT SHORTCUT TRAY:" showAdd={false}>
-          {activeTimedBaanis.map((baani, index) => (
-            <Adorner
-              key={`current-baani-${index}`}
-              topRight={
-                <PrimaryButton variant="default" mode="icon" size="xs" shape="circle">
-                  <Icon name="x-circle-solid" size={12} />
-                </PrimaryButton>
-              }
-            >
-              <LabeledButton
-                title={baani.name}
-                icon={<Icon name="bell" size={24} />}
-                aria-label={baani.name}
-              />
-            </Adorner>
-          ))}
-          {shortcutTrayOptions.map(appRoute => (
-            <Adorner
-              key={`current-${appRoute.title}`}
-              topRight={
-                <Icon name="x-circle-solid" size={24} />
-              }
-            >
-              <LabeledButton
-                title={appRoute.title}
-                icon={typeof appRoute.icon === 'string' ? <Icon name={appRoute.icon as IconProps["name"]} size={24} /> : appRoute.icon}
-                aria-label={appRoute.title}
-              />
-            </Adorner>
-          ))}
-        </ShortcutTray>
+        {dialogView === 'search-shabad' && (
+          <ShabadSearchPanel onAddShabad={handleAddShabad} />
+        )}
 
-        <ShortcutTray className="shortcut-tray" variant="default" title="ADD TO SHORTCUT TRAY:" showAdd={false}>
-          <LabeledButton
-            title="Add Shabad"
-            icon={<Icon name="plus" size={24} />}
-            aria-label="Add Shabad"
-          />
-          <LabeledButton
-            title="Add Bani"
-            icon={<Icon name="plus" size={24} />}
-            aria-label="Add Bani"
-          />
-        </ShortcutTray>
+        {dialogView === 'search-bani' && (
+          <BaaniSearchPanel onAddBaani={handleAddBaani} />
+        )}
+
+        {dialogView === 'browse' && (
+          <>
+            <ShortcutTray
+              className="shortcut-tray"
+              titleVariant="accent"
+              variant="default"
+              title="CURRENT SHORTCUT TRAY:"
+              showAdd={false}
+            >
+              {enabledShortcuts.map((shortcut) => {
+                const isGurmukhi = shortcut.category === 'custom-shabad';
+                return (
+                  <Adorner
+                    revealOn="hover"
+                    key={`current-${shortcut.id}`}
+                    topRight={
+                      <PrimaryButton
+                        variant="plain"
+                        mode="icon"
+                        size="xs"
+                        shape="circle"
+                        onClick={() => removeShortcut(shortcut.id)}
+                      >
+                        <Icon name="x-circle-solid" size={24} fill="var(--sui-semantic-accent-default)" />
+                      </PrimaryButton>
+                    }
+                  >
+                    <LabeledButton
+                      titleClassName={isGurmukhi ? 'gurbani-font' : undefined}
+                      title={shortcut.getTitle()}
+                      icon={<Icon name={shortcut.icon as IconProps["name"]} size={24} />}
+                      aria-label={shortcut.getTitle()}
+                    />
+                  </Adorner>
+                );
+              })}
+            </ShortcutTray>
+
+            <Divider variant="dashed" />
+
+            <ShortcutTray
+              className="shortcut-tray"
+              titleVariant="accent"
+              variant="default"
+              title="ADD TO SHORTCUT TRAY:"
+              showAdd={false}
+            >
+              {addableShortcuts.map((shortcut) => (
+                <Adorner
+                  revealOn="hover"
+                  key={`add-${shortcut.id}`}
+                  topRight={
+                    <PrimaryButton
+                      variant="plain"
+                      mode="icon"
+                      size="xs"
+                      shape="circle"
+                      onClick={() => addShortcut(shortcut.id)}
+                    >
+                      <Icon name="plus-circle-solid" size={24} fill="var(--sui-semantic-accent-default)" />
+                    </PrimaryButton>
+                  }
+                >
+                  <LabeledButton
+                    title={shortcut.getTitle()}
+                    icon={<Icon name={shortcut.icon as IconProps["name"]} size={24} />}
+                    aria-label={shortcut.getTitle()}
+                  />
+                </Adorner>
+              ))}
+              <LabeledButton
+                title="Add Shabad"
+                icon={<Icon name="plus" size={24} />}
+                aria-label="Add Shabad"
+                onClick={() => setDialogView('search-shabad')}
+              />
+              <LabeledButton
+                title="Add Bani"
+                icon={<Icon name="plus" size={24} />}
+                aria-label="Add Bani"
+                onClick={() => setDialogView('search-bani')}
+              />
+            </ShortcutTray>
+          </>
+        )}
       </Dialog>
     </>
-  )
-}
+  );
+};

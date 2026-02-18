@@ -34,6 +34,7 @@ const SearchBarGroup = ({
   plain,
   enableFilters,
   isShowFullResults,
+  onSuggestionSelect,
 }) => {
   const autocompleteRef = useRef(null);
   const filters = {
@@ -145,6 +146,7 @@ const SearchBarGroup = ({
               parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
           }}
           value={query}
+          onSuggestionSelect={onSuggestionSelect}
         />
       }
       onDropdownClose={() => autocompleteRef.current?.close()}
@@ -172,6 +174,7 @@ SearchBarGroup.propTypes = {
   plain: PropTypes.bool,
   enableFilters: PropTypes.bool,
   isShowFullResults: PropTypes.bool,
+  onSuggestionSelect: PropTypes.func,
 };
 
 export default SearchBarGroup;

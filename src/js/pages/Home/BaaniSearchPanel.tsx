@@ -1,0 +1,136 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { PrimaryButton } from '@sikhi-ui/core';
+import { SearchBar } from '@sikhi-ui/components';
+import { AutoCompleteList } from '@sikhi-ui/core';
+import { CustomBaaniData } from './shortcut-types';
+
+interface Baani {
+  ID: number;
+  token: string;
+  transliteration: string;
+  gurmukhi: string;
+}
+
+interface BaaniSearchPanelProps {
+  onAddBaani: (data: CustomBaaniData) => void;
+}
+
+const sanitizeBaani = (name: string) => name.replace(/\(n\)/gi, 'n');
+
+const toBaaniUrl = (transliteration: string) =>
+  `/sundar-gutka/${sanitizeBaani(transliteration).split(' ').join('-')}`;
+
+const POPULAR_BAANIS: CustomBaaniData[] = [
+  { baaniId: 2, title: 'Japujee Saahib', url: toBaaniUrl('japujee saahib') },
+  { baaniId: 4, title: 'Jaap Saahib', url: toBaaniUrl('jaap saahib') },
+  { baaniId: 20, title: 'Kirtan Sohilaa', url: toBaaniUrl('kirtan sohilaa') },
+  { baaniId: 10, title: 'Anandh Saahib', url: toBaaniUrl('ana(n)dh saahib') },
+  { baaniId: 21, title: 'Raharaas Saahib', url: toBaaniUrl('raharaas saahib') },
+  { baaniId: 23, title: 'Sohilaa Saahib', url: toBaaniUrl('sohilaa saahib') },
+  { baaniId: 31, title: 'Sukhamanee Saahib', url: toBaaniUrl('sukhamanee saahib') },
+  { baaniId: 36, title: 'Dhukh Bhanjanee Saahib', url: toBaaniUrl('dhukh bha(n)janee saahib') },
+  { baaniId: 22, title: 'Aaratee', url: toBaaniUrl('aaratee') },
+  { baaniId: 24, title: 'Aradhaas', url: toBaaniUrl('aradhaas') },
+  { baaniId: 30, title: 'Salok Mahalaa Nauvaa', url: toBaaniUrl('salok mahalaa nauvaa') },
+  { baaniId: 34, title: 'Sidh Gosat', url: toBaaniUrl('sidh gosaT') },
+];
+
+export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
+  const [query, setQuery] = useState('');
+  const [baanies, setBaanies] = useState<Baani[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
+  const fetchedRef = useRef(false);
+
+  useEffect(() => {
+    if (fetchedRef.current) return;
+    fetchedRef.current = true;
+    fetch(process.env.BANIS_API_URL as string)
+      .then((r) => r.json())
+      .then((data) => {
+        setBaanies(data);
+        setIsLoading(false);
+      })
+      .catch(() => setIsLoading(false));
+  }, []);
+
+  const filtered = baanies.filter(
+    (b) =>
+      query === '' ||
+      sanitizeBaani(b.transliteration)
+        .toLowerCase()
+        .includes(query.toLowerCase()) ||
+      b.gurmukhi.includes(query)
+  );
+
+  const items = filtered.map((b) => ({
+    id: b.ID,
+    text: `${b.gurmukhi}  —  ${sanitizeBaani(b.transliteration)}`,
+    data: b,
+  }));
+
+  const handleSelect = (item: {
+    id: string | number;
+    text: string;
+    data?: unknown;
+  }) => {
+    const baani = item.data as Baani;
+    if (!baani) return;
+    setIsOpen(false);
+    onAddBaani({
+      baaniId: baani.ID,
+      title: sanitizeBaani(baani.transliteration),
+      url: toBaaniUrl(baani.transliteration),
+    });
+  };
+
+  return (
+    <>
+      <p className="suggestion-list__title">
+        Add Banis
+      </p>
+      <SearchBar
+        plain
+        values={{ query }}
+        placeholder="Search for a Bani..."
+        onDropdownClose={() => setIsOpen(false)}
+        dropdown={
+          isOpen && (
+            <AutoCompleteList
+              items={items}
+              onSelect={handleSelect}
+              maxHeight={400}
+              isLoading={isLoading}
+              loadingMessage="Loading banis..."
+              emptyMessage="No matching banis."
+              className="gurbani-font"
+            />
+          )
+        }
+        onChange={(values) => {
+          setQuery(values.query || '');
+          setIsOpen(Boolean(values.query?.trim()));
+        }}
+      />
+
+      <div className="suggestion-list">
+        <p className="suggestion-list__title">
+          Popular Banis
+        </p>
+        <div className="suggestion-list__grid">
+          {POPULAR_BAANIS.map((baani) => (
+            <PrimaryButton
+              key={baani.baaniId}
+              size='xs'
+              variant="plain"
+              className="suggestion-list__button suggestion-list__button-english"
+              onClick={() => onAddBaani(baani)}
+            >
+              {baani.title}
+            </PrimaryButton>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+};

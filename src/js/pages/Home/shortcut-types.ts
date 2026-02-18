@@ -1,0 +1,213 @@
+import { IconProps } from '@sikhi-ui/core';
+import { TIMED_BAANI_LINKS, TEXTS } from '@/constants';
+import { toAngURL, readAng, timeMath } from '@/util';
+import { ACTIONS, clickEvent } from '@/util/analytics';
+import { setMultiViewPanel } from '@/features/actions';
+
+type ShortcutCategory = 'predefined' | 'timed-baani' | 'event' | 'custom-shabad' | 'custom-baani';
+
+export interface CustomShabadData {
+  shabadId: number;
+  title: string;
+  url: string;
+}
+
+export const customShabadId = (shabadId: number) => `custom-shabad-${shabadId}`;
+
+export const createCustomShabadDefinition = (
+  data: CustomShabadData
+): ShortcutDefinition => ({
+  id: customShabadId(data.shabadId),
+  category: 'custom-shabad',
+  icon: 'pothi',
+  getTitle: () => data.title,
+  getAction: (history) => history.push(data.url),
+  isAvailable: () => true,
+});
+
+export interface CustomBaaniData {
+  baaniId: number;
+  title: string;
+  url: string;
+}
+
+export const customBaaniId = (baaniId: number) => `custom-baani-${baaniId}`;
+
+export const createCustomBaaniDefinition = (
+  data: CustomBaaniData
+): ShortcutDefinition => ({
+  id: customBaaniId(data.baaniId),
+  category: 'custom-baani',
+  icon: 'sundar-gutka',
+  getTitle: () => data.title,
+  getAction: (history) => history.push(data.url),
+  isAvailable: () => true,
+});
+
+export interface ShortcutDefinition {
+  id: string;
+  category: ShortcutCategory;
+  icon: IconProps['name'];
+  getTitle: () => string;
+  getAction: (
+    history: { push: (path: string) => void },
+    deps: { dispatch: (action: unknown) => void; showMultiViewPanel?: boolean }
+  ) => void;
+  isAvailable: () => boolean;
+}
+
+const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
+  {
+    id: 'sundar-gutka',
+    category: 'predefined',
+    icon: 'sundar-gutka',
+    getTitle: () => 'Sundar Gutka',
+    getAction: (history) => history.push('/sundar-gutka'),
+    isAvailable: () => true,
+  },
+  {
+    id: 'hukamnama',
+    category: 'predefined',
+    icon: 'hukamnama',
+    getTitle: () => 'Hukamnama',
+    getAction: (history) => history.push('/hukamnama'),
+    isAvailable: () => true,
+  },
+  {
+    id: 'random',
+    category: 'predefined',
+    icon: 'random',
+    getTitle: () => 'Random',
+    getAction: (history) => history.push('/random'),
+    isAvailable: () => true,
+  },
+  {
+    id: 'rehat-maryada',
+    category: 'predefined',
+    icon: 'rehat-maryada',
+    getTitle: () => 'Rehat Maryada',
+    getAction: (history) => history.push('/rehat-maryadha'),
+    isAvailable: () => true,
+  },
+  {
+    id: 'bani-index',
+    category: 'predefined',
+    icon: 'bani-index',
+    getTitle: () => 'Bani Index',
+    getAction: (history) => history.push('/directory'),
+    isAvailable: () => true,
+  },
+  {
+    id: 'sangat-sync',
+    category: 'predefined',
+    icon: 'sangat-sync',
+    getTitle: () => 'Sangat Sync',
+    getAction: (history) => history.push('/sync'),
+    isAvailable: () => true,
+  },
+  {
+    id: 'bani-controller',
+    category: 'predefined',
+    icon: 'bani-controller',
+    getTitle: () => 'Bani Controller',
+    getAction: (history) => history.push('/control'),
+    isAvailable: () => true,
+  },
+  {
+    id: 'multi-view',
+    category: 'predefined',
+    icon: 'list',
+    getTitle: () => 'Multi-view',
+    getAction: (_history, { dispatch, showMultiViewPanel }) => {
+      dispatch(setMultiViewPanel(!showMultiViewPanel));
+    },
+    isAvailable: () => true,
+  },
+  {
+    id: 'my-pothi',
+    category: 'predefined',
+    icon: 'pothi',
+    getTitle: () => 'My Pothi',
+    getAction: (history) => history.push('/pothi'),
+    isAvailable: () => true,
+  },
+  {
+    id: 'my-favorites',
+    category: 'predefined',
+    icon: 'star',
+    getTitle: () => 'My Favorites',
+    getAction: (history) => history.push('/favourite-shabads'),
+    isAvailable: () => true,
+  },
+];
+
+function getActiveNitnemBaani() {
+  for (const baani of TIMED_BAANI_LINKS) {
+    const timeRange = timeMath.parseTime(
+      baani.startTimeInMinutes,
+      baani.endTimeInMinutes
+    );
+    if (timeMath.isInRange(timeRange[0], timeRange[1])) {
+      return baani;
+    }
+  }
+  return null;
+}
+
+const NITNEM_REMINDER: ShortcutDefinition = {
+  id: 'nitnem-reminder',
+  category: 'timed-baani',
+  icon: 'bell',
+  getTitle: () => {
+    const active = getActiveNitnemBaani();
+    return active ? active.name : 'Nitnem Reminder';
+  },
+  getAction: (history) => {
+    const active = getActiveNitnemBaani();
+    if (active) {
+      clickEvent({
+        action: active.action,
+        label: `timed baani - ${active.name}`,
+      });
+      history.push(active.link);
+    }
+  },
+  isAvailable: () => getActiveNitnemBaani() !== null,
+};
+
+const EVENT_SHORTCUTS: ShortcutDefinition[] = [
+  {
+    id: 'last-ang-visited',
+    category: 'event',
+    icon: 'pothi',
+    getTitle: () => {
+      const ang = readAng();
+      return TEXTS.SEHAJ_PAATH(String(ang));
+    },
+    getAction: (history) => {
+      const ang = readAng();
+      clickEvent({
+        action: ACTIONS.SEHAJ_PAATH_LINK,
+        label: String(ang),
+      });
+      history.push(
+        toAngURL({ ang, source: 'G', highlight: '' })
+      );
+    },
+    isAvailable: () => {
+      const ang = readAng();
+      return !Number.isNaN(ang) && ang > 0;
+    },
+  },
+];
+
+export const SHORTCUT_REGISTRY: ShortcutDefinition[] = [
+  NITNEM_REMINDER,
+  ...EVENT_SHORTCUTS,
+  ...PREDEFINED_SHORTCUTS,
+];
+
+export const getDefaultEnabledIds = (): string[] => [
+  NITNEM_REMINDER.id,
+  ...PREDEFINED_SHORTCUTS.map((s) => s.id),
+];

@@ -72,10 +72,6 @@
 
 .header-notification-btn {
   margin-right: 12px;
-
-  @include mobile {
-    display: none;
-  }
 }
 
 .header-signin-btn {
@@ -87,7 +83,10 @@
   }
 }
 
-.header-profile-btn {
+.header-profile-btn {}
+
+.header-notification-adorner,
+.header-profile-adorner {
   @include mobile {
     display: none;
   }

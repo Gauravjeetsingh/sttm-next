@@ -11,7 +11,7 @@ interface SearchOptions {
   isGurmukhi?: boolean;
 }
 
-interface Suggestion {
+export interface Suggestion {
   pankti: string;
   translation: string;
   query: string;
@@ -27,6 +27,7 @@ interface SearchAutocompleteProps {
   searchOptions: SearchOptions;
   value: string;
   isShowFullResults?: boolean;
+  onSuggestionSelect?: (suggestion: Suggestion) => void;
 }
 
 export interface SearchAutocompleteHandle {
@@ -38,6 +39,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
   searchOptions,
   value,
   isShowFullResults = false,
+  onSuggestionSelect,
 }, ref) => {
   const history = useHistory();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -113,7 +115,11 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
 
   const handleSelect = (item: { id: string | number; text: string; data?: unknown }) => {
     const suggestion = item.data as Suggestion;
-    if (suggestion?.url) {
+    if (!suggestion) return;
+    if (onSuggestionSelect) {
+      onSuggestionSelect(suggestion);
+      setShowSuggestions(false);
+    } else if (suggestion.url) {
       history.push(suggestion.url);
       setShowSuggestions(false);
     }

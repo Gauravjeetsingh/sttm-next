@@ -16,7 +16,7 @@ export const MobileNavBar: React.FC = () => {
   return (
     <NavBar className="mobile-navbar">
       <NavBar.Item
-        icon={<Icon name="pothi" size={24} />}
+        icon={<Icon name="book-home" size={24} />}
         isActive={isHome}
         aria-label="Home"
         onClick={() => history.push('/')}
@@ -28,11 +28,11 @@ export const MobileNavBar: React.FC = () => {
         onClick={() => history.push('/')}
       />
       <NavBar.Item
-        icon={<Icon name="notification" size={24} />}
+        icon={<Icon name="bell" size={24} />}
         aria-label="Notifications"
       />
       <NavBar.Item
-        icon={<Icon name="settings" size={24} />}
+        icon={<Icon name="cog" size={24} />}
         aria-label="Settings"
       />
       <NavBar.Item
