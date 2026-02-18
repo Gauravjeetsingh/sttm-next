@@ -107,7 +107,7 @@ export function useShortcutTray() {
   const addableShortcuts = useMemo(
     () =>
       SHORTCUT_REGISTRY.filter(
-        (s) => !enabledIds.includes(s.id) && s.isAvailable()
+        (s) => !enabledIds.includes(s.id)
       ),
     [enabledIds]
   );
