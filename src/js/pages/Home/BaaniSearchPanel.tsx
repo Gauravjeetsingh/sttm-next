@@ -17,6 +17,9 @@ interface BaaniSearchPanelProps {
 
 const sanitizeBaani = (name: string) => name.replace(/\(n\)/gi, 'n');
 
+const titleCase = (str: string) =>
+  str.replace(/\b\w/g, (c) => c.toUpperCase());
+
 const toBaaniUrl = (transliteration: string) =>
   `/sundar-gutka/${sanitizeBaani(transliteration).split(' ').join('-')}`;
 
@@ -65,7 +68,7 @@ export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
 
   const items = filtered.map((b) => ({
     id: b.ID,
-    text: `${b.gurmukhi}  —  ${sanitizeBaani(b.transliteration)}`,
+    text: sanitizeBaani(b.transliteration).toUpperCase(),
     data: b,
   }));
 
@@ -79,7 +82,7 @@ export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
     setIsOpen(false);
     onAddBaani({
       baaniId: baani.ID,
-      title: sanitizeBaani(baani.transliteration),
+      title: titleCase(sanitizeBaani(baani.transliteration)),
       url: toBaaniUrl(baani.transliteration),
     });
   };
@@ -103,7 +106,7 @@ export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
               isLoading={isLoading}
               loadingMessage="Loading banis..."
               emptyMessage="No matching banis."
-              className="gurbani-font"
+              className=""
             />
           )
         }

@@ -1,78 +1,35 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useMemo, useCallback } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import {
-  LOCAL_STORAGE_KEY_FOR_SHORTCUT_TRAY,
-  LOCAL_STORAGE_KEY_FOR_CUSTOM_SHABADS,
-  LOCAL_STORAGE_KEY_FOR_CUSTOM_BAANIS,
-} from '@/constants';
-import { saveToLocalStorage, getStringFromLocalStorage } from '@/util';
+  addEnabledId,
+  removeEnabledId,
+  addCustomShabad as addCustomShabadAction,
+  removeCustomShabad,
+  addCustomBaani as addCustomBaaniAction,
+  removeCustomBaani,
+  resetShortcuts as resetShortcutsAction,
+} from '@/features/shortcuts/shortcutsSlice';
+import type { ShortcutsState } from '@/features/shortcuts/shortcutsSlice';
 import {
   SHORTCUT_REGISTRY,
-  getDefaultEnabledIds,
   ShortcutDefinition,
   CustomShabadData,
-  customShabadId,
-  createCustomShabadDefinition,
   CustomBaaniData,
+  customShabadId,
   customBaaniId,
+  createCustomShabadDefinition,
   createCustomBaaniDefinition,
 } from './shortcut-types';
-
-function loadEnabledIds(): string[] {
-  const stored = getStringFromLocalStorage(LOCAL_STORAGE_KEY_FOR_SHORTCUT_TRAY);
-  if (!stored) return getDefaultEnabledIds();
-  try {
-    const parsed = JSON.parse(stored);
-    if (Array.isArray(parsed)) return parsed;
-  } catch {
-    // corrupted value — fall back to defaults
-  }
-  return getDefaultEnabledIds();
-}
-
-function persistIds(ids: string[]) {
-  saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_SHORTCUT_TRAY, JSON.stringify(ids));
-}
-
-function loadCustomShabads(): CustomShabadData[] {
-  const stored = getStringFromLocalStorage(LOCAL_STORAGE_KEY_FOR_CUSTOM_SHABADS);
-  if (!stored) return [];
-  try {
-    const parsed = JSON.parse(stored);
-    if (Array.isArray(parsed)) return parsed;
-  } catch {
-    // corrupted value
-  }
-  return [];
-}
-
-function persistCustomShabads(data: CustomShabadData[]) {
-  saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_CUSTOM_SHABADS, JSON.stringify(data));
-}
-
-function loadCustomBaanis(): CustomBaaniData[] {
-  const stored = getStringFromLocalStorage(LOCAL_STORAGE_KEY_FOR_CUSTOM_BAANIS);
-  if (!stored) return [];
-  try {
-    const parsed = JSON.parse(stored);
-    if (Array.isArray(parsed)) return parsed;
-  } catch {
-    // corrupted value
-  }
-  return [];
-}
-
-function persistCustomBaanis(data: CustomBaaniData[]) {
-  saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_CUSTOM_BAANIS, JSON.stringify(data));
-}
 
 const registryMap = new Map<string, ShortcutDefinition>(
   SHORTCUT_REGISTRY.map((s) => [s.id, s])
 );
 
 export function useShortcutTray() {
-  const [enabledIds, setEnabledIds] = useState<string[]>(loadEnabledIds);
-  const [customShabads, setCustomShabads] = useState<CustomShabadData[]>(loadCustomShabads);
-  const [customBaanis, setCustomBaanis] = useState<CustomBaaniData[]>(loadCustomBaanis);
+  const dispatch = useDispatch();
+  const enabledIds = useSelector((state: { shortcuts: ShortcutsState }) => state.shortcuts.enabledIds);
+  const customShabads = useSelector((state: { shortcuts: ShortcutsState }) => state.shortcuts.customShabads);
+  const customBaanis = useSelector((state: { shortcuts: ShortcutsState }) => state.shortcuts.customBaanis);
 
   // Merge static registry with materialized custom definitions
   const combinedMap = useMemo(() => {
@@ -113,78 +70,30 @@ export function useShortcutTray() {
   );
 
   const addShortcut = useCallback((id: string) => {
-    setEnabledIds((prev) => {
-      if (prev.includes(id)) return prev;
-      const next = [...prev, id];
-      persistIds(next);
-      return next;
-    });
-  }, []);
+    dispatch(addEnabledId(id));
+  }, [dispatch]);
 
   const removeShortcut = useCallback((id: string) => {
-    setEnabledIds((prev) => {
-      const next = prev.filter((i) => i !== id);
-      persistIds(next);
-      return next;
-    });
     if (id.startsWith('custom-shabad-')) {
-      setCustomShabads((prev) => {
-        const next = prev.filter((d) => customShabadId(d.shabadId) !== id);
-        persistCustomShabads(next);
-        return next;
-      });
+      dispatch(removeCustomShabad(id));
+    } else if (id.startsWith('custom-baani-')) {
+      dispatch(removeCustomBaani(id));
+    } else {
+      dispatch(removeEnabledId(id));
     }
-    if (id.startsWith('custom-baani-')) {
-      setCustomBaanis((prev) => {
-        const next = prev.filter((d) => customBaaniId(d.baaniId) !== id);
-        persistCustomBaanis(next);
-        return next;
-      });
-    }
-  }, []);
+  }, [dispatch]);
 
   const addCustomShabad = useCallback((data: CustomShabadData) => {
-    const id = customShabadId(data.shabadId);
-    setCustomShabads((prev) => {
-      if (prev.some((d) => d.shabadId === data.shabadId)) return prev;
-      const next = [...prev, data];
-      persistCustomShabads(next);
-      return next;
-    });
-    setEnabledIds((prev) => {
-      if (prev.includes(id)) return prev;
-      const next = [...prev, id];
-      persistIds(next);
-      return next;
-    });
-  }, []);
+    dispatch(addCustomShabadAction(data));
+  }, [dispatch]);
 
   const addCustomBaani = useCallback((data: CustomBaaniData) => {
-    const id = customBaaniId(data.baaniId);
-    setCustomBaanis((prev) => {
-      if (prev.some((d) => d.baaniId === data.baaniId)) return prev;
-      const next = [...prev, data];
-      persistCustomBaanis(next);
-      return next;
-    });
-    setEnabledIds((prev) => {
-      if (prev.includes(id)) return prev;
-      const next = [...prev, id];
-      persistIds(next);
-      return next;
-    });
-  }, []);
+    dispatch(addCustomBaaniAction(data));
+  }, [dispatch]);
 
-  // TODO: temp — remove after testing
   const resetShortcuts = useCallback(() => {
-    const defaults = getDefaultEnabledIds();
-    persistIds(defaults);
-    setEnabledIds(defaults);
-    persistCustomShabads([]);
-    setCustomShabads([]);
-    persistCustomBaanis([]);
-    setCustomBaanis([]);
-  }, []);
+    dispatch(resetShortcutsAction());
+  }, [dispatch]);
 
   return {
     trayShortcuts,

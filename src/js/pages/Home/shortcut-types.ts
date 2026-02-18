@@ -1,5 +1,5 @@
 import { IconProps } from '@sikhi-ui/core';
-import { TIMED_BAANI_LINKS, TEXTS } from '@/constants';
+import { TIMED_BAANI_LINKS, TEXTS, LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
 import { toAngURL, readAng, timeMath } from '@/util';
 import { ACTIONS, clickEvent } from '@/util/analytics';
 import { setMultiViewPanel } from '@/features/actions';
@@ -129,7 +129,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     icon: 'pothi',
     getTitle: () => 'My Pothi',
     getAction: (history) => history.push('/pothi'),
-    isAvailable: () => true,
+    isAvailable: () => !!localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN),
   },
   {
     id: 'my-favorites',
@@ -137,7 +137,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     icon: 'star',
     getTitle: () => 'My Favorites',
     getAction: (history) => history.push('/favourite-shabads'),
-    isAvailable: () => true,
+    isAvailable: () => !!localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN),
   },
 ];
 

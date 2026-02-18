@@ -3,6 +3,7 @@ import createDebounce from 'redux-debounced';
 import thunk from 'redux-thunk';
 
 import reducer from '../reducers';
+import shortcutsReducer from '../shortcuts/shortcutsSlice';
 import {
   LOCAL_STORAGE_KEY_FOR_TRANSLATION_LANGUAGES,
   LOCAL_STORAGE_KEY_FOR_TRANSLITERATION_LANGUAGES,
@@ -208,8 +209,19 @@ export const initialState = {
   ),
 };
 
+// Compose legacy flat reducer with the new shortcuts slice.
+// Legacy state keys (darkMode, showMultiViewPanel, etc.) stay at the root,
+// while the shortcuts slice lives under state.shortcuts.
+function rootReducer(state, action) {
+  const legacyState = reducer(state, action);
+  return {
+    ...legacyState,
+    shortcuts: shortcutsReducer(state?.shortcuts, action),
+  };
+}
+
 const composeEnhancers = (isBrowser && window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) || compose;
 const enhancer = composeEnhancers(applyMiddleware(createDebounce(), thunk));
-const store = createStore(reducer, initialState, enhancer);
+const store = createStore(rootReducer, initialState, enhancer);
 
 export default store;

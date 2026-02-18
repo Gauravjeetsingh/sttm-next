@@ -123,6 +123,7 @@
     ]
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.11.2",
     "@sttm/banidb": "^3.0.1",
     "ajv-keywords": "^5.1.0",
     "body-parser": "^1.20.2",
