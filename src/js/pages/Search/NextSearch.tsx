@@ -15,6 +15,7 @@ import {
   DEFAULT_SEARCH_SOURCE,
   DEFAULT_SEARCH_TYPE,
   DEFAULT_SEARCH_WRITER,
+  DEFAULT_SEARCH_RAAG,
   SEARCH_TYPES,
 } from '@/constants';
 
@@ -34,6 +35,7 @@ export default function NextSearch() {
   const q = searchParams.get('q') || '';
   const offset = searchParams.get('offset') || '1';
   const writer = searchParams.get('writer') || String(DEFAULT_SEARCH_WRITER);
+  const raag = searchParams.get('raag') || String(DEFAULT_SEARCH_RAAG);
   const autoDetectGurmukhi = searchParams.get('autoDetectGurmukhi') || '';
 
   // Redirect ANG searches to the ang viewer
@@ -92,6 +94,7 @@ export default function NextSearch() {
                 source={source}
                 offset={parseInt(offset, 10)}
                 writer={writer}
+                raag={raag}
                 autoDetectGurmukhi={!!autoDetectGurmukhi}
               />
             </Layout>

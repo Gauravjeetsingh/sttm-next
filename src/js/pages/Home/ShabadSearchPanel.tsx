@@ -47,12 +47,15 @@ export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
           source,
           writer,
           writers,
+          raag,
+          raags,
           placeholder,
           isShowKeyboard,
           setQueryAs,
           handleSearchSourceChange,
           handleSearchTypeChange,
           handleSearchWriterChange,
+          handleSearchRaagChange,
           handleSubmit,
           handleReset,
           autoDetectGurmukhi,
@@ -63,12 +66,15 @@ export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
             source={source}
             writer={writer}
             writers={writers}
+            raag={raag}
+            raags={raags}
             placeholder={placeholder}
             isShowKeyboard={isShowKeyboard}
             setQueryAs={setQueryAs}
             handleSearchSourceChange={handleSearchSourceChange}
             handleSearchTypeChange={handleSearchTypeChange}
             handleSearchWriterChange={handleSearchWriterChange}
+            handleSearchRaagChange={handleSearchRaagChange}
             handleSubmit={handleSubmit}
             handleReset={handleReset}
             autoDetectGurmukhi={autoDetectGurmukhi}

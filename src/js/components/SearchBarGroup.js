@@ -20,12 +20,15 @@ const SearchBarGroup = ({
   source,
   writer,
   writers,
+  raag,
+  raags,
   placeholder,
   isShowKeyboard,
   setQueryAs,
   handleSearchSourceChange,
   handleSearchTypeChange,
   handleSearchWriterChange,
+  handleSearchRaagChange,
   handleSubmit,
   handleReset,
   autoDetectGurmukhi,
@@ -42,6 +45,11 @@ const SearchBarGroup = ({
       value: String(value),
       label,
     })),
+    raag: raags
+      ?.map((r) => ({
+        value: String(r.raagID),
+        label: r.raagEnglish,
+      })) || [],
     source: Object.entries(
       type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SOURCES
     ).map(([value, label]) => ({ value, label })),
@@ -78,6 +86,11 @@ const SearchBarGroup = ({
         target: { value: values.writer },
       });
     }
+    if (values.raag !== String(raag)) {
+      handleSearchRaagChange({
+        target: { value: values.raag },
+      });
+    }
   };
 
   const handleSearch = () => {
@@ -87,6 +100,7 @@ const SearchBarGroup = ({
       type,
       source,
       writer,
+      raag,
       autoDetectGurmukhi,
     }));
   };
@@ -120,6 +134,7 @@ const SearchBarGroup = ({
         type: String(type),
         source: String(source),
         writer: String(writer),
+        raag: String(raag),
       }}
       filters={filters}
       placeholder={placeholder}
@@ -142,6 +157,7 @@ const SearchBarGroup = ({
             type: parseInt(type),
             source,
             writer,
+            raag,
             isGurmukhi:
               parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
           }}
@@ -160,12 +176,15 @@ SearchBarGroup.propTypes = {
   source: PropTypes.string,
   writer: PropTypes.number,
   writers: PropTypes.array,
+  raag: PropTypes.string,
+  raags: PropTypes.array,
   placeholder: PropTypes.string,
   isShowKeyboard: PropTypes.bool,
   setQueryAs: PropTypes.func,
   handleSearchSourceChange: PropTypes.func,
   handleSearchTypeChange: PropTypes.func,
   handleSearchWriterChange: PropTypes.func,
+  handleSearchRaagChange: PropTypes.func,
   handleSubmit: PropTypes.func,
   handleReset: PropTypes.func,
   autoDetectGurmukhi: PropTypes.bool,

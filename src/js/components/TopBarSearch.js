@@ -5,9 +5,11 @@ import {
   DEFAULT_SEARCH_SOURCE,
   DEFAULT_SEARCH_TYPE,
   DEFAULT_SEARCH_WRITER,
+  DEFAULT_SEARCH_RAAG,
   LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE,
   LOCAL_STORAGE_KEY_FOR_SEARCH_TYPE,
   LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER,
+  LOCAL_STORAGE_KEY_FOR_SEARCH_RAAG,
   LOCAL_STORAGE_KEY_FOR_AUTO_DETECT_GURMUKHI,
 } from '../constants';
 
@@ -26,6 +28,7 @@ const TopBarSearch = ({ defaultQuery, isHome, isAng, history }) => {
     source: defaultSource = null,
     type: defaultType = isAng ? SEARCH_TYPES.ANG.toString() : null,
     writer: defaultWriter = DEFAULT_SEARCH_WRITER,
+    raag: defaultRaag = DEFAULT_SEARCH_RAAG,
     autoDetectGurmukhi: defaultAutoDetectGurmukhi = getBooleanFromLocalStorage(
       LOCAL_STORAGE_KEY_FOR_AUTO_DETECT_GURMUKHI,
       false
@@ -35,7 +38,7 @@ const TopBarSearch = ({ defaultQuery, isHome, isAng, history }) => {
   const isAskGurbaniBotSearchType =
     Number(defaultType) === SEARCH_TYPES['ASK_A_QUESTION'];
 
-  const key = `${defaultQuery}${defaultSource}${defaultType}${defaultWriter}`;
+  const key = `${defaultQuery}${defaultSource}${defaultType}${defaultWriter}${defaultRaag}`;
 
   const handleFormSubmit = (data) => {
     history.push(toSearchURL(data));
@@ -69,8 +72,14 @@ const TopBarSearch = ({ defaultQuery, isHome, isAng, history }) => {
             DEFAULT_SEARCH_WRITER
           : Number(defaultWriter)
       }
+      defaultRaag={
+        isAskGurbaniBotSearchType
+          ? localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_RAAG) ||
+            DEFAULT_SEARCH_RAAG
+          : defaultRaag
+      }
       defaultAutoDetectGurmukhi={defaultAutoDetectGurmukhi}
-      submitOnChangeOf={['type', 'source', 'writer']}
+      submitOnChangeOf={['type', 'source', 'writer', 'raag']}
       onSubmit={handleFormSubmit}
     >
       {(searchFormProps) => {

@@ -7,6 +7,7 @@ import {
   LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE,
   LOCAL_STORAGE_KEY_FOR_SEARCH_TYPE,
   LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER,
+  LOCAL_STORAGE_KEY_FOR_SEARCH_RAAG,
   LOCAL_STORAGE_KEY_FOR_AUTO_DETECT_GURMUKHI,
   PLACEHOLDERS,
   DEFAULT_SEARCH_TYPE,
@@ -16,6 +17,8 @@ import {
   SOURCES_WITH_ANG,
   DEFAULT_SEARCH_WRITER,
   DEFAULT_SEARCH_WRITERS,
+  DEFAULT_SEARCH_RAAG,
+  DEFAULT_SEARCH_RAAGS,
 } from '@/constants';
 import {
   getNumberFromLocalStorage,
@@ -23,6 +26,7 @@ import {
   clickEvent,
   ACTIONS,
   getWriterList,
+  getRaagList,
 } from '@/util';
 
 /**
@@ -110,6 +114,11 @@ export default class SearchForm extends React.PureComponent {
       localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER) ||
       DEFAULT_SEARCH_WRITER,
     writers: DEFAULT_SEARCH_WRITERS,
+    raag:
+      this.props.defaultRaag ||
+      localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_RAAG) ||
+      DEFAULT_SEARCH_RAAG,
+    raags: DEFAULT_SEARCH_RAAGS,
     isSourceChanged: false,
     isWriterChanged: false,
     placeholder: '',
@@ -210,10 +219,17 @@ export default class SearchForm extends React.PureComponent {
     });
   };
 
+  fetchRaags = () => {
+    getRaagList().then((raagsData) => {
+      this._setState({ raags: raagsData });
+    });
+  };
+
   selectHighlight = () => {
     this._setState({
       isSourceChanged: this.state.source !== DEFAULT_SEARCH_SOURCE,
       isWriterChanged: this.state.writer !== DEFAULT_SEARCH_WRITER,
+      isRaagChanged: this.state.raag !== DEFAULT_SEARCH_RAAG,
     });
   };
 
@@ -223,6 +239,7 @@ export default class SearchForm extends React.PureComponent {
     this._mounted = true;
     this.beginPlaceholderAnimation();
     this.fetchWriters();
+    this.fetchRaags();
     this.selectHighlight();
   }
 
@@ -252,6 +269,7 @@ export default class SearchForm extends React.PureComponent {
       handleSearchSourceChange,
       handleSearchTypeChange,
       handleSearchWriterChange,
+      handleSearchRaagChange,
       handleSubmit,
       handleKeyDown,
       handleReset,
@@ -303,6 +321,7 @@ export default class SearchForm extends React.PureComponent {
       handleSearchSourceChange,
       handleSearchTypeChange,
       handleSearchWriterChange,
+      handleSearchRaagChange,
       handleSubmit,
       handleKeyDown,
       handleReset,
@@ -523,6 +542,29 @@ export default class SearchForm extends React.PureComponent {
     );
   };
 
+  handleSearchRaagChange = ({ target }) => {
+    const raag = target.value;
+    this.setState(
+      {
+        raag,
+        shouldSubmit:
+          this.props.submitOnChangeOf.includes('raag') &&
+          this.state.query !== '',
+        isRaagChanged: raag !== DEFAULT_SEARCH_RAAG,
+      },
+      () => {
+        clickEvent({
+          action: ACTIONS.SEARCH_RAAG || 'search-raag',
+          label: this.state.raag,
+        });
+        localStorage.setItem(
+          LOCAL_STORAGE_KEY_FOR_SEARCH_RAAG,
+          this.state.raag
+        );
+      }
+    );
+  };
+
   handleReset = (e) => {
     e.preventDefault();
     const { type } = this.state;
@@ -530,8 +572,10 @@ export default class SearchForm extends React.PureComponent {
       {
         source: type === SEARCH_TYPES.ANG ? 'G' : DEFAULT_SEARCH_SOURCE, // For Ang type: default to G
         writer: DEFAULT_SEARCH_WRITER,
+        raag: DEFAULT_SEARCH_RAAG,
         isSourceChanged: false,
         isWriterChanged: false,
+        isRaagChanged: false,
         shouldSubmit:
           this.props.submitOnChangeOf.includes('source') &&
           this.props.submitOnChangeOf.includes('writer') &&
@@ -543,6 +587,7 @@ export default class SearchForm extends React.PureComponent {
           this.state.source
         );
         localStorage.removeItem(LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER);
+        localStorage.removeItem(LOCAL_STORAGE_KEY_FOR_SEARCH_RAAG);
       }
     );
   };

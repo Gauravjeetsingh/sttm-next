@@ -11,13 +11,17 @@ import {
 } from '../api/shabad';
 import { getHighlightIndices } from '../gurbani';
 
-export const getShabadList = (q, { type, source, writer, isGurmukhi }) => {
+export const getShabadList = (q, { type, source, writer, raag, isGurmukhi }) => {
   const offset = 1;
   const isSearchTypeRomanizedFirstLetters =
     type === SEARCH_TYPES.ROMANIZED_FIRST_LETTERS_ANYWHERE;
   const livesearch = !isSearchTypeRomanizedFirstLetters;
 
-  const apiParams = { q, type, source, writer, offset, API_URL: process.env.API_URL, livesearch };
+  const apiParams: Record<string, any> = { q, type, source, writer, offset, API_URL: process.env.API_URL, livesearch };
+  // Add raag parameter if provided and not 'all'
+  if (raag && raag !== 'all') {
+    apiParams.raag = raag;
+  }
   // Add isGurmukhi parameter if provided
   if (isGurmukhi) {
     apiParams.isGurmukhi = 1;

@@ -17,6 +17,7 @@ export default class Search extends React.PureComponent {
     source: PropTypes.string,
     offset: PropTypes.number,
     writer: PropTypes.string,
+    raag: PropTypes.string,
     autoDetectGurmukhi: PropTypes.bool,
   };
 
@@ -82,11 +83,15 @@ export default class Search extends React.PureComponent {
   }
 
   render() {
-    const { q, type, source, offset, writer, autoDetectGurmukhi } = this.props;
+    const { q, type, source, offset, writer, raag, autoDetectGurmukhi } = this.props;
     const isChatBot = type === SEARCH_TYPES.ASK_A_QUESTION;
 
     // Prepare API parameters
     const apiParams = { q, type, source, offset, writer, API_URL: process.env.API_URL };
+    // Add raag parameter if provided and not 'all'
+    if (raag && raag !== 'all') {
+      apiParams.raag = raag;
+    }
     // Add isGurmukhi parameter if it's provided and equals "1"
     if (autoDetectGurmukhi) {
       apiParams.isGurmukhi = 1;
@@ -128,6 +133,7 @@ export default class Search extends React.PureComponent {
               type={type}
               source={source}
               writer={writer}
+              raag={raag}
               autoDetectGurmukhi={autoDetectGurmukhi}
             />
           );

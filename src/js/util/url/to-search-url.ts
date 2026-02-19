@@ -2,6 +2,7 @@ import {
   DEFAULT_SEARCH_TYPE,
   DEFAULT_SEARCH_SOURCE,
   DEFAULT_SEARCH_WRITER,
+  DEFAULT_SEARCH_RAAG,
 } from '../../constants';
 
 import { objectToQueryParams } from '../misc';
@@ -10,6 +11,7 @@ interface IToSearchURLArguments {
   type: number;
   source: string;
   writer: string;
+  raag?: string;
   offset: string;
   isGurmukhi?: boolean;
   autoDetectGurmukhi?: boolean;
@@ -20,6 +22,7 @@ export const toSearchURL = ({
   type = DEFAULT_SEARCH_TYPE,
   source = DEFAULT_SEARCH_SOURCE,
   writer = DEFAULT_SEARCH_WRITER,
+  raag = DEFAULT_SEARCH_RAAG,
   offset = '',
   autoDetectGurmukhi,
 }: IToSearchURLArguments) => {
@@ -28,6 +31,7 @@ export const toSearchURL = ({
     type,
     source,
     writer,
+    raag,
     offset,
   };
 
