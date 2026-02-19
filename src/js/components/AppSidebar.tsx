@@ -1,7 +1,7 @@
 import React from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Sidebar, Icon, DoodleLogo } from '@sikhi-ui/core';
+import { Sidebar, Icon, DoodleLogo, useKeyboardShortcut } from '@sikhi-ui/core';
 import { setSidebarOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
@@ -50,6 +50,8 @@ export const AppSidebar = () => {
   const handleClose = () => {
     dispatch(setSidebarOpen(false));
   };
+
+  useKeyboardShortcut('escape', handleClose, { enabled: isSidebarOpen });
 
   const handleNavClick = (to: string) => {
     history.push(to);
