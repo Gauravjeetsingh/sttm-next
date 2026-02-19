@@ -1,8 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "name": "@sttm/web",
-  "engines": {
-    "node": "v8.11.3"
-  },
   "public": true
 }
