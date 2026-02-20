@@ -1,9 +1,12 @@
 import { compose, createStore, applyMiddleware } from 'redux';
 import createDebounce from 'redux-debounced';
 import thunk from 'redux-thunk';
+import { persistStore, persistReducer } from 'redux-persist';
+import storage from 'redux-persist/lib/storage';
 
 import reducer from '../reducers';
 import shortcutsReducer from '../shortcuts/shortcutsSlice';
+import searchReducer from '../search/searchSlice';
 import {
   LOCAL_STORAGE_KEY_FOR_TRANSLATION_LANGUAGES,
   LOCAL_STORAGE_KEY_FOR_TRANSLITERATION_LANGUAGES,
@@ -217,11 +220,21 @@ function rootReducer(state, action) {
   return {
     ...legacyState,
     shortcuts: shortcutsReducer(state?.shortcuts, action),
+    search: searchReducer(state?.search, action),
   };
 }
 
+const persistConfig = {
+  key: 'sttm',
+  storage,
+  whitelist: ['shortcuts', 'search'],
+};
+
+const persistedReducer = persistReducer(persistConfig, rootReducer);
+
 const composeEnhancers = (isBrowser && window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) || compose;
 const enhancer = composeEnhancers(applyMiddleware(createDebounce(), thunk));
-const store = createStore(rootReducer, initialState, enhancer);
+const store = createStore(persistedReducer, initialState, enhancer);
 
+export const persistor = persistStore(store);
 export default store;

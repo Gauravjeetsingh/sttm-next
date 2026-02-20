@@ -1,0 +1,1210 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Shortcuts renders overflow — many shortcuts with custom shabads and baanis 1`] = `
+<div>
+  <div
+    class="shortcut-tray"
+    data-testid="shortcut-tray"
+    data-title="SHORTCUTS"
+  >
+    <span>
+      SHORTCUTS
+    </span>
+    <button
+      data-testid="add-btn"
+    >
+      +
+    </button>
+    <button
+      aria-label="Sundar Gutka"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sundar Gutka
+    </button>
+    <button
+      aria-label="Hukamnama"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="hukamnama"
+        data-size="24"
+        data-testid="icon"
+      />
+      Hukamnama
+    </button>
+    <button
+      aria-label="Random"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="random"
+        data-size="24"
+        data-testid="icon"
+      />
+      Random
+    </button>
+    <button
+      aria-label="Rehat Maryada"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="rehat-maryada"
+        data-size="24"
+        data-testid="icon"
+      />
+      Rehat Maryada
+    </button>
+    <button
+      aria-label="Bani Index"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="bani-index"
+        data-size="24"
+        data-testid="icon"
+      />
+      Bani Index
+    </button>
+    <button
+      aria-label="Sangat Sync"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sangat-sync"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sangat Sync
+    </button>
+    <button
+      aria-label="Bani Controller"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="bani-controller"
+        data-size="24"
+        data-testid="icon"
+      />
+      Bani Controller
+    </button>
+    <button
+      aria-label="Multi-view"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="list"
+        data-size="24"
+        data-testid="icon"
+      />
+      Multi-view
+    </button>
+    <button
+      aria-label="Custom Shabad 1"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="pothi"
+        data-size="24"
+        data-testid="icon"
+      />
+      Custom Shabad 1
+    </button>
+    <button
+      aria-label="Custom Shabad 2"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="pothi"
+        data-size="24"
+        data-testid="icon"
+      />
+      Custom Shabad 2
+    </button>
+    <button
+      aria-label="Custom Shabad 3"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="pothi"
+        data-size="24"
+        data-testid="icon"
+      />
+      Custom Shabad 3
+    </button>
+    <button
+      aria-label="Custom Baani 1"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Custom Baani 1
+    </button>
+    <button
+      aria-label="Custom Baani 2"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Custom Baani 2
+    </button>
+    <button
+      aria-label="Custom Baani 3"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Custom Baani 3
+    </button>
+  </div>
+</div>
+`;
+
+exports[`Shortcuts renders the Add Bani dialog 1`] = `
+<div>
+  <div
+    class="shortcut-tray"
+    data-testid="shortcut-tray"
+    data-title="SHORTCUTS"
+  >
+    <span>
+      SHORTCUTS
+    </span>
+    <button
+      data-testid="add-btn"
+    >
+      +
+    </button>
+    <button
+      aria-label="Sundar Gutka"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sundar Gutka
+    </button>
+    <button
+      aria-label="Hukamnama"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="hukamnama"
+        data-size="24"
+        data-testid="icon"
+      />
+      Hukamnama
+    </button>
+    <button
+      aria-label="Random"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="random"
+        data-size="24"
+        data-testid="icon"
+      />
+      Random
+    </button>
+    <button
+      aria-label="Rehat Maryada"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="rehat-maryada"
+        data-size="24"
+        data-testid="icon"
+      />
+      Rehat Maryada
+    </button>
+    <button
+      aria-label="Bani Index"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="bani-index"
+        data-size="24"
+        data-testid="icon"
+      />
+      Bani Index
+    </button>
+    <button
+      aria-label="Sangat Sync"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sangat-sync"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sangat Sync
+    </button>
+    <button
+      aria-label="Bani Controller"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="bani-controller"
+        data-size="24"
+        data-testid="icon"
+      />
+      Bani Controller
+    </button>
+    <button
+      aria-label="Multi-view"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="list"
+        data-size="24"
+        data-testid="icon"
+      />
+      Multi-view
+    </button>
+  </div>
+  <div
+    class="shortcut-edit-dialog"
+    data-testid="dialog"
+  >
+    <div
+      data-testid="dialog-header-left"
+    >
+      <button
+        aria-label="Back"
+        data-testid="primary-btn"
+      >
+        <span
+          data-name="left-arrow"
+          data-size="20"
+          data-testid="icon"
+        />
+        Back to shortcuts
+      </button>
+    </div>
+    <div
+      data-testid="dialog-header-right"
+    >
+      <button
+        aria-label="Close"
+        data-testid="primary-btn"
+      >
+        <span
+          data-name="x-circle-solid"
+          data-size="24"
+          data-testid="icon"
+        />
+      </button>
+    </div>
+    <p
+      class="suggestion-list__title"
+    >
+      Add Banis
+    </p>
+    <div
+      data-placeholder="Search for a Bani..."
+      data-testid="search-bar"
+    />
+    <div
+      class="suggestion-list"
+    >
+      <p
+        class="suggestion-list__title"
+      >
+        Popular Banis
+      </p>
+      <div
+        class="suggestion-list__grid"
+      >
+        <button
+          class="suggestion-list__button suggestion-list__button-english"
+          data-testid="primary-btn"
+        >
+          Japujee Saahib
+        </button>
+        <button
+          class="suggestion-list__button suggestion-list__button-english"
+          data-testid="primary-btn"
+        >
+          Jaap Saahib
+        </button>
+        <button
+          class="suggestion-list__button suggestion-list__button-english"
+          data-testid="primary-btn"
+        >
+          Kirtan Sohilaa
+        </button>
+        <button
+          class="suggestion-list__button suggestion-list__button-english"
+          data-testid="primary-btn"
+        >
+          Anandh Saahib
+        </button>
+        <button
+          class="suggestion-list__button suggestion-list__button-english"
+          data-testid="primary-btn"
+        >
+          Raharaas Saahib
+        </button>
+        <button
+          class="suggestion-list__button suggestion-list__button-english"
+          data-testid="primary-btn"
+        >
+          Sohilaa Saahib
+        </button>
+        <button
+          class="suggestion-list__button suggestion-list__button-english"
+          data-testid="primary-btn"
+        >
+          Sukhamanee Saahib
+        </button>
+        <button
+          class="suggestion-list__button suggestion-list__button-english"
+          data-testid="primary-btn"
+        >
+          Dhukh Bhanjanee Saahib
+        </button>
+        <button
+          class="suggestion-list__button suggestion-list__button-english"
+          data-testid="primary-btn"
+        >
+          Aaratee
+        </button>
+        <button
+          class="suggestion-list__button suggestion-list__button-english"
+          data-testid="primary-btn"
+        >
+          Aradhaas
+        </button>
+        <button
+          class="suggestion-list__button suggestion-list__button-english"
+          data-testid="primary-btn"
+        >
+          Salok Mahalaa Nauvaa
+        </button>
+        <button
+          class="suggestion-list__button suggestion-list__button-english"
+          data-testid="primary-btn"
+        >
+          Sidh Gosat
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Shortcuts renders the Add Shabad dialog 1`] = `
+<div>
+  <div
+    class="shortcut-tray"
+    data-testid="shortcut-tray"
+    data-title="SHORTCUTS"
+  >
+    <span>
+      SHORTCUTS
+    </span>
+    <button
+      data-testid="add-btn"
+    >
+      +
+    </button>
+    <button
+      aria-label="Sundar Gutka"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sundar Gutka
+    </button>
+    <button
+      aria-label="Hukamnama"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="hukamnama"
+        data-size="24"
+        data-testid="icon"
+      />
+      Hukamnama
+    </button>
+    <button
+      aria-label="Random"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="random"
+        data-size="24"
+        data-testid="icon"
+      />
+      Random
+    </button>
+    <button
+      aria-label="Rehat Maryada"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="rehat-maryada"
+        data-size="24"
+        data-testid="icon"
+      />
+      Rehat Maryada
+    </button>
+    <button
+      aria-label="Bani Index"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="bani-index"
+        data-size="24"
+        data-testid="icon"
+      />
+      Bani Index
+    </button>
+    <button
+      aria-label="Sangat Sync"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sangat-sync"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sangat Sync
+    </button>
+    <button
+      aria-label="Bani Controller"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="bani-controller"
+        data-size="24"
+        data-testid="icon"
+      />
+      Bani Controller
+    </button>
+    <button
+      aria-label="Multi-view"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="list"
+        data-size="24"
+        data-testid="icon"
+      />
+      Multi-view
+    </button>
+  </div>
+  <div
+    class="shortcut-edit-dialog"
+    data-testid="dialog"
+  >
+    <div
+      data-testid="dialog-header-left"
+    >
+      <button
+        aria-label="Back"
+        data-testid="primary-btn"
+      >
+        <span
+          data-name="left-arrow"
+          data-size="20"
+          data-testid="icon"
+        />
+        Back to shortcuts
+      </button>
+    </div>
+    <div
+      data-testid="dialog-header-right"
+    >
+      <button
+        aria-label="Close"
+        data-testid="primary-btn"
+      >
+        <span
+          data-name="x-circle-solid"
+          data-size="24"
+          data-testid="icon"
+        />
+      </button>
+    </div>
+    <p
+      class="suggestion-list__title"
+    >
+      Add Shabads
+    </p>
+    <div
+      data-testid="search-form"
+    >
+      <div
+        data-query=""
+        data-testid="search-bar-group"
+      />
+    </div>
+    <div
+      class="suggestion-list"
+    >
+      <p
+        class="suggestion-list__title"
+      >
+        Popular Shabads
+      </p>
+      <div
+        class="suggestion-list__list"
+      >
+        <button
+          class="gurbani-font suggestion-list__button"
+          data-testid="primary-btn"
+        >
+          &lt;&gt; siq nwmu krqw purKu
+        </button>
+        <button
+          class="gurbani-font suggestion-list__button"
+          data-testid="primary-btn"
+        >
+          so dru rwgu Awsw mhlw 1
+        </button>
+        <button
+          class="gurbani-font suggestion-list__button"
+          data-testid="primary-btn"
+        >
+          sloku mhlw 9
+        </button>
+        <button
+          class="gurbani-font suggestion-list__button"
+          data-testid="primary-btn"
+        >
+          gauVI kI vwr mhlw 4
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
+<div>
+  <div
+    class="shortcut-tray"
+    data-testid="shortcut-tray"
+    data-title="SHORTCUTS"
+  >
+    <span>
+      SHORTCUTS
+    </span>
+    <button
+      data-testid="add-btn"
+    >
+      +
+    </button>
+    <button
+      aria-label="Sundar Gutka"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sundar Gutka
+    </button>
+    <button
+      aria-label="Hukamnama"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="hukamnama"
+        data-size="24"
+        data-testid="icon"
+      />
+      Hukamnama
+    </button>
+    <button
+      aria-label="Random"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="random"
+        data-size="24"
+        data-testid="icon"
+      />
+      Random
+    </button>
+    <button
+      aria-label="Rehat Maryada"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="rehat-maryada"
+        data-size="24"
+        data-testid="icon"
+      />
+      Rehat Maryada
+    </button>
+    <button
+      aria-label="Bani Index"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="bani-index"
+        data-size="24"
+        data-testid="icon"
+      />
+      Bani Index
+    </button>
+    <button
+      aria-label="Sangat Sync"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sangat-sync"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sangat Sync
+    </button>
+    <button
+      aria-label="Bani Controller"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="bani-controller"
+        data-size="24"
+        data-testid="icon"
+      />
+      Bani Controller
+    </button>
+    <button
+      aria-label="Multi-view"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="list"
+        data-size="24"
+        data-testid="icon"
+      />
+      Multi-view
+    </button>
+  </div>
+  <div
+    class="shortcut-edit-dialog"
+    data-testid="dialog"
+  >
+    <div
+      data-testid="dialog-header-right"
+    >
+      <button
+        aria-label="Close"
+        data-testid="primary-btn"
+      >
+        <span
+          data-name="x-circle-solid"
+          data-size="24"
+          data-testid="icon"
+        />
+      </button>
+    </div>
+    <div
+      class="shortcut-tray"
+      data-testid="shortcut-tray"
+      data-title="CURRENT SHORTCUT TRAY:"
+    >
+      <span>
+        CURRENT SHORTCUT TRAY:
+      </span>
+      <div
+        data-testid="adorner"
+      >
+        <div
+          data-testid="adorner-action"
+        >
+          <button
+            data-testid="primary-btn"
+          >
+            <span
+              data-name="x-circle-solid"
+              data-size="24"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <button
+          aria-label="Nitnem Reminder"
+          data-testid="labeled-btn"
+        >
+          <span
+            data-name="bell"
+            data-size="24"
+            data-testid="icon"
+          />
+          Nitnem Reminder
+        </button>
+      </div>
+      <div
+        data-testid="adorner"
+      >
+        <div
+          data-testid="adorner-action"
+        >
+          <button
+            data-testid="primary-btn"
+          >
+            <span
+              data-name="x-circle-solid"
+              data-size="24"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <button
+          aria-label="Sundar Gutka"
+          data-testid="labeled-btn"
+        >
+          <span
+            data-name="sundar-gutka"
+            data-size="24"
+            data-testid="icon"
+          />
+          Sundar Gutka
+        </button>
+      </div>
+      <div
+        data-testid="adorner"
+      >
+        <div
+          data-testid="adorner-action"
+        >
+          <button
+            data-testid="primary-btn"
+          >
+            <span
+              data-name="x-circle-solid"
+              data-size="24"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <button
+          aria-label="Hukamnama"
+          data-testid="labeled-btn"
+        >
+          <span
+            data-name="hukamnama"
+            data-size="24"
+            data-testid="icon"
+          />
+          Hukamnama
+        </button>
+      </div>
+      <div
+        data-testid="adorner"
+      >
+        <div
+          data-testid="adorner-action"
+        >
+          <button
+            data-testid="primary-btn"
+          >
+            <span
+              data-name="x-circle-solid"
+              data-size="24"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <button
+          aria-label="Random"
+          data-testid="labeled-btn"
+        >
+          <span
+            data-name="random"
+            data-size="24"
+            data-testid="icon"
+          />
+          Random
+        </button>
+      </div>
+      <div
+        data-testid="adorner"
+      >
+        <div
+          data-testid="adorner-action"
+        >
+          <button
+            data-testid="primary-btn"
+          >
+            <span
+              data-name="x-circle-solid"
+              data-size="24"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <button
+          aria-label="Rehat Maryada"
+          data-testid="labeled-btn"
+        >
+          <span
+            data-name="rehat-maryada"
+            data-size="24"
+            data-testid="icon"
+          />
+          Rehat Maryada
+        </button>
+      </div>
+      <div
+        data-testid="adorner"
+      >
+        <div
+          data-testid="adorner-action"
+        >
+          <button
+            data-testid="primary-btn"
+          >
+            <span
+              data-name="x-circle-solid"
+              data-size="24"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <button
+          aria-label="Bani Index"
+          data-testid="labeled-btn"
+        >
+          <span
+            data-name="bani-index"
+            data-size="24"
+            data-testid="icon"
+          />
+          Bani Index
+        </button>
+      </div>
+      <div
+        data-testid="adorner"
+      >
+        <div
+          data-testid="adorner-action"
+        >
+          <button
+            data-testid="primary-btn"
+          >
+            <span
+              data-name="x-circle-solid"
+              data-size="24"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <button
+          aria-label="Sangat Sync"
+          data-testid="labeled-btn"
+        >
+          <span
+            data-name="sangat-sync"
+            data-size="24"
+            data-testid="icon"
+          />
+          Sangat Sync
+        </button>
+      </div>
+      <div
+        data-testid="adorner"
+      >
+        <div
+          data-testid="adorner-action"
+        >
+          <button
+            data-testid="primary-btn"
+          >
+            <span
+              data-name="x-circle-solid"
+              data-size="24"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <button
+          aria-label="Bani Controller"
+          data-testid="labeled-btn"
+        >
+          <span
+            data-name="bani-controller"
+            data-size="24"
+            data-testid="icon"
+          />
+          Bani Controller
+        </button>
+      </div>
+      <div
+        data-testid="adorner"
+      >
+        <div
+          data-testid="adorner-action"
+        >
+          <button
+            data-testid="primary-btn"
+          >
+            <span
+              data-name="x-circle-solid"
+              data-size="24"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <button
+          aria-label="Multi-view"
+          data-testid="labeled-btn"
+        >
+          <span
+            data-name="list"
+            data-size="24"
+            data-testid="icon"
+          />
+          Multi-view
+        </button>
+      </div>
+      <div
+        data-testid="adorner"
+      >
+        <div
+          data-testid="adorner-action"
+        >
+          <button
+            data-testid="primary-btn"
+          >
+            <span
+              data-name="x-circle-solid"
+              data-size="24"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <button
+          aria-label="My Pothi"
+          data-testid="labeled-btn"
+        >
+          <span
+            data-name="pothi"
+            data-size="24"
+            data-testid="icon"
+          />
+          My Pothi
+        </button>
+      </div>
+      <div
+        data-testid="adorner"
+      >
+        <div
+          data-testid="adorner-action"
+        >
+          <button
+            data-testid="primary-btn"
+          >
+            <span
+              data-name="x-circle-solid"
+              data-size="24"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <button
+          aria-label="My Favorites"
+          data-testid="labeled-btn"
+        >
+          <span
+            data-name="star"
+            data-size="24"
+            data-testid="icon"
+          />
+          My Favorites
+        </button>
+      </div>
+    </div>
+    <hr />
+    <div
+      class="shortcut-tray"
+      data-testid="shortcut-tray"
+      data-title="ADD TO SHORTCUT TRAY:"
+    >
+      <span>
+        ADD TO SHORTCUT TRAY:
+      </span>
+      <div
+        data-testid="adorner"
+      >
+        <div
+          data-testid="adorner-action"
+        >
+          <button
+            data-testid="primary-btn"
+          >
+            <span
+              data-name="plus-circle-solid"
+              data-size="24"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <button
+          aria-label="Sehaj Paath Ang 0"
+          data-testid="labeled-btn"
+        >
+          <span
+            data-name="pothi"
+            data-size="24"
+            data-testid="icon"
+          />
+          Sehaj Paath Ang 0
+        </button>
+      </div>
+      <button
+        aria-label="Add Shabad"
+        data-testid="labeled-btn"
+      >
+        <span
+          data-name="plus"
+          data-size="24"
+          data-testid="icon"
+        />
+        Add Shabad
+      </button>
+      <button
+        aria-label="Add Bani"
+        data-testid="labeled-btn"
+      >
+        <span
+          data-name="plus"
+          data-size="24"
+          data-testid="icon"
+        />
+        Add Bani
+      </button>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Shortcuts renders the default tray layout 1`] = `
+<div>
+  <div
+    class="shortcut-tray"
+    data-testid="shortcut-tray"
+    data-title="SHORTCUTS"
+  >
+    <span>
+      SHORTCUTS
+    </span>
+    <button
+      data-testid="add-btn"
+    >
+      +
+    </button>
+    <button
+      aria-label="Sundar Gutka"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sundar Gutka
+    </button>
+    <button
+      aria-label="Hukamnama"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="hukamnama"
+        data-size="24"
+        data-testid="icon"
+      />
+      Hukamnama
+    </button>
+    <button
+      aria-label="Random"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="random"
+        data-size="24"
+        data-testid="icon"
+      />
+      Random
+    </button>
+    <button
+      aria-label="Rehat Maryada"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="rehat-maryada"
+        data-size="24"
+        data-testid="icon"
+      />
+      Rehat Maryada
+    </button>
+    <button
+      aria-label="Bani Index"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="bani-index"
+        data-size="24"
+        data-testid="icon"
+      />
+      Bani Index
+    </button>
+    <button
+      aria-label="Sangat Sync"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sangat-sync"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sangat Sync
+    </button>
+    <button
+      aria-label="Bani Controller"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="bani-controller"
+        data-size="24"
+        data-testid="icon"
+      />
+      Bani Controller
+    </button>
+    <button
+      aria-label="Multi-view"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="list"
+        data-size="24"
+        data-testid="icon"
+      />
+      Multi-view
+    </button>
+  </div>
+</div>
+`;

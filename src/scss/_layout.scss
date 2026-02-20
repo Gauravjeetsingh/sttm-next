@@ -44,7 +44,7 @@
 
     #app-root:has(.sui-sidebar:not(.sui-sidebar--closed)) & {
       @include mobile-up {
-        border-radius: var(--sui-radii-xl);
+        border-radius: var(--sui-radii-lg);
       }
     }
 

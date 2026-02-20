@@ -15,7 +15,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
       import('react-query'),
       import('react-cookie'),
       import('@/features/store'),
-    ]).then(([{ Provider }, { QueryClient, QueryClientProvider }, { CookiesProvider }, { default: store }]) => {
+      import('redux-persist/integration/react'),
+    ]).then(([{ Provider }, { QueryClient, QueryClientProvider }, { CookiesProvider }, storeModule, { PersistGate }]) => {
+      const store = storeModule.default;
+      const { persistor } = storeModule;
       const queryClient = new QueryClient({
         defaultOptions: {
           queries: {
@@ -28,7 +31,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
       const AllProviders = ({ children }: { children: React.ReactNode }) => (
         <QueryClientProvider client={queryClient}>
           <CookiesProvider>
-            <Provider store={store}>{children}</Provider>
+            <Provider store={store}>
+              <PersistGate loading={null} persistor={persistor}>
+                {children}
+              </PersistGate>
+            </Provider>
           </CookiesProvider>
         </QueryClientProvider>
       );

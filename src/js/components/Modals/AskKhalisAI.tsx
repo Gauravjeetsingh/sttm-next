@@ -103,6 +103,7 @@ export const AskKhalisAI = ({
       placeholder="Ask a question about Gurbani..."
       enableFilters
       textareaProps={{
+        'aria-label': 'Ask a question about Gurbani',
         autoFocus: true,
         autoCapitalize: 'none',
         autoComplete: 'off',

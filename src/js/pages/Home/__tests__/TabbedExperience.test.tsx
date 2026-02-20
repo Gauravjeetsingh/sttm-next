@@ -1,0 +1,433 @@
+import React from 'react';
+import { render, fireEvent, screen, act } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router-dom';
+import configureStore from 'redux-mock-store';
+
+// ── Capture props passed to mocked SearchBarWithVoice ──────────────────
+
+let mockCapturedProps: any = {};
+const mockHistoryPush = jest.fn();
+
+// ── Mocks ──────────────────────────────────────────────────────────────
+
+// FatehTabs: use require('react') inside factory to avoid out-of-scope error
+jest.mock('@sikhi-ui/components', () => {
+  const R = require('react');
+
+  const FatehTabsImpl = ({ children, index, onChange, className }: any) => {
+    const childArray = R.Children.toArray(children);
+    return (
+      <div data-testid="fateh-tabs" className={className} data-index={index}>
+        {childArray[0] &&
+          R.cloneElement(childArray[0], { index, onChange })}
+        {childArray.slice(1).map((child: any, i: number) =>
+          i === index ? <div key={i} data-testid={`tab-panel-${i}`}>{child}</div> : null
+        )}
+      </div>
+    );
+  };
+
+  const FatehTabListImpl = ({ children, index, onChange }: any) => (
+    <div data-testid="fateh-tab-list" role="tablist">
+      {R.Children.map(children, (child: any, i: number) =>
+        R.cloneElement(child, {
+          isActive: i === index,
+          onClick: () => onChange(i),
+        })
+      )}
+    </div>
+  );
+
+  const FatehTabImpl = ({ children, isActive, onClick }: any) => (
+    <button role="tab" aria-selected={isActive} data-testid="fateh-tab" onClick={onClick}>
+      {children}
+    </button>
+  );
+
+  const FatehTabPanelImpl = ({ children }: any) => <>{children}</>;
+
+  const DoodleLogoImpl = ({ className }: any) => <div data-testid="doodle-logo" className={className} />;
+
+  return {
+    FatehTabs: FatehTabsImpl,
+    FatehTabList: FatehTabListImpl,
+    FatehTab: FatehTabImpl,
+    FatehTabPanel: FatehTabPanelImpl,
+    DoodleLogo: DoodleLogoImpl,
+  };
+});
+
+// SearchBarWithVoice: capture props + render interactive controls with filter detail
+jest.mock('@/components/SearchBarWithVoice', () => ({
+  SearchBarWithVoice: (props: any) => {
+    mockCapturedProps = props;
+    return (
+      <div data-testid="ask-search-bar" data-variant={props.variant} className={props.className}>
+        <textarea
+          data-testid="ask-input"
+          value={props.values?.query || ''}
+          placeholder={props.placeholder}
+          onChange={(e: any) => props.onChange?.({ ...props.values, query: e.target.value })}
+        />
+        {props.enableFilters && props.filters && (
+          <div data-testid="ask-filters">
+            <select data-testid="filter-source" value={props.values?.source}>
+              {props.filters.source?.map((o: any) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+            <select data-testid="filter-writer" value={props.values?.writer}>
+              {props.filters.writer?.map((o: any) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+          </div>
+        )}
+        <button type="button" data-testid="mic-btn" onClick={props.onMicClick}>Mic</button>
+        <button type="button" data-testid="ask-submit" onClick={props.onSearch}>Search</button>
+      </div>
+    );
+  },
+}));
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useHistory: () => ({ push: mockHistoryPush }),
+}));
+
+jest.mock('@/components/SearchForm', () => {
+  const MockSearchForm = ({ children }: any) => (
+    <>
+      {children({
+        query: '',
+        type: 0,
+        source: 'all',
+        writer: 'all',
+        writers: [],
+        raag: 'all',
+        raags: [],
+        action: '/search',
+        placeholder: 'Search...',
+        isShowKeyboard: false,
+        setQueryAs: jest.fn(),
+        handleSearchSourceChange: jest.fn(),
+        handleSubmit: jest.fn(),
+        handleSearchTypeChange: jest.fn(),
+        handleSearchWriterChange: jest.fn(),
+        handleSearchRaagChange: jest.fn(),
+        handleReset: jest.fn(),
+        autoDetectGurmukhi: jest.fn(),
+      })}
+    </>
+  );
+  return MockSearchForm;
+});
+
+jest.mock('@/components/SearchBarGroup', () => () => (
+  <div data-testid="search-bar-group">Search Gurbani Panel</div>
+));
+
+jest.mock('@/util', () => ({
+  toSearchURL: jest.fn(({ query, type, source, writer }: any) =>
+    `/search?q=${encodeURIComponent(query)}&type=${type}&source=${source}&writer=${writer}`
+  ),
+  getWriterList: jest.fn(() => Promise.resolve([])),
+  reformatSearchTypes: jest.fn(() => []),
+}));
+
+jest.mock('@/util/analytics', () => ({
+  pageView: jest.fn(),
+}));
+
+jest.mock('@/constants', () => ({
+  SEARCH_TYPES: {
+    FIRST_LETTERS: 0,
+    ANG: 5,
+    AUTO_DETECT: 8,
+    ASK_A_QUESTION: 9,
+  },
+  SOURCES: { all: 'All Sources', G: 'SGGS' },
+  SOURCES_WITH_ANG: { all: 'All Sources', G: 'SGGS' },
+  TYPES: [],
+  SOURCE_WRITER_FILTER: {},
+}));
+
+jest.mock('@/features/search/searchSlice', () => ({
+  setSearchTabIndex: jest.fn((i: number) => ({ type: 'search/setSearchTabIndex', payload: i })),
+}));
+
+// Shortcuts — not under test
+jest.mock('../Shortcuts', () => ({
+  Shortcuts: () => <div data-testid="shortcuts" />,
+}));
+
+// Prevent doodle fetch from failing
+global.fetch = jest.fn(() =>
+  Promise.resolve({ json: () => Promise.resolve({ rows: [] }) })
+) as jest.Mock;
+
+// ── Helpers ────────────────────────────────────────────────────────────
+
+import Home from '../index';
+
+const mockStore = configureStore([]);
+
+const defaultState = {
+  search: { searchTabIndex: 0 },
+  shortcuts: { enabledIds: [], customShabads: [], customBaanis: [] },
+  showMultiViewPanel: false,
+};
+
+const renderHome = (searchTabIndex = 0) => {
+  const store = mockStore({ ...defaultState, search: { searchTabIndex } });
+  store.dispatch = jest.fn(store.dispatch);
+  const result = render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <Home history={{ push: mockHistoryPush }} />
+      </MemoryRouter>
+    </Provider>
+  );
+  return { ...result, store };
+};
+
+// ── Tests ──────────────────────────────────────────────────────────────
+
+describe('Home — tab switching shows correct UI', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+    mockCapturedProps = {};
+  });
+
+  it('shows Search Gurbani panel when tab 0 is active', () => {
+    renderHome(0);
+    expect(screen.getByTestId('search-bar-group')).toBeInTheDocument();
+    expect(screen.queryByTestId('ask-search-bar')).not.toBeInTheDocument();
+  });
+
+  it('shows Ask Khalis AI panel when tab 1 is active', async () => {
+    await act(async () => {
+      renderHome(1);
+    });
+    expect(screen.getByTestId('ask-search-bar')).toBeInTheDocument();
+    expect(screen.queryByTestId('search-bar-group')).not.toBeInTheDocument();
+  });
+
+  it('dispatches setSearchTabIndex(1) when clicking Ask Khalis AI tab', () => {
+    const { store } = renderHome(0);
+    const tabs = screen.getAllByTestId('fateh-tab');
+    fireEvent.click(tabs[1]);
+    expect(store.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'search/setSearchTabIndex', payload: 1 })
+    );
+  });
+
+  it('dispatches setSearchTabIndex(0) when clicking Search Gurbani tab', async () => {
+    let store: any;
+    await act(async () => {
+      ({ store } = renderHome(1));
+    });
+    const tabs = screen.getAllByTestId('fateh-tab');
+    fireEvent.click(tabs[0]);
+    expect(store.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'search/setSearchTabIndex', payload: 0 })
+    );
+  });
+});
+
+describe('Home — submit triggers request with filters', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+    mockCapturedProps = {};
+  });
+
+  it('calls history.push with search URL including type=9 on submit', async () => {
+    await act(async () => {
+      renderHome(1);
+    });
+
+    const input = screen.getByTestId('ask-input');
+    fireEvent.change(input, { target: { value: 'What is naam?' } });
+
+    fireEvent.click(screen.getByTestId('ask-submit'));
+
+    expect(mockHistoryPush).toHaveBeenCalledWith(
+      expect.stringContaining('/search?')
+    );
+    expect(mockHistoryPush).toHaveBeenCalledWith(
+      expect.stringContaining('q=What%20is%20naam%3F')
+    );
+    expect(mockHistoryPush).toHaveBeenCalledWith(
+      expect.stringContaining('type=9')
+    );
+  });
+
+  it('passes filters and chat variant to SearchBarWithVoice', async () => {
+    await act(async () => {
+      renderHome(1);
+    });
+
+    expect(mockCapturedProps.enableFilters).toBe(true);
+    expect(mockCapturedProps.variant).toBe('chat');
+    expect(mockCapturedProps.values).toEqual(
+      expect.objectContaining({ type: '9', source: 'all', writer: 'all' })
+    );
+  });
+});
+
+describe('Home — empty submission prevented', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('does not navigate via AskKhalisAI onSearch when query is empty', async () => {
+    await act(async () => {
+      renderHome(1);
+    });
+
+    fireEvent.click(screen.getByTestId('ask-submit'));
+    expect(mockHistoryPush).not.toHaveBeenCalled();
+  });
+
+  it('does not navigate via AskKhalisAI onSearch when query is only whitespace', async () => {
+    await act(async () => {
+      renderHome(1);
+    });
+
+    fireEvent.change(screen.getByTestId('ask-input'), { target: { value: '   ' } });
+    fireEvent.click(screen.getByTestId('ask-submit'));
+    expect(mockHistoryPush).not.toHaveBeenCalled();
+  });
+
+  it('does not navigate via form submit when query is empty', () => {
+    renderHome(0);
+
+    const form = screen.getByTestId('fateh-tabs').closest('form')!;
+    fireEvent.submit(form);
+    expect(mockHistoryPush).not.toHaveBeenCalled();
+  });
+});
+
+describe('Home — voice supported vs unsupported', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+    mockCapturedProps = {};
+  });
+
+  it('renders mic button on Ask Khalis AI tab', async () => {
+    await act(async () => {
+      renderHome(1);
+    });
+
+    expect(screen.getByTestId('mic-btn')).toBeInTheDocument();
+  });
+
+  it('passes onTranscriptionResult callback to SearchBarWithVoice', async () => {
+    await act(async () => {
+      renderHome(1);
+    });
+
+    expect(mockCapturedProps.onTranscriptionResult).toBeDefined();
+    expect(typeof mockCapturedProps.onTranscriptionResult).toBe('function');
+  });
+
+  it('transcription result updates the query value', async () => {
+    await act(async () => {
+      renderHome(1);
+    });
+
+    // Simulate a voice transcription result
+    act(() => {
+      mockCapturedProps.onTranscriptionResult({ ascii: 'test', unicode: 'test query' });
+    });
+
+    // The query should be updated in the captured props
+    expect(mockCapturedProps.values.query).toBe('test query');
+  });
+
+  it('renders without errors when voice is unsupported', async () => {
+    // SearchBarWithVoice is fully mocked — no real voice API invoked
+    await act(async () => {
+      renderHome(1);
+    });
+
+    expect(screen.getByTestId('ask-search-bar')).toBeInTheDocument();
+    // Clicking mic doesn't crash or navigate
+    fireEvent.click(screen.getByTestId('mic-btn'));
+    expect(screen.getByTestId('ask-search-bar')).toBeInTheDocument();
+    expect(mockHistoryPush).not.toHaveBeenCalled();
+  });
+});
+
+// ── Visual / Snapshot Tests ────────────────────────────────────────────
+
+describe('Home — snapshots', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+    mockCapturedProps = {};
+  });
+
+  it('snapshot: Search tab active', () => {
+    const { container } = renderHome(0);
+    expect(container).toMatchSnapshot();
+  });
+
+  it('snapshot: Ask Khalis AI tab active', async () => {
+    let container: HTMLElement;
+    await act(async () => {
+      ({ container } = renderHome(1));
+    });
+    expect(container!).toMatchSnapshot();
+  });
+
+  it('snapshot: Ask Khalis AI with filters selected', async () => {
+    let container: HTMLElement;
+    await act(async () => {
+      ({ container } = renderHome(1));
+    });
+
+    // Change source filter
+    act(() => {
+      mockCapturedProps.onChange({ ...mockCapturedProps.values, source: 'G' });
+    });
+    // Change writer filter
+    act(() => {
+      mockCapturedProps.onChange({ ...mockCapturedProps.values, writer: '4' });
+    });
+
+    expect(container!).toMatchSnapshot();
+  });
+
+  it('snapshot: Ask Khalis AI with voice error state', async () => {
+    let container: HTMLElement;
+    await act(async () => {
+      ({ container } = renderHome(1));
+    });
+
+    // Simulate a voice error by calling onTranscriptionError
+    act(() => {
+      mockCapturedProps.onTranscriptionError?.('Microphone access denied.');
+    });
+
+    expect(container!).toMatchSnapshot();
+  });
+
+  it('snapshot: long question text layout', async () => {
+    let container: HTMLElement;
+    await act(async () => {
+      ({ container } = renderHome(1));
+    });
+
+    const longText =
+      'What does Guru Nanak Dev Ji say about the importance of meditation and remembering ' +
+      'Waheguru in daily life, especially during the early morning hours of Amrit Vela, and how ' +
+      'can one incorporate these teachings into a modern lifestyle while maintaining the spiritual ' +
+      'discipline described in Japji Sahib?';
+
+    fireEvent.change(screen.getByTestId('ask-input'), { target: { value: longText } });
+
+    expect(container!).toMatchSnapshot();
+  });
+});

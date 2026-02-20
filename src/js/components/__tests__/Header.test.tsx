@@ -1,0 +1,139 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router-dom';
+import configureStore from 'redux-mock-store';
+
+// ── Mocks ──────────────────────────────────────────────────────────────
+
+const mockUseGetUser = jest.fn();
+
+jest.mock('@/hooks', () => ({
+  useGetUser: () => mockUseGetUser(),
+}));
+
+jest.mock('next/link', () => {
+  return ({ children, href, ...rest }: any) => (
+    <a href={href} {...rest}>{children}</a>
+  );
+});
+
+jest.mock('@sikhi-ui/core', () => {
+  const Icon = ({ name, size, ...rest }: any) => (
+    <span data-testid={`icon-${name}`} data-size={size} {...rest} />
+  );
+  const SideLabeledButton = ({ label, icon, direction: _d, variant: _v, ...rest }: any) => (
+    <button {...rest}>{icon}{label}</button>
+  );
+  const PrimaryButton = ({ children, variant: _v, shape: _s, mode: _m, imageSrc: _is, imageAlt: _ia, ...rest }: any) => (
+    <button {...rest}>{children}</button>
+  );
+  const DoodleLogo = ({ className, ...rest }: any) => (
+    <div data-testid="doodle-logo" className={className} {...rest} />
+  );
+  return { Icon, SideLabeledButton, PrimaryButton, DoodleLogo };
+});
+
+jest.mock('@sikhi-ui/components', () => {
+  const Adorner = ({ children, bottomLeft, className, placement: _p, ...rest }: any) => (
+    <div data-testid="adorner" className={className} {...rest}>
+      {children}
+      {bottomLeft && <div data-testid="adorner-bottom-left">{bottomLeft}</div>}
+    </div>
+  );
+  const Indicator = ({ color, ...rest }: any) => (
+    <span data-testid={`indicator-${color}`} {...rest} />
+  );
+  return { Adorner, Indicator };
+});
+
+jest.mock('@/features/actions', () => ({
+  setSidebarOpen: jest.fn((open: boolean) => ({ type: 'ui/setSidebarOpen', payload: open })),
+}));
+
+// ── Helpers ────────────────────────────────────────────────────────────
+
+import { Header } from '../Header';
+
+const mockStore = configureStore([]);
+
+const renderHeader = (props: any = {}, userState: any = undefined) => {
+  mockUseGetUser.mockReturnValue({ user: userState, isLoading: false });
+  const store = mockStore({ isSidebarOpen: false });
+  store.dispatch = jest.fn(store.dispatch);
+  const result = render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <Header {...props} />
+      </MemoryRouter>
+    </Provider>
+  );
+  return { ...result, store };
+};
+
+const loggedInUser = {
+  email: 'test@example.com',
+  iat: 1700000000,
+  firstname: 'Harpreet',
+  lastname: 'Singh',
+  nameID: 'test@example.com',
+  nameIDFormat: 'urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress',
+};
+
+// ── Tests ──────────────────────────────────────────────────────────────
+
+describe('Header — unit tests', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('logged out: Sign In visible, notifications/avatar hidden', () => {
+    renderHeader({}, undefined);
+
+    expect(screen.getByText('Sign In')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Notifications')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('icon-bell')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('icon-user')).not.toBeInTheDocument();
+  });
+
+  it('logged in: notifications/avatar visible, Sign In hidden', () => {
+    renderHeader({}, loggedInUser);
+
+    expect(screen.queryByText('Sign In')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Notifications')).toBeInTheDocument();
+    expect(screen.getByTestId('icon-bell')).toBeInTheDocument();
+    expect(screen.getByLabelText('Harpreet Singh')).toBeInTheDocument();
+  });
+
+  it('online indicator when logged in', () => {
+    renderHeader({}, loggedInUser);
+
+    expect(screen.getByTestId('indicator-green')).toBeInTheDocument();
+  });
+
+  it('unread indicator (red) when logged in', () => {
+    renderHeader({}, loggedInUser);
+
+    // Currently hardcoded always-on
+    expect(screen.getByTestId('indicator-red')).toBeInTheDocument();
+  });
+});
+
+// ── Snapshot Tests ─────────────────────────────────────────────────────
+
+describe('Header — snapshots', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('snapshot: logged out nav layout', () => {
+    const { container } = renderHeader({}, undefined);
+    expect(container).toMatchSnapshot();
+  });
+
+  it('snapshot: logged in with unread badge + online indicator', () => {
+    const { container } = renderHeader({}, loggedInUser);
+    expect(container).toMatchSnapshot();
+  });
+});

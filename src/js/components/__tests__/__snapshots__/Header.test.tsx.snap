@@ -1,0 +1,151 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Header — snapshots snapshot: logged in with unread badge + online indicator 1`] = `
+<div>
+  <div
+    class="header no-select "
+    id="nav-bar"
+  >
+    <div
+      class="header-section"
+    >
+      <button>
+        <span
+          data-size="24"
+          data-testid="icon-search"
+        />
+      </button>
+    </div>
+    <a
+      aria-label="back to home"
+      href="/"
+    >
+      <div
+        data-testid="doodle-logo"
+        height="48"
+        width="150"
+      />
+    </a>
+    <div
+      class="header-section"
+    >
+      <div
+        class="header-notification-adorner"
+        data-testid="adorner"
+      >
+        <button
+          aria-label="Notifications"
+          class="header-notification-btn"
+        >
+          <span
+            data-size="24"
+            data-testid="icon-bell"
+          />
+        </button>
+        <div
+          data-testid="adorner-bottom-left"
+        >
+          <span
+            data-testid="indicator-red"
+          />
+        </div>
+      </div>
+      <div
+        class="header-profile-adorner"
+        data-testid="adorner"
+      >
+        <button
+          aria-label="Harpreet Singh"
+          class="header-profile-btn"
+        >
+          <span
+            data-size="24"
+            data-testid="icon-user"
+          />
+        </button>
+        <div
+          data-testid="adorner-bottom-left"
+        >
+          <span
+            data-testid="indicator-green"
+          />
+        </div>
+      </div>
+      <button
+        class="header-menu-btn"
+      >
+        <span
+          data-size="24"
+          data-testid="icon-menu"
+        />
+        Menu
+      </button>
+      <button
+        class="header-menu-btn-mobile"
+      >
+        <span
+          data-size="24"
+          data-testid="icon-menu"
+        />
+      </button>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
+<div>
+  <div
+    class="header no-select "
+    id="nav-bar"
+  >
+    <div
+      class="header-section"
+    >
+      <button>
+        <span
+          data-size="24"
+          data-testid="icon-search"
+        />
+      </button>
+    </div>
+    <a
+      aria-label="back to home"
+      href="/"
+    >
+      <div
+        data-testid="doodle-logo"
+        height="48"
+        width="150"
+      />
+    </a>
+    <div
+      class="header-section"
+    >
+      <button
+        aria-label="Sign In"
+        class="header-signin-btn"
+      >
+        Sign In
+      </button>
+      <button
+        class="header-menu-btn"
+      >
+        <span
+          data-size="24"
+          data-testid="icon-menu"
+        />
+        Menu
+      </button>
+      <button
+        class="header-menu-btn-mobile"
+      >
+        <span
+          data-size="24"
+          data-testid="icon-menu"
+        />
+      </button>
+    </div>
+  </div>
+</div>
+`;

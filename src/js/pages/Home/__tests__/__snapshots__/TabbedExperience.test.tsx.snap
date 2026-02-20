@@ -1,0 +1,475 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Home — snapshots snapshot: Ask Khalis AI tab active 1`] = `
+<div>
+  <div
+    class="row"
+    id="content-root"
+  >
+    <div
+      class="search-page"
+    >
+      <form
+        action="/search"
+        class="search-form"
+      >
+        <div
+          class="logo-long"
+          data-testid="doodle-logo"
+        />
+        <div
+          class="search-bar-container"
+          data-index="1"
+          data-testid="fateh-tabs"
+        >
+          <div
+            data-testid="fateh-tab-list"
+            role="tablist"
+          >
+            <button
+              aria-selected="false"
+              data-testid="fateh-tab"
+              role="tab"
+            >
+              Search Gurbani
+            </button>
+            <button
+              aria-selected="true"
+              data-testid="fateh-tab"
+              role="tab"
+            >
+              Ask Khalis AI
+            </button>
+          </div>
+          <div
+            data-testid="tab-panel-1"
+          >
+            <div
+              class="search-bar-with-voice"
+              data-testid="ask-search-bar"
+              data-variant="chat"
+            >
+              <textarea
+                data-testid="ask-input"
+                placeholder="Ask a question about Gurbani..."
+              />
+              <div
+                data-testid="ask-filters"
+              >
+                <select
+                  data-testid="filter-source"
+                >
+                  <option
+                    value="all"
+                  >
+                    All Sources
+                  </option>
+                  <option
+                    value="G"
+                  >
+                    SGGS
+                  </option>
+                </select>
+                <select
+                  data-testid="filter-writer"
+                />
+              </div>
+              <button
+                data-testid="mic-btn"
+                type="button"
+              >
+                Mic
+              </button>
+              <button
+                data-testid="ask-submit"
+                type="button"
+              >
+                Search
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div
+      class="apps-container"
+    >
+      <div
+        data-testid="shortcuts"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Home — snapshots snapshot: Ask Khalis AI with filters selected 1`] = `
+<div>
+  <div
+    class="row"
+    id="content-root"
+  >
+    <div
+      class="search-page"
+    >
+      <form
+        action="/search"
+        class="search-form"
+      >
+        <div
+          class="logo-long"
+          data-testid="doodle-logo"
+        />
+        <div
+          class="search-bar-container"
+          data-index="1"
+          data-testid="fateh-tabs"
+        >
+          <div
+            data-testid="fateh-tab-list"
+            role="tablist"
+          >
+            <button
+              aria-selected="false"
+              data-testid="fateh-tab"
+              role="tab"
+            >
+              Search Gurbani
+            </button>
+            <button
+              aria-selected="true"
+              data-testid="fateh-tab"
+              role="tab"
+            >
+              Ask Khalis AI
+            </button>
+          </div>
+          <div
+            data-testid="tab-panel-1"
+          >
+            <div
+              class="search-bar-with-voice"
+              data-testid="ask-search-bar"
+              data-variant="chat"
+            >
+              <textarea
+                data-testid="ask-input"
+                placeholder="Ask a question about Gurbani..."
+              />
+              <div
+                data-testid="ask-filters"
+              >
+                <select
+                  data-testid="filter-source"
+                >
+                  <option
+                    value="all"
+                  >
+                    All Sources
+                  </option>
+                  <option
+                    value="G"
+                  >
+                    SGGS
+                  </option>
+                </select>
+                <select
+                  data-testid="filter-writer"
+                />
+              </div>
+              <button
+                data-testid="mic-btn"
+                type="button"
+              >
+                Mic
+              </button>
+              <button
+                data-testid="ask-submit"
+                type="button"
+              >
+                Search
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div
+      class="apps-container"
+    >
+      <div
+        data-testid="shortcuts"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Home — snapshots snapshot: Ask Khalis AI with voice error state 1`] = `
+<div>
+  <div
+    class="row"
+    id="content-root"
+  >
+    <div
+      class="search-page"
+    >
+      <form
+        action="/search"
+        class="search-form"
+      >
+        <div
+          class="logo-long"
+          data-testid="doodle-logo"
+        />
+        <div
+          class="search-bar-container"
+          data-index="1"
+          data-testid="fateh-tabs"
+        >
+          <div
+            data-testid="fateh-tab-list"
+            role="tablist"
+          >
+            <button
+              aria-selected="false"
+              data-testid="fateh-tab"
+              role="tab"
+            >
+              Search Gurbani
+            </button>
+            <button
+              aria-selected="true"
+              data-testid="fateh-tab"
+              role="tab"
+            >
+              Ask Khalis AI
+            </button>
+          </div>
+          <div
+            data-testid="tab-panel-1"
+          >
+            <div
+              class="search-bar-with-voice"
+              data-testid="ask-search-bar"
+              data-variant="chat"
+            >
+              <textarea
+                data-testid="ask-input"
+                placeholder="Ask a question about Gurbani..."
+              />
+              <div
+                data-testid="ask-filters"
+              >
+                <select
+                  data-testid="filter-source"
+                >
+                  <option
+                    value="all"
+                  >
+                    All Sources
+                  </option>
+                  <option
+                    value="G"
+                  >
+                    SGGS
+                  </option>
+                </select>
+                <select
+                  data-testid="filter-writer"
+                />
+              </div>
+              <button
+                data-testid="mic-btn"
+                type="button"
+              >
+                Mic
+              </button>
+              <button
+                data-testid="ask-submit"
+                type="button"
+              >
+                Search
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div
+      class="apps-container"
+    >
+      <div
+        data-testid="shortcuts"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Home — snapshots snapshot: Search tab active 1`] = `
+<div>
+  <div
+    class="row"
+    id="content-root"
+  >
+    <div
+      class="search-page"
+    >
+      <form
+        action="/search"
+        class="search-form"
+      >
+        <div
+          class="logo-long"
+          data-testid="doodle-logo"
+        />
+        <div
+          class="search-bar-container"
+          data-index="0"
+          data-testid="fateh-tabs"
+        >
+          <div
+            data-testid="fateh-tab-list"
+            role="tablist"
+          >
+            <button
+              aria-selected="true"
+              data-testid="fateh-tab"
+              role="tab"
+            >
+              Search Gurbani
+            </button>
+            <button
+              aria-selected="false"
+              data-testid="fateh-tab"
+              role="tab"
+            >
+              Ask Khalis AI
+            </button>
+          </div>
+          <div
+            data-testid="tab-panel-0"
+          >
+            <div
+              data-testid="search-bar-group"
+            >
+              Search Gurbani Panel
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div
+      class="apps-container"
+    >
+      <div
+        data-testid="shortcuts"
+      />
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Home — snapshots snapshot: long question text layout 1`] = `
+<div>
+  <div
+    class="row"
+    id="content-root"
+  >
+    <div
+      class="search-page"
+    >
+      <form
+        action="/search"
+        class="search-form"
+      >
+        <div
+          class="logo-long"
+          data-testid="doodle-logo"
+        />
+        <div
+          class="search-bar-container"
+          data-index="1"
+          data-testid="fateh-tabs"
+        >
+          <div
+            data-testid="fateh-tab-list"
+            role="tablist"
+          >
+            <button
+              aria-selected="false"
+              data-testid="fateh-tab"
+              role="tab"
+            >
+              Search Gurbani
+            </button>
+            <button
+              aria-selected="true"
+              data-testid="fateh-tab"
+              role="tab"
+            >
+              Ask Khalis AI
+            </button>
+          </div>
+          <div
+            data-testid="tab-panel-1"
+          >
+            <div
+              class="search-bar-with-voice"
+              data-testid="ask-search-bar"
+              data-variant="chat"
+            >
+              <textarea
+                data-testid="ask-input"
+                placeholder="Ask a question about Gurbani..."
+              >
+                What does Guru Nanak Dev Ji say about the importance of meditation and remembering Waheguru in daily life, especially during the early morning hours of Amrit Vela, and how can one incorporate these teachings into a modern lifestyle while maintaining the spiritual discipline described in Japji Sahib?
+              </textarea>
+              <div
+                data-testid="ask-filters"
+              >
+                <select
+                  data-testid="filter-source"
+                >
+                  <option
+                    value="all"
+                  >
+                    All Sources
+                  </option>
+                  <option
+                    value="G"
+                  >
+                    SGGS
+                  </option>
+                </select>
+                <select
+                  data-testid="filter-writer"
+                />
+              </div>
+              <button
+                data-testid="mic-btn"
+                type="button"
+              >
+                Mic
+              </button>
+              <button
+                data-testid="ask-submit"
+                type="button"
+              >
+                Search
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div
+      class="apps-container"
+    >
+      <div
+        data-testid="shortcuts"
+      />
+    </div>
+  </div>
+</div>
+`;

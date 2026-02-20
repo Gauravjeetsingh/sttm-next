@@ -94,6 +94,8 @@ const SearchBarGroup = ({
   };
 
   const handleSearch = () => {
+    if (!query || !query.trim()) return;
+
     handleSubmit();
     history.push(toSearchURL({
       query: query.trim(),
