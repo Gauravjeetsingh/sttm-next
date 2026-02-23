@@ -15,6 +15,6 @@ const NextBaniIndex = dynamic(
   }
 );
 
-export default function DirectoryRoute() {
+export default function IndexRoute() {
   return <NextBaniIndex />;
 }

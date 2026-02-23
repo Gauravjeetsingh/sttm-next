@@ -36,8 +36,6 @@ const nextConfig = {
 
   async redirects() {
     return [
-      { source: '/index', destination: '/directory', permanent: true },
-      { source: '/index/:path*', destination: '/directory/:path*', permanent: true },
       { source: '/random', destination: '/shabad?random', permanent: true },
       { source: '/search.asp', destination: '/', permanent: true },
       { source: '/rehat.asp', destination: 'https://khalisfoundation.org/portfolio/maryada/', permanent: true },

@@ -20,7 +20,7 @@ const AmritKeertanIndex: React.FC = () => {
           <Stub />
         ) : (
           <div className="row" id="content-root">
-            <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: '/directory' }, { title: 'Amrit Keertan' }]} />
+            <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: '/index' }, { title: 'Amrit Keertan' }]} />
             <div id="help">
               <div id="sidebar">
                 <div className="granthIndex">

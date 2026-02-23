@@ -7,7 +7,7 @@ import { chapterIndices } from "./constants/chapter-indices";
 const BhaiNandLalVaaranIndex: React.FC = () => {
   return (
     <div className="row" id="content-root">
-      <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: '/directory' }, { title: 'Bhai Nand Lal Ji Vaaran' }]} />
+      <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: '/index' }, { title: 'Bhai Nand Lal Ji Vaaran' }]} />
       <div id="help">
         <div id="sidebar">
           <div className="granthIndex">

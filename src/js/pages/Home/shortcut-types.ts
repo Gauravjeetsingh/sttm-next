@@ -94,7 +94,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     category: 'predefined',
     icon: 'bani-index',
     getTitle: () => 'Bani Index',
-    getAction: (history) => history.push('/directory'),
+    getAction: (history) => history.push('/index'),
     isAvailable: () => true,
   },
   {
