@@ -1,0 +1,103 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SearchForm — snapshots snapshot: default state (no saved values) 1`] = `
+<div>
+  <div
+    data-testid="search-form-child"
+  >
+    <span
+      data-testid="type"
+    >
+      0
+    </span>
+    <span
+      data-testid="source"
+    >
+      all
+    </span>
+    <span
+      data-testid="writer"
+    >
+      all
+    </span>
+    <span
+      data-testid="raag"
+    >
+      all
+    </span>
+    <span
+      data-testid="autoDetect"
+    >
+      false
+    </span>
+  </div>
+</div>
+`;
+
+exports[`SearchForm — snapshots snapshot: long search type label (Romanized First Letters Anywhere) 1`] = `
+<div>
+  <div
+    data-testid="search-form-child"
+  >
+    <span
+      data-testid="type"
+    >
+      7
+    </span>
+    <span
+      data-testid="source"
+    >
+      all
+    </span>
+    <span
+      data-testid="writer"
+    >
+      all
+    </span>
+    <span
+      data-testid="raag"
+    >
+      all
+    </span>
+    <span
+      data-testid="autoDetect"
+    >
+      false
+    </span>
+  </div>
+</div>
+`;
+
+exports[`SearchForm — snapshots snapshot: multiple filters selected 1`] = `
+<div>
+  <div
+    data-testid="search-form-child"
+  >
+    <span
+      data-testid="type"
+    >
+      2
+    </span>
+    <span
+      data-testid="source"
+    >
+      G
+    </span>
+    <span
+      data-testid="writer"
+    >
+      47
+    </span>
+    <span
+      data-testid="raag"
+    >
+      12
+    </span>
+    <span
+      data-testid="autoDetect"
+    >
+      false
+    </span>
+  </div>
+</div>
+`;
