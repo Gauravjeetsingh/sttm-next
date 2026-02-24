@@ -2,7 +2,6 @@ import React from 'react';
 import { render, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router-dom';
 import configureStore from 'redux-mock-store';
 import { getDefaultEnabledIds, SHORTCUT_REGISTRY } from '../shortcut-types';
 import { Shortcuts } from '../Shortcuts';
@@ -59,9 +58,9 @@ jest.mock('@sikhi-ui/components', () => ({
   ),
 }));
 
-jest.mock('react-router-dom', () => ({
-  ...jest.requireActual('react-router-dom'),
-  useHistory: () => ({ push: jest.fn() }),
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
+  usePathname: () => '/',
 }));
 
 jest.mock('@/components/SearchForm', () => {
@@ -141,9 +140,7 @@ const renderShortcuts = (stateOverrides = {}) => {
   const store = mockStore({ ...defaultState, ...stateOverrides });
   return render(
     <Provider store={store}>
-      <MemoryRouter>
-        <Shortcuts />
-      </MemoryRouter>
+      <Shortcuts />
     </Provider>
   );
 };

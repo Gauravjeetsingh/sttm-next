@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps } from '@sikhi-ui/core';
 import { Adorner, Divider } from '@sikhi-ui/components';
@@ -11,7 +11,7 @@ import { BaaniSearchPanel } from './BaaniSearchPanel';
 type DialogView = 'browse' | 'search-shabad' | 'search-bani';
 
 export const Shortcuts = () => {
-  const history = useHistory();
+  const router = useRouter();
   const dispatch = useDispatch();
   const showMultiViewPanel = useSelector((state: { showMultiViewPanel: boolean }) => state.showMultiViewPanel);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -28,7 +28,7 @@ export const Shortcuts = () => {
   } = useShortcutTray();
 
   const runAction = (shortcut: ShortcutDefinition) => {
-    shortcut.getAction(history, { dispatch, showMultiViewPanel });
+    shortcut.getAction(router, { dispatch, showMultiViewPanel });
   };
 
   const handleClose = () => {
