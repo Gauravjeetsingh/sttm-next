@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useLocation } from 'react-router-dom';
+import { usePathname, useSearchParams } from 'next/navigation';
 import Larivaar from '../../components/Larivaar';
 import {
   toShabadURL,
@@ -74,11 +74,11 @@ const SearchResult: React.FC<IShabadResultProps> = ({
   larivaarAssist,
 }) => {
   const { user } = useGetUser<IUser>();
-  const location = useLocation();
+  const pathName = usePathname();
+  const searchParams = useSearchParams();
+  const searchQuery = '?' + searchParams.toString();
   const [isShabadPreview, setIsShabadPreview] = useState(false);
   const [verses, setVerses] = useState([]);
-  const pathName = location.pathname;
-  const searchQuery = location.search;
   const isFavShabadPage = pathName === '/user/favourite-shabads';
   const _source = getSource(shabad);
   const sourceId = getSourceId(shabad);

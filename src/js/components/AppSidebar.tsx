@@ -1,5 +1,5 @@
 import React from 'react';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useRouter, usePathname } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { Sidebar, Icon, DoodleLogo, useKeyboardShortcut } from '@sikhi-ui/core';
 import { setSidebarOpen } from '@/features/actions';
@@ -34,15 +34,15 @@ const navRoutes: NavRoute[] = [
 ];
 
 export const AppSidebar = () => {
-  const history = useHistory();
-  const location = useLocation();
+  const router = useRouter();
+  const pathname = usePathname();
   const dispatch = useDispatch();
   const isSidebarOpen = useSelector((state: { isSidebarOpen: boolean }) => state.isSidebarOpen);
   const { user } = useGetUser<IUser>();
 
   React.useEffect(() => {
     dispatch(setSidebarOpen(false));
-  }, [location.pathname]);
+  }, [pathname]);
 
   const handleClose = () => {
     dispatch(setSidebarOpen(false));
@@ -51,7 +51,7 @@ export const AppSidebar = () => {
   useKeyboardShortcut('escape', handleClose, { enabled: isSidebarOpen });
 
   const handleNavClick = (to: string) => {
-    history.push(to);
+    router.push(to);
   };
 
   const handleLogin = () => {
@@ -80,7 +80,7 @@ export const AppSidebar = () => {
             <Sidebar.Item
               icon={<Icon name={route.icon as any} size={20} />}
               label={route.label}
-              isActive={route.to ? location.pathname === route.to : false}
+              isActive={route.to ? pathname === route.to : false}
               onClick={() => {
                 if (route.action === 'login') handleLogin();
                 else if (route.action === 'logout') handleLogout();

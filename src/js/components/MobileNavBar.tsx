@@ -1,13 +1,13 @@
 import React from 'react';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useRouter, usePathname } from 'next/navigation';
 import { NavBar, Icon } from '@sikhi-ui/core';
 
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 
 export const MobileNavBar: React.FC = () => {
-  const history = useHistory();
-  const { pathname } = useLocation();
+  const router = useRouter();
+  const pathname = usePathname();
   const { user } = useGetUser<IUser>();
   const loginUrl = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
 
@@ -19,13 +19,13 @@ export const MobileNavBar: React.FC = () => {
         icon={<Icon name="book-home" size={24} />}
         isActive={isHome}
         aria-label="Home"
-        onClick={() => history.push('/')}
+        onClick={() => router.push('/')}
       />
       <NavBar.Item
         icon={<Icon name="search" size={24} />}
         isActive={pathname.startsWith('/search')}
         aria-label="Search"
-        onClick={() => history.push('/')}
+        onClick={() => router.push('/')}
       />
       <NavBar.Item
         icon={<Icon name="bell" size={24} />}

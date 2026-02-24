@@ -2,9 +2,14 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router-dom';
 import configureStore from 'redux-mock-store';
 import { AppSidebar } from '../AppSidebar';
+
+// Mock next/navigation
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
+  usePathname: () => '/',
+}));
 
 // Mock library components — render children and labels without styles/icons
 jest.mock('@sikhi-ui/core', () => ({
@@ -38,9 +43,7 @@ const renderSidebar = () => {
   const store = mockStore({ isSidebarOpen: true });
   return render(
     <Provider store={store}>
-      <MemoryRouter>
-        <AppSidebar />
-      </MemoryRouter>
+      <AppSidebar />
     </Provider>
   );
 };

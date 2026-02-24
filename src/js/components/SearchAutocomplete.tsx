@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { AutoCompleteList, Icon } from '@sikhi-ui/core';
 import { toSearchURL } from '@/util';
 import { SEARCH_TYPES } from '@/constants';
@@ -41,7 +41,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
   isShowFullResults = false,
   onSuggestionSelect,
 }, ref) => {
-  const history = useHistory();
+  const router = useRouter();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -120,7 +120,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
       onSuggestionSelect(suggestion);
       setShowSuggestions(false);
     } else if (suggestion.url) {
-      history.push(suggestion.url);
+      router.push(suggestion.url);
       setShowSuggestions(false);
     }
   };

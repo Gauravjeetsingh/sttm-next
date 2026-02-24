@@ -2,7 +2,6 @@ import React from 'react';
 import { render, fireEvent, screen, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router-dom';
 import configureStore from 'redux-mock-store';
 
 // ── Capture props passed to mocked SearchBarWithVoice ──────────────────
@@ -92,9 +91,10 @@ jest.mock('@/components/SearchBarWithVoice', () => ({
   },
 }));
 
-jest.mock('react-router-dom', () => ({
-  ...jest.requireActual('react-router-dom'),
-  useHistory: () => ({ push: mockHistoryPush }),
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: mockHistoryPush, replace: jest.fn() }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 jest.mock('@/components/SearchForm', () => {
@@ -185,9 +185,7 @@ const renderHome = (searchTabIndex = 0) => {
   store.dispatch = jest.fn(store.dispatch);
   const result = render(
     <Provider store={store}>
-      <MemoryRouter>
-        <Home history={{ push: mockHistoryPush }} />
-      </MemoryRouter>
+      <Home history={{ push: mockHistoryPush }} />
     </Provider>
   );
   return { ...result, store };

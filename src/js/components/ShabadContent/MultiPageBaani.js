@@ -1,12 +1,12 @@
 import React from 'react';
-import { useHistory } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { toAngURL } from '../../util';
 import Baani from '../Baani';
 
 export const MultiPageBaani = React.memo((props) => {
-  const { pages, isReadingMode,...baaniProps } = props;
-  const history = useHistory();
+  const { pages, isReadingMode, ...baaniProps } = props;
+  const router = useRouter();
   const sehajPaathMode = useSelector(state => state.sehajPaathMode);
 
   return (
@@ -19,7 +19,7 @@ export const MultiPageBaani = React.memo((props) => {
               source={source.sourceId}
               ang={source.pageNo}
               gurbani={gurbani}
-              history={history}
+              history={router}
               isParagraphMode={false}
               isSehajPaathMode={sehajPaathMode}
               isSundarGutkaRoute={false}
@@ -32,7 +32,7 @@ export const MultiPageBaani = React.memo((props) => {
                   highlight: highlightVerseId,
                 });
 
-                history.push(newUrl);
+                router.push(newUrl);
               }}
             />
           </div>
@@ -41,3 +41,5 @@ export const MultiPageBaani = React.memo((props) => {
     </React.Fragment>
   );
 });
+
+MultiPageBaani.displayName = 'MultiPageBaani';

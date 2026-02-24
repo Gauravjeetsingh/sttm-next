@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
 import { toSearchURL, getWriterList, reformatSearchTypes } from '@/util';
 import { SEARCH_TYPES, SOURCES, SOURCES_WITH_ANG, TYPES, SOURCE_WRITER_FILTER } from '@/constants';
@@ -26,7 +26,7 @@ export const AskKhalisAI = ({
   defaultSource = 'all',
   defaultWriter = 'all',
 }: AskKhalisAIProps) => {
-  const history = useHistory();
+  const router = useRouter();
   const [query, setQuery] = useState(defaultQuery);
   const [type, setType] = useState(defaultType);
   const [source, setSource] = useState(defaultSource);
@@ -79,7 +79,7 @@ export const AskKhalisAI = ({
   const handleSearch = () => {
     if (!query.trim()) return;
 
-    history.push(
+    router.push(
       toSearchURL({
         query,
         type,

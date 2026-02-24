@@ -1055,8 +1055,8 @@ class Baani extends React.PureComponent {
     )
   }
   getMarkup = () => {
-    const { splitView, showFullScreen, isReadingMode, history} = this.props;
-    const isSehajPaathMode = isShowSehajPaathModeRoute(history.location.pathname);
+    const { splitView, showFullScreen, isReadingMode } = this.props;
+    const isSehajPaathMode = isShowSehajPaathModeRoute(window.location.pathname);
     if (showFullScreen) {
       return this.createFullScreenMarkup();
     } else if (splitView) {
