@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { Redirect } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { useRouter } from 'next/navigation';
 
@@ -82,7 +81,8 @@ const Layout = ({ pages, offset, q, type, source, resultsCount, shabads, autoDet
   // I'm feeling lucky
   if (parseInt(resultsCount, 10) === 1) {
     const [shabad] = shabads;
-    return <Redirect to={toShabadURL({ shabad, q, type, source })} />;
+    router.replace(toShabadURL({ shabad, q, type, source }));
+    return null;
   }
 
   return (

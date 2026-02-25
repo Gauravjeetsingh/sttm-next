@@ -1,6 +1,5 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Redirect } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { useRouter, usePathname } from 'next/navigation';
 import { GlobalHotKeys } from 'react-hotkeys';
@@ -158,7 +157,8 @@ class Shabad extends React.PureComponent {
       hideAddButton = true,
     } = baniProps;
     if (random) {
-      return <Redirect to={`/shabad?id=${getShabadId(info)}`} />;
+      this.props.history.replace(`/shabad?id=${getShabadId(info)}`);
+      return null;
     }
 
     const isSundarGutkaRoute = pathname.includes('sundar-gutka');
