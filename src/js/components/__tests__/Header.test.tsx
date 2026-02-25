@@ -2,10 +2,15 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router-dom';
 import configureStore from 'redux-mock-store';
 
 // ── Mocks ──────────────────────────────────────────────────────────────
+
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const mockUseGetUser = jest.fn();
 
@@ -64,9 +69,7 @@ const renderHeader = (props: any = {}, userState: any = undefined) => {
   store.dispatch = jest.fn(store.dispatch);
   const result = render(
     <Provider store={store}>
-      <MemoryRouter>
-        <Header {...props} />
-      </MemoryRouter>
+      <Header {...props} />
     </Provider>
   );
   return { ...result, store };
