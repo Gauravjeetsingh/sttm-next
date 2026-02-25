@@ -21,3 +21,6 @@ venv-gyp/*
 .next/
 out/
 next-env.d.ts
+
+plans/
+.claude/

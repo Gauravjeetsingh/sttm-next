@@ -171,7 +171,6 @@ class Layout extends React.PureComponent {
               defaultQuery={this.props.defaultQuery}
               isHome={isHome}
               isAng={isAng}
-              history={this.props.history}
             />
           )}
 

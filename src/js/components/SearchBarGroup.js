@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
+import { useRouter } from 'next/navigation';
 
 import {
   SOURCES,
@@ -32,13 +33,13 @@ const SearchBarGroup = ({
   handleSubmit,
   handleReset,
   autoDetectGurmukhi,
-  history,
   className,
   plain,
   enableFilters,
   isShowFullResults,
   onSuggestionSelect,
 }) => {
+  const router = useRouter();
   const autocompleteRef = useRef(null);
   const filters = {
     type: reformatSearchTypes(TYPES).map(({ type: label, value }) => ({
@@ -97,7 +98,7 @@ const SearchBarGroup = ({
     if (!query || !query.trim()) return;
 
     handleSubmit();
-    history.push(toSearchURL({
+    router.push(toSearchURL({
       query: query.trim(),
       type,
       source,
@@ -190,7 +191,6 @@ SearchBarGroup.propTypes = {
   handleSubmit: PropTypes.func,
   handleReset: PropTypes.func,
   autoDetectGurmukhi: PropTypes.bool,
-  history: PropTypes.shape({ push: PropTypes.func }).isRequired,
   className: PropTypes.string,
   plain: PropTypes.bool,
   enableFilters: PropTypes.bool,

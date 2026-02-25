@@ -13,6 +13,7 @@ import {
   LOCAL_STORAGE_KEY_FOR_AUTO_DETECT_GURMUKHI,
 } from '../constants';
 
+import { useRouter } from 'next/navigation';
 import SearchForm from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 
@@ -23,7 +24,8 @@ import {
   getBooleanFromLocalStorage,
 } from '@/util';
 
-const TopBarSearch = ({ defaultQuery, isHome, isAng, history }) => {
+const TopBarSearch = ({ defaultQuery, isHome, isAng }) => {
+  const router = useRouter();
   const {
     source: defaultSource = null,
     type: defaultType = isAng ? SEARCH_TYPES.ANG.toString() : null,
@@ -41,7 +43,7 @@ const TopBarSearch = ({ defaultQuery, isHome, isAng, history }) => {
   const key = `${defaultQuery}${defaultSource}${defaultType}${defaultWriter}${defaultRaag}`;
 
   const handleFormSubmit = (data) => {
-    history.push(toSearchURL(data));
+    router.push(toSearchURL(data));
   };
 
   return (
@@ -93,7 +95,6 @@ const TopBarSearch = ({ defaultQuery, isHome, isAng, history }) => {
                   <div className="header-search-wrapper">
                     <SearchBarGroup
                       {...searchFormProps}
-                      history={history}
                       className="header-search-bar"
                       plain
                       enableFilters
@@ -117,7 +118,6 @@ TopBarSearch.propTypes = {
   defaultQuery: PropTypes.string,
   isHome: PropTypes.bool,
   isAng: PropTypes.bool,
-  history: PropTypes.shape({ push: PropTypes.func }),
 };
 
 export default TopBarSearch;
