@@ -34,7 +34,7 @@ export const RenderShabads: React.FC<IRenderShabadsProps> = ({
   return (
     <div className="baani">
       <Fetch url={`${baaniUrl}`}>
-        {({ data, error, loading }) => {
+        {({ data, loading }) => {
           if (loading) {
             return <div className="spinner" />;
           }

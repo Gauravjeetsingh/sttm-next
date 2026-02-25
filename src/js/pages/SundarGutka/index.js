@@ -141,7 +141,7 @@ class SundarGutka extends React.PureComponent {
 
   handleSearch = (e) => this.setState({ q: e.currentTarget.value });
 
-  componentDidUpdate(prevProps, prevState) {
+  componentDidUpdate() {
     const pathname = window.location.pathname;
     const isSundarGutkaHome = pathname === '/sundar-gutka';
     if (this._prevPathname && this._prevPathname !== pathname) {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useSearchParams } from 'next/navigation';
 import { GlobalHotKeys, configure } from 'react-hotkeys';
 import Layout from '@/components/Layout';
