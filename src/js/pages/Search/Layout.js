@@ -1,7 +1,7 @@
-import React from 'react';
-import PropTypes from 'prop-types';
-import { Redirect, withRouter } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Redirect } from 'react-router-dom';
 import { connect } from 'react-redux';
+import { useRouter } from 'next/navigation';
 
 import Pagination from '../../components/Pagination';
 import { toShabadURL, toSearchURL } from '../../util';
@@ -21,112 +21,95 @@ export function Stub() {
   return <div className="spinner" />;
 }
 
-class Layout extends React.PureComponent {
-  static propTypes = {
-    pages: PropTypes.array,
-    offset: PropTypes.number,
-    ...SearchResults.propTypes,
-  };
+const Layout = ({ pages, offset, q, type, source, resultsCount, shabads, autoDetectGurmukhi, ...props }) => {
+  const router = useRouter();
 
-  render() {
-    const { pages, offset, q, type, source, resultsCount, shabads, ...props } =
-      this.props;
+  useEffect(() => {
+    pageView(toSearchURL({ q, type, source, offset, autoDetectGurmukhi }));
+  }, []);
 
-    if (parseInt(resultsCount, 10) === 0) {
-      const className = PLACEHOLDERS[type][1] === true ? '' : 'gurbani-font';
-
-      errorEvent({
-        action: ACTIONS.NO_RESULTS_FOUND,
-        label: `q:${q},source:${source},type:${type}`,
-      });
-
-      return (
-        <GenericError
-          title={
-            <React.Fragment>
-              {TEXTS.NO_RESULTS_FOUND}{' '}
-              <span className={className}>{`"${q}"`}</span>
-            </React.Fragment>
-          }
-          description={
-            <React.Fragment>
-              {TEXTS.NO_RESULTS_FOUND_DESCRIPTION(SOURCES[source], TYPES[type])}
-              <a
-                href="https://support.khalisfoundation.org/support/home"
-                rel="noopener"
-                aria-label={TEXTS.HELP_SECTION}
-              >
-                {TEXTS.HELP_SECTION}
-              </a>
-              .
-            </React.Fragment>
-          }
-          image={SachKaur}
-        />
-      );
-    }
-
-    // I'm feeling lucky
-    if (parseInt(resultsCount, 10) === 1) {
-      const [shabad] = shabads;
-      return <Redirect to={toShabadURL({ shabad, q, type, source })} />;
-    }
-
-    const currentPage = offset;
-
-    return (
-      <div className="row" id="content-root">
-        <Breadcrumb links={[{ title: TEXTS.URIS.SEARCH_RESULTS }]} />
-        <Controls
-          media={supportedMedia.filter(
-            (m) => m === 'multiView' || m === 'settings' || m === 'random'
-          )}
-        />
-        <SearchResults
-          q={q}
-          type={type}
-          source={source}
-          shabads={shabads}
-          {...props}
-        />
-
-        <Pagination
-          currentPage={currentPage}
-          pages={pages}
-          onPageClick={this.handlePageClick}
-        />
-      </div>
-    );
-  }
-
-  handlePageClick = (pageNumber) => {
-    const { q, type, source, offset, autoDetectGurmukhi } = this.props;
-
-    const currentPage = offset;
-
-    if (pageNumber === currentPage) {
+  const handlePageClick = (pageNumber) => {
+    if (pageNumber === offset) {
       return;
     }
 
     clickEvent({ action: TEXTS.OPEN_PAGE, label: pageNumber });
     window.scrollTo(0, 0);
 
-    const searchParams = {
+    router.push(toSearchURL({
       query: q,
       type,
       source,
       offset: pageNumber,
       autoDetectGurmukhi,
-    };
-
-    this.props.history.push(toSearchURL(searchParams));
+    }));
   };
 
-  componentDidMount() {
-    const { q, type, offset, source, autoDetectGurmukhi } = this.props;
-    pageView(toSearchURL({ q, type, source, offset, autoDetectGurmukhi }));
+  if (parseInt(resultsCount, 10) === 0) {
+    const className = PLACEHOLDERS[type][1] === true ? '' : 'gurbani-font';
+
+    errorEvent({
+      action: ACTIONS.NO_RESULTS_FOUND,
+      label: `q:${q},source:${source},type:${type}`,
+    });
+
+    return (
+      <GenericError
+        title={
+          <>
+            {TEXTS.NO_RESULTS_FOUND}{' '}
+            <span className={className}>{`"${q}"`}</span>
+          </>
+        }
+        description={
+          <>
+            {TEXTS.NO_RESULTS_FOUND_DESCRIPTION(SOURCES[source], TYPES[type])}
+            <a
+              href="https://support.khalisfoundation.org/support/home"
+              rel="noopener"
+              aria-label={TEXTS.HELP_SECTION}
+            >
+              {TEXTS.HELP_SECTION}
+            </a>
+            .
+          </>
+        }
+        image={SachKaur}
+      />
+    );
   }
-}
+
+  // I'm feeling lucky
+  if (parseInt(resultsCount, 10) === 1) {
+    const [shabad] = shabads;
+    return <Redirect to={toShabadURL({ shabad, q, type, source })} />;
+  }
+
+  return (
+    <div className="row" id="content-root">
+      <Breadcrumb links={[{ title: TEXTS.URIS.SEARCH_RESULTS }]} />
+      <Controls
+        media={supportedMedia.filter(
+          (m) => m === 'multiView' || m === 'settings' || m === 'random'
+        )}
+      />
+      <SearchResults
+        q={q}
+        type={type}
+        source={source}
+        shabads={shabads}
+        {...props}
+      />
+
+      <Pagination
+        currentPage={offset}
+        pages={pages}
+        onPageClick={handlePageClick}
+      />
+    </div>
+  );
+};
 
 const stateToProps = (state) => state;
-export default connect(stateToProps)(withRouter(Layout));
+
+export default connect(stateToProps)(Layout);

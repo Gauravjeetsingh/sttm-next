@@ -1,7 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Redirect, withRouter } from 'react-router-dom';
+import { Redirect } from 'react-router-dom';
 import { connect } from 'react-redux';
+import { useRouter, usePathname } from 'next/navigation';
 import { GlobalHotKeys } from 'react-hotkeys';
 
 import Controls, { supportedMedia } from '@/components/Controls';
@@ -87,9 +88,7 @@ class Shabad extends React.PureComponent {
     controlProps: PropTypes.object,
     isLoadingContent: PropTypes.bool,
     isMultiPage: PropTypes.bool,
-    history: PropTypes.object.isRequired,
-    location: PropTypes.object.isRequired,
-    match: PropTypes.object.isRequired,
+    pathname: PropTypes.string.isRequired,
     random: PropTypes.bool.isRequired,
     splitView: PropTypes.bool.isRequired,
     translationLanguages: PropTypes.array.isRequired,
@@ -135,7 +134,7 @@ class Shabad extends React.PureComponent {
         isMultiPage,
         isLoadingContent,
         paragraphMode,
-        location,
+        pathname,
         nav,
         pages,
         sgBaaniLength,
@@ -162,8 +161,8 @@ class Shabad extends React.PureComponent {
       return <Redirect to={`/shabad?id=${getShabadId(info)}`} />;
     }
 
-    const isSundarGutkaRoute = location.pathname.includes('sundar-gutka');
-    const isAmritKeertanRoute = location.pathname.includes('amrit-keertan');
+    const isSundarGutkaRoute = pathname.includes('sundar-gutka');
+    const isAmritKeertanRoute = pathname.includes('amrit-keertan');
     const isParagraphMode = paragraphMode && isSundarGutkaRoute;
     const isShowFooterNav = this.props.hideMeta === false && !isMultiPage;
     const isShowMetaData = this.props.hideMeta === false && !fullScreenMode;
@@ -324,4 +323,11 @@ class Shabad extends React.PureComponent {
 }
 
 const stateToProps = (state) => state;
-export default connect(stateToProps)(withRouter(Shabad));
+
+const ShabadWithRouter = (props) => {
+  const router = useRouter();
+  const pathname = usePathname();
+  return <Shabad {...props} history={router} pathname={pathname} />;
+};
+
+export default connect(stateToProps)(ShabadWithRouter);

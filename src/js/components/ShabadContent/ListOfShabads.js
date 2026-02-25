@@ -1,6 +1,5 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withRouter } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { GlobalHotKeys } from 'react-hotkeys';
 
@@ -47,9 +46,6 @@ class ListOfShabads extends React.PureComponent {
     hideControls: PropTypes.bool,
     controlProps: PropTypes.object,
     isLoadingContent: PropTypes.bool,
-    history: PropTypes.object.isRequired,
-    location: PropTypes.object.isRequired,
-    match: PropTypes.object.isRequired,
     splitView: PropTypes.bool.isRequired,
     translationLanguages: PropTypes.array.isRequired,
     transliterationLanguages: PropTypes.array.isRequired,
@@ -156,4 +152,4 @@ class ListOfShabads extends React.PureComponent {
 }
 
 const stateToProps = (state) => state;
-export default connect(stateToProps)(withRouter(ListOfShabads));
+export default connect(stateToProps)(ListOfShabads);

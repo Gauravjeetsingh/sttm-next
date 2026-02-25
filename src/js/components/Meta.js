@@ -2,11 +2,9 @@ import React, { createRef } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import Link from 'next/link';
-import { withRouter } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import DatePicker from 'react-date-picker';
 import AudioPlayer from 'react-h5-audio-player';
-
-import { compose } from 'redux';
 
 import CalendarIcon from './Icons/CalendarIcon';
 import Chevron from './Icons/Chevron';
@@ -458,4 +456,10 @@ class Meta extends React.PureComponent {
 const mapStateToProps = (state) => ({
   showShabadAudioPlayer: state.showShabadAudioPlayer,
 });
-export default compose(withRouter, connect(mapStateToProps))(Meta);
+
+const MetaWithRouter = (props) => {
+  const router = useRouter();
+  return <Meta {...props} history={router} />;
+};
+
+export default connect(mapStateToProps)(MetaWithRouter);

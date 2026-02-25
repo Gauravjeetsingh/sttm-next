@@ -1,7 +1,5 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { withRouter } from 'react-router-dom';
-
 import { VISRAAM } from '../constants';
 import { clearVisraamClass } from '../util';
 import { QUICK_SETTINGS, ADVANCED_SETTINGS, CONTROLLER_SETTINGS, CONTROLLER_ADVANCED_SETTINGS } from '../constants/settings';
@@ -40,8 +38,6 @@ class ShabadControls extends React.PureComponent {
 
     translationLanguages: PropTypes.array,
     transliterationLanguages: PropTypes.array,
-    history: PropTypes.object,
-    location: PropTypes.object,
     visraams: PropTypes.bool,
     visraamSource: PropTypes.string,
     visraamStyle: PropTypes.string,
@@ -233,4 +229,4 @@ class ShabadControls extends React.PureComponent {
   }
 }
 
-export default withRouter(ShabadControls);
+export default ShabadControls;
