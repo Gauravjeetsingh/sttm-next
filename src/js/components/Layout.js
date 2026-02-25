@@ -1,4 +1,5 @@
 import React from 'react';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { Header } from './Header';
 import Footer from './Footer';
 import Banner from './Banner/Banner';
@@ -50,8 +51,8 @@ class Layout extends React.PureComponent {
     children: PropTypes.node.isRequired,
     darkMode: PropTypes.bool.isRequired,
     autoScrollMode: PropTypes.bool.isRequired,
-    location: PropTypes.shape({ pathname: PropTypes.string.isRequired })
-      .isRequired,
+    pathname: PropTypes.string.isRequired,
+    search: PropTypes.string,
     defaultQuery: PropTypes.string,
     isHome: PropTypes.bool,
     isController: PropTypes.bool,
@@ -62,7 +63,7 @@ class Layout extends React.PureComponent {
     setOnlineMode: PropTypes.func.isRequired,
     toggleDarkMode: PropTypes.func.isRequired,
     closeSettingsPanel: PropTypes.func,
-    history: PropTypes.object,
+    router: PropTypes.object,
   };
 
   state = {
@@ -109,11 +110,12 @@ class Layout extends React.PureComponent {
       isController = false,
       autoScrollMode,
       showPinSettings,
-      location: { pathname = '/' } = {},
+      pathname = '/',
+      search = '',
       ...props
     } = this.props;
 
-    const queryParams = getQueryParams(this.props?.location?.search);
+    const queryParams = getQueryParams(search);
     const isShowAI =
       queryParams.type &&
       parseInt(queryParams.type, 10) === SEARCH_TYPES.ASK_A_QUESTION &&
@@ -126,7 +128,7 @@ class Layout extends React.PureComponent {
 
     const isShowFullScreen = isShowFullscreenRoute(pathname);
     const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
-    const isShowSettings = isShowSettingsRoute(location.pathname);
+    const isShowSettings = isShowSettingsRoute(pathname);
 
     if (window !== undefined) {
       const $metaColor = document.querySelector('meta[name="theme-color"]');
@@ -254,26 +256,26 @@ class Layout extends React.PureComponent {
   }
 
   processAuth() {
-    const { location, history } = this.props;
-    const { token, logout } = getQueryParams(location.search);
+    const { search, router } = this.props;
+    const { token, logout } = getQueryParams(search);
     // @TODO: use redux to control state of session user
     if (!isFalsy(token)) {
       window.localStorage.setItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN, token);
-      history.push('/');
+      router.push('/');
     }
     // @TODO: use redux to remove user sesssion
     if (logout === 'success') {
       window.localStorage.removeItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN);
-      history.push('/');
+      router.push('/');
     }
     return;
   }
 
   componentDidMount() {
     if (
-      location.pathname !== '/hukamnama' &&
-      location.pathname !== '/shabad' &&
-      location.pathname !== '/search'
+      this.props.pathname !== '/hukamnama' &&
+      this.props.pathname !== '/shabad' &&
+      this.props.pathname !== '/search'
     ) {
       this.props.closeSettingsPanel();
     }
@@ -339,7 +341,7 @@ class Layout extends React.PureComponent {
   };
 }
 
-export default connect(
+const ConnectedLayout = connect(
   ({
     online,
     darkMode,
@@ -359,3 +361,13 @@ export default connect(
     closeSettingsPanel,
   }
 )(Layout);
+
+const LayoutWithRouter = (props) => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const search = searchParams.toString() ? `?${searchParams.toString()}` : '';
+  return <ConnectedLayout {...props} router={router} pathname={pathname} search={search} />;
+};
+
+export default LayoutWithRouter;

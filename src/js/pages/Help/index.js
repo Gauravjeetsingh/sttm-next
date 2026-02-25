@@ -1,6 +1,5 @@
 /* eslint-disable react/jsx-key, react/no-unescaped-entities */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { pageView } from '../../util/analytics';
 import { SHORT_DOMAIN, TEXTS } from '../../constants';
 import BreadCrumb from '../../components/Breadcrumb';
@@ -438,14 +437,6 @@ const contentWithTitle = Object.keys(content).reduce(
 );
 
 export default class Help extends React.Component {
-  static propTypes = {
-    location: PropTypes.shape({ hash: PropTypes.string }),
-  };
-
-  shouldComponentUpdate(nextProps) {
-    return this.props.location.hash !== nextProps.location.hash;
-  }
-
   render() {
     return (
       <div className="row" id="content-root">
@@ -493,7 +484,7 @@ export default class Help extends React.Component {
   }
 
   scrollToQuestion = () => {
-    const { hash } = this.props.location;
+    const hash = window.location.hash;
     if (hash.includes('#')) {
       const $item = document.querySelector(`[id="${hash.replace('#', '')}"]`);
       if ($item) {
@@ -505,11 +496,10 @@ export default class Help extends React.Component {
   componentDidMount() {
     this.scrollToQuestion();
     pageView('/help');
+    window.addEventListener('hashchange', this.scrollToQuestion);
   }
 
-  componentDidUpdate(prevProps) {
-    if (prevProps.location.hash !== this.props.location.hash) {
-      this.scrollToQuestion();
-    }
+  componentWillUnmount() {
+    window.removeEventListener('hashchange', this.scrollToQuestion);
   }
 }

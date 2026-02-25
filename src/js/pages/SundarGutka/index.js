@@ -1,7 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import Link from 'next/link';
-import { Route } from 'react-router-dom';
 import { connect } from 'react-redux';
 import SmartBanner from '@/components/SmartBanner';
 
@@ -15,11 +14,6 @@ import { sanitizeBaani, baaniNameToIdMapper } from './utils';
 class SundarGutka extends React.PureComponent {
   static propTypes = {
     transliterationLanguages: PropTypes.array.isRequired,
-    location: PropTypes.shape({
-      hash: PropTypes.string,
-      pathname: PropTypes.string,
-    }),
-    match: PropTypes.object.isRequired,
   };
 
   static HOME_LINKS = [{ title: TEXTS.URIS.SUNDAR_GUTKA }];
@@ -37,14 +31,15 @@ class SundarGutka extends React.PureComponent {
   render() {
     const {
       props: {
-        location: { pathname },
-        match: { isExact: isSundarGutkaHome },
         transliterationLanguages,
         sgBaaniLength,
         setSgBaaniLength,
       },
       state: { baanies, q },
     } = this;
+
+    const pathname = window.location.pathname;
+    const isSundarGutkaHome = pathname === '/sundar-gutka';
 
     const links = isSundarGutkaHome
       ? SundarGutka.HOME_LINKS
@@ -129,12 +124,7 @@ class SundarGutka extends React.PureComponent {
               </div>
             </>
           ) : (
-            <Route
-              path={this.props.match.url + '/:baaniIdOrName'}
-              render={(routeProps) => (
-                <RenderShabads sundarGutkaBaaniId={baaniId} {...routeProps} />
-              )}
-            />
+            <RenderShabads sundarGutkaBaaniId={baaniId} />
           )}
         </div>
       </div>
@@ -151,20 +141,21 @@ class SundarGutka extends React.PureComponent {
 
   handleSearch = (e) => this.setState({ q: e.currentTarget.value });
 
-  componentDidUpdate({
-    match: { isExact: wasExact },
-    location: { pathname: prevLocation },
-  }) {
-    if (wasExact === false && this.props.match.isExact) {
-      pageView('/sundar-gutka');
-    }
-    if (prevLocation !== this.props.location.pathname) {
+  componentDidUpdate(prevProps, prevState) {
+    const pathname = window.location.pathname;
+    const isSundarGutkaHome = pathname === '/sundar-gutka';
+    if (this._prevPathname && this._prevPathname !== pathname) {
+      if (isSundarGutkaHome) {
+        pageView('/sundar-gutka');
+      }
       window.scrollTo(0, 0);
     }
+    this._prevPathname = pathname;
   }
 
   componentDidMount() {
-    if (this.props.match.isExact) {
+    this._prevPathname = window.location.pathname;
+    if (window.location.pathname === '/sundar-gutka') {
       pageView('/sundar-gutka');
     }
 

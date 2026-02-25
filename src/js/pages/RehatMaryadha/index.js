@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link'
+import { usePathname } from 'next/navigation';
 
 import PageLoader from '../PageLoader';
 import BreadCrumb from '@/components/Breadcrumb';
@@ -12,7 +13,8 @@ import { TEXTS } from '@/constants';
 
 const Stub = () => <div className="spinner" />;
 
-const RehatMaryadha = ({ location: { pathname } }) => {
+const RehatMaryadha = () => {
+  const pathname = usePathname();
   const getRehatId = () => getTrailingParameter() === 'pb' ? 2 : 1;
   const [state, setState] = useState(false)
   const [rehatId, setRehatId] = useState(getRehatId());

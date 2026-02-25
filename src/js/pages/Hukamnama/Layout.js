@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { useRouter } from 'next/navigation';
 import { TEXTS } from '@/constants';
 import { pageView } from '@/util/analytics';
 import ShabadContent from '@/components/ShabadContent';
@@ -14,16 +15,12 @@ export default class Layout extends React.PureComponent {
     data: PropTypes.object.isRequired,
   };
 
-  static contextTypes = {
-    history: PropTypes.object,
-  }
-
   state = {
     error: this.props.data.error,
   };
 
   render() {
-    const { data, history } = this.props;
+    const { data } = this.props;
     let shabad;
     if (!this.state.error) {
       shabad = getHukamnama(data);
@@ -35,9 +32,7 @@ export default class Layout extends React.PureComponent {
         description={
           <React.Fragment>
             {TEXTS.HUKAMNAMA_NOT_FOUND_DESCRIPTION}{' '}
-            <button id="error-link" onClick={history.goBack}>
-              Click here to go back to previous hukamnama
-            </button>
+            <GoBackButton />
           </React.Fragment>
         }
         image={BalpreetSingh}
@@ -62,3 +57,12 @@ export default class Layout extends React.PureComponent {
     pageView('/hukamnama');
   }
 }
+
+const GoBackButton = () => {
+  const router = useRouter();
+  return (
+    <button id="error-link" onClick={() => router.back()}>
+      Click here to go back to previous hukamnama
+    </button>
+  );
+};

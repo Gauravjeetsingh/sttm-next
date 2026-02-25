@@ -1,9 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { Router } from 'react-router-dom';
-import { createMemoryHistory } from 'history';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { GlobalHotKeys, configure } from 'react-hotkeys';
 import { buildApiUrl } from '@sttm/banidb';
 import Layout from '@/components/Layout';
@@ -20,8 +18,6 @@ configure({
 });
 
 export default function NextShabad() {
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const random = searchParams.get('random');
@@ -61,35 +57,6 @@ export default function NextShabad() {
       ? highlightParam
       : parseInt(highlightParam, 10);
 
-  const history = useMemo(() => {
-    const h = createMemoryHistory({ initialEntries: [pathname] });
-    const originalPush = h.push.bind(h);
-    const originalReplace = h.replace.bind(h);
-
-    h.push = (path: string | { pathname?: string }) => {
-      const url = typeof path === 'string' ? path : (path.pathname || '/');
-      router.push(url);
-      originalPush(path);
-    };
-
-    h.replace = (path: string | { pathname?: string }) => {
-      const url = typeof path === 'string' ? path : (path.pathname || '/');
-      router.replace(url);
-      originalReplace(path);
-    };
-
-    return h;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const location = useMemo(() => ({
-    pathname,
-    search: searchParams.toString() ? `?${searchParams.toString()}` : '',
-    hash: '',
-    state: undefined,
-    key: 'default',
-  }), [pathname, searchParams]);
-
   // If no search params at all, redirect to /random
   if (typeof window !== 'undefined' && !id && !isRandom) {
     window.location.replace('/random');
@@ -102,23 +69,21 @@ export default function NextShabad() {
 
   return (
     <div id="app-root">
-      <Router history={history}>
-        <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
-          <div className="app-main-content">
-            <Layout defaultQuery={q} title="Shabad - SikhiToTheMax" location={location} history={history}>
-              <Shabad
-                random={false}
-                id={id}
-                q={q}
-                type={type}
-                highlight={highlight as string | number}
-              />
-            </Layout>
-            <Notifier />
-          </div>
-          <AppSidebar />
-        </GlobalHotKeys>
-      </Router>
+      <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
+        <div className="app-main-content">
+          <Layout defaultQuery={q} title="Shabad - SikhiToTheMax">
+            <Shabad
+              random={false}
+              id={id}
+              q={q}
+              type={type}
+              highlight={highlight as string | number}
+            />
+          </Layout>
+          <Notifier />
+        </div>
+        <AppSidebar />
+      </GlobalHotKeys>
     </div>
   );
 }

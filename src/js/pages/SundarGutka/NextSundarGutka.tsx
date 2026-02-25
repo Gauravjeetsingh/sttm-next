@@ -1,9 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo } from 'react';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { Router, Switch, Route } from 'react-router-dom';
-import { createMemoryHistory } from 'history';
+import React, { useEffect } from 'react';
 import { GlobalHotKeys, configure } from 'react-hotkeys';
 import Layout from '@/components/Layout';
 import SundarGutka from '@/pages/SundarGutka';
@@ -20,10 +17,6 @@ configure({
 });
 
 export default function NextSundarGutka() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
   useEffect(() => {
     updateSmartAppBannerMetaTags({
       appIdApple: 431446112,
@@ -32,53 +25,17 @@ export default function NextSundarGutka() {
     });
   }, []);
 
-  const history = useMemo(() => {
-    const h = createMemoryHistory({ initialEntries: [pathname] });
-    const originalPush = h.push.bind(h);
-    const originalReplace = h.replace.bind(h);
-
-    h.push = (path: string | { pathname?: string }) => {
-      const url = typeof path === 'string' ? path : (path.pathname || '/');
-      router.push(url);
-      originalPush(path);
-    };
-
-    h.replace = (path: string | { pathname?: string }) => {
-      const url = typeof path === 'string' ? path : (path.pathname || '/');
-      router.replace(url);
-      originalReplace(path);
-    };
-
-    return h;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const location = useMemo(() => ({
-    pathname,
-    search: searchParams.toString() ? `?${searchParams.toString()}` : '',
-    hash: '',
-    state: undefined,
-    key: 'default',
-  }), [pathname, searchParams]);
-
   return (
     <div id="app-root">
-      <Router history={history}>
-        <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
-          <div className="app-main-content">
-            <Layout title="Sundar Gutka - SikhiToTheMax" location={location} history={history}>
-              <Switch>
-                <Route
-                  path="/sundar-gutka"
-                  render={(routeProps) => <SundarGutka {...routeProps} />}
-                />
-              </Switch>
-            </Layout>
-            <Notifier />
-          </div>
-          <AppSidebar />
-        </GlobalHotKeys>
-      </Router>
+      <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
+        <div className="app-main-content">
+          <Layout title="Sundar Gutka - SikhiToTheMax">
+            <SundarGutka />
+          </Layout>
+          <Notifier />
+        </div>
+        <AppSidebar />
+      </GlobalHotKeys>
     </div>
   );
 }

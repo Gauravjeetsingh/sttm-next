@@ -1,9 +1,7 @@
 'use client';
 
-import React, { useMemo } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Router } from 'react-router-dom';
-import { createMemoryHistory } from 'history';
+import React from 'react';
+import { useSearchParams } from 'next/navigation';
 import { GlobalHotKeys, configure } from 'react-hotkeys';
 import Layout from '@/components/Layout';
 import Search from '@/pages/Search';
@@ -27,7 +25,6 @@ configure({
 });
 
 export default function NextSearch() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const type = searchParams.get('type') || String(DEFAULT_SEARCH_TYPE);
@@ -46,63 +43,28 @@ export default function NextSearch() {
     return null;
   }
 
-  const history = useMemo(() => {
-    const searchStr = searchParams.toString();
-    const initialPath = searchStr ? `/search?${searchStr}` : '/search';
-    const h = createMemoryHistory({ initialEntries: [initialPath] });
-    const originalPush = h.push.bind(h);
-    const originalReplace = h.replace.bind(h);
-
-    h.push = (path: string | { pathname?: string }) => {
-      const url = typeof path === 'string' ? path : (path.pathname || '/');
-      router.push(url);
-      originalPush(path);
-    };
-
-    h.replace = (path: string | { pathname?: string }) => {
-      const url = typeof path === 'string' ? path : (path.pathname || '/');
-      router.replace(url);
-      originalReplace(path);
-    };
-
-    return h;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const location = useMemo(() => ({
-    pathname: '/search',
-    search: searchParams.toString() ? `?${searchParams.toString()}` : '',
-    hash: '',
-    state: undefined,
-    key: 'default',
-  }), [searchParams]);
-
   return (
     <div id="app-root">
-      <Router history={history}>
-        <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
-          <div className="app-main-content">
-            <Layout
-              defaultQuery={q}
-              title="Search Results - SikhiToTheMax"
-              location={location}
-              history={history}
-            >
-              <Search
-                q={q ? decodeURIComponent(q) : ''}
-                type={parseInt(type, 10)}
-                source={source}
-                offset={parseInt(offset, 10)}
-                writer={writer}
-                raag={raag}
-                autoDetectGurmukhi={!!autoDetectGurmukhi}
-              />
-            </Layout>
-            <Notifier />
-          </div>
-          <AppSidebar />
-        </GlobalHotKeys>
-      </Router>
+      <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
+        <div className="app-main-content">
+          <Layout
+            defaultQuery={q}
+            title="Search Results - SikhiToTheMax"
+          >
+            <Search
+              q={q ? decodeURIComponent(q) : ''}
+              type={parseInt(type, 10)}
+              source={source}
+              offset={parseInt(offset, 10)}
+              writer={writer}
+              raag={raag}
+              autoDetectGurmukhi={!!autoDetectGurmukhi}
+            />
+          </Layout>
+          <Notifier />
+        </div>
+        <AppSidebar />
+      </GlobalHotKeys>
     </div>
   );
 }
