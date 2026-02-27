@@ -6,6 +6,7 @@ import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo } from '@sikhi-ui/co
 import { setSidebarOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import { Adorner, Indicator } from '@sikhi-ui/components';
 
 interface HeaderProps {
@@ -67,6 +68,11 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
   const dispatch = useDispatch();
   const isSidebarOpen = useSelector((state: { isSidebarOpen: boolean }) => state.isSidebarOpen);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  const openSidebar = () => {
+    clickEvent({ action: ACTIONS.SIDEBAR_OPENED, label: `page:${window.location.pathname}` });
+    dispatch(setSidebarOpen(true));
+  };
   if (fullScreenMode) {
     return null;
   }
@@ -128,14 +134,14 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
             icon={<Icon name="menu" size={24} />}
             direction="right"
             variant='filled'
-            onClick={() => dispatch(setSidebarOpen(true))}
+            onClick={openSidebar}
           />
         )}
         <PrimaryButton
           className='header-menu-btn-mobile'
           mode='icon'
           shape='circle'
-          onClick={() => dispatch(setSidebarOpen(true))}
+          onClick={openSidebar}
         >
           <Icon name="menu" size={24} />
         </PrimaryButton>

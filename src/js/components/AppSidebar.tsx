@@ -5,6 +5,7 @@ import { Sidebar, Icon, DoodleLogo, useKeyboardShortcut } from '@sikhi-ui/core';
 import { setSidebarOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import DonateButton from './DonateButton';
 
 interface NavRoute {
@@ -41,14 +42,18 @@ export const AppSidebar = () => {
   const { user } = useGetUser<IUser>();
 
   React.useEffect(() => {
+    if (isSidebarOpen) {
+      clickEvent({ action: ACTIONS.SIDEBAR_CLOSED, label: `page:${pathname},close_method:navigation` });
+    }
     dispatch(setSidebarOpen(false));
   }, [pathname]);
 
-  const handleClose = () => {
+  const handleClose = (method: string = 'overlay') => {
+    clickEvent({ action: ACTIONS.SIDEBAR_CLOSED, label: `page:${pathname},close_method:${method}` });
     dispatch(setSidebarOpen(false));
   };
 
-  useKeyboardShortcut('escape', handleClose, { enabled: isSidebarOpen });
+  useKeyboardShortcut('escape', () => handleClose('escape'), { enabled: isSidebarOpen });
 
   const handleNavClick = (to: string) => {
     router.push(to);
@@ -82,6 +87,8 @@ export const AppSidebar = () => {
               label={route.label}
               isActive={route.to ? pathname === route.to : false}
               onClick={() => {
+                const itemId = route.to || route.action || route.label;
+                clickEvent({ action: ACTIONS.SIDEBAR_ITEM_CLICKED, label: `page:${pathname},item_id:${itemId},is_logged_in:${!!user}` });
                 if (route.action === 'login') handleLogin();
                 else if (route.action === 'logout') handleLogout();
                 else if (route.to) handleNavClick(route.to);

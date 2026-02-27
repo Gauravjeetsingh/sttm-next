@@ -16,4 +16,7 @@ export const ACTIONS = {
   REHRAAS_SAHIB_LINK: 'rehraas-sahib-link',
   SOHILAA_SAHIB_LINK: 'sohilaa-sahib-link',
   SMART_BANNER_INSTALL: 'smart-banner-install',
+  SIDEBAR_OPENED: 'sidebar_opened',
+  SIDEBAR_CLOSED: 'sidebar_closed',
+  SIDEBAR_ITEM_CLICKED: 'sidebar_item_clicked',
 };
