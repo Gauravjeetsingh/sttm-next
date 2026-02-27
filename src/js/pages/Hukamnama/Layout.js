@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { useRouter } from 'next/navigation';
 import { TEXTS } from '@/constants';
@@ -10,53 +10,51 @@ import GenericError, { BalpreetSingh } from '@/components/GenericError';
 
 export const Stub = () => <div className="spinner" />;
 
-export default class Layout extends React.PureComponent {
-  static propTypes = {
-    data: PropTypes.object.isRequired,
-  };
+const Layout = ({ data }) => {
+  const [error] = useState(data.error);
 
-  state = {
-    error: this.props.data.error,
-  };
-
-  render() {
-    const { data } = this.props;
-    let shabad;
-    if (!this.state.error) {
-      shabad = getHukamnama(data);
-    }
-
-    return this.state.error ? (
-      <GenericError
-        title={data.data.errorDescription}
-        description={
-          <React.Fragment>
-            {TEXTS.HUKAMNAMA_NOT_FOUND_DESCRIPTION}{' '}
-            <GoBackButton />
-          </React.Fragment>
-        }
-        image={BalpreetSingh}
-      />
-    ) : (
-        <div className="row" id="content-root">
-          <BreadCrumb
-            links={[{ title: TEXTS.HUKAMNAMA + ' | ' + shabad.expandedDate }]}
-          />
-          <ShabadContent
-            gurbani={shabad.verses}
-            info={shabad.shabadInfo}
-            nav={{ ...shabad.nav, current: shabad.expandedDate }}
-            random={false}
-            type='hukamnama'
-            source={shabad.shabadInfo.source}
-          />
-        </div>
-      );
-  }
-  componentDidMount() {
+  useEffect(() => {
     pageView('/hukamnama');
+  }, []);
+
+  let shabad;
+  if (!error) {
+    shabad = getHukamnama(data);
   }
-}
+
+  return error ? (
+    <GenericError
+      title={data.data.errorDescription}
+      description={
+        <React.Fragment>
+          {TEXTS.HUKAMNAMA_NOT_FOUND_DESCRIPTION}{' '}
+          <GoBackButton />
+        </React.Fragment>
+      }
+      image={BalpreetSingh}
+    />
+  ) : (
+      <div className="row" id="content-root">
+        <BreadCrumb
+          links={[{ title: TEXTS.HUKAMNAMA + ' | ' + shabad.expandedDate }]}
+        />
+        <ShabadContent
+          gurbani={shabad.verses}
+          info={shabad.shabadInfo}
+          nav={{ ...shabad.nav, current: shabad.expandedDate }}
+          random={false}
+          type='hukamnama'
+          source={shabad.shabadInfo.source}
+        />
+      </div>
+    );
+};
+
+Layout.propTypes = {
+  data: PropTypes.object.isRequired,
+};
+
+export default Layout;
 
 const GoBackButton = () => {
   const router = useRouter();

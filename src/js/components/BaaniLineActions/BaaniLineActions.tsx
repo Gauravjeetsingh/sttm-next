@@ -28,83 +28,73 @@ export interface IBaaniLineActionsProps {
   onFacebookClick: () => void;
 }
 
-export default class BaaniLineActions extends React.PureComponent<
-  IBaaniLineActionsProps
-  > {
-  public static defaultProps = {
-    disabledActions: [],
+const BaaniLineActions: React.FC<IBaaniLineActionsProps> = React.memo(({
+  shabad,
+  disabledActions = [],
+  onCopyClick,
+  onTweetClick,
+  onFacebookClick,
+}) => {
+  const actions: Record<string, React.ReactNode> = {
+    openShabad: (
+      <Link
+        key={0}
+        role="button"
+        aria-label="Go to Shabad"
+        title="Go to Shabad"
+        onClick={openShabad}
+        href={toShabadURL({ shabad })}
+      >
+        <ExternalLinkIcon />
+      </Link>
+    ),
+    copy: (
+      <a
+        key={1}
+        className="copy"
+        onClick={onCopyClick}
+        role="button"
+        aria-label="Copy to clipboard"
+        title="Copy to clipboard"
+      >
+        <ClipboardIcon />
+      </a>
+    ),
+    facebook: (
+      <a
+        key={3}
+        className="facebook"
+        onClick={onFacebookClick}
+        role="button"
+        aria-label="Share on facebook"
+        title="Share on facebook"
+      >
+        <FacebookIcon />
+      </a>
+    ),
+    tweet: (
+      <a
+        key={4}
+        className="twitter"
+        onClick={onTweetClick}
+        role="button"
+        aria-label="Tweet this line"
+        title="Tweet this line"
+      >
+        <TwitterIcon />
+      </a>
+    ),
   };
 
-  public render() {
-    const {
-      shabad,
-      disabledActions,
-      onCopyClick,
-      onTweetClick,
-      onFacebookClick,
-    } = this.props;
+  return (
+    <div className="share">
+      {supportedActions
+        .filter(e => !disabledActions.includes(e))
+        .map(action => actions[action])}
+    </div>
+  );
+});
 
-    const actions = {
-      openShabad: (
-        <Link
-          key={0}
-          role="button"
-          aria-label="Go to Shabad"
-          title="Go to Shabad"
-          onClick={openShabad}
-          href={toShabadURL({ shabad })}
-        >
-          <ExternalLinkIcon />
-        </Link>
-      ),
-      copy: (
-        <a
-          key={1}
-          className="copy"
-          onClick={onCopyClick}
-          role="button"
-          aria-label="Copy to clipboard"
-          title="Copy to clipboard"
-        >
-          <ClipboardIcon />
-        </a>
-      ),
-      facebook: (
-        <a
-          key={3}
-          className="facebook"
-          onClick={onFacebookClick}
-          role="button"
-          aria-label="Share on facebook"
-          title="Share on facebook"
-        >
-          <FacebookIcon />
-        </a>
-      ),
-      tweet: (
-        <a
-          key={4}
-          className="twitter"
-          onClick={onTweetClick}
-          role="button"
-          aria-label="Tweet this line"
-          title="Tweet this line"
-        >
-          <TwitterIcon />
-        </a>
-      ),
-    };
+BaaniLineActions.displayName = 'BaaniLineActions';
 
-    return (
-      <div className="share">
-        {supportedActions
-          .filter(e => !disabledActions.includes(e))
-          .map(
-            action =>
-              // @ts-ignore
-              actions[action]
-          )}
-      </div>
-    );
-  }
-}
+export default BaaniLineActions;

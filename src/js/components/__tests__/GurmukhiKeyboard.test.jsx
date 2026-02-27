@@ -11,17 +11,20 @@ describe('<GurmukhiKeyboard />', () => {
 
     expect(container).toMatchSnapshot();
   });
-  it.skip('triggers onKeyClick', async () => {
+  it('triggers onKeyClick', () => {
     const onKeyClick = jest.fn();
 
-    const { getByText, container } = render(
+    const { container } = render(
       <GurmukhiKeyboard active onKeyClick={onKeyClick} value={'mere'} />
     );
 
-    fireEvent.click(getByText('A'));
+    // Click the 'A' key button — it uses data-value attribute
+    const aButton = container.querySelector('button[data-value="A"]');
+    fireEvent.click(aButton);
 
     expect(onKeyClick).toHaveBeenCalledWith('mereA');
 
+    // Click backspace
     fireEvent.click(container.querySelector('[title="Backspace"]'));
 
     expect(onKeyClick).toHaveBeenCalledWith('mer');
