@@ -31,6 +31,7 @@ export const AddShabadButton: React.FC<FCProps> = ({ shabad: { verseId, shabadId
       dispatch(closeSettingsPanel());
     }
     const { id, shabadid, verse, url } = event.currentTarget.dataset
+    if (!id || !shabadid) return;
 
     // If Shabad already added then dont add again.
     if (multipleShabads.findIndex(e => e.id === parseInt(id)) === -1) {
