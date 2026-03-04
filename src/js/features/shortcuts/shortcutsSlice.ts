@@ -71,6 +71,9 @@ const shortcutsSlice = createSlice({
       state.customShabads = [];
       state.customBaanis = [];
     },
+    hydrateShortcuts(_state, action: PayloadAction<ShortcutsState>) {
+      return action.payload;
+    },
   },
 });
 
@@ -83,6 +86,7 @@ export const {
   addCustomBaani,
   removeCustomBaani,
   resetShortcuts,
+  hydrateShortcuts,
 } = shortcutsSlice.actions;
 
 export default shortcutsSlice.reducer;

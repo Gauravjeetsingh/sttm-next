@@ -1,6 +1,6 @@
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel } from '@sikhi-ui/components';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel } from '@sikhi-ui/core';
 
 import SearchForm from '@/components/SearchForm';
 import SearchBarGroup from '@/components/SearchBarGroup';

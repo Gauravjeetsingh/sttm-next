@@ -1,14 +1,15 @@
 type Props = {
   token?: string | null | undefined;
   data?: string;
+  method?: string;
 };
 export const apiClient = async (
   endpoint: string,
-  { token, data, ...customConfig }: Props = {}
+  { token, data, method, ...customConfig }: Props = {}
 ) => {
   const config = {
-    method: data ? 'POST' : 'GET',
-    body: data ? JSON.stringify(data) : undefined,
+    method: method || (data ? 'POST' : 'GET'),
+    body: data ? (typeof data === 'string' ? data : JSON.stringify(data)) : undefined,
     headers: {
       Authorization: token ? `Bearer ${token}` : undefined,
       'Content-Type': 'application/json',

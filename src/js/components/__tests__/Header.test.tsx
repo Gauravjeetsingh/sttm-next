@@ -37,10 +37,6 @@ jest.mock('@sikhi-ui/core', () => {
   const DoodleLogo = ({ className, ...rest }: any) => (
     <div data-testid="doodle-logo" className={className} {...rest} />
   );
-  return { Icon, SideLabeledButton, PrimaryButton, DoodleLogo };
-});
-
-jest.mock('@sikhi-ui/components', () => {
   const Adorner = ({ children, bottomLeft, className, placement: _p, ...rest }: any) => (
     <div data-testid="adorner" className={className} {...rest}>
       {children}
@@ -50,7 +46,7 @@ jest.mock('@sikhi-ui/components', () => {
   const Indicator = ({ color, ...rest }: any) => (
     <span data-testid={`indicator-${color}`} {...rest} />
   );
-  return { Adorner, Indicator };
+  return { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, Adorner, Indicator };
 });
 
 jest.mock('@/features/actions', () => ({

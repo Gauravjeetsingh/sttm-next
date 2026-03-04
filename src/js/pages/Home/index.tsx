@@ -8,8 +8,9 @@ import { SEARCH_TYPES } from '../../constants';
 import { toSearchURL } from '../../util';
 import { pageView } from '../../util/analytics';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo } from '@sikhi-ui/components';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo } from '@sikhi-ui/core';
 import { AskKhalisAI } from '@/components/Modals';
+import { useSyncShortcuts } from '@/hooks/use-sync-shortcuts';
 
 interface DoodleData {
   SourceLink: string;
@@ -24,6 +25,7 @@ interface HomeProps {
 const Home: React.FC<HomeProps> = ({ history }) => {
   const dispatch = useDispatch();
   const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
+  useSyncShortcuts();
 
   const [showDoodle, setShowDoodle] = useState(false);
   const [doodleData, setDoodleData] = useState<DoodleData | null>(null);

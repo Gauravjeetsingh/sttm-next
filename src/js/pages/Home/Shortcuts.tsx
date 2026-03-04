@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps } from '@sikhi-ui/core';
-import { Adorner, Divider } from '@sikhi-ui/components';
+import { Adorner, Divider } from '@sikhi-ui/core';
 import { useShortcutTray } from './use-shortcut-tray';
 import { ShortcutDefinition, CustomShabadData, CustomBaaniData } from './shortcut-types';
 import { ShabadSearchPanel } from './ShabadSearchPanel';

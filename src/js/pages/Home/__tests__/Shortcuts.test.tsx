@@ -43,9 +43,6 @@ jest.mock('@sikhi-ui/core', () => ({
       {items.map((i: any) => <li key={i.id}>{i.text}</li>)}
     </ul>
   ),
-}));
-
-jest.mock('@sikhi-ui/components', () => ({
   Adorner: ({ children, topRight, revealOn: _r }: any) => (
     <div data-testid="adorner">
       {topRight && <div data-testid="adorner-action">{topRight}</div>}

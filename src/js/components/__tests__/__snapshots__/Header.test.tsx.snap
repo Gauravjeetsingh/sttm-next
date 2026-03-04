@@ -76,7 +76,7 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
       >
         <span
           data-size="24"
-          data-testid="icon-menu"
+          data-testid="icon-hamburger"
         />
         Menu
       </button>
@@ -85,7 +85,7 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
       >
         <span
           data-size="24"
-          data-testid="icon-menu"
+          data-testid="icon-hamburger"
         />
       </button>
     </div>
@@ -133,7 +133,7 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
       >
         <span
           data-size="24"
-          data-testid="icon-menu"
+          data-testid="icon-hamburger"
         />
         Menu
       </button>
@@ -142,7 +142,7 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
       >
         <span
           data-size="24"
-          data-testid="icon-menu"
+          data-testid="icon-hamburger"
         />
       </button>
     </div>

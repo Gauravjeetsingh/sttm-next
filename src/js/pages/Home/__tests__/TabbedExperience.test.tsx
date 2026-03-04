@@ -12,7 +12,7 @@ const mockHistoryPush = jest.fn();
 // ── Mocks ──────────────────────────────────────────────────────────────
 
 // FatehTabs: use require('react') inside factory to avoid out-of-scope error
-jest.mock('@sikhi-ui/components', () => {
+jest.mock('@sikhi-ui/core', () => {
   const R = require('react');
 
   const FatehTabsImpl = ({ children, index, onChange, className }: any) => {
@@ -161,6 +161,11 @@ jest.mock('@/features/search/searchSlice', () => ({
 // Shortcuts — not under test
 jest.mock('../Shortcuts', () => ({
   Shortcuts: () => <div data-testid="shortcuts" />,
+}));
+
+// Sync hook — not under test
+jest.mock('@/hooks/use-sync-shortcuts', () => ({
+  useSyncShortcuts: jest.fn(),
 }));
 
 // Prevent doodle fetch from failing

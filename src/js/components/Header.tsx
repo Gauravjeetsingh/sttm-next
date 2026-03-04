@@ -7,7 +7,7 @@ import { setSidebarOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';
-import { Adorner, Indicator } from '@sikhi-ui/components';
+import { Adorner, Indicator } from '@sikhi-ui/core';
 
 interface HeaderProps {
   isHome?: boolean;
@@ -131,7 +131,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
           <SideLabeledButton
             className="header-menu-btn"
             label="Menu"
-            icon={<Icon name="menu" size={24} />}
+            icon={<Icon name="hamburger" size={24} />}
             direction="right"
             variant='filled'
             onClick={openSidebar}
@@ -143,7 +143,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
           shape='circle'
           onClick={openSidebar}
         >
-          <Icon name="menu" size={24} />
+          <Icon name="hamburger" size={24} />
         </PrimaryButton>
       </div>
     </div>
