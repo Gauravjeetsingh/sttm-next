@@ -1,13 +1,24 @@
+@import '../../node_modules/@sikhi-ui/core/src/theme/scss/mixins';
+
 .shortcut-tray {
   width: 100%;
+  @include container(shortcut-tray);
 
   .sui-shortcut-tray {
     display: grid;
-    grid-template-columns: repeat(auto-fill, 48px);
-    justify-content: center;
+    grid-template-columns: repeat(auto-fill, 90px);
+    justify-content: space-between;
+
+    @include container-max(566px, $name: shortcut-tray) {
+      grid-template-columns: repeat(auto-fill, 80px);
+    }
 
     .sui-labeled-button {
       width: 48px;
+      margin: 0 auto;
+      // @include container-max(566px, $name: shortcut-tray) {
+      //   width: 80px;
+      // }
     }
 
     .sui-labeled-button__title {
@@ -30,6 +41,10 @@
   .sui-shortcut-tray {
     padding-left: 0;
     padding-right: 0;
+
+    .sui-adorner {
+      margin: 0 auto;
+    }
   }
 
   .sui-divider {

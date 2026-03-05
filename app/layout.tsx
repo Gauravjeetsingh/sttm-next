@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Providers } from './providers';
 import '@sikhi-ui/core/styles.css';
+import '../src/scss/style.scss';
 
 export const metadata: Metadata = {
   title: 'SikhiToTheMax',
@@ -51,7 +52,6 @@ export default function RootLayout({
           href="/assets/css/vendor/foundation.min.css?v=6.2.4"
           rel="stylesheet"
         /> */}
-        <link href="/assets/css/bundle.css" rel="stylesheet" />
         <link
           href="https://fonts.googleapis.com/css?family=Muli:300&display=swap"
           rel="stylesheet"

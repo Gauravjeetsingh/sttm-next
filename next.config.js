@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // SCSS compiled by Next.js — resolve paths from project root (like the old sass CLI)
+  sassOptions: {
+    includePaths: [__dirname],
+    silenceDeprecations: ['legacy-js-api', 'import', 'global-builtin', 'color-functions', 'slash-div', 'mixed-decls'],
+  },
   // Disable strict mode initially for legacy compatibility
   reactStrictMode: false,
 
