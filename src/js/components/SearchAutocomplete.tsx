@@ -20,6 +20,9 @@ export interface Suggestion {
   verseId: number;
   shabadId: number;
   verse: string;
+  sourceName?: string;
+  ang?: number | string;
+  writerName?: string;
 }
 
 interface SearchAutocompleteProps {

@@ -16,20 +16,58 @@
   overflow: hidden;
   border-right: none;
   transition: width 0.3s ease, border-right 0.3s ease;
+  height: 100dvh;
+  position: sticky;
+  top: 0;
 
   &--open {
     width: 400px;
     border-right: 1px solid var(--sui-semantic-border-default);
-    overflow-y: auto;
+    overflow: hidden;
   }
 
   &__inner {
     width: 400px;
     padding: 1rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
 
     .search-bar-container {
       max-width: 100%;
     }
+  }
+
+  &__tabs {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+
+    .sui-fateh-tabs__panel {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+      min-height: 0;
+    }
+  }
+
+  &__results {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+    margin-top: 0.75rem;
+    @include scrollbar;
+  }
+
+  &__loading,
+  &__empty {
+    text-align: center;
+    padding: 1rem 0;
+    color: var(--sui-semantic-foreground-disabled);
+    font-size: var(--sui-typography-font-sizes-sm);
   }
 
   @include mobile {

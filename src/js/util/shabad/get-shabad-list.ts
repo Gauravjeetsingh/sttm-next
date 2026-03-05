@@ -8,6 +8,9 @@ import {
   getVerseId,
   getShabadId,
   getUnicodeVerse,
+  getSource,
+  getAng,
+  getWriter,
 } from '../api/shabad';
 import { getHighlightIndices } from '../gurbani';
 
@@ -58,6 +61,9 @@ export const getShabadList = (q, { type, source, writer, raag, isGurmukhi }) => 
             verseId: getVerseId(shabad),
             shabadId: getShabadId(shabad),
             verse: getUnicodeVerse(shabad),
+            sourceName: shabad.source ? getSource(shabad) || '' : '',
+            ang: shabad.pageNo ?? '',
+            writerName: shabad.writer ? getWriter(shabad)?.english || '' : '',
           });
         }
         resolve(panktiList);

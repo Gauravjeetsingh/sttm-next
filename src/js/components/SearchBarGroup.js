@@ -38,6 +38,7 @@ const SearchBarGroup = ({
   enableFilters,
   isShowFullResults,
   onSuggestionSelect,
+  disableDropdown,
 }) => {
   const router = useRouter();
   const autocompleteRef = useRef(null);
@@ -160,23 +161,25 @@ const SearchBarGroup = ({
       keyboardHelpLink="/help#keyboard"
       onReset={handleReset}
       dropdown={
-        <SearchAutocomplete
-          ref={autocompleteRef}
-          isShowFullResults={isShowFullResults}
-          getSuggestions={getShabadList}
-          searchOptions={{
-            type: parseInt(type),
-            source,
-            writer,
-            raag,
-            isGurmukhi:
-              parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
-          }}
-          value={query}
-          onSuggestionSelect={onSuggestionSelect}
-        />
+        disableDropdown ? undefined : (
+          <SearchAutocomplete
+            ref={autocompleteRef}
+            isShowFullResults={isShowFullResults}
+            getSuggestions={getShabadList}
+            searchOptions={{
+              type: parseInt(type),
+              source,
+              writer,
+              raag,
+              isGurmukhi:
+                parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+            }}
+            value={query}
+            onSuggestionSelect={onSuggestionSelect}
+          />
+        )
       }
-      onDropdownClose={() => autocompleteRef.current?.close()}
+      onDropdownClose={disableDropdown ? undefined : () => autocompleteRef.current?.close()}
     />
   );
 };
@@ -204,6 +207,7 @@ SearchBarGroup.propTypes = {
   enableFilters: PropTypes.bool,
   isShowFullResults: PropTypes.bool,
   onSuggestionSelect: PropTypes.func,
+  disableDropdown: PropTypes.bool,
 };
 
 export default SearchBarGroup;
