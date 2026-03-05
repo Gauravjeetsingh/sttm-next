@@ -51,6 +51,7 @@ import {
   SET_MULTI_VIEW_PANEL,
   SET_PIN_SETTINGS,
   SET_SIDEBAR_OPEN,
+  SET_SEARCH_PANEL_OPEN,
   SET_ENGLISH_TRANSLATION_LANGUAGES,
   SET_HINDI_TRANSLATION_LANGUAGES,
   TOGGLE_CARTOONIFIED_PAGES,
@@ -920,6 +921,13 @@ export default function reducer(state, action) {
       return {
         ...state,
         isSidebarOpen,
+      };
+    }
+
+    case SET_SEARCH_PANEL_OPEN: {
+      return {
+        ...state,
+        isSearchPanelOpen: action.payload,
       };
     }
 

@@ -139,6 +139,15 @@ jest.mock('@/util', () => ({
 
 jest.mock('@/util/analytics', () => ({
   pageView: jest.fn(),
+  clickEvent: jest.fn(),
+  errorEvent: jest.fn(),
+  ACTIONS: {
+    ASK_TAB_SELECTED: 'ask_tab_selected',
+    ASK_SUBMITTED: 'ask_submitted',
+    ASK_VOICE_INPUT_STARTED: 'ask_voice_input_started',
+    ASK_VOICE_INPUT_SUCCEEDED: 'ask_voice_input_succeeded',
+    ASK_VOICE_INPUT_FAILED: 'ask_voice_input_failed',
+  },
 }));
 
 jest.mock('@/constants', () => ({

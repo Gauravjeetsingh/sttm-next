@@ -24,6 +24,7 @@ import {
   getNumberFromLocalStorage,
   getBooleanFromLocalStorage,
   clickEvent,
+  errorEvent,
   ACTIONS,
   getWriterList,
   getRaagList,
@@ -214,15 +215,25 @@ export default class SearchForm extends React.PureComponent {
     );
 
   fetchWriters = () => {
-    getWriterList().then((writersData) => {
-      this._setState({ writers: writersData });
-    });
+    getWriterList()
+      .then((writersData) => {
+        this._setState({ writers: writersData });
+      })
+      .catch((err) => {
+        console.error('Failed to fetch writers:', err);
+        errorEvent({ action: ACTIONS.FILTER_LIST_UNAVAILABLE, label: `writers:${err.message}` });
+      });
   };
 
   fetchRaags = () => {
-    getRaagList().then((raagsData) => {
-      this._setState({ raags: raagsData });
-    });
+    getRaagList()
+      .then((raagsData) => {
+        this._setState({ raags: raagsData });
+      })
+      .catch((err) => {
+        console.error('Failed to fetch raags:', err);
+        errorEvent({ action: ACTIONS.FILTER_LIST_UNAVAILABLE, label: `raags:${err.message}` });
+      });
   };
 
   selectHighlight = () => {
@@ -445,10 +456,8 @@ export default class SearchForm extends React.PureComponent {
         isSourceChanged: source !== DEFAULT_SEARCH_SOURCE,
       },
       () => {
-        clickEvent({
-          action: ACTIONS.SEARCH_SOURCE,
-          label: this.state.source,
-        });
+        clickEvent({ action: ACTIONS.SEARCH_SOURCE, label: this.state.source });
+        clickEvent({ action: ACTIONS.FILTERS_CHANGED, label: `source:${this.state.source}` });
         localStorage.setItem(
           LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE,
           this.state.source
@@ -530,10 +539,8 @@ export default class SearchForm extends React.PureComponent {
         isWriterChanged: writer !== DEFAULT_SEARCH_WRITER,
       },
       () => {
-        clickEvent({
-          action: ACTIONS.SEARCH_WRITER,
-          label: this.state.writer,
-        });
+        clickEvent({ action: ACTIONS.SEARCH_WRITER, label: this.state.writer });
+        clickEvent({ action: ACTIONS.FILTERS_CHANGED, label: `writer:${this.state.writer}` });
         localStorage.setItem(
           LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER,
           this.state.writer
@@ -553,10 +560,8 @@ export default class SearchForm extends React.PureComponent {
         isRaagChanged: raag !== DEFAULT_SEARCH_RAAG,
       },
       () => {
-        clickEvent({
-          action: ACTIONS.SEARCH_RAAG || 'search-raag',
-          label: this.state.raag,
-        });
+        clickEvent({ action: ACTIONS.SEARCH_RAAG || 'search-raag', label: this.state.raag });
+        clickEvent({ action: ACTIONS.FILTERS_CHANGED, label: `raag:${this.state.raag}` });
         localStorage.setItem(
           LOCAL_STORAGE_KEY_FOR_SEARCH_RAAG,
           this.state.raag
@@ -582,6 +587,7 @@ export default class SearchForm extends React.PureComponent {
           this.state.query !== '',
       },
       () => {
+        clickEvent({ action: ACTIONS.FILTERS_CLEARED, label: `source:${this.state.source}` });
         localStorage.setItem(
           LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE,
           this.state.source

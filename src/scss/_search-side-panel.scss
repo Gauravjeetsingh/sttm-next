@@ -1,0 +1,54 @@
+.shabad-page-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.shabad-page-content {
+  flex: 1;
+  min-width: 0;
+  transition: flex 0.3s ease;
+}
+
+.search-side-panel {
+  width: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-right: none;
+  transition: width 0.3s ease, border-right 0.3s ease;
+
+  &--open {
+    width: 400px;
+    border-right: 1px solid var(--sui-semantic-border-default);
+    overflow-y: auto;
+  }
+
+  &__inner {
+    width: 400px;
+    padding: 1rem;
+
+    .search-bar-container {
+      max-width: 100%;
+    }
+  }
+
+  @include mobile {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100%;
+    z-index: 1000;
+    background: var(--sui-semantic-background-page);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+
+    &--open {
+      width: 100%;
+      transform: translateX(0);
+    }
+
+    &__inner {
+      width: 100%;
+    }
+  }
+}

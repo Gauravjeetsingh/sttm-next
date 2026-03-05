@@ -9,6 +9,7 @@
   margin-top: auto;
   position: sticky;
   bottom: 0;
+  background: var(--sui-semantic-background-page);
 
   @include fullscreen-mode {
     display: none;

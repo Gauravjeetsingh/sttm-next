@@ -6,7 +6,7 @@ import SearchBarGroup from '@/components/SearchBarGroup';
 import { Shortcuts } from './Shortcuts';
 import { SEARCH_TYPES } from '../../constants';
 import { toSearchURL } from '../../util';
-import { pageView } from '../../util/analytics';
+import { pageView, clickEvent, ACTIONS } from '../../util/analytics';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo } from '@sikhi-ui/core';
 import { AskKhalisAI } from '@/components/Modals';
@@ -120,7 +120,10 @@ const Home: React.FC<HomeProps> = ({ history }) => {
                 <FatehTabs
                   className='search-bar-container'
                   index={searchTabIndex}
-                  onChange={(i: number) => dispatch(setSearchTabIndex(i))}
+                  onChange={(i: number) => {
+                    if (i === 1) clickEvent({ action: ACTIONS.ASK_TAB_SELECTED, label: `from_tab:${searchTabIndex}` });
+                    dispatch(setSearchTabIndex(i));
+                  }}
                 >
                   <FatehTabList>
                     <FatehTab>Search Gurbani</FatehTab>

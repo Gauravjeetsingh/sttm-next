@@ -19,6 +19,7 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
     <a
       aria-label="back to home"
       href="/"
+      style="opacity: 1;"
     >
       <div
         data-testid="doodle-logo"
@@ -112,6 +113,7 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
     <a
       aria-label="back to home"
       href="/"
+      style="opacity: 1;"
     >
       <div
         data-testid="doodle-logo"

@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { buildApiUrl } from '@sttm/banidb';
 import { SEARCH_TYPES, TEXTS } from '../../constants';
+import { errorEvent, ACTIONS } from '../../util/analytics';
 import PageLoader from '../PageLoader';
 import GenericError, { SachKaur } from '../../components/GenericError';
 import Layout, { Stub } from './Layout';
@@ -38,11 +39,9 @@ export default class Search extends React.PureComponent {
       const semanticApi = encodeURI(
         `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=100`
       );
-      try {
-        const semanticReq = fetch(semanticApi).then((response) =>
-          response.json()
-        );
-        semanticReq.then((semanticData) => {
+      fetch(semanticApi)
+        .then((response) => response.json())
+        .then((semanticData) => {
           this.verseIdList = semanticData.results.flatMap((dataObj) => {
             const { VerseID, SourceID } = dataObj.Payload;
             if (SourceID === source || source === 'all') {
@@ -55,11 +54,12 @@ export default class Search extends React.PureComponent {
           this.setState({
             searchURL: `${process.env.API_URL}search-results/${this.verseIdList.toString()}?page=${offset}`,
           });
+        })
+        .catch((err) => {
+          // eslint-disable-next-line no-console
+          console.error('err.message', err.message);
+          errorEvent({ action: ACTIONS.ASK_REQUEST_FAILED, label: err.message });
         });
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error('err.message', err.message);
-      }
     } else {
       this.setState({
         searchURL: '',

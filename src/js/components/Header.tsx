@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { useSelector, useDispatch } from 'react-redux';
 import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo } from '@sikhi-ui/core';
 
-import { setSidebarOpen } from '@/features/actions';
+import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';
@@ -30,6 +30,7 @@ const HeaderActions: React.FC = () => {
             mode="icon"
             aria-label="Notifications"
             className="header-notification-btn"
+            onClick={() => clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'notifications' })}
           >
             <Icon name="bell" size={24} />
           </PrimaryButton>
@@ -40,7 +41,10 @@ const HeaderActions: React.FC = () => {
             shape="circle"
             mode={profilePicture ? "image" : "icon"}
             className="header-profile-btn"
-            onClick={() => { window.location.href = '/user/favourite-shabads'; }}
+            onClick={() => {
+              clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'profile' });
+              window.location.href = '/user/favourite-shabads';
+            }}
             {...(profilePicture ? { imageSrc: profilePicture, imageAlt: "Profile" } : {})}
             aria-label={`${user?.firstname} ${user?.lastname}`}
           >
@@ -57,7 +61,10 @@ const HeaderActions: React.FC = () => {
       aria-label="Sign In"
       shape='circle'
       className="header-signin-btn"
-      onClick={() => { window.location.href = loginUrl; }}
+      onClick={() => {
+        clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'sign_in' });
+        window.location.href = loginUrl;
+      }}
     >
       Sign In
     </PrimaryButton>
@@ -67,7 +74,7 @@ const HeaderActions: React.FC = () => {
 export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = false, fullScreenMode = false }) => {
   const dispatch = useDispatch();
   const isSidebarOpen = useSelector((state: { isSidebarOpen: boolean }) => state.isSidebarOpen);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const isSearchOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
 
   const openSidebar = () => {
     clickEvent({ action: ACTIONS.SIDEBAR_OPENED, label: `page:${window.location.pathname}` });
@@ -105,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
               className='header-close-search-btn'
               variant="ghost"
               aria-label="Close"
-              onClick={() => setIsSearchOpen(false)}
+              onClick={() => dispatch(setSearchPanelOpen(false))}
             >
               <Icon name="left-arrow" size={30} />
               Close Search
@@ -115,14 +122,17 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
               key={1}
               mode='icon'
               shape='circle'
-              onClick={() => setIsSearchOpen(true)}
+              onClick={() => {
+                clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'search_btn' });
+                dispatch(setSearchPanelOpen(true));
+              }}
             >
               <Icon name="search" size={24} />
             </PrimaryButton>
           )}
         </div>
       )}
-      <Link href="/" aria-label="back to home">
+      <Link href="/" aria-label="back to home" style={{ opacity: isHome ? 0 : 1 }}>
         <DoodleLogo height={48} width={150} />
       </Link>
       <div className="header-section">

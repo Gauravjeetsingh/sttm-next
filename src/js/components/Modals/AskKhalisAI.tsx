@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
 import { toSearchURL, getWriterList, reformatSearchTypes } from '@/util';
 import { SEARCH_TYPES, SOURCES, SOURCES_WITH_ANG, TYPES, SOURCE_WRITER_FILTER } from '@/constants';
+import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
 
 interface Writer {
   writerID: number | string;
@@ -78,7 +79,7 @@ export const AskKhalisAI = ({
 
   const handleSearch = () => {
     if (!query.trim()) return;
-
+    clickEvent({ action: ACTIONS.ASK_SUBMITTED, label: `query_length:${query.length},source:${source},writer:${writer}` });
     router.push(
       toSearchURL({
         query,
@@ -99,7 +100,12 @@ export const AskKhalisAI = ({
       filters={filters}
       onChange={handleChange}
       onSearch={handleSearch}
-      onTranscriptionResult={(result) => setQuery(result.unicode)}
+      onMicClick={() => clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' })}
+      onTranscriptionResult={(result) => {
+        clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_SUCCEEDED, label: result.unicode });
+        setQuery(result.unicode);
+      }}
+      onTranscriptionError={(error) => errorEvent({ action: ACTIONS.ASK_VOICE_INPUT_FAILED, label: error })}
       placeholder="Ask a question about Gurbani..."
       enableFilters
       textareaProps={{

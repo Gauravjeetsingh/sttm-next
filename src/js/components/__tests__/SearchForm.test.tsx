@@ -8,7 +8,13 @@ jest.mock('@/util', () => ({
   getNumberFromLocalStorage: jest.fn(),
   getBooleanFromLocalStorage: jest.fn(),
   clickEvent: jest.fn(),
-  ACTIONS: { SEARCH_TYPE: 'search_type', SEARCH_SOURCE: 'search_source', SEARCH_QUERY: 'search_query', SEARCH_WRITER: 'search_writer', SEARCH_RAAG: 'search-raag', GURMUKHI_KEYBOARD: 'gurmukhi_keyboard' },
+  errorEvent: jest.fn(),
+  ACTIONS: {
+    SEARCH_TYPE: 'search_type', SEARCH_SOURCE: 'search_source', SEARCH_QUERY: 'search_query',
+    SEARCH_WRITER: 'search_writer', SEARCH_RAAG: 'search-raag', GURMUKHI_KEYBOARD: 'gurmukhi_keyboard',
+    FILTERS_CHANGED: 'filters_changed', FILTERS_CLEARED: 'filters_cleared',
+    FILTER_LIST_UNAVAILABLE: 'filter_list_unavailable',
+  },
   getWriterList: jest.fn(() => Promise.resolve([])),
   getRaagList: jest.fn(() => Promise.resolve([])),
 }));

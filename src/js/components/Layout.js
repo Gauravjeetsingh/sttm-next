@@ -168,7 +168,7 @@ class Layout extends React.PureComponent {
             {...props}
           />
 
-          {!isHome && !isController && !isAskAISearch && (
+          {!isHome && !isController && !isAskAISearch && !pathname.includes('/shabad') && (
             <TopBarSearch
               defaultQuery={this.props.defaultQuery}
               isHome={isHome}
@@ -232,7 +232,7 @@ class Layout extends React.PureComponent {
         )}
 
         <MobileNavBar />
-        <Footer showPinSettings={showPinSettings} />
+        {isHome && <Footer showPinSettings={showPinSettings} />}
       </div>
     ) : (
       <>

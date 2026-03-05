@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useRouter } from 'next/navigation';
 
@@ -13,7 +13,7 @@ import {
 
 import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
 import { SearchAutocomplete } from '@/components/SearchAutocomplete';
-import { toSearchURL, getShabadList, reformatSearchTypes } from '@/util';
+import { toSearchURL, getShabadList, reformatSearchTypes, clickEvent, errorEvent, ACTIONS } from '@/util';
 
 const SearchBarGroup = ({
   query,
@@ -41,6 +41,7 @@ const SearchBarGroup = ({
 }) => {
   const router = useRouter();
   const autocompleteRef = useRef(null);
+  const [voiceError, setVoiceError] = useState(null);
   const filters = {
     type: reformatSearchTypes(TYPES).map(({ type: label, value }) => ({
       value: String(value),
@@ -69,6 +70,7 @@ const SearchBarGroup = ({
   };
 
   const handleChange = (values) => {
+    if (voiceError) setVoiceError(null);
     if (values.query !== query) {
       setQueryAs(values.query || '')();
     }
@@ -96,7 +98,7 @@ const SearchBarGroup = ({
 
   const handleSearch = () => {
     if (!query || !query.trim()) return;
-
+    if (voiceError) setVoiceError(null);
     handleSubmit();
     router.push(toSearchURL({
       query: query.trim(),
@@ -109,6 +111,8 @@ const SearchBarGroup = ({
   };
 
   const handleTranscriptionResult = (result) => {
+    setVoiceError(null);
+    clickEvent({ action: ACTIONS.VOICE_INPUT_SUCCEEDED, label: result.unicode });
     if (type !== SEARCH_TYPES.FIRST_LETTERS_ANYWHERE) {
       handleSearchTypeChange({
         currentTarget: { value: SEARCH_TYPES.FIRST_LETTERS_ANYWHERE },
@@ -119,6 +123,8 @@ const SearchBarGroup = ({
 
   const handleTranscriptionError = (error) => {
     console.error('Transcription error:', error);
+    setVoiceError(error);
+    errorEvent({ action: ACTIONS.VOICE_INPUT_FAILED, label: error });
   };
 
   const typeInt = parseInt(type);
@@ -140,6 +146,8 @@ const SearchBarGroup = ({
         raag: String(raag),
       }}
       filters={filters}
+      error={voiceError}
+      onMicClick={() => clickEvent({ action: ACTIONS.VOICE_INPUT_STARTED, label: 'search_tab' })}
       placeholder={placeholder}
       inputProps={{ style: gurmukhiInputStyle }}
       onChange={handleChange}

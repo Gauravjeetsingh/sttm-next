@@ -5,11 +5,13 @@ import type { SearchBarProps } from '@sikhi-ui/core';
 interface SearchBarWithVoiceProps extends Omit<SearchBarProps, 'onMicClick' | 'isRecording' | 'isProcessing' | 'stream'> {
   onTranscriptionResult?: (result: { ascii: string; unicode: string }) => void;
   onTranscriptionError?: (error: string) => void;
+  onMicClick?: () => void;
 }
 
 export const SearchBarWithVoice: React.FC<SearchBarWithVoiceProps> = ({
   onTranscriptionResult,
   onTranscriptionError,
+  onMicClick,
   ...searchBarProps
 }) => {
   const { isRecording, isProcessing, stream, toggleRecording } = useVoiceRecorder({
@@ -51,7 +53,7 @@ export const SearchBarWithVoice: React.FC<SearchBarWithVoiceProps> = ({
   return (
     <SearchBar
       {...searchBarProps}
-      onMicClick={toggleRecording}
+      onMicClick={() => { onMicClick?.(); toggleRecording(); }}
       isRecording={isRecording}
       isProcessing={isProcessing}
       stream={stream}

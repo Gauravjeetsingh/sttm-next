@@ -7,6 +7,7 @@ import { buildApiUrl } from '@sttm/banidb';
 import Layout from '@/components/Layout';
 import Shabad from '@/pages/Shabad';
 import { AppSidebar } from '@/components/AppSidebar';
+import SearchSidePanel from '@/components/SearchSidePanel';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
 
@@ -72,13 +73,18 @@ export default function NextShabad() {
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout defaultQuery={q} title="Shabad - SikhiToTheMax">
-            <Shabad
-              random={false}
-              id={id}
-              q={q}
-              type={type}
-              highlight={highlight as string | number}
-            />
+            <div className="shabad-page-layout">
+              <SearchSidePanel defaultQuery={q} />
+              <div className="shabad-page-content">
+                <Shabad
+                  random={false}
+                  id={id}
+                  q={q}
+                  type={type}
+                  highlight={highlight as string | number}
+                />
+              </div>
+            </div>
           </Layout>
           <Notifier />
         </div>

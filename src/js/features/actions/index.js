@@ -205,6 +205,9 @@ export const setMultiViewPanel = createAction(SET_MULTI_VIEW_PANEL);
 export const SET_SIDEBAR_OPEN = 'SET_SIDEBAR_OPEN';
 export const setSidebarOpen = createAction(SET_SIDEBAR_OPEN);
 
+export const SET_SEARCH_PANEL_OPEN = 'SET_SEARCH_PANEL_OPEN';
+export const setSearchPanelOpen = createAction(SET_SEARCH_PANEL_OPEN);
+
 export const SET_PIN_SETTINGS = 'SET_PIN_SETTINGS';
 export const setPinSettings = createAction(SET_PIN_SETTINGS);
 

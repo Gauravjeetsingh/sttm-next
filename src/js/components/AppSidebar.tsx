@@ -29,7 +29,7 @@ const navRoutes: NavRoute[] = [
   { icon: 'pothi', label: 'My Pothi', to: '/pothi', auth: 'loggedIn' },
   { icon: 'star', label: 'My Favorites', to: '/favourite-shabads', auth: 'loggedIn' },
   { icon: 'cog', label: 'Settings', to: '/settings', auth: 'loggedIn', divider: true },
-  { icon: 'settings', label: 'Login', action: 'login', auth: 'loggedOut', divider: true },
+  { icon: 'power', label: 'Login', action: 'login', auth: 'loggedOut', divider: true },
   { icon: 'power', label: 'Logout', action: 'logout', auth: 'loggedIn', divider: true },
   { icon: 'sundar-gutka', label: 'Help', to: '/help' },
 ];
