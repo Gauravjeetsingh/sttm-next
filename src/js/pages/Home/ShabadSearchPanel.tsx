@@ -4,6 +4,7 @@ import _SearchForm from '@/components/SearchForm';
 import SearchBarGroup from '@/components/SearchBarGroup';
 import { Suggestion } from '@/components/SearchAutocomplete';
 import { CustomShabadData } from './shortcut-types';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 // SearchForm uses PropTypes with defaultProps; TS infers required props too strictly
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -28,6 +29,7 @@ export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
       suggestion.pankti.length > 40
         ? suggestion.pankti.slice(0, 40) + '...'
         : suggestion.pankti;
+    clickEvent({ action: ACTIONS.ADD_SHABAD_SELECTED_SHORTCUT, label: `shabad_id:${suggestion.shabadId},source:search` });
     onAddShabad({
       shabadId: suggestion.shabadId,
       title,
@@ -96,7 +98,10 @@ export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
               size='xs'
               variant="plain"
               className="gurbani-font suggestion-list__button"
-              onClick={() => onAddShabad(shabad)}
+              onClick={() => {
+                clickEvent({ action: ACTIONS.ADD_SHABAD_SELECTED_SHORTCUT, label: `shabad_id:${shabad.shabadId},source:popular` });
+                onAddShabad(shabad);
+              }}
             >
               {shabad.title}
             </PrimaryButton>

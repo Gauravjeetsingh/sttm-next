@@ -5,6 +5,7 @@ import { fetchShortcuts, saveShortcuts } from '@/util/shortcuts-api';
 import { hydrateShortcuts, ShortcutsState } from '@/features/shortcuts/shortcutsSlice';
 import { customShabadId, customBaaniId } from '@/pages/Home/shortcut-types';
 import { IUser } from '@/types/user';
+import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
 
 const DEBOUNCE_MS = 500;
 
@@ -82,8 +83,10 @@ export function useSyncShortcuts() {
           dispatch(hydrateShortcuts(merged));
           await saveShortcuts(user.nameID, merged);
         }
+        clickEvent({ action: ACTIONS.SHORTCUT_SYNC_SUCCEEDED, label: 'type:initial' });
       } catch (err) {
         console.error('Failed to sync shortcuts:', err);
+        errorEvent({ action: ACTIONS.SHORTCUT_SYNC_FAILED, label: `type:initial,error:${(err as Error).message}` });
       } finally {
         if (!cancelled) {
           initialSyncDone.current = true;
@@ -107,9 +110,14 @@ export function useSyncShortcuts() {
     }
 
     debounceRef.current = setTimeout(() => {
-      saveShortcuts(user.nameID, shortcuts).catch((err) => {
-        console.error('Failed to save shortcuts:', err);
-      });
+      saveShortcuts(user.nameID, shortcuts)
+        .then(() => {
+          clickEvent({ action: ACTIONS.SHORTCUT_SYNC_SUCCEEDED, label: 'type:save' });
+        })
+        .catch((err) => {
+          console.error('Failed to save shortcuts:', err);
+          errorEvent({ action: ACTIONS.SHORTCUT_SYNC_FAILED, label: `type:save,error:${(err as Error).message}` });
+        });
     }, DEBOUNCE_MS);
 
     return () => {

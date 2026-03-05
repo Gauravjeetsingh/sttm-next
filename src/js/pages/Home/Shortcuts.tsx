@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps } from '@sikhi-ui/core';
@@ -7,6 +7,7 @@ import { useShortcutTray } from './use-shortcut-tray';
 import { ShortcutDefinition, CustomShabadData, CustomBaaniData } from './shortcut-types';
 import { ShabadSearchPanel } from './ShabadSearchPanel';
 import { BaaniSearchPanel } from './BaaniSearchPanel';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 type DialogView = 'browse' | 'search-shabad' | 'search-bani';
 
@@ -27,7 +28,12 @@ export const Shortcuts = () => {
     addCustomBaani,
   } = useShortcutTray();
 
+  useEffect(() => {
+    clickEvent({ action: ACTIONS.SHORTCUT_TRAY_LOADED, label: `count:${trayShortcuts.length}` });
+  }, []);
+
   const runAction = (shortcut: ShortcutDefinition) => {
+    clickEvent({ action: ACTIONS.SHORTCUT_CLICKED, label: `id:${shortcut.id}` });
     shortcut.getAction(router, { dispatch, showMultiViewPanel });
   };
 
@@ -46,17 +52,22 @@ export const Shortcuts = () => {
 
   const handleAddShabad = (data: CustomShabadData) => {
     addCustomShabad(data);
+    clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${data.shabadId},type:custom-shabad` });
     setDialogView('browse');
   };
 
   const handleAddBaani = (data: CustomBaaniData) => {
     addCustomBaani(data);
+    clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${data.baaniId},type:custom-baani` });
     setDialogView('browse');
   };
 
   return (
     <>
-      <ShortcutTray className='shortcut-tray' title='SHORTCUTS' onAdd={() => setIsAddDialogOpen(true)}>
+      <ShortcutTray className='shortcut-tray' title='SHORTCUTS' onAdd={() => {
+        clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPENED });
+        setIsAddDialogOpen(true);
+      }}>
         {trayShortcuts.map((shortcut) => {
           const isGurmukhi = shortcut.category === 'custom-shabad';
           return (
@@ -120,7 +131,10 @@ export const Shortcuts = () => {
                         mode="icon"
                         size="xs"
                         shape="circle"
-                        onClick={() => removeShortcut(shortcut.id)}
+                        onClick={() => {
+                        clickEvent({ action: ACTIONS.SHORTCUT_REMOVED, label: `id:${shortcut.id}` });
+                        removeShortcut(shortcut.id);
+                      }}
                       >
                         <Icon name="x-circle-solid" size={24} fill="var(--sui-semantic-accent-default)" />
                       </PrimaryButton>
@@ -156,7 +170,11 @@ export const Shortcuts = () => {
                       mode="icon"
                       size="xs"
                       shape="circle"
-                      onClick={() => addShortcut(shortcut.id)}
+                      onClick={() => {
+                        clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPTION_SELECTED, label: `id:${shortcut.id}` });
+                        addShortcut(shortcut.id);
+                        clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${shortcut.id},type:predefined` });
+                      }}
                     >
                       <Icon name="plus-circle-solid" size={24} fill="var(--sui-semantic-accent-default)" />
                     </PrimaryButton>
@@ -173,13 +191,19 @@ export const Shortcuts = () => {
                 title="Add Shabad"
                 icon={<Icon name="plus" size={24} />}
                 aria-label="Add Shabad"
-                onClick={() => setDialogView('search-shabad')}
+                onClick={() => {
+                  clickEvent({ action: ACTIONS.ADD_SHABAD_MODAL_OPENED });
+                  setDialogView('search-shabad');
+                }}
               />
               <LabeledButton
                 title="Add Bani"
                 icon={<Icon name="plus" size={24} />}
                 aria-label="Add Bani"
-                onClick={() => setDialogView('search-bani')}
+                onClick={() => {
+                  clickEvent({ action: ACTIONS.ADD_BANI_MODAL_OPENED });
+                  setDialogView('search-bani');
+                }}
               />
             </ShortcutTray>
           </>

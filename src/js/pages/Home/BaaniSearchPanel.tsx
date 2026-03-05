@@ -3,6 +3,7 @@ import { PrimaryButton } from '@sikhi-ui/core';
 import { SearchBar } from '@sikhi-ui/core';
 import { AutoCompleteList } from '@sikhi-ui/core';
 import { CustomBaaniData } from './shortcut-types';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface Baani {
   ID: number;
@@ -80,6 +81,7 @@ export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
     const baani = item.data as Baani;
     if (!baani) return;
     setIsOpen(false);
+    clickEvent({ action: ACTIONS.ADD_BANI_SELECTED_SHORTCUT, label: `baani_id:${baani.ID},source:search` });
     onAddBaani({
       baaniId: baani.ID,
       title: titleCase(sanitizeBaani(baani.transliteration)),
@@ -127,7 +129,10 @@ export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
               size='xs'
               variant="plain"
               className="suggestion-list__button suggestion-list__button-english"
-              onClick={() => onAddBaani(baani)}
+              onClick={() => {
+                clickEvent({ action: ACTIONS.ADD_BANI_SELECTED_SHORTCUT, label: `baani_id:${baani.baaniId},source:popular` });
+                onAddBaani(baani);
+              }}
             >
               {baani.title}
             </PrimaryButton>
