@@ -25,6 +25,7 @@ import {
 } from '@/util';
 import { TEXTS, SHABAD_CONTENT_CLASSNAME, MAX_ANGS } from '@/constants';
 import { ViewerShortcuts, ViewerShortcutHanders } from '../../Shortcuts';
+import { Icon, PrimaryButton, Toolbar } from '@sikhi-ui/core';
 
 /**
  *
@@ -177,27 +178,40 @@ class Shabad extends React.PureComponent {
       >
         <React.Fragment>
           {isShowControls && (
-            <Controls
-              media={
-                hideAddButton ? supportedMedia.filter(m => (m !== 'addShabad' && m !== 'random'))
-                  : ['shabad', 'hukamnama', 'ang'].includes(type)
-                    ? supportedMedia
-                    : supportedMedia.filter(
-                      (m) => [
-                        'embed',
-                        'copyAll',
-                        'copy',
-                        'whatsapp',
-                        'print',].includes(m) === false
-                    )
-              }
-              onCopyAllClick={handleCopyAll}
-              onEmbedClick={handleEmbed}
-              shabad={info}
-              highlight={this.props.isAskQuestion ? undefined : highlight}
-              gurbani={gurbani}
-              {...this.props.controlProps}
-            />
+            <>
+              <Toolbar>
+                <PrimaryButton variant="ghost" mode="icon" shape="square">
+                  <Icon name="heart-solid" size={24} />
+                </PrimaryButton>
+                <PrimaryButton variant="ghost" mode="icon" shape="square">
+                  <Icon name="random" size={24} />
+                </PrimaryButton>
+                <PrimaryButton variant="ghost" mode="icon" shape="square">
+                  <Icon name="cog" size={24} />
+                </PrimaryButton>
+              </Toolbar>
+              <Controls
+                media={
+                  hideAddButton ? supportedMedia.filter(m => (m !== 'addShabad' && m !== 'random'))
+                    : ['shabad', 'hukamnama', 'ang'].includes(type)
+                      ? supportedMedia
+                      : supportedMedia.filter(
+                        (m) => [
+                          'embed',
+                          'copyAll',
+                          'copy',
+                          'whatsapp',
+                          'print',].includes(m) === false
+                      )
+                }
+                onCopyAllClick={handleCopyAll}
+                onEmbedClick={handleEmbed}
+                shabad={info}
+                highlight={this.props.isAskQuestion ? undefined : highlight}
+                gurbani={gurbani}
+                {...this.props.controlProps}
+              />
+            </>
           )}
           {isShowMetaData && (
             <Meta
