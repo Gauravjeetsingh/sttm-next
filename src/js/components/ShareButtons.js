@@ -5,15 +5,10 @@ import { showToast, copyToClipboard, shortenURL, isKeyExists, multiviewFormatted
 import { TEXTS } from '../constants';
 import { clickEvent, ACTIONS } from '../util/analytics';
 import { delay, isFalsy } from '../util/misc';
-import ShareIcon from './Icons/Share';
 import EmbedIcon from './Icons/Embed';
-import CopyAllIcon from './Icons/CopyAll';
 import WhatsAppIcon from './Icons/WhatsApp';
 import ClipboardIcon from './Icons/Clipboard';
-import PrinterIcon from './Icons/Printer';
 import { RandomIcon } from './Icons/RandomIcon';
-import { GearsIcon } from './Icons/CustomIcons';
-import MultiViewButton from '@/components/MultiViewButton';
 import { ShabadButtonWrapper } from './ShabadButtonWrapper';
 import { FavouriteShabadButton } from './FavouriteShabadButton';
 
@@ -111,20 +106,6 @@ class ShareButtons extends React.PureComponent {
 
     // TODO: Use array to generate this DOM
     const mediaMap = {
-      embed: (
-        <li key={0} className="show-on-desktop">
-          <button onClick={onEmbedClick} aria-label="copy embedding code">
-            <EmbedIcon />
-          </button>
-        </li>
-      ),
-      copyAll: (
-        <li key={1}>
-          <button onClick={onCopyAllClick} aria-label="copy all gurbani">
-            <CopyAllIcon />
-          </button>
-        </li>
-      ),
       whatsapp: (
         <li key={2} className="show-on-mobile">
           <a title="Share on Whatsapp" onClick={handleWhatsapp}>
@@ -148,27 +129,6 @@ class ShareButtons extends React.PureComponent {
           </label>
         </li>
       ),
-      print: (
-        <li key={4}>
-          <button id="print-shabad" onClick={window.print}>
-            <PrinterIcon />
-            <span className="sr-only">Print Shabad</span>
-          </button>
-        </li>
-      ),
-      settings: (
-        <li key={5}>
-          <button id="settings-icon" onClick={this.onClickSettings}>
-            <GearsIcon />
-            <span className="show-on-desktop">Display</span>
-          </button>
-        </li>
-      ),
-      multiView: (
-        <li key={6}>
-          <MultiViewButton width="1.0em" />
-        </li>
-      ),
       addShabad: (
         <li key={7}>
           {
@@ -177,15 +137,7 @@ class ShareButtons extends React.PureComponent {
           }
         </li>
       ),
-      random: (
-        <li key={8}>
-          <button onClick={() => window.location.href = '/random'}>
-            <RandomIcon />
-            <span className="show-on-desktop">Random</span>
-          </button>
-        </li>
-      ),
-       favouriteShabad: (
+      favouriteShabad: (
         <li key={9}>
           {
             <FavouriteShabadButton shabad={this.formattedShabad} gurbani={gurbani} />
@@ -198,12 +150,6 @@ class ShareButtons extends React.PureComponent {
       return (
         <div id="controls-menu">
           <ul className="share-buttons">
-            <li key="share">
-              <a title="Open Share Dialog" onClick={ShareButtons.handleShare}>
-                <ShareIcon />
-                <span className="sr-only">Open Share Dialog</span>
-              </a>
-            </li>
             {media.map(item => (item === 'whatsapp' ? null : mediaMap[item]))}
           </ul>
         </div>

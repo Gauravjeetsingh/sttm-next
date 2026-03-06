@@ -25,7 +25,6 @@ import {
 } from '@/util';
 import { TEXTS, SHABAD_CONTENT_CLASSNAME, MAX_ANGS } from '@/constants';
 import { ViewerShortcuts, ViewerShortcutHanders } from '../../Shortcuts';
-import { Icon, PrimaryButton, Toolbar } from '@sikhi-ui/core';
 
 /**
  *
@@ -179,17 +178,6 @@ class Shabad extends React.PureComponent {
         <React.Fragment>
           {isShowControls && (
             <>
-              <Toolbar>
-                <PrimaryButton variant="ghost" mode="icon" shape="square">
-                  <Icon name="heart-solid" size={24} />
-                </PrimaryButton>
-                <PrimaryButton variant="ghost" mode="icon" shape="square">
-                  <Icon name="random" size={24} />
-                </PrimaryButton>
-                <PrimaryButton variant="ghost" mode="icon" shape="square">
-                  <Icon name="cog" size={24} />
-                </PrimaryButton>
-              </Toolbar>
               <Controls
                 media={
                   hideAddButton ? supportedMedia.filter(m => (m !== 'addShabad' && m !== 'random'))
