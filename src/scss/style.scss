@@ -1,10 +1,8 @@
 /* stylelint-disable at-rule-no-unknown */
-
-@use "@sikhi-ui/core/scss" as *;
-
 @import url('https://fonts.googleapis.com/css2?family=Baloo+Paaji+2:wght@400;500;600;700;800&display=swap');
 
 @import "reset",
+"../../node_modules/@sikhi-ui/core/src/theme/scss/mixins",
 "mixin",
 "colours",
 "auto-scroll-control",
