@@ -6,7 +6,7 @@ import {
   SET_MAHANKOSH_TOOLTIP_ACTIVE,
 } from '@/features/actions';
 import { useQuery } from 'react-query';
-import { apiClient } from '../FavouriteShabadButton/utils/api-client';
+import { apiClient } from '@/util/api-client';
 
 interface Props {
   tooltipId: string;

@@ -1,13 +1,17 @@
 import React, { useRef, useMemo } from 'react';
-import { connect } from 'react-redux';
+import { connect, useDispatch } from 'react-redux';
 import { Icon, Toolbar } from '@sikhi-ui/core';
 import ControlsSettings from '../components/ControlsSettings/ControlsSettings';
 
-import ShareButtons, { supportedMedia as _s } from './ShareButtons';
 import { showToast, copyToClipboard, shortenURL, multiviewFormattedShabad } from '../util';
 import { isFalsy } from '../util/misc';
-import { useMultiView } from '@/hooks';
+import { TEXTS } from '../constants';
+import { clickEvent, ACTIONS } from '../util/analytics';
+import { useMultiView, useFavourite, useGetUser } from '@/hooks';
+import WhatsAppIcon from './Icons/WhatsApp';
 import {
+  setGurbaniVerses,
+  setModalOpen,
   setSgBaaniLength,
   setFontSize,
   setTranslationFontSize,
@@ -51,11 +55,12 @@ import {
   setMultiViewPanel,
 } from '@/features/actions';
 
-export const supportedMedia = _s;
+export const supportedMedia = ['addShabad', 'multiView', 'random', 'settings', 'print', 'copyAll', 'embed', 'copy'];
 
 const Controls = (props) => {
   const { showSettingsPanel, showPinSettings, highlight, gurbani, onCopyAllClick, onEmbedClick } = props;
   const settingsRef = useRef(null);
+  const dispatch = useDispatch();
 
   const {
     showMultiViewPanel,
@@ -74,6 +79,20 @@ const Controls = (props) => {
     }
     return null;
   }, [highlight, gurbani]);
+
+  const { user } = useGetUser();
+  const { isFavourite, removeFavourite } = useFavourite(formattedShabad?.shabadId);
+  const isUserFavourite = user && isFavourite;
+
+  const handleFavouriteClick = () => {
+    if (!formattedShabad) return;
+    if (isUserFavourite) {
+      removeFavourite.mutate(formattedShabad.shabadId);
+    } else {
+      dispatch(setGurbaniVerses(gurbani));
+      dispatch(setModalOpen('addFavoriteShabad'));
+    }
+  };
 
   const isInMultiView = formattedShabad ? isShabadInMultiView(formattedShabad.verseId) : false;
 
@@ -124,15 +143,41 @@ const Controls = (props) => {
           label="Copy"
           onClick={onCopyAllClick}
         />
-        <Toolbar.Item
-          icon={<Icon name="share" size={24} />}
-          label="Share"
-          onClick={() => ShareButtons.handleShare()}
-        />
+        {typeof window !== 'undefined' && 'share' in window.navigator && (
+          <Toolbar.Item
+            icon={<Icon name="share" size={24} />}
+            label="Share"
+            onClick={() => {
+              clickEvent({ action: ACTIONS.SHARE, label: 'web-share' });
+              navigator.share({
+                title: document.title,
+                description: document.querySelector('meta[name="description"]')?.getAttribute('content'),
+                url: shortenURL(),
+              });
+            }}
+          />
+        )}
+        {typeof window !== 'undefined' && 'share' in window.navigator && (
+          <Toolbar.Item
+            icon={<WhatsAppIcon width={24} height={24} />}
+            label="WhatsApp"
+            onClick={() => {
+              clickEvent({ action: ACTIONS.SHARE, label: 'whatsapp' });
+              window.open(
+                `whatsapp://send?text=${encodeURIComponent(shortenURL())}%20${encodeURIComponent(document.title)}`
+              );
+            }}
+          />
+        )}
         <Toolbar.Item
           icon={<Icon name="copy" size={24} />}
           label="URL Copy"
-          onClick={() => copyToClipboard(shortenURL()).then(() => showToast('URL copied to clipboard'))}
+          onClick={() =>
+            copyToClipboard(shortenURL())
+              .then(() => showToast(TEXTS.LINK_COPIED))
+              .then(() => clickEvent({ action: ACTIONS.COPY_SHORT_URL, label: shortenURL() }))
+              .catch(() => showToast(TEXTS.COPY_FAILURE))
+          }
         />
         <Toolbar.Item
           icon={<Icon name="list" size={24} />}
@@ -149,6 +194,13 @@ const Controls = (props) => {
           label="Multi View"
           onClick={toggleMultiView}
         />
+        {user && (
+          <Toolbar.Item
+            icon={<Icon name="heart-solid" size={24} />}
+            label={isUserFavourite ? "Unfavourite" : "Favourite"}
+            onClick={handleFavouriteClick}
+          />
+        )}
         <Toolbar.Item
           icon={<Icon name="random" size={24} />}
           label="Random"
@@ -160,7 +212,6 @@ const Controls = (props) => {
           onClick={() => props.toggleSettingsPanel()}
         />
       </Toolbar>
-      <ShareButtons {...props} />
       <div
         ref={!showPinSettings ? settingsRef : undefined}
         className={`settings-panel ${showSettingsPanel ? 'settings-show' : ''}`}

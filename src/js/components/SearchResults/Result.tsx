@@ -26,7 +26,7 @@ import {
   getWriterId,
 } from '@/util/api/shabad';
 import { ShabadButtonWrapper } from '../ShabadButtonWrapper';
-import { useRemoveFavouriteShabad } from '../FavouriteShabadButton/hooks/index';
+import { useFavourite } from '@/hooks';
 import { StarIcon } from '../Icons/StarIcon';
 import { isShabadExistMultiview } from '@/util/shabad';
 import { TypedUseSelectorHook, useSelector } from 'react-redux';
@@ -96,7 +96,7 @@ const SearchResult: React.FC<IShabadResultProps> = ({
 
   const formattedShabad = multiviewFormattedShabad(shabad);
 
-  const remove = useRemoveFavouriteShabad();
+  const { removeFavourite: remove } = useFavourite();
 
   const getShabadUrl = (id: string | number) => `${process.env.API_URL}shabads/${id}`;
 

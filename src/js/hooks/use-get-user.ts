@@ -1,5 +1,5 @@
 import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
-import { apiClient } from '@/components/FavouriteShabadButton/utils/api-client';
+import { apiClient } from '@/util/api-client';
 import { getQueryParams } from '@/util';
 import { useQuery } from 'react-query';
 
