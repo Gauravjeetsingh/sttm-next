@@ -57,13 +57,27 @@ import {
 
 export const supportedMedia = ['addShabad', 'multiView', 'random', 'settings', 'print', 'copyAll', 'embed', 'copy'];
 
-const Controls = (props) => {
-  const { showSettingsPanel, showPinSettings, highlight, gurbani, onCopyAllClick, onEmbedClick } = props;
-  const settingsRef = useRef(null);
+interface ControlsProps {
+  showSettingsPanel: boolean;
+  showPinSettings: boolean;
+  highlight: string | number;
+  gurbani: any[];
+  onCopyAllClick: () => void;
+  onEmbedClick: () => void;
+  toggleTranslationOptions: () => void;
+  toggleSettingsPanel: () => void;
+  toggleLarivaarOption: () => void;
+  toggleVisraams: () => void;
+  toggleShabadAudioPlayer: () => void;
+  [key: string]: any;
+}
+
+const Controls = (props: ControlsProps) => {
+  const { showSettingsPanel, showPinSettings, highlight, gurbani, onCopyAllClick, onEmbedClick, showAdvancedControls = false } = props;
+  const settingsRef = useRef<HTMLDivElement>(null);
   const dispatch = useDispatch();
 
   const {
-    showMultiViewPanel,
     toggleMultiView,
     addShabadToMultiView,
     removeShabadFromMultiView,
@@ -73,7 +87,7 @@ const Controls = (props) => {
   const formattedShabad = useMemo(() => {
     if (!isFalsy(gurbani) && gurbani.length) {
       const selectedShabad = highlight
-        ? (gurbani?.find(({ verseId }) => verseId === highlight) ?? gurbani[0])
+        ? (gurbani?.find(({ verseId }: { verseId: string | number }) => verseId === highlight) ?? gurbani[0])
         : gurbani[0];
       return multiviewFormattedShabad(selectedShabad);
     }
@@ -105,112 +119,80 @@ const Controls = (props) => {
     }
   };
 
+  const canShare = typeof window !== 'undefined' && 'share' in window.navigator;
+
+  const toolbarItems: { icon: React.ReactNode; label: string; onClick: () => void; visible?: boolean }[] = [
+    { icon: <Icon name="list" size={24} />, label: "Translations", onClick: () => props.toggleTranslationOptions() },
+    { icon: <Icon name="cog" size={24} />, label: "Size & Font", onClick: () => props.toggleSettingsPanel() },
+    { icon: <Icon name="repeat" size={24} />, label: "Larivaar", onClick: () => props.toggleLarivaarOption() },
+    { icon: <Icon name="star" size={24} />, label: "Vishraam", onClick: () => props.toggleVisraams() },
+    { icon: <Icon name="headphones" size={24} />, label: "Audio On", onClick: () => props.toggleShabadAudioPlayer() },
+    { icon: <Icon name="printer" size={24} />, label: "Print", onClick: () => window.print() },
+    { icon: <Icon name="copy" size={24} />, label: "Copy", onClick: onCopyAllClick },
+    {
+      icon: <Icon name="share" size={24} />,
+      label: "Share",
+      visible: canShare,
+      onClick: () => {
+        clickEvent({ action: ACTIONS.SHARE, label: 'web-share' });
+        navigator.share({
+          title: document.title,
+          url: shortenURL(),
+        } as ShareData);
+      },
+    },
+    {
+      icon: <WhatsAppIcon width={24} height={24} />,
+      label: "WhatsApp",
+      visible: canShare && showAdvancedControls,
+      onClick: () => {
+        clickEvent({ action: ACTIONS.SHARE, label: 'whatsapp' });
+        window.open(
+          `whatsapp://send?text=${encodeURIComponent(shortenURL())}%20${encodeURIComponent(document.title)}`
+        );
+      },
+    },
+    {
+      icon: <Icon name="copy" size={24} />,
+      label: "URL Copy",
+      visible: showAdvancedControls,
+      onClick: () =>
+        copyToClipboard(shortenURL())
+          .then(() => showToast(TEXTS.LINK_COPIED))
+          .then(() => clickEvent({ action: ACTIONS.COPY_SHORT_URL, label: shortenURL() }))
+          .catch(() => showToast(TEXTS.COPY_FAILURE)),
+    },
+    { icon: <Icon name="list" size={24} />, label: "Embed", visible: showAdvancedControls, onClick: onEmbedClick },
+    {
+      icon: <Icon name={isInMultiView ? "x-circle-solid" : "plus-circle"} size={24} />,
+      label: isInMultiView ? "Remove Multi" : "Add to Multi",
+      visible: showAdvancedControls,
+      onClick: handleToggleMultiViewShabad,
+    },
+    { icon: <Icon name="panel-right-close" size={24} />, label: "Multi View", visible: showAdvancedControls, onClick: toggleMultiView },
+    {
+      icon: <Icon name="heart-solid" size={24} />,
+      label: isUserFavourite ? "Unfavourite" : "Favourite",
+      visible: !!user && showAdvancedControls,
+      onClick: handleFavouriteClick,
+    },
+    { icon: <Icon name="random" size={24} />, label: "Random", visible: showAdvancedControls, onClick: () => { window.location.href = '/random'; } },
+    { icon: <Icon name="cog-four" size={24} />, label: "All Options", onClick: () => props.toggleSettingsPanel() },
+  ];
+
   return (
     <>
       <Toolbar>
-        <Toolbar.Item
-          icon={<Icon name="list" size={24} />}
-          label="Translations"
-          onClick={() => props.toggleTranslationOptions()}
-        />
-        <Toolbar.Item
-          icon={<Icon name="cog" size={24} />}
-          label="Size & Font"
-          onClick={() => props.toggleSettingsPanel()}
-        />
-        <Toolbar.Item
-          icon={<Icon name="repeat" size={24} />}
-          label="Larivaar"
-          onClick={() => props.toggleLarivaarOption()}
-        />
-        <Toolbar.Item
-          icon={<Icon name="star" size={24} />}
-          label="Vishraam"
-          onClick={() => props.toggleVisraams()}
-        />
-        <Toolbar.Item
-          icon={<Icon name="headphones" size={24} />}
-          label="Audio On"
-          onClick={() => props.toggleShabadAudioPlayer()}
-        />
-        <Toolbar.Item
-          icon={<Icon name="printer" size={24} />}
-          label="Print"
-          onClick={() => window.print()}
-        />
-        <Toolbar.Item
-          icon={<Icon name="copy" size={24} />}
-          label="Copy"
-          onClick={onCopyAllClick}
-        />
-        {typeof window !== 'undefined' && 'share' in window.navigator && (
-          <Toolbar.Item
-            icon={<Icon name="share" size={24} />}
-            label="Share"
-            onClick={() => {
-              clickEvent({ action: ACTIONS.SHARE, label: 'web-share' });
-              navigator.share({
-                title: document.title,
-                description: document.querySelector('meta[name="description"]')?.getAttribute('content'),
-                url: shortenURL(),
-              });
-            }}
-          />
-        )}
-        {typeof window !== 'undefined' && 'share' in window.navigator && (
-          <Toolbar.Item
-            icon={<WhatsAppIcon width={24} height={24} />}
-            label="WhatsApp"
-            onClick={() => {
-              clickEvent({ action: ACTIONS.SHARE, label: 'whatsapp' });
-              window.open(
-                `whatsapp://send?text=${encodeURIComponent(shortenURL())}%20${encodeURIComponent(document.title)}`
-              );
-            }}
-          />
-        )}
-        <Toolbar.Item
-          icon={<Icon name="copy" size={24} />}
-          label="URL Copy"
-          onClick={() =>
-            copyToClipboard(shortenURL())
-              .then(() => showToast(TEXTS.LINK_COPIED))
-              .then(() => clickEvent({ action: ACTIONS.COPY_SHORT_URL, label: shortenURL() }))
-              .catch(() => showToast(TEXTS.COPY_FAILURE))
-          }
-        />
-        <Toolbar.Item
-          icon={<Icon name="list" size={24} />}
-          label="Embed"
-          onClick={onEmbedClick}
-        />
-        <Toolbar.Item
-          icon={<Icon name={isInMultiView ? "x-circle-solid" : "plus-circle"} size={24} />}
-          label={isInMultiView ? "Remove Multi" : "Add to Multi"}
-          onClick={handleToggleMultiViewShabad}
-        />
-        <Toolbar.Item
-          icon={<Icon name="panel-right-close" size={24} />}
-          label="Multi View"
-          onClick={toggleMultiView}
-        />
-        {user && (
-          <Toolbar.Item
-            icon={<Icon name="heart-solid" size={24} />}
-            label={isUserFavourite ? "Unfavourite" : "Favourite"}
-            onClick={handleFavouriteClick}
-          />
-        )}
-        <Toolbar.Item
-          icon={<Icon name="random" size={24} />}
-          label="Random"
-          onClick={() => { window.location.href = '/random'; }}
-        />
-        <Toolbar.Item
-          icon={<Icon name="cog-four" size={24} />}
-          label="All Options"
-          onClick={() => props.toggleSettingsPanel()}
-        />
+        {toolbarItems
+          .filter((item) => item.visible !== false)
+          .map((item) => (
+            <Toolbar.Item
+              key={item.label}
+              icon={item.icon}
+              label={item.label}
+              onClick={item.onClick}
+            />
+          ))}
       </Toolbar>
       <div
         ref={!showPinSettings ? settingsRef : undefined}
@@ -225,7 +207,7 @@ const Controls = (props) => {
 };
 
 // TODO: Take exactly what we need.
-const mapStateToProps = (state) => state;
+const mapStateToProps = (state: any) => state;
 
 const mapDispatchToProps = {
   setFontSize,

@@ -276,11 +276,11 @@ class Meta extends React.PureComponent {
                         this.state.isCalendarOpen
                           ? undefined
                           : (e) => {
-                              e.preventDefault();
-                              return this.setState(() => ({
-                                isCalendarOpen: true,
-                              }));
-                            }
+                            e.preventDefault();
+                            return this.setState(() => ({
+                              isCalendarOpen: true,
+                            }));
+                          }
                       }
                     >
                       <span title="Past Hukamnamas">Archive</span>
@@ -377,11 +377,10 @@ class Meta extends React.PureComponent {
 
         {hasAudioPlayer && (
           <div
-            className={`hukamnama-audio ${
-              this.state.isHukamnamaAudioPlayerVisible
-                ? 'hukamnama-audio--shown'
-                : 'hukamnama-audio--hidden'
-            } ${showPinSettings ? 'hukamnama-audio--pin-settings' : ''}`}
+            className={`hukamnama-audio ${this.state.isHukamnamaAudioPlayerVisible
+              ? 'hukamnama-audio--shown'
+              : 'hukamnama-audio--hidden'
+              } ${showPinSettings ? 'hukamnama-audio--pin-settings' : ''}`}
           >
             <AudioPlayer
               ref={this.audioPlayerRef}
@@ -404,11 +403,10 @@ class Meta extends React.PureComponent {
 
         {isShabadPlayable && showShabadAudioPlayer && (
           <div
-            className={`hukamnama-audio ${
-              this.state.isHukamnamaAudioPlayerVisible && isShabadPlayable
-                ? 'hukamnama-audio--shown'
-                : 'hukamnama-audio--hidden'
-            } ${showPinSettings ? 'hukamnama-audio--pin-settings' : ''}`}
+            className={`hukamnama-audio ${this.state.isHukamnamaAudioPlayerVisible && isShabadPlayable
+              ? 'hukamnama-audio--shown'
+              : 'hukamnama-audio--hidden'
+              } ${showPinSettings ? 'hukamnama-audio--pin-settings' : ''}`}
           >
             <AudioPlayer
               ref={this.audioPlayerRef}

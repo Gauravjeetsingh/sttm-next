@@ -10,6 +10,26 @@ $side-panel-width: 500px;
   flex: 1;
   min-width: 0;
   transition: flex 0.3s ease;
+  position: relative;
+}
+
+.shabad-nav-arrow {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+
+  &--left {
+    left: 16px;
+  }
+
+  &--right {
+    right: 16px;
+  }
+
+  @include mobile {
+    display: none;
+  }
 }
 
 .search-side-panel {
@@ -68,7 +88,7 @@ $side-panel-width: 500px;
     flex-direction: column;
     flex: 1;
     overflow-y: auto;
-    margin-top: 0.75rem;
+    margin-top: 30px;
     @include scrollbar;
   }
 

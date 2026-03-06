@@ -10,6 +10,8 @@ import { AppSidebar } from '@/components/AppSidebar';
 import SearchSidePanel from '@/components/SearchSidePanel';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
+import { useShabadNavigation } from '@/hooks';
+import { Icon, PrimaryButton } from '@sikhi-ui/core';
 
 configure({
   defaultKeyEvent: 'keydown',
@@ -47,6 +49,8 @@ export default function NextShabad() {
   }, [isRandom]);
 
   const id = searchParams.get('id') || '';
+  const { hasPrevious, hasNext, goToPrevious, goToNext } = useShabadNavigation(id);
+
   const q = searchParams.get('q') || '';
   const type = searchParams.get('type') || '';
   const highlightParam = searchParams.get('highlight');
@@ -55,8 +59,8 @@ export default function NextShabad() {
     highlightParam === null
       ? undefined
       : highlightParam.includes(',')
-      ? highlightParam
-      : parseInt(highlightParam, 10);
+        ? highlightParam
+        : parseInt(highlightParam, 10);
 
   // If no search params at all, redirect to /random
   if (typeof window !== 'undefined' && !id && !isRandom) {
@@ -76,6 +80,17 @@ export default function NextShabad() {
             <div className="shabad-page-layout">
               <SearchSidePanel defaultQuery={q} />
               <div className="shabad-page-content">
+                <PrimaryButton
+                  variant="plain"
+                  mode="icon"
+                  shape="circle"
+                  className="shabad-nav-arrow shabad-nav-arrow--left"
+                  onClick={goToPrevious}
+                  disabled={!hasPrevious}
+                  aria-label="Previous Shabad"
+                >
+                  <Icon name="arrow-left" size={24} />
+                </PrimaryButton>
                 <Shabad
                   random={false}
                   id={id}
@@ -83,6 +98,17 @@ export default function NextShabad() {
                   type={type}
                   highlight={highlight as string | number}
                 />
+                <PrimaryButton
+                  variant="plain"
+                  mode="icon"
+                  shape="circle"
+                  className="shabad-nav-arrow shabad-nav-arrow--right"
+                  onClick={goToNext}
+                  disabled={!hasNext}
+                  aria-label="Next Shabad"
+                >
+                  <Icon name="arrow-right" size={24} />
+                </PrimaryButton>
               </div>
             </div>
           </Layout>
