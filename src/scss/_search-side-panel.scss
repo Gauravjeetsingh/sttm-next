@@ -10,22 +10,25 @@ $side-panel-width: 500px;
   flex: 1;
   min-width: 0;
   transition: flex 0.3s ease;
-  position: relative;
+
+  &__inner {
+    display: flex;
+    align-items: flex-start;
+    max-width: calc($content-max-width + 120px);
+    margin-left: auto;
+    margin-right: auto;
+
+    > .row {
+      flex: 1;
+      min-width: 0;
+    }
+  }
 }
 
 .shabad-nav-arrow {
-  position: fixed;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 10;
-
-  &--left {
-    left: 16px;
-  }
-
-  &--right {
-    right: 16px;
-  }
+  position: sticky;
+  top: 50vh;
+  flex-shrink: 0;
 
   @include mobile {
     display: none;

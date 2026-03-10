@@ -164,7 +164,7 @@ class Shabad extends React.PureComponent {
     const isSundarGutkaRoute = pathname.includes('sundar-gutka');
     const isAmritKeertanRoute = pathname.includes('amrit-keertan');
     const isParagraphMode = paragraphMode && isSundarGutkaRoute;
-    const isShowFooterNav = this.props.hideMeta === false && !isMultiPage;
+    const isShowFooterNav = this.props.hideMeta === false && !isMultiPage && type !== 'shabad';
     const isShowMetaData = this.props.hideMeta === false && !fullScreenMode;
     const isShowControls = this.props.hideControls === false;
     const isShowRelatedShabads = !isAmritKeertanRoute && !isSundarGutkaRoute && !fullScreenMode;
@@ -203,7 +203,7 @@ class Shabad extends React.PureComponent {
           )}
           {isShowMetaData && (
             <Meta
-              isArrowsHidden={isMultiPage}
+              isArrowsHidden={isMultiPage || type === 'shabad'}
               isUnicode={unicode}
               info={info}
               nav={nav}
