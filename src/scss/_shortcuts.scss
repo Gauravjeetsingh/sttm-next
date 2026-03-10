@@ -6,7 +6,7 @@
 
   .sui-shortcut-tray {
     display: grid;
-    grid-template-columns: repeat(auto-fill, 90px);
+    grid-template-columns: repeat(auto-fill, 84px);
     justify-content: space-between;
 
     @include container-max(566px, $name: shortcut-tray) {
