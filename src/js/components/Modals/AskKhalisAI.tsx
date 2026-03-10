@@ -112,10 +112,10 @@ export const AskKhalisAI = ({
         setQuery(result.unicode);
       }}
       onTranscriptionError={(error) => errorEvent({ action: ACTIONS.ASK_VOICE_INPUT_FAILED, label: error })}
-      placeholder="Ask a question about Gurbani..."
+      placeholder="Ask a question from Gurbani..."
       enableFilters
       textareaProps={{
-        'aria-label': 'Ask a question about Gurbani',
+        'aria-label': 'Ask a question from Gurbani',
         autoFocus: true,
         autoCapitalize: 'none',
         autoComplete: 'off',
