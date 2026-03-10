@@ -40,7 +40,8 @@ import {
 } from '@/util';
 
 import { getLarivaarAssistColor } from '@/features/selectors';
-import { SET_MAHANKOSH_TOOLTIP_ACTIVE } from '@/features/actions';
+import { SET_MAHANKOSH_TOOLTIP_ACTIVE, setGurbaniVerses, setModalOpen } from '@/features/actions';
+import { useFavourite, useGetUser } from '@/hooks';
 import { changeAng, prefetchAng } from './utils';
 
 // ---------------------------------------------------------------------------
@@ -116,6 +117,10 @@ function SehajPaathMixedView({
   type,
   // Sharing
   getShareLine,
+  // Favourite
+  disabledActions: disabledActionsProp,
+  isFavourite,
+  onFavouriteClick,
 }) {
   const paragraphModeClass = isParagraphMode ? 'paragraph-mode' : '';
   const cls = 'mixed-view-baani';
@@ -147,10 +152,6 @@ function SehajPaathMixedView({
       'noreferrer noopener'
     );
   };
-
-  const disabledActions = ['ang', 'hukamnama'].includes(type)
-    ? ['tweet']
-    : ['openShabad', 'tweet'];
 
   return (
     <div className={`${cls} ${paragraphModeClass}`}>
@@ -304,8 +305,10 @@ function SehajPaathMixedView({
                 {shabads.map((shabad) => (
                   <div key={`${getVerseId(shabad)}-line`} className="line">
                     <Actions
-                      disabledActions={disabledActions}
+                      disabledActions={disabledActionsProp}
                       shabad={shabad}
+                      isFavourite={isFavourite}
+                      onFavouriteClick={onFavouriteClick}
                       onFacebookClick={onFacebookClick(shabad)}
                       onCopyClick={onCopyClick(shabad)}
                     />
@@ -368,6 +371,30 @@ const Baani = (props) => {
   const isMahaanKoshTooltipEnabled = useSelector((state) => state.mahaanKoshTooltip);
   const larivaarAssistColor = useSelector(getLarivaarAssistColor);
   const isDarkMode = useSelector((state) => state.darkMode);
+
+  // Favourite
+  const { user } = useGetUser();
+  const highlightedShabad = useMemo(() => {
+    if (!gurbani?.length) return null;
+    return highlight
+      ? gurbani.find((v) => v.verseId === highlight) ?? gurbani[0]
+      : gurbani[0];
+  }, [gurbani, highlight]);
+  const { isFavourite, removeFavourite } = useFavourite(
+    highlightedShabad ? Number(highlightedShabad.shabadid || highlightedShabad.shabadId) : undefined
+  );
+  const isUserFavourite = user && isFavourite;
+
+  const handleFavouriteClick = useCallback(() => {
+    if (!highlightedShabad) return;
+    const shabadId = Number(highlightedShabad.shabadid || highlightedShabad.shabadId);
+    if (isUserFavourite) {
+      removeFavourite.mutate(shabadId);
+    } else {
+      dispatch(setGurbaniVerses(gurbani));
+      dispatch(setModalOpen('addFavoriteShabad'));
+    }
+  }, [highlightedShabad, isUserFavourite, removeFavourite, dispatch, gurbani]);
 
   // Mahankosh state
   const [selectedWord, setSelectedWord] = useState('');
@@ -480,9 +507,13 @@ const Baani = (props) => {
   );
 
   // Actions render prop for GurbaniVerseList
-  const disabledActions = ['ang', 'hukamnama'].includes(type)
-    ? ['tweet']
-    : ['openShabad', 'tweet'];
+  const disabledActions = useMemo(() => {
+    const disabled = ['ang', 'hukamnama'].includes(type)
+      ? ['tweet']
+      : ['openShabad', 'tweet'];
+    if (!user) disabled.push('favourite');
+    return disabled;
+  }, [type, user]);
 
   const renderActions = useCallback(
     (verse) => {
@@ -506,12 +537,14 @@ const Baani = (props) => {
         <Actions
           disabledActions={disabledActions}
           shabad={verse}
+          isFavourite={isUserFavourite}
+          onFavouriteClick={handleFavouriteClick}
           onFacebookClick={onFacebookClick}
           onCopyClick={onCopyClick}
         />
       );
     },
-    [disabledActions, getShareLine]
+    [disabledActions, getShareLine, isUserFavourite, handleFavouriteClick]
   );
 
   // Highlight ref callback
@@ -586,6 +619,9 @@ const Baani = (props) => {
           transliterationFontSize={transliterationFontSize}
           type={type}
           getShareLine={getShareLine}
+          disabledActions={disabledActions}
+          isFavourite={isUserFavourite}
+          onFavouriteClick={handleFavouriteClick}
         />
         {selectedWord && gurbaniLineInfo && selectedWordIndex > -1 && (
           <MahankoshTooltip

@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { Icon } from '@sikhi-ui/core';
 
 import { ACTIONS, clickEvent } from '@/util/analytics';
 import { toShabadURL } from '@/util';
@@ -9,7 +10,7 @@ import ClipboardIcon from '@/components/Icons/Clipboard';
 import ExternalLinkIcon from '@/components/Icons/ExternalLink';
 import FacebookIcon from '@/components/Icons/Facebook';
 
-export const supportedActions = ['openShabad', 'copy', 'tweet', 'facebook'];
+export const supportedActions = ['favourite', 'openShabad', 'copy', 'tweet', 'facebook'];
 
 const openShabad = () =>
   clickEvent({
@@ -23,6 +24,8 @@ export interface IBaaniLineActionsProps {
     shabadid: string;
   };
   disabledActions: string[];
+  isFavourite?: boolean;
+  onFavouriteClick?: () => void;
   onCopyClick: () => void;
   onTweetClick: () => void;
   onFacebookClick: () => void;
@@ -31,11 +34,25 @@ export interface IBaaniLineActionsProps {
 const BaaniLineActions: React.FC<IBaaniLineActionsProps> = React.memo(({
   shabad,
   disabledActions = [],
+  isFavourite = false,
+  onFavouriteClick,
   onCopyClick,
   onTweetClick,
   onFacebookClick,
 }) => {
   const actions: Record<string, React.ReactNode> = {
+    favourite: (
+      <a
+        key="favourite"
+        className={`favourite${isFavourite ? ' favourite--active' : ''}`}
+        onClick={onFavouriteClick}
+        role="button"
+        aria-label={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+        title={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+      >
+        <Icon name={isFavourite ? 'star-solid' : 'star'} size={18} />
+      </a>
+    ),
     openShabad: (
       <Link
         key={0}
