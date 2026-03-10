@@ -4,7 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import LarivaarWord from './Word';
 import HighlightedSearchResult from '../SearchResults/HighlightedResult';
 
-import { getVisraamClass } from '../../util';
+import { getVisraamClass } from '@sikhi-ui/core';
 import { getLarivaarAssistColor } from '@/features/selectors';
 import { SET_MAHANKOSH_TOOLTIP_ACTIVE } from '@/features/actions';
 import { MahankoshContext } from '@/context';
@@ -64,7 +64,7 @@ export const Larivaar = ({
   }
 
   const handleGurbaniShabadClick = () => {
-    dispatch({type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: true})
+    dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: true })
   }
 
   const handleClearMahankoshTooltip = () => {
@@ -72,7 +72,7 @@ export const Larivaar = ({
   }
 
   const mahankoshIndex = selectedWordIndex > -1 && currentLine === selectedLine ? selectedWordIndex : -1;
-  const handleMahankoshWordStore = handleMahankoshMouseEnter(currentLine)  
+  const handleMahankoshWordStore = handleMahankoshMouseEnter(currentLine)
 
   // If larivaar is disabled
   if (!enable) {
@@ -112,7 +112,7 @@ export const Larivaar = ({
 
         const isBothLarivaarAssistAndVisraam = isVisraam && larivaarAssist;
 
-        const visraamClass = getVisraamClass({akharIndex: index, visraams: visraam, isBothLarivaarAssistAndVisraam});
+        const visraamClass = getVisraamClass({ akharIndex: index, visraams: visraam, isBothLarivaarAssistAndVisraam });
         let akharClass = '';
 
         if (isShowMahankoshTooltip && isMahaanKoshTooltipEnabled) {
@@ -131,8 +131,8 @@ export const Larivaar = ({
             onMouseEnter={
               isMahaanKoshTooltipEnabled
                 ? () => {
-                    handleMahankoshWordStore(word, index);
-                  }
+                  handleMahankoshWordStore(word, index);
+                }
                 : undefined
             }
             onClick={

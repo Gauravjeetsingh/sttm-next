@@ -2,7 +2,7 @@ import React from 'react';
 import { useSelector } from 'react-redux';
 
 import { getMahankoshTooltipAttributes } from '../MahankoshTooltip/util';
-import { getVisraamClass } from '../../util';
+import { getVisraamClass } from '@sikhi-ui/core';
 
 interface Props {
   children: React.ReactChildren;

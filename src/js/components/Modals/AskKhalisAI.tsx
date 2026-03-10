@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
-import { toSearchURL, getWriterList, reformatSearchTypes } from '@/util';
-import { SEARCH_TYPES, SOURCES, SOURCES_WITH_ANG, TYPES, SOURCE_WRITER_FILTER } from '@/constants';
+import { toSearchURL, getWriterList, getRaagList } from '@/util';
+import { SEARCH_TYPES, SOURCES, SOURCE_WRITER_FILTER } from '@/constants';
 import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
 
 interface Writer {
@@ -10,43 +10,48 @@ interface Writer {
   writerEnglish: string;
 }
 
+interface Raag {
+  raagID: number | string;
+  raagEnglish: string;
+}
+
 interface AskKhalisAIProps {
   className?: string;
   plain?: boolean;
   defaultQuery?: string;
-  defaultType?: number;
   defaultSource?: string;
   defaultWriter?: string;
+  defaultRaag?: string;
 }
 
 export const AskKhalisAI = ({
   className,
   plain,
   defaultQuery = '',
-  defaultType = SEARCH_TYPES.ASK_A_QUESTION,
   defaultSource = 'all',
   defaultWriter = 'all',
+  defaultRaag = 'all',
 }: AskKhalisAIProps) => {
   const router = useRouter();
   const [query, setQuery] = useState(defaultQuery);
-  const [type, setType] = useState(defaultType);
   const [source, setSource] = useState(defaultSource);
   const [writer, setWriter] = useState(defaultWriter);
+  const [raag, setRaag] = useState(defaultRaag);
   const [writers, setWriters] = useState<Writer[]>([]);
+  const [raags, setRaags] = useState<Raag[]>([]);
 
   useEffect(() => {
     getWriterList().then((list: Writer[]) => setWriters(list));
+    getRaagList().then((list: Raag[]) => setRaags(list));
   }, []);
 
   const sourceFilterKey = source as keyof typeof SOURCE_WRITER_FILTER;
   const filters = {
-    type: reformatSearchTypes(TYPES).map(({ type: label, value }: { type: string; value: number }) => ({
-      value: String(value),
-      label,
+    source: Object.entries(SOURCES).map(([value, label]) => ({ value, label })),
+    raag: raags.map((r) => ({
+      value: String(r.raagID),
+      label: r.raagEnglish,
     })),
-    source: Object.entries(
-      type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SOURCES
-    ).map(([value, label]) => ({ value, label })),
     writer: writers
       ?.filter((e) =>
         source === 'G' || source === 'A'
@@ -65,12 +70,12 @@ export const AskKhalisAI = ({
     if (values.query !== undefined && values.query !== query) {
       setQuery(values.query);
     }
-    if (values.type !== undefined && values.type !== String(type)) {
-      setType(Number(values.type));
-    }
     if (values.source !== undefined && values.source !== source) {
       setSource(values.source);
       setWriter('all');
+    }
+    if (values.raag !== undefined && values.raag !== raag) {
+      setRaag(values.raag);
     }
     if (values.writer !== undefined && values.writer !== writer) {
       setWriter(values.writer);
@@ -79,13 +84,14 @@ export const AskKhalisAI = ({
 
   const handleSearch = () => {
     if (!query.trim()) return;
-    clickEvent({ action: ACTIONS.ASK_SUBMITTED, label: `query_length:${query.length},source:${source},writer:${writer}` });
+    clickEvent({ action: ACTIONS.ASK_SUBMITTED, label: `query_length:${query.length},source:${source},writer:${writer},raag:${raag}` });
     router.push(
       toSearchURL({
         query,
-        type,
+        type: SEARCH_TYPES.ASK_A_QUESTION,
         writer,
         source,
+        raag,
         offset: '',
       })
     );
@@ -96,7 +102,7 @@ export const AskKhalisAI = ({
       className={className}
       variant="chat"
       plain={plain}
-      values={{ query, type: String(type), source, writer }}
+      values={{ query, source, raag, writer }}
       filters={filters}
       onChange={handleChange}
       onSearch={handleSearch}

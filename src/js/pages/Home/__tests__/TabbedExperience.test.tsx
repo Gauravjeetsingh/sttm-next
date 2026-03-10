@@ -130,11 +130,11 @@ jest.mock('@/components/SearchBarGroup', () => () => (
 ));
 
 jest.mock('@/util', () => ({
-  toSearchURL: jest.fn(({ query, type, source, writer }: any) =>
-    `/search?q=${encodeURIComponent(query)}&type=${type}&source=${source}&writer=${writer}`
+  toSearchURL: jest.fn(({ query, type, source, writer, raag }: any) =>
+    `/search?q=${encodeURIComponent(query)}&type=${type}&source=${source}&writer=${writer}&raag=${raag || 'all'}`
   ),
   getWriterList: jest.fn(() => Promise.resolve([])),
-  reformatSearchTypes: jest.fn(() => []),
+  getRaagList: jest.fn(() => Promise.resolve([{ raagID: 'all', raagEnglish: 'All Raags' }])),
 }));
 
 jest.mock('@/util/analytics', () => ({
@@ -284,7 +284,7 @@ describe('Home — submit triggers request with filters', () => {
     expect(mockCapturedProps.enableFilters).toBe(true);
     expect(mockCapturedProps.variant).toBe('chat');
     expect(mockCapturedProps.values).toEqual(
-      expect.objectContaining({ type: '9', source: 'all', writer: 'all' })
+      expect.objectContaining({ source: 'all', raag: 'all', writer: 'all' })
     );
   });
 });

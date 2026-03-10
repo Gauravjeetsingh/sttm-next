@@ -37,9 +37,9 @@ const SearchResults = React.memo(({ shabads, type, ...props }) => {
       {askGurbaniBotSearchType && (
         <AskKhalisAI
           defaultQuery={props.q ? decodeURIComponent(props.q) : ''}
-          defaultType={props.type}
           defaultSource={props.source || 'all'}
           defaultWriter={props.writer || 'all'}
+          defaultRaag={props.raag || 'all'}
         />
       )}
       {warning}
