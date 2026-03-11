@@ -162,7 +162,8 @@ blockquote {
       top: 0;
 
       &.showShare {
-        display: block;
+        align-items: center;
+        display: flex;
       }
 
       .dark-mode & {

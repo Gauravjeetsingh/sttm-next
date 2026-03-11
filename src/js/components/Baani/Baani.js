@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
-import { GurbaniVerseList } from '@sikhi-ui/core';
+import { GurbaniVerseList, Icon } from '@sikhi-ui/core';
 
-import Actions from '../BaaniLineActions';
 import BaaniLine from '../BaaniLine';
 import Translation from '../Translation';
 import Transliteration from '../Transliteration';
@@ -14,7 +13,6 @@ import { getMahankoshTooltipAttributes } from '@/components/MahankoshTooltip/uti
 import { MahankoshContext } from '@/context';
 
 import {
-  TEXTS,
   SHABAD_CONTENT_CLASSNAME,
   PUNJABI_LANGUAGE,
   STEEK_LANGUAGES,
@@ -25,24 +23,18 @@ import {
 } from '@/constants';
 
 import {
-  clickEvent,
-  ACTIONS,
   translationMap,
   englishTranslationMap,
   transliterationMap,
   getVerseId,
-  copyToClipboard,
-  showToast,
-  shortenURL,
-  steekMap,
   hindiTranslationMap,
   isShowSehajPaathModeRoute,
 } from '@/util';
 
 import { getLarivaarAssistColor } from '@/features/selectors';
-import { SET_MAHANKOSH_TOOLTIP_ACTIVE, setGurbaniVerses, setModalOpen } from '@/features/actions';
-import { useFavourite, useGetUser } from '@/hooks';
+import { SET_MAHANKOSH_TOOLTIP_ACTIVE } from '@/features/actions';
 import { changeAng, prefetchAng } from './utils';
+import { useVerseActions } from './use-verse-actions';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -114,13 +106,8 @@ function SehajPaathMixedView({
   isReadingMode,
   translationFontSize,
   transliterationFontSize,
-  type,
-  // Sharing
-  getShareLine,
-  // Favourite
-  disabledActions: disabledActionsProp,
-  isFavourite,
-  onFavouriteClick,
+  // Actions
+  verseActions,
 }) {
   const paragraphModeClass = isParagraphMode ? 'paragraph-mode' : '';
   const cls = 'mixed-view-baani';
@@ -137,21 +124,6 @@ function SehajPaathMixedView({
   };
   const removeSelection = () => window.getSelection().removeAllRanges();
 
-  const onCopyClick = (shabad) => () =>
-    copyToClipboard(getShareLine(shabad))
-      .then(() => showToast(TEXTS.GURBAANI_COPIED))
-      .then(() => clickEvent({ action: ACTIONS.LINE_SHARER, label: 'copy-line' }))
-      .catch(() => showToast(TEXTS.COPY_FAILURE));
-
-  const onFacebookClick = (shabad) => () => {
-    clickEvent({ action: ACTIONS.LINE_SHARER, label: 'facebook' });
-    const text = getShareLine(shabad) + '\n#sttm';
-    window.open(
-      `https://www.facebook.com/sharer/sharer.php?t=${encodeURIComponent(text)}&u=${encodeURIComponent(shortenURL())}`,
-      '_blank',
-      'noreferrer noopener'
-    );
-  };
 
   return (
     <div className={`${cls} ${paragraphModeClass}`}>
@@ -304,14 +276,22 @@ function SehajPaathMixedView({
               <div className={`${cls}-actions ${paragraphModeClass}`}>
                 {shabads.map((shabad) => (
                   <div key={`${getVerseId(shabad)}-line`} className="line">
-                    <Actions
-                      disabledActions={disabledActionsProp}
-                      shabad={shabad}
-                      isFavourite={isFavourite}
-                      onFavouriteClick={onFavouriteClick}
-                      onFacebookClick={onFacebookClick(shabad)}
-                      onCopyClick={onCopyClick(shabad)}
-                    />
+                    <div className="sui-gurbani-verse-actions">
+                      {verseActions.map((action) => (
+                        <button
+                          key={action.label}
+                          className="sui-btn sui-btn--ghost sui-btn--icon sui-btn--xs"
+                          aria-label={action.label}
+                          title={action.label}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            action.onClick(shabad);
+                          }}
+                        >
+                          <Icon name={action.icon} size={16} />
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -372,29 +352,20 @@ const Baani = (props) => {
   const larivaarAssistColor = useSelector(getLarivaarAssistColor);
   const isDarkMode = useSelector((state) => state.darkMode);
 
-  // Favourite
-  const { user } = useGetUser();
   const highlightedShabad = useMemo(() => {
     if (!gurbani?.length) return null;
     return highlight
       ? gurbani.find((v) => v.verseId === highlight) ?? gurbani[0]
       : gurbani[0];
   }, [gurbani, highlight]);
-  const { isFavourite, removeFavourite } = useFavourite(
-    highlightedShabad ? Number(highlightedShabad.shabadid || highlightedShabad.shabadId) : undefined
-  );
-  const isUserFavourite = user && isFavourite;
-
-  const handleFavouriteClick = useCallback(() => {
-    if (!highlightedShabad) return;
-    const shabadId = Number(highlightedShabad.shabadid || highlightedShabad.shabadId);
-    if (isUserFavourite) {
-      removeFavourite.mutate(shabadId);
-    } else {
-      dispatch(setGurbaniVerses(gurbani));
-      dispatch(setModalOpen('addFavoriteShabad'));
-    }
-  }, [highlightedShabad, isUserFavourite, removeFavourite, dispatch, gurbani]);
+  const verseActions = useVerseActions({
+    type,
+    gurbani,
+    highlightedShabad,
+    transliterationLanguages,
+    translationLanguages,
+    steekLanguages,
+  });
 
   // Mahankosh state
   const [selectedWord, setSelectedWord] = useState('');
@@ -493,59 +464,6 @@ const Baani = (props) => {
     dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });
   }, [dispatch]);
 
-  // Share line builder
-  const getShareLine = useCallback(
-    (shabad) => {
-      return [
-        shabad.verse.unicode,
-        ...transliterationLanguages.map((lang) => transliterationMap[lang](shabad)),
-        ...translationLanguages.map((lang) => translationMap[lang](shabad)),
-        ...steekLanguages.map((lang) => steekMap[lang](shabad)),
-      ].join('\n');
-    },
-    [transliterationLanguages, translationLanguages, steekLanguages]
-  );
-
-  // Actions render prop for GurbaniVerseList
-  const disabledActions = useMemo(() => {
-    const disabled = ['ang', 'hukamnama'].includes(type)
-      ? ['tweet']
-      : ['openShabad', 'tweet'];
-    if (!user) disabled.push('favourite');
-    return disabled;
-  }, [type, user]);
-
-  const renderActions = useCallback(
-    (verse) => {
-      const onCopyClick = () =>
-        copyToClipboard(getShareLine(verse))
-          .then(() => showToast(TEXTS.GURBAANI_COPIED))
-          .then(() => clickEvent({ action: ACTIONS.LINE_SHARER, label: 'copy-line' }))
-          .catch(() => showToast(TEXTS.COPY_FAILURE));
-
-      const onFacebookClick = () => {
-        clickEvent({ action: ACTIONS.LINE_SHARER, label: 'facebook' });
-        const text = getShareLine(verse) + '\n#sttm';
-        window.open(
-          `https://www.facebook.com/sharer/sharer.php?t=${encodeURIComponent(text)}&u=${encodeURIComponent(shortenURL())}`,
-          '_blank',
-          'noreferrer noopener'
-        );
-      };
-
-      return (
-        <Actions
-          disabledActions={disabledActions}
-          shabad={verse}
-          isFavourite={isUserFavourite}
-          onFavouriteClick={handleFavouriteClick}
-          onFacebookClick={onFacebookClick}
-          onCopyClick={onCopyClick}
-        />
-      );
-    },
-    [disabledActions, getShareLine, isUserFavourite, handleFavouriteClick]
-  );
 
   // Highlight ref callback
   const setHighlightRef = useCallback(
@@ -617,11 +535,7 @@ const Baani = (props) => {
           isReadingMode={isReadingMode}
           translationFontSize={translationFontSize}
           transliterationFontSize={transliterationFontSize}
-          type={type}
-          getShareLine={getShareLine}
-          disabledActions={disabledActions}
-          isFavourite={isUserFavourite}
-          onFavouriteClick={handleFavouriteClick}
+          verseActions={verseActions}
         />
         {selectedWord && gurbaniLineInfo && selectedWordIndex > -1 && (
           <MahankoshTooltip
@@ -673,7 +587,7 @@ const Baani = (props) => {
           selectedWordIndex,
           isDarkMode,
         }}
-        renderActions={renderActions}
+        actions={verseActions}
         renderPlainText={renderPlainText}
         onVerseClick={
           onBaaniLineClick

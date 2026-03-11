@@ -182,7 +182,7 @@ const Controls = (props: ControlsProps) => {
 
   return (
     <>
-      <Toolbar>
+      <Toolbar className='controls-toolbar'>
         {toolbarItems
           .filter((item) => item.visible !== false)
           .map((item) => (

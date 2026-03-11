@@ -8,8 +8,7 @@ import ShabadContent from '../../components/ShabadContent';
 import Banner from '../../components/Banner/Banner';
 import ListOfShabads from '../../components/ShabadContent/ListOfShabads';
 import { toShabadURL, isKeyExists } from '../../util';
-import BreadCrumb from '../../components/Breadcrumb';
-import { TEXTS, SEARCH_TYPES } from '../../constants';
+import { SEARCH_TYPES } from '../../constants';
 const Spinner = () => <div className="spinner" />;
 
 interface Props {
@@ -108,7 +107,6 @@ const Shabad = (props: Props) => {
                 onCrossIconClick={() => setIsHideBanner(true)}
               />
             )}
-            <BreadCrumb links={[{ title: TEXTS.URIS.SHABAD }]} />
             {isKeyExists(data, 'shabadIds') ? (
               <ListOfShabads
                 type="shabad"
