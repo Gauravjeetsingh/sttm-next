@@ -142,7 +142,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
             className="header-menu-btn"
             label="Menu"
             icon={<Icon name="hamburger" size={24} />}
-            direction="right"
+            direction="left"
             variant='filled'
             onClick={openSidebar}
           />

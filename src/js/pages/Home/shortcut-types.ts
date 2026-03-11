@@ -4,6 +4,14 @@ import { toAngURL, readAng, timeMath } from '@/util';
 import { ACTIONS, clickEvent } from '@/util/analytics';
 import { setMultiViewPanel } from '@/features/actions';
 
+function navigateOrLogin(history: { push: (path: string) => void }, path: string) {
+  if (localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN)) {
+    history.push(path);
+  } else {
+    window.location.href = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
+  }
+}
+
 type ShortcutCategory = 'predefined' | 'timed-baani' | 'event' | 'custom-shabad' | 'custom-baani';
 
 export interface CustomShabadData {
@@ -128,16 +136,16 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     category: 'predefined',
     icon: 'pothi',
     getTitle: () => 'My Pothi',
-    getAction: (history) => history.push('/pothi'),
-    isAvailable: () => !!localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN),
+    getAction: (history) => navigateOrLogin(history, '/pothi'),
+    isAvailable: () => true,
   },
   {
     id: 'my-favorites',
     category: 'predefined',
     icon: 'star',
     getTitle: () => 'My Favorites',
-    getAction: (history) => history.push('/favourite-shabads'),
-    isAvailable: () => !!localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN),
+    getAction: (history) => navigateOrLogin(history, '/favourite-shabads'),
+    isAvailable: () => true,
   },
 ];
 
