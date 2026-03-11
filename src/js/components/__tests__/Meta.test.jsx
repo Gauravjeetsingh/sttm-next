@@ -67,10 +67,7 @@ describe('<Meta />', () => {
       expect(container).toMatchSnapshot();
     })
 
-    it('shows chevron navigation buttons', () => {
-      const { queryAllByTestId } = renderedComponent;
-      expect(queryAllByTestId('chevron')).toHaveLength(2);
-    });
+
   });
 
   describe('<Meta type="hukamnama" />', () => {

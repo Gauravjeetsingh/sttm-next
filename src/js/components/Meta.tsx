@@ -1,5 +1,4 @@
 import React, { createRef } from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -7,17 +6,13 @@ import DatePicker from 'react-date-picker';
 import AudioPlayer from 'react-h5-audio-player';
 
 import CalendarIcon from './Icons/CalendarIcon';
-import Chevron from './Icons/Chevron';
-import Hour24 from './Icons/Hour24';
 import ForwardIcon from './Icons/ForwardIcon';
 import HeadphonesIcon from './Icons/HeadphonesIcon';
 import TimesIcon from './Icons/Times';
 
 import {
-  isFalsy,
   toAngURL,
   toNavURL,
-  dateMath,
   getSourceId,
   getWriter,
   getRaag,
@@ -26,22 +21,51 @@ import {
 } from '@/util';
 import {
   TEXTS,
-  PAGE_NAME,
   FIRST_HUKAMNAMA_DATE,
   HUKAMNAMA_AUDIO_URL,
 } from '@/constants';
 import PlayerViewButton from './PlayerViewButton';
 import PlayerCloseButton from './PlayerCloseButton';
 
-/**
- *
- *
- * @export
- * @class Meta
- * @augments {React.PureComponent<MetaProps>}
- */
-class Meta extends React.PureComponent {
-  constructor(props) {
+type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
+
+interface NavInfo {
+  current?: number | string;
+  previous?: number | string;
+  next?: number | string;
+}
+
+interface MetaProps {
+  history: { push: (path: string) => void };
+  type: ShabadContentType;
+  info: any;
+  translationLanguages: string[];
+  transliterationLanguages: string[];
+  isUnicode: boolean;
+  nav: NavInfo;
+  isArrowsHidden?: boolean;
+  showPinSettings?: boolean;
+  showShabadAudioPlayer?: boolean;
+}
+
+interface MetaState {
+  audioPlayer: any;
+  isHukamnamaAudioPlayerVisible: boolean;
+  shabadURL: string;
+  isShabadPlayable: boolean;
+  isCalendarOpen?: boolean;
+}
+
+class Meta extends React.PureComponent<MetaProps, MetaState> {
+  static defaultProps = {
+    nav: {},
+  };
+
+  audioPlayerRef = createRef<any>();
+  audioPlayerIconRef = createRef<HTMLDivElement>();
+  wrapperRef = createRef<HTMLDivElement>();
+
+  constructor(props: MetaProps) {
     super(props);
     this.state = {
       audioPlayer: null,
@@ -49,157 +73,33 @@ class Meta extends React.PureComponent {
       shabadURL: '',
       isShabadPlayable: false,
     };
-    this.audioPlayerRef = createRef();
-    this.audioPlayerIconRef = createRef();
-    this.wrapperRef = createRef();
-  }
-  static defaultProps = {
-    nav: {},
-  };
-
-  /**
-   * @typedef {object} MetaProps
-   * @property {ShabadContentTypes} type
-   * @property {object} info
-   * @property {array} translationLanguages
-   * @property {array} transliterationLanguages
-   * @property {object} nav
-   * @property {boolean} isUnicode
-   * @property {boolean} isArrowsHidden
-   *
-   * @static
-   * @memberof Meta
-   */
-  static propTypes = {
-    history: PropTypes.object.isRequired,
-    type: PropTypes.string.isRequired,
-    info: PropTypes.object.isRequired,
-    translationLanguages: PropTypes.array.isRequired,
-    transliterationLanguages: PropTypes.array.isRequired,
-    isUnicode: PropTypes.bool.isRequired,
-    nav: PropTypes.shape({
-      current: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-      previous: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-      next: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    }),
-    isArrowsHidden: PropTypes.bool,
-    showPinSettings: PropTypes.bool,
-    showShabadAudioPlayer: PropTypes.bool,
-  };
-
-  renderLeftArrow() {
-    const { type, nav = {}, isArrowsHidden } = this.props;
-
-    const link = toNavURL(this.props);
-    const isShowPreviousArrow = isFalsy(nav.previous) === false;
-    const isSync = type === 'sync';
-    const isHukamnama = type === 'hukamnama';
-
-    if (!isArrowsHidden) {
-      if (isShowPreviousArrow) {
-        return (
-          <div className="shabad-nav left">
-            <Link href={link + nav.previous}>
-              {isHukamnama ? (
-                <div className="hukamnama-nav-icon">
-                  <Hour24 direction="previous" />
-                  <span>{dateMath.expand(nav.previous, false)}</span>
-                </div>
-              ) : (
-                <Chevron direction={Chevron.DIRECTIONS.LEFT} />
-              )}
-            </Link>
-          </div>
-        );
-      }
-      if (!isSync) {
-        return (
-          <div className="shabad-nav left disabled-nav">
-            <a>
-              {isHukamnama ? (
-                <Hour24 direction="previous" />
-              ) : (
-                <Chevron direction={Chevron.DIRECTIONS.LEFT} />
-              )}
-            </a>
-          </div>
-        );
-      }
-    }
-
-    return '';
   }
 
-  renderRightArrow() {
-    const { type, nav = {}, isArrowsHidden } = this.props;
-
-    const isShowNextArrow = isFalsy(nav.next) === false;
-    const isSync = type === 'sync';
-    const isHukamnama = type === 'hukamnama';
-
-    if (!isArrowsHidden) {
-      if (isShowNextArrow) {
-        return (
-          <div className="shabad-nav right">
-            <a role="button" aria-label="next" onClick={this.goToNextAng}>
-              {isHukamnama ? (
-                <div className="hukamnama-nav-icon">
-                  <Hour24 direction="next" />
-                  <span>{dateMath.expand(nav.next, false)}</span>
-                </div>
-              ) : (
-                <Chevron direction={Chevron.DIRECTIONS.RIGHT} />
-              )}
-            </a>
-          </div>
-        );
-      }
-
-      if (!isSync) {
-        return (
-          <div className="shabad-nav right disabled-nav">
-            <a>
-              {isHukamnama ? (
-                <Hour24 direction="next" />
-              ) : (
-                <Chevron direction={Chevron.DIRECTIONS.RIGHT} />
-              )}
-            </a>
-          </div>
-        );
-      }
-    }
-
-    return '';
-  }
-
-  setShabadURL = (url) => {
-    this.setState((previousState) => {
-      return {
-        ...previousState,
-        shabadURL: url,
-      };
-    });
+  setShabadURL = (url: string) => {
+    this.setState((previousState) => ({
+      ...previousState,
+      shabadURL: url,
+    }));
   };
 
-  setHukamnamaAudioPlayerVisibility = (e) => {
+  setHukamnamaAudioPlayerVisibility = (e: React.MouseEvent) => {
     e.preventDefault();
-    const audioPlayer = this.audioPlayerRef.current.audio.current;
+    const audioPlayer = this.audioPlayerRef.current?.audio?.current;
 
     this.setState((previousState) => {
       const isAudioPlayerState = !previousState.isHukamnamaAudioPlayerVisible;
-
-      !isAudioPlayerState && audioPlayer.pause();
+      if (!isAudioPlayerState && audioPlayer) {
+        audioPlayer.pause();
+      }
 
       return {
         ...previousState,
-        isHukamnamaAudioPlayerVisible:
-          !previousState.isHukamnamaAudioPlayerVisible,
+        isHukamnamaAudioPlayerVisible: !previousState.isHukamnamaAudioPlayerVisible,
       };
     });
   };
 
-  removeAudioPlayer = (e) => {
+  removeAudioPlayer = (e: React.MouseEvent) => {
     return this.setHukamnamaAudioPlayerVisibility(e);
   };
 
@@ -213,41 +113,38 @@ class Meta extends React.PureComponent {
     }
   }
 
+  goToParticularHukamnama = (date: Date) => {
+    const month = date.getMonth() + 1;
+    const year = date.getFullYear();
+    const day = date.getDate();
+
+    const hukamnamaDate = `${year}/${month}/${day}`;
+    const link = toNavURL(this.props);
+    this.props.history.push(link + hukamnamaDate);
+  };
+
+  goToNextAng = () => {
+    const link = toNavURL(this.props);
+    this.props.history.push(link + this.props.nav.next);
+  };
+
   render() {
     const {
       type,
       info,
       nav,
-      isUnicode,
-      translationLanguages,
-      transliterationLanguages,
       showPinSettings,
       showShabadAudioPlayer,
     } = this.props;
-    const Item = ({ children, last = false }) =>
-      children ? (
-        <React.Fragment>
-          {children}
-          {last ? '' : ' - '}
-        </React.Fragment>
-      ) : null;
-
-    const shouldShowEnglishInHeader =
-      translationLanguages.includes('english') ||
-      transliterationLanguages.includes('english');
-    const contentType = isUnicode ? 'unicode' : 'gurmukhi';
     const isHukamnama = type === 'hukamnama';
     const todayDate = new Date(new Date().toDateString());
-    const hukamnamaDate = new Date(nav.current);
+    const hukamnamaDate = new Date(nav.current as string);
     const maximumHukamnamaDate = new Date(todayDate);
     const hasAudioPlayer = isHukamnama;
     const isShabadPlayable = !!this.state.shabadURL;
-    // hukamnamaDate.getTime() == todayDate.getTime();
 
     return (
       <div ref={this.wrapperRef} id="metadata" className={`metadata-${type}`}>
-        {!isHukamnama && this.renderLeftArrow()}
-
         <div className="meta">
           {isHukamnama && (
             <>
@@ -275,9 +172,9 @@ class Meta extends React.PureComponent {
                       onClick={
                         this.state.isCalendarOpen
                           ? undefined
-                          : (e) => {
+                          : (e: React.MouseEvent) => {
                             e.preventDefault();
-                            return this.setState(() => ({
+                            this.setState(() => ({
                               isCalendarOpen: true,
                             }));
                           }
@@ -313,57 +210,35 @@ class Meta extends React.PureComponent {
               </div>
             </>
           )}
-          <h4 className="gurbani-font">
-            <Item>
-              {getRaag(info) &&
-                getRaag(info)[contentType] &&
-                getRaag(info)[contentType] !== 'null' &&
-                getRaag(info)[contentType]}
-            </Item>
-            <Item>{getWriter(info) && getWriter(info)[contentType]}</Item>
-            <Item>{info.source[contentType]}</Item>
+          <p className="meta-info">
+            {'In '}
+            <Link href={toAngURL({ ang: 1, source: getSourceId(info) })}>
+              {info.source.english}
+            </Link>
+            {getRaag(info) &&
+              getRaag(info)['english'] &&
+              getRaag(info)['english'] !== 'null' && (
+                <>{', '}{getRaag(info)['english']}</>
+              )}
             {info.source.pageNo !== null && (
-              <Item last>
+              <>
+                {' on '}
                 <Link
                   href={toAngURL({
                     ang: info.source.pageNo,
                     source: getSourceId(info),
                   })}
                 >
-                  {getSourceId(info) == 'G'
-                    ? PAGE_NAME.ANG[contentType]
-                    : PAGE_NAME.PANNA[contentType]}{' '}
+                  {getSourceId(info) == 'G' ? 'Ang' : 'Pannaa'}
+                  {': '}
                   {info.source.pageNo}
                 </Link>
-              </Item>
+              </>
             )}
-          </h4>
-
-          {shouldShowEnglishInHeader && (
-            <h4>
-              <Item>
-                {getRaag(info) &&
-                  getRaag(info)['english'] &&
-                  getRaag(info)['english'] !== 'null' &&
-                  getRaag(info)['english']}
-              </Item>
-              <Item>{getWriter(info) && getWriter(info)['english']}</Item>
-              <Item>{info.source.english}</Item>
-              {info.source.pageNo !== null && (
-                <Item last>
-                  <Link
-                    href={toAngURL({
-                      ang: info.source.pageNo,
-                      source: getSourceId(info),
-                    })}
-                  >
-                    {getSourceId(info) == 'G' ? 'Ang' : 'Pannaa'}{' '}
-                    {info.source.pageNo}
-                  </Link>
-                </Item>
-              )}
-            </h4>
-          )}
+            {getWriter(info) && getWriter(info)['english'] && (
+              <>{', authored by '}<strong>{getWriter(info)['english']}</strong></>
+            )}
+          </p>
           {isShabadPlayable && (
             <div
               ref={this.audioPlayerIconRef}
@@ -399,8 +274,6 @@ class Meta extends React.PureComponent {
           </div>
         )}
 
-        {!isHukamnama && this.renderRightArrow()}
-
         {isShabadPlayable && showShabadAudioPlayer && (
           <div
             className={`hukamnama-audio ${this.state.isHukamnamaAudioPlayerVisible && isShabadPlayable
@@ -430,32 +303,13 @@ class Meta extends React.PureComponent {
       </div>
     );
   }
-
-  /**
-   * Handle SaveAng
-   * @memberof Meta
-   */
-
-  goToParticularHukamnama = (date) => {
-    const month = date.getMonth() + 1;
-    const year = date.getFullYear();
-    const day = date.getDate();
-
-    const hukamnamaDate = `${year}/${month}/${day}`;
-    const link = toNavURL(this.props);
-    this.props.history.push(link + hukamnamaDate);
-  };
-  goToNextAng = () => {
-    const link = toNavURL(this.props);
-    this.props.history.push(link + this.props.nav.next);
-  };
 }
 
-const mapStateToProps = (state) => ({
+const mapStateToProps = (state: any) => ({
   showShabadAudioPlayer: state.showShabadAudioPlayer,
 });
 
-const MetaWithRouter = (props) => {
+const MetaWithRouter = (props: Omit<MetaProps, 'history'>) => {
   const router = useRouter();
   return <Meta {...props} history={router} />;
 };
