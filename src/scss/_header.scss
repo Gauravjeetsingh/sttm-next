@@ -77,7 +77,7 @@
 }
 
 .header-signin-btn {
-  font-size: 18px;
+  font-size: var(--sui-typography-font-sizes-sm);
   font-weight: normal;
 
   @include mobile {
@@ -95,7 +95,7 @@
 }
 
 .header-menu-btn {
-  margin-left: 24px;
+  margin-left: 12px;
 
   @include mobile {
     display: none;

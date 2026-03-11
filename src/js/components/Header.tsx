@@ -25,9 +25,10 @@ const HeaderActions: React.FC = () => {
       <>
         <Adorner className="header-notification-adorner" bottomLeft={<Indicator color="red" />} placement="circle">
           <PrimaryButton
-            variant="light"
+            variant="ghost"
             shape="circle"
             mode="icon"
+            size='sm'
             aria-label="Notifications"
             className="header-notification-btn"
             onClick={() => clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'notifications' })}
@@ -37,9 +38,10 @@ const HeaderActions: React.FC = () => {
         </Adorner>
         <Adorner className="header-profile-adorner" bottomLeft={<Indicator color="green" />} placement="circle">
           <PrimaryButton
-            variant="light"
+            variant="ghost"
             shape="circle"
             mode={profilePicture ? "image" : "icon"}
+            size='sm'
             className="header-profile-btn"
             onClick={() => {
               clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'profile' });
@@ -57,9 +59,10 @@ const HeaderActions: React.FC = () => {
 
   return (
     <PrimaryButton
-      variant="secondary"
+      variant="muted"
       aria-label="Sign In"
       shape='circle'
+      size='sm'
       className="header-signin-btn"
       onClick={() => {
         clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'sign_in' });
@@ -111,6 +114,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
               key={0}
               className='header-close-search-btn'
               variant="ghost"
+              size='sm'
               aria-label="Close"
               onClick={() => dispatch(setSearchPanelOpen(false))}
             >
@@ -121,6 +125,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
             <PrimaryButton
               key={1}
               mode='icon'
+              size='sm'
               shape='circle'
               onClick={() => {
                 clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'search_btn' });
@@ -141,6 +146,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
           <SideLabeledButton
             className="header-menu-btn"
             label="Menu"
+            size='sm'
             icon={<Icon name="hamburger" size={24} />}
             direction="left"
             variant='filled'
