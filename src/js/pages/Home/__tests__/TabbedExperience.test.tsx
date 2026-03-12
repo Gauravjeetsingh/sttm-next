@@ -15,29 +15,51 @@ const mockHistoryPush = jest.fn();
 jest.mock('@sikhi-ui/core', () => {
   const R = require('react');
 
+  const injectTabProps = (node: any, props: any): any => {
+    if (!R.isValidElement(node)) return node;
+    if ((node as any).type === FatehTabListImpl) {
+      return R.cloneElement(node as any, props);
+    }
+    // Recurse into wrapper elements (e.g. div.search-tab-header)
+    if ((node as any).props?.children) {
+      return R.cloneElement(node as any, {},
+        ...R.Children.map((node as any).props.children, (c: any) => injectTabProps(c, props))
+      );
+    }
+    return node;
+  };
+
   const FatehTabsImpl = ({ children, index, onChange, className }: any) => {
     const childArray = R.Children.toArray(children);
+    const tabList = childArray[0] ? injectTabProps(childArray[0], { index, onChange }) : null;
+    const panels = childArray.slice(1);
     return (
       <div data-testid="fateh-tabs" className={className} data-index={index}>
-        {childArray[0] &&
-          R.cloneElement(childArray[0], { index, onChange })}
-        {childArray.slice(1).map((child: any, i: number) =>
+        {tabList}
+        {panels.map((child: any, i: number) =>
           i === index ? <div key={i} data-testid={`tab-panel-${i}`}>{child}</div> : null
         )}
       </div>
     );
   };
 
-  const FatehTabListImpl = ({ children, index, onChange }: any) => (
-    <div data-testid="fateh-tab-list" role="tablist">
-      {R.Children.map(children, (child: any, i: number) =>
-        R.cloneElement(child, {
-          isActive: i === index,
-          onClick: () => onChange(i),
-        })
-      )}
-    </div>
-  );
+  const FatehTabListImpl = ({ children, index, onChange }: any) => {
+    let tabIndex = 0;
+    return (
+      <div data-testid="fateh-tab-list" role="tablist">
+        {R.Children.map(children, (child: any) => {
+          if (child?.type === FatehTabImpl) {
+            const currentIndex = tabIndex++;
+            return R.cloneElement(child, {
+              isActive: currentIndex === index,
+              onClick: () => onChange(currentIndex),
+            });
+          }
+          return child;
+        })}
+      </div>
+    );
+  };
 
   const FatehTabImpl = ({ children, isActive, onClick }: any) => (
     <button role="tab" aria-selected={isActive} data-testid="fateh-tab" onClick={onClick}>
@@ -49,12 +71,15 @@ jest.mock('@sikhi-ui/core', () => {
 
   const DoodleLogoImpl = ({ className }: any) => <div data-testid="doodle-logo" className={className} />;
 
+  const IconImpl = ({ name, size }: any) => <span data-testid={`icon-${name}`} data-size={size} />;
+
   return {
     FatehTabs: FatehTabsImpl,
     FatehTabList: FatehTabListImpl,
     FatehTab: FatehTabImpl,
     FatehTabPanel: FatehTabPanelImpl,
     DoodleLogo: DoodleLogoImpl,
+    Icon: IconImpl,
   };
 });
 

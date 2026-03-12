@@ -23,23 +23,39 @@ exports[`Home — snapshots snapshot: Ask Khalis AI tab active 1`] = `
           data-testid="fateh-tabs"
         >
           <div
-            data-testid="fateh-tab-list"
-            role="tablist"
+            class="search-tab-header"
           >
-            <button
-              aria-selected="false"
-              data-testid="fateh-tab"
-              role="tab"
+            <div
+              data-testid="fateh-tab-list"
+              role="tablist"
             >
-              Search Gurbani
-            </button>
-            <button
-              aria-selected="true"
-              data-testid="fateh-tab"
-              role="tab"
+              <button
+                aria-selected="false"
+                data-testid="fateh-tab"
+                role="tab"
+              >
+                Search Gurbani
+              </button>
+              <button
+                aria-selected="true"
+                data-testid="fateh-tab"
+                role="tab"
+              >
+                Ask Khalis AI
+              </button>
+            </div>
+            <a
+              aria-label="Help & Support"
+              class="search-help-link"
+              href="https://support.khalisfoundation.org/support/solutions"
+              rel="noopener noreferrer"
+              target="_blank"
             >
-              Ask Khalis AI
-            </button>
+              <span
+                data-size="24"
+                data-testid="icon-question-circle-solid"
+              />
+            </a>
           </div>
           <div
             data-testid="tab-panel-1"
@@ -125,23 +141,39 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with filters selected 1`] = 
           data-testid="fateh-tabs"
         >
           <div
-            data-testid="fateh-tab-list"
-            role="tablist"
+            class="search-tab-header"
           >
-            <button
-              aria-selected="false"
-              data-testid="fateh-tab"
-              role="tab"
+            <div
+              data-testid="fateh-tab-list"
+              role="tablist"
             >
-              Search Gurbani
-            </button>
-            <button
-              aria-selected="true"
-              data-testid="fateh-tab"
-              role="tab"
+              <button
+                aria-selected="false"
+                data-testid="fateh-tab"
+                role="tab"
+              >
+                Search Gurbani
+              </button>
+              <button
+                aria-selected="true"
+                data-testid="fateh-tab"
+                role="tab"
+              >
+                Ask Khalis AI
+              </button>
+            </div>
+            <a
+              aria-label="Help & Support"
+              class="search-help-link"
+              href="https://support.khalisfoundation.org/support/solutions"
+              rel="noopener noreferrer"
+              target="_blank"
             >
-              Ask Khalis AI
-            </button>
+              <span
+                data-size="24"
+                data-testid="icon-question-circle-solid"
+              />
+            </a>
           </div>
           <div
             data-testid="tab-panel-1"
@@ -227,23 +259,39 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with voice error state 1`] =
           data-testid="fateh-tabs"
         >
           <div
-            data-testid="fateh-tab-list"
-            role="tablist"
+            class="search-tab-header"
           >
-            <button
-              aria-selected="false"
-              data-testid="fateh-tab"
-              role="tab"
+            <div
+              data-testid="fateh-tab-list"
+              role="tablist"
             >
-              Search Gurbani
-            </button>
-            <button
-              aria-selected="true"
-              data-testid="fateh-tab"
-              role="tab"
+              <button
+                aria-selected="false"
+                data-testid="fateh-tab"
+                role="tab"
+              >
+                Search Gurbani
+              </button>
+              <button
+                aria-selected="true"
+                data-testid="fateh-tab"
+                role="tab"
+              >
+                Ask Khalis AI
+              </button>
+            </div>
+            <a
+              aria-label="Help & Support"
+              class="search-help-link"
+              href="https://support.khalisfoundation.org/support/solutions"
+              rel="noopener noreferrer"
+              target="_blank"
             >
-              Ask Khalis AI
-            </button>
+              <span
+                data-size="24"
+                data-testid="icon-question-circle-solid"
+              />
+            </a>
           </div>
           <div
             data-testid="tab-panel-1"
@@ -329,23 +377,39 @@ exports[`Home — snapshots snapshot: Search tab active 1`] = `
           data-testid="fateh-tabs"
         >
           <div
-            data-testid="fateh-tab-list"
-            role="tablist"
+            class="search-tab-header"
           >
-            <button
-              aria-selected="true"
-              data-testid="fateh-tab"
-              role="tab"
+            <div
+              data-testid="fateh-tab-list"
+              role="tablist"
             >
-              Search Gurbani
-            </button>
-            <button
-              aria-selected="false"
-              data-testid="fateh-tab"
-              role="tab"
+              <button
+                aria-selected="true"
+                data-testid="fateh-tab"
+                role="tab"
+              >
+                Search Gurbani
+              </button>
+              <button
+                aria-selected="false"
+                data-testid="fateh-tab"
+                role="tab"
+              >
+                Ask Khalis AI
+              </button>
+            </div>
+            <a
+              aria-label="Help & Support"
+              class="search-help-link"
+              href="https://support.khalisfoundation.org/support/solutions"
+              rel="noopener noreferrer"
+              target="_blank"
             >
-              Ask Khalis AI
-            </button>
+              <span
+                data-size="24"
+                data-testid="icon-question-circle-solid"
+              />
+            </a>
           </div>
           <div
             data-testid="tab-panel-0"
@@ -393,23 +457,39 @@ exports[`Home — snapshots snapshot: long question text layout 1`] = `
           data-testid="fateh-tabs"
         >
           <div
-            data-testid="fateh-tab-list"
-            role="tablist"
+            class="search-tab-header"
           >
-            <button
-              aria-selected="false"
-              data-testid="fateh-tab"
-              role="tab"
+            <div
+              data-testid="fateh-tab-list"
+              role="tablist"
             >
-              Search Gurbani
-            </button>
-            <button
-              aria-selected="true"
-              data-testid="fateh-tab"
-              role="tab"
+              <button
+                aria-selected="false"
+                data-testid="fateh-tab"
+                role="tab"
+              >
+                Search Gurbani
+              </button>
+              <button
+                aria-selected="true"
+                data-testid="fateh-tab"
+                role="tab"
+              >
+                Ask Khalis AI
+              </button>
+            </div>
+            <a
+              aria-label="Help & Support"
+              class="search-help-link"
+              href="https://support.khalisfoundation.org/support/solutions"
+              rel="noopener noreferrer"
+              target="_blank"
             >
-              Ask Khalis AI
-            </button>
+              <span
+                data-size="24"
+                data-testid="icon-question-circle-solid"
+              />
+            </a>
           </div>
           <div
             data-testid="tab-panel-1"

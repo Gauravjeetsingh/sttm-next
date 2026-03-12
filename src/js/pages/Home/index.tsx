@@ -8,7 +8,7 @@ import { SEARCH_TYPES } from '../../constants';
 import { toSearchURL } from '../../util';
 import { pageView, clickEvent, ACTIONS } from '../../util/analytics';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo } from '@sikhi-ui/core';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo, Icon } from '@sikhi-ui/core';
 import { AskKhalisAI } from '@/components/Modals';
 import { useSyncShortcuts } from '@/hooks/use-sync-shortcuts';
 
@@ -126,10 +126,22 @@ const Home: React.FC<HomeProps> = ({ history }) => {
                     dispatch(setSearchTabIndex(i));
                   }}
                 >
-                  <FatehTabList>
-                    <FatehTab>Search Gurbani</FatehTab>
-                    <FatehTab>Ask Khalis AI</FatehTab>
-                  </FatehTabList>
+                  <div className="search-tab-header">
+                    <FatehTabList>
+                      <FatehTab>Search Gurbani</FatehTab>
+                      <FatehTab>Ask Khalis AI</FatehTab>
+                    </FatehTabList>
+                    <a
+                      href="https://support.khalisfoundation.org/support/solutions"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="search-help-link"
+                      aria-label="Help & Support"
+                      onClick={() => clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'help_support' })}
+                    >
+                      <Icon name="question-circle-solid" size={24} />
+                    </a>
+                  </div>
 
                   <FatehTabPanel>
                     <SearchBarGroup

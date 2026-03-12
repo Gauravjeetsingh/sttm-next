@@ -115,6 +115,22 @@
   }
 }
 
+.search-tab-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.search-help-link {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+
+  svg {
+    color: var(--sui-semantic-accent-default);
+  }
+}
+
 .search-bar-container {
   display: flex;
   flex-direction: column;
