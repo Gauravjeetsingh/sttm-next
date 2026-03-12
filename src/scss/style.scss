@@ -513,3 +513,16 @@ body:not(.dark-mode) a {
 .logo-long {
   margin: 0 auto 36px auto;
 }
+
+// This is for the Freshworks Widget
+#launcher-frame {
+  @include mobile {
+    bottom: 72px !important;
+
+    body:has(.sui-sidebar:not(.sui-sidebar--closed)) & {
+      right: 0 !important;
+      left: unset !important;
+      bottom: 24px !important;
+    }
+  }
+}
