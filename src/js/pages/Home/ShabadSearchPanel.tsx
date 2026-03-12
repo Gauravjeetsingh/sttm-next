@@ -61,6 +61,7 @@ export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
           handleSubmit,
           handleReset,
           autoDetectGurmukhi,
+          handleAutoDetectGurmukhiToggle,
         }) => (
           <SearchBarGroup
             query={query}
@@ -80,6 +81,7 @@ export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
             handleSubmit={handleSubmit}
             handleReset={handleReset}
             autoDetectGurmukhi={autoDetectGurmukhi}
+            handleAutoDetectGurmukhiToggle={handleAutoDetectGurmukhiToggle}
             history={noopHistory}
             plain
             onSuggestionSelect={handleSuggestionSelect}

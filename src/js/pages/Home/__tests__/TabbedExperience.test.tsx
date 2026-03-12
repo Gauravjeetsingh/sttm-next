@@ -73,12 +73,12 @@ jest.mock('@/components/SearchBarWithVoice', () => ({
         {props.enableFilters && props.filters && (
           <div data-testid="ask-filters">
             <select data-testid="filter-source" value={props.values?.source}>
-              {props.filters.source?.map((o: any) => (
+              {(props.filters.source?.options ?? props.filters.source)?.map((o: any) => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>
             <select data-testid="filter-writer" value={props.values?.writer}>
-              {props.filters.writer?.map((o: any) => (
+              {(props.filters.writer?.options ?? props.filters.writer)?.map((o: any) => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>

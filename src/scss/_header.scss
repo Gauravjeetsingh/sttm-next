@@ -23,6 +23,7 @@
   &-section {
     display: flex;
     align-items: center;
+    gap: 12px;
 
     &:last-child {
       justify-content: flex-end;
@@ -72,10 +73,6 @@
   }
 }
 
-.header-notification-btn {
-  margin-right: 12px;
-}
-
 .header-signin-btn {
   font-size: var(--sui-typography-font-sizes-sm);
   font-weight: normal;
@@ -95,8 +92,6 @@
 }
 
 .header-menu-btn {
-  margin-left: 12px;
-
   @include mobile {
     display: none;
   }

@@ -15,8 +15,6 @@ import {
   ShortcutDefinition,
   CustomShabadData,
   CustomBaaniData,
-  customShabadId,
-  customBaaniId,
   createCustomShabadDefinition,
   createCustomBaaniDefinition,
 } from './shortcut-types';
@@ -24,6 +22,26 @@ import {
 const registryMap = new Map<string, ShortcutDefinition>(
   SHORTCUT_REGISTRY.map((s) => [s.id, s])
 );
+
+// Fixed display order — shortcuts not listed here appear after these in their original order
+const DISPLAY_ORDER: string[] = [
+  'last-ang-visited',
+  'hukamnama',
+  'random',
+  'sundar-gutka',
+  'rehat-maryada',
+  'nitnem-reminder',
+];
+
+function sortByDisplayOrder(shortcuts: ShortcutDefinition[]): ShortcutDefinition[] {
+  const orderMap = new Map(DISPLAY_ORDER.map((id, i) => [id, i]));
+  return [...shortcuts].sort((a, b) => {
+    const aIdx = orderMap.get(a.id) ?? DISPLAY_ORDER.length;
+    const bIdx = orderMap.get(b.id) ?? DISPLAY_ORDER.length;
+    if (aIdx !== bIdx) return aIdx - bIdx;
+    return 0; // preserve original order for items not in DISPLAY_ORDER
+  });
+}
 
 export function useShortcutTray() {
   const dispatch = useDispatch();
@@ -54,9 +72,9 @@ export function useShortcutTray() {
     [enabledIds, combinedMap]
   );
 
-  // Tray shortcuts — enabled AND currently available
+  // Tray shortcuts — enabled AND currently available, sorted by fixed display order
   const trayShortcuts = useMemo(
-    () => enabledShortcuts.filter((s) => s.isAvailable()),
+    () => sortByDisplayOrder(enabledShortcuts.filter((s) => s.isAvailable())),
     [enabledShortcuts]
   );
 

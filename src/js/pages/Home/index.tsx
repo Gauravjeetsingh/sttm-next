@@ -93,6 +93,7 @@ const Home: React.FC<HomeProps> = ({ history }) => {
         handleSearchRaagChange,
         handleReset,
         autoDetectGurmukhi,
+        handleAutoDetectGurmukhiToggle,
       }: any) => (
         <>
           <div className="row" id="content-root">
@@ -150,6 +151,7 @@ const Home: React.FC<HomeProps> = ({ history }) => {
                         handleSubmit,
                         handleReset,
                         autoDetectGurmukhi,
+                        handleAutoDetectGurmukhiToggle,
                       }}
                       history={history}
                       className="search-bar-with-voice"

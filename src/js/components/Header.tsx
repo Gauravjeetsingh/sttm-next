@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useSelector, useDispatch } from 'react-redux';
 import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo } from '@sikhi-ui/core';
 
-import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
+import { setSidebarOpen, setSearchPanelOpen, toggleDarkMode } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';
@@ -16,13 +16,33 @@ interface HeaderProps {
 }
 
 const HeaderActions: React.FC = () => {
+  const dispatch = useDispatch();
   const { user } = useGetUser<IUser>();
+  const isDarkMode = useSelector((state: { darkMode: boolean }) => state.darkMode);
   const loginUrl = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
   const profilePicture = "";
+
+  const darkModeButton = (
+    <PrimaryButton
+      variant="ghost"
+      shape="circle"
+      mode="icon"
+      size="sm"
+      className="header-darkmode-btn"
+      aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+      onClick={() => {
+        clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'dark_mode_toggle' });
+        dispatch(toggleDarkMode());
+      }}
+    >
+      <Icon name={isDarkMode ? 'sun' : 'moon'} size={24} />
+    </PrimaryButton>
+  );
 
   if (user) {
     return (
       <>
+        {darkModeButton}
         <Adorner className="header-notification-adorner" bottomLeft={<Indicator color="red" />} placement="circle">
           <PrimaryButton
             variant="ghost"
@@ -58,19 +78,22 @@ const HeaderActions: React.FC = () => {
   }
 
   return (
-    <PrimaryButton
-      variant="muted"
-      aria-label="Sign In"
-      shape='circle'
-      size='sm'
-      className="header-signin-btn"
-      onClick={() => {
-        clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'sign_in' });
-        window.location.href = loginUrl;
-      }}
-    >
-      Sign In
-    </PrimaryButton>
+    <>
+      {darkModeButton}
+      <PrimaryButton
+        variant="muted"
+        aria-label="Sign In"
+        shape='circle'
+        size='sm'
+        className="header-signin-btn"
+        onClick={() => {
+          clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'sign_in' });
+          window.location.href = loginUrl;
+        }}
+      >
+        Sign In
+      </PrimaryButton>
+    </>
   );
 };
 
@@ -147,7 +170,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
             className="header-menu-btn"
             label="Menu"
             size='sm'
-            icon={<Icon name="hamburger" size={24} />}
+            icon={<Icon name="hamburger" size={18} />}
             direction="left"
             variant='filled'
             onClick={openSidebar}
@@ -156,10 +179,11 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
         <PrimaryButton
           className='header-menu-btn-mobile'
           mode='icon'
+          size='sm'
           shape='circle'
           onClick={openSidebar}
         >
-          <Icon name="hamburger" size={24} />
+          <Icon name="hamburger" size={18} />
         </PrimaryButton>
       </div>
     </div>

@@ -47,23 +47,32 @@ export const AskKhalisAI = ({
 
   const sourceFilterKey = source as keyof typeof SOURCE_WRITER_FILTER;
   const filters = {
-    source: Object.entries(SOURCES).map(([value, label]) => ({ value, label })),
-    raag: raags.map((r) => ({
-      value: String(r.raagID),
-      label: r.raagEnglish,
-    })),
-    writer: writers
-      ?.filter((e) =>
-        source === 'G' || source === 'A'
-          ? !(SOURCE_WRITER_FILTER[sourceFilterKey] as (string | number)[]).includes(e.writerID)
-          : source !== 'all' && sourceFilterKey in SOURCE_WRITER_FILTER
-            ? (SOURCE_WRITER_FILTER[sourceFilterKey] as (string | number)[]).includes(e.writerID)
-            : true
-      )
-      .map((w) => ({
-        value: String(w.writerID),
-        label: w.writerEnglish,
-      })) || [],
+    source: {
+      options: Object.entries(SOURCES).map(([value, label]) => ({ value, label })),
+      position: 'right' as const,
+    },
+    raag: {
+      options: raags.map((r) => ({
+        value: String(r.raagID),
+        label: r.raagEnglish,
+      })),
+      position: 'right' as const,
+    },
+    writer: {
+      options: writers
+        ?.filter((e) =>
+          source === 'G' || source === 'A'
+            ? !(SOURCE_WRITER_FILTER[sourceFilterKey] as (string | number)[]).includes(e.writerID)
+            : source !== 'all' && sourceFilterKey in SOURCE_WRITER_FILTER
+              ? (SOURCE_WRITER_FILTER[sourceFilterKey] as (string | number)[]).includes(e.writerID)
+              : true
+        )
+        .map((w) => ({
+          value: String(w.writerID),
+          label: w.writerEnglish,
+        })) || [],
+      position: 'right' as const,
+    },
   };
 
   const handleChange = (values: Record<string, string | undefined>) => {

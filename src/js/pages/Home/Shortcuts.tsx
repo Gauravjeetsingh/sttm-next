@@ -90,14 +90,14 @@ export const Shortcuts = () => {
         variant='dashed'
         headerLeft={
           dialogView !== 'browse' ? (
-            <PrimaryButton variant="plain" size="xs" aria-label="Back" onClick={handleBack}>
+            <PrimaryButton variant="plain" size="sm" aria-label="Back" onClick={handleBack}>
               <Icon name="left-arrow" size={20} />
               Back to shortcuts
             </PrimaryButton>
           ) : undefined
         }
         headerRight={
-          <PrimaryButton variant="plain" mode="icon" size="xs" aria-label="Close" onClick={handleClose}>
+          <PrimaryButton variant="plain" mode="icon" size="sm" aria-label="Close" onClick={handleClose}>
             <Icon name="x-circle-solid" size={24} fill="var(--sui-semantic-accent-default)" />
           </PrimaryButton>
         }
@@ -132,9 +132,9 @@ export const Shortcuts = () => {
                         size="xs"
                         shape="circle"
                         onClick={() => {
-                        clickEvent({ action: ACTIONS.SHORTCUT_REMOVED, label: `id:${shortcut.id}` });
-                        removeShortcut(shortcut.id);
-                      }}
+                          clickEvent({ action: ACTIONS.SHORTCUT_REMOVED, label: `id:${shortcut.id}` });
+                          removeShortcut(shortcut.id);
+                        }}
                       >
                         <Icon name="x-circle-solid" size={24} fill="var(--sui-semantic-accent-default)" />
                       </PrimaryButton>

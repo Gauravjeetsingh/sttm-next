@@ -30,6 +30,15 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
     <div
       class="header-section"
     >
+      <button
+        aria-label="Switch to dark mode"
+        class="header-darkmode-btn"
+      >
+        <span
+          data-size="24"
+          data-testid="icon-moon"
+        />
+      </button>
       <div
         class="header-notification-adorner"
         data-testid="adorner"
@@ -76,7 +85,7 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
         class="header-menu-btn"
       >
         <span
-          data-size="24"
+          data-size="18"
           data-testid="icon-hamburger"
         />
         Menu
@@ -85,7 +94,7 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
         class="header-menu-btn-mobile"
       >
         <span
-          data-size="24"
+          data-size="18"
           data-testid="icon-hamburger"
         />
       </button>
@@ -125,6 +134,15 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
       class="header-section"
     >
       <button
+        aria-label="Switch to dark mode"
+        class="header-darkmode-btn"
+      >
+        <span
+          data-size="24"
+          data-testid="icon-moon"
+        />
+      </button>
+      <button
         aria-label="Sign In"
         class="header-signin-btn"
       >
@@ -134,7 +152,7 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
         class="header-menu-btn"
       >
         <span
-          data-size="24"
+          data-size="18"
           data-testid="icon-hamburger"
         />
         Menu
@@ -143,7 +161,7 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
         class="header-menu-btn-mobile"
       >
         <span
-          data-size="24"
+          data-size="18"
           data-testid="icon-hamburger"
         />
       </button>

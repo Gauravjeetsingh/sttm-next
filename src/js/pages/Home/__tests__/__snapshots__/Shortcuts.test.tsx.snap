@@ -16,17 +16,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
       +
     </button>
     <button
-      aria-label="Sundar Gutka"
-      data-testid="labeled-btn"
-    >
-      <span
-        data-name="sundar-gutka"
-        data-size="24"
-        data-testid="icon"
-      />
-      Sundar Gutka
-    </button>
-    <button
       aria-label="Hukamnama"
       data-testid="labeled-btn"
     >
@@ -47,6 +36,17 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
         data-testid="icon"
       />
       Random
+    </button>
+    <button
+      aria-label="Sundar Gutka"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sundar Gutka
     </button>
     <button
       aria-label="Rehat Maryada"
@@ -211,17 +211,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
       +
     </button>
     <button
-      aria-label="Sundar Gutka"
-      data-testid="labeled-btn"
-    >
-      <span
-        data-name="sundar-gutka"
-        data-size="24"
-        data-testid="icon"
-      />
-      Sundar Gutka
-    </button>
-    <button
       aria-label="Hukamnama"
       data-testid="labeled-btn"
     >
@@ -242,6 +231,17 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
         data-testid="icon"
       />
       Random
+    </button>
+    <button
+      aria-label="Sundar Gutka"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sundar Gutka
     </button>
     <button
       aria-label="Rehat Maryada"
@@ -468,17 +468,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
       +
     </button>
     <button
-      aria-label="Sundar Gutka"
-      data-testid="labeled-btn"
-    >
-      <span
-        data-name="sundar-gutka"
-        data-size="24"
-        data-testid="icon"
-      />
-      Sundar Gutka
-    </button>
-    <button
       aria-label="Hukamnama"
       data-testid="labeled-btn"
     >
@@ -499,6 +488,17 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
         data-testid="icon"
       />
       Random
+    </button>
+    <button
+      aria-label="Sundar Gutka"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sundar Gutka
     </button>
     <button
       aria-label="Rehat Maryada"
@@ -681,17 +681,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
       +
     </button>
     <button
-      aria-label="Sundar Gutka"
-      data-testid="labeled-btn"
-    >
-      <span
-        data-name="sundar-gutka"
-        data-size="24"
-        data-testid="icon"
-      />
-      Sundar Gutka
-    </button>
-    <button
       aria-label="Hukamnama"
       data-testid="labeled-btn"
     >
@@ -712,6 +701,17 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         data-testid="icon"
       />
       Random
+    </button>
+    <button
+      aria-label="Sundar Gutka"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sundar Gutka
     </button>
     <button
       aria-label="Rehat Maryada"
@@ -1206,17 +1206,6 @@ exports[`Shortcuts renders the default tray layout 1`] = `
       +
     </button>
     <button
-      aria-label="Sundar Gutka"
-      data-testid="labeled-btn"
-    >
-      <span
-        data-name="sundar-gutka"
-        data-size="24"
-        data-testid="icon"
-      />
-      Sundar Gutka
-    </button>
-    <button
       aria-label="Hukamnama"
       data-testid="labeled-btn"
     >
@@ -1237,6 +1226,17 @@ exports[`Shortcuts renders the default tray layout 1`] = `
         data-testid="icon"
       />
       Random
+    </button>
+    <button
+      aria-label="Sundar Gutka"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-size="24"
+        data-testid="icon"
+      />
+      Sundar Gutka
     </button>
     <button
       aria-label="Rehat Maryada"

@@ -33,6 +33,7 @@ const SearchBarGroup = ({
   handleSubmit,
   handleReset,
   autoDetectGurmukhi,
+  handleAutoDetectGurmukhiToggle,
   className,
   plain,
   enableFilters,
@@ -44,30 +45,39 @@ const SearchBarGroup = ({
   const autocompleteRef = useRef(null);
   const [voiceError, setVoiceError] = useState(null);
   const filters = {
-    type: reformatSearchTypes(TYPES).map(({ type: label, value }) => ({
-      value: String(value),
-      label,
-    })),
-    raag: raags
-      ?.map((r) => ({
-        value: String(r.raagID),
-        label: r.raagEnglish,
-      })) || [],
-    source: Object.entries(
-      type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SOURCES
-    ).map(([value, label]) => ({ value, label })),
-    writer: writers
-      ?.filter((e) =>
-        source === 'G' || source === 'A'
-          ? !SOURCE_WRITER_FILTER[source].includes(e.writerID)
-          : source !== 'all'
-            ? SOURCE_WRITER_FILTER[source].includes(e.writerID)
-            : true
-      )
-      .map((w) => ({
-        value: String(w.writerID),
-        label: w.writerEnglish,
-      })) || [],
+    type: {
+      options: reformatSearchTypes(TYPES).map(({ type: label, value }) => ({
+        value: String(value),
+        label,
+      })),
+      position: 'left',
+    },
+    raag: {
+      options: raags
+        ?.map((r) => ({
+          value: String(r.raagID),
+          label: r.raagEnglish,
+        })) || [],
+    },
+    source: {
+      options: Object.entries(
+        type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SOURCES
+      ).map(([value, label]) => ({ value, label })),
+    },
+    writer: {
+      options: writers
+        ?.filter((e) =>
+          source === 'G' || source === 'A'
+            ? !SOURCE_WRITER_FILTER[source].includes(e.writerID)
+            : source !== 'all'
+              ? SOURCE_WRITER_FILTER[source].includes(e.writerID)
+              : true
+        )
+        .map((w) => ({
+          value: String(w.writerID),
+          label: w.writerEnglish,
+        })) || [],
+    },
   };
 
   const handleChange = (values) => {
@@ -155,9 +165,11 @@ const SearchBarGroup = ({
       onSearch={handleSearch}
       onTranscriptionResult={handleTranscriptionResult}
       onTranscriptionError={handleTranscriptionError}
-      enableKeyboard={isShowKeyboard}
+      enableKeyboard={isShowKeyboard || type === SEARCH_TYPES.AUTO_DETECT}
       showMatras={type === SEARCH_TYPES.GURMUKHI_WORD}
       showLanguageToggle={type === SEARCH_TYPES.AUTO_DETECT}
+      isGurmukhi={type === SEARCH_TYPES.AUTO_DETECT ? autoDetectGurmukhi : isShowKeyboard}
+      onLanguageToggle={handleAutoDetectGurmukhiToggle ? () => handleAutoDetectGurmukhiToggle() : undefined}
       keyboardHelpLink="/help#keyboard"
       onReset={handleReset}
       dropdown={

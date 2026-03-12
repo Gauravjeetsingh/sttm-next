@@ -35,7 +35,8 @@ export const SideSearch: React.FC<SideSearchProps> = ({ history }) => {
         handleSubmit,
         handleReset,
         autoDetectGurmukhi,
-      }) => (
+        handleAutoDetectGurmukhiToggle,
+      }: any) => (
         <div className="side-search">
           <FatehTabs className="search-bar-container" index={searchTabIndex} onChange={(i: number) => dispatch(setSearchTabIndex(i))}>
             <FatehTabList>
@@ -63,6 +64,7 @@ export const SideSearch: React.FC<SideSearchProps> = ({ history }) => {
                   handleSubmit,
                   handleReset,
                   autoDetectGurmukhi,
+                  handleAutoDetectGurmukhiToggle,
                 }}
                 history={history}
                 plain
