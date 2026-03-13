@@ -38,9 +38,8 @@
 "preview-shabad",
 "favourite-shabads",
 "modals",
-"waveform",
-"side-search",
 "search-side-panel",
+"doodle",
 "mobile-navbar",
 "layout",
 "shortcuts";
@@ -247,21 +246,6 @@ select {
   }
 }
 
-.sehaj-paath-link {
-  background-color: $sttm-orange !important;
-  text-align: center;
-
-  svg {
-    fill: $sttm-white;
-    height: 80px;
-    margin-right: 0.5rem;
-    width: 100%;
-
-    .dark-mode & {
-      fill: $sttm-light-grey;
-    }
-  }
-}
 
 .scroll-to-top:hover svg {
   fill: $sttm-orange;
