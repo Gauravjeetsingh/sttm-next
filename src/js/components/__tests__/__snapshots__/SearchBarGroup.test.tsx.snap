@@ -7,7 +7,7 @@ exports[`SearchBarGroup — snapshots snapshot: default state 1`] = `
   >
     <input
       data-testid="search-input"
-      placeholder="Search..."
+      placeholder="ਸ਼ੲੳਰਚਹ..."
       value=""
     />
     <button
@@ -31,7 +31,7 @@ exports[`SearchBarGroup — snapshots snapshot: voice error cleared after typing
   >
     <input
       data-testid="search-input"
-      placeholder="Search..."
+      placeholder="ਸ਼ੲੳਰਚਹ..."
       value=""
     />
     <button
@@ -55,7 +55,7 @@ exports[`SearchBarGroup — snapshots snapshot: voice error state messaging 1`] 
   >
     <input
       data-testid="search-input"
-      placeholder="Search..."
+      placeholder="ਸ਼ੲੳਰਚਹ..."
       value=""
     />
     <div

@@ -636,28 +636,28 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
         class="suggestion-list__list"
       >
         <button
-          class="gurbani-font suggestion-list__button"
+          class="suggestion-list__button"
           data-testid="primary-btn"
         >
-          &lt;&gt; siq nwmu krqw purKu
+          ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ
         </button>
         <button
-          class="gurbani-font suggestion-list__button"
+          class="suggestion-list__button"
           data-testid="primary-btn"
         >
-          so dru rwgu Awsw mhlw 1
+          ਸੋ ਦਰੁ ਰਾਗੁ ਆਸਾ ਮਹਲਾ ੧
         </button>
         <button
-          class="gurbani-font suggestion-list__button"
+          class="suggestion-list__button"
           data-testid="primary-btn"
         >
-          sloku mhlw 9
+          ਸਲੋਕੁ ਮਹਲਾ ੯
         </button>
         <button
-          class="gurbani-font suggestion-list__button"
+          class="suggestion-list__button"
           data-testid="primary-btn"
         >
-          gauVI kI vwr mhlw 4
+          ਗਉੜੀ ਕੀ ਵਾਰ ਮਹਲਾ ੪
         </button>
       </div>
     </div>

@@ -11,6 +11,7 @@ import {
   PLACEHOLDERS,
 } from '../constants';
 
+import { unicode } from 'anvaad-js';
 import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
 import { SearchAutocomplete } from '@/components/SearchAutocomplete';
 import { toSearchURL, getShabadList, reformatSearchTypes, clickEvent, errorEvent, ACTIONS } from '@/util';
@@ -142,7 +143,6 @@ const SearchBarGroup = ({
   const useEnglish = typeInt === SEARCH_TYPES.AUTO_DETECT
     ? !autoDetectGurmukhi
     : Boolean(PLACEHOLDERS[typeInt]?.[1]);
-  const gurmukhiInputStyle = useEnglish ? undefined : { fontFamily: 'gurmukhi_heavy' };
 
   return (
     <SearchBarWithVoice
@@ -159,8 +159,8 @@ const SearchBarGroup = ({
       filters={filters}
       error={voiceError}
       onMicClick={() => clickEvent({ action: ACTIONS.VOICE_INPUT_STARTED, label: 'search_tab' })}
-      placeholder={placeholder}
-      inputProps={{ style: gurmukhiInputStyle }}
+      placeholder={!useEnglish && placeholder ? unicode(placeholder) : placeholder}
+      inputProps={!useEnglish && query ? { value: unicode(query) } : undefined}
       onChange={handleChange}
       onSearch={handleSearch}
       onTranscriptionResult={handleTranscriptionResult}

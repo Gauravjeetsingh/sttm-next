@@ -69,11 +69,9 @@ export const Shortcuts = () => {
         setIsAddDialogOpen(true);
       }}>
         {trayShortcuts.map((shortcut) => {
-          const isGurmukhi = shortcut.category === 'custom-shabad';
           return (
             <LabeledButton
               key={shortcut.id}
-              titleClassName={isGurmukhi ? 'gurbani-font' : undefined}
               title={shortcut.getTitle()}
               icon={<Icon name={shortcut.icon as IconProps["name"]} size={24} />}
               aria-label={shortcut.getTitle()}
@@ -120,7 +118,6 @@ export const Shortcuts = () => {
               showAdd={false}
             >
               {enabledShortcuts.map((shortcut) => {
-                const isGurmukhi = shortcut.category === 'custom-shabad';
                 return (
                   <Adorner
                     revealOn="hover"
@@ -141,7 +138,6 @@ export const Shortcuts = () => {
                     }
                   >
                     <LabeledButton
-                      titleClassName={isGurmukhi ? 'gurbani-font' : undefined}
                       title={shortcut.getTitle()}
                       icon={<Icon name={shortcut.icon as IconProps["name"]} size={24} />}
                       aria-label={shortcut.getTitle()}

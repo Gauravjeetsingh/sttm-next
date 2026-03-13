@@ -112,7 +112,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
 
   const items = suggestions.map((s) => ({
     id: s.verseId,
-    text: isEnglishSearch ? s.translation : s.pankti,
+    text: isEnglishSearch ? s.translation : (s.verse || s.pankti),
     data: s,
   }));
 
@@ -156,7 +156,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
       loadingMessage="Searching..."
       emptyMessage="No matched results."
       footer={footer}
-      className={isEnglishSearch ? '' : 'gurbani-font'}
+      className=""
     />
   );
 });

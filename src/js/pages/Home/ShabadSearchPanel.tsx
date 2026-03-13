@@ -15,20 +15,21 @@ interface ShabadSearchPanelProps {
 }
 
 const POPULAR_SHABADS: CustomShabadData[] = [
-  { shabadId: 1, title: '<> siq nwmu krqw purKu', url: '/shabad?id=1' },
-  { shabadId: 2891, title: 'so dru rwgu Awsw mhlw 1', url: '/shabad?id=2891' },
-  { shabadId: 3993, title: 'sloku mhlw 9', url: '/shabad?id=3993' },
-  { shabadId: 2556, title: 'gauVI kI vwr mhlw 4', url: '/shabad?id=2556' },
+  { shabadId: 1, title: 'ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ', url: '/shabad?id=1' },
+  { shabadId: 2891, title: 'ਸੋ ਦਰੁ ਰਾਗੁ ਆਸਾ ਮਹਲਾ ੧', url: '/shabad?id=2891' },
+  { shabadId: 3993, title: 'ਸਲੋਕੁ ਮਹਲਾ ੯', url: '/shabad?id=3993' },
+  { shabadId: 2556, title: 'ਗਉੜੀ ਕੀ ਵਾਰ ਮਹਲਾ ੪', url: '/shabad?id=2556' },
 ];
 
 const noopHistory = { push: () => { } };
 
 export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
   const handleSuggestionSelect = (suggestion: Suggestion) => {
+    const verse = suggestion.verse || suggestion.pankti;
     const title =
-      suggestion.pankti.length > 40
-        ? suggestion.pankti.slice(0, 40) + '...'
-        : suggestion.pankti;
+      verse.length > 40
+        ? verse.slice(0, 40) + '...'
+        : verse;
     clickEvent({ action: ACTIONS.ADD_SHABAD_SELECTED_SHORTCUT, label: `shabad_id:${suggestion.shabadId},source:search` });
     onAddShabad({
       shabadId: suggestion.shabadId,
@@ -99,7 +100,7 @@ export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
               key={shabad.shabadId}
               size='xs'
               variant="plain"
-              className="gurbani-font suggestion-list__button"
+              className="suggestion-list__button"
               onClick={() => {
                 clickEvent({ action: ACTIONS.ADD_SHABAD_SELECTED_SHORTCUT, label: `shabad_id:${shabad.shabadId},source:popular` });
                 onAddShabad(shabad);
