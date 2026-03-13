@@ -195,6 +195,7 @@ const Controls = (props: ControlsProps) => {
             />
           ))}
       </Toolbar>
+      {/* This is the settings panel */}
       <div
         ref={!showPinSettings ? settingsRef : undefined}
         className={`settings-panel ${showSettingsPanel ? 'settings-show' : ''}`}

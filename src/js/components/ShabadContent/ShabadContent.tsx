@@ -206,46 +206,43 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     >
       <>
         {isShowControls && (
-          <>
-            <Controls
-              media={
-                hideAddButton ? supportedMedia.filter(m => (m !== 'addShabad' && m !== 'random'))
-                  : ['shabad', 'hukamnama', 'ang'].includes(type)
-                    ? supportedMedia
-                    : supportedMedia.filter(
-                      (m) => [
-                        'embed',
-                        'copyAll',
-                        'copy',
-                        'whatsapp',
-                        'print',].includes(m) === false
-                    )
-              }
-              onCopyAllClick={handleCopyAll}
-              onEmbedClick={handleEmbed}
-              type={type}
-              shabad={info}
-              highlight={isAskQuestion ? undefined : highlight}
-              gurbani={gurbani}
-              {...controlProps}
-            />
-          </>
-        )}
-        {isShowMetaData && (
-          <Meta
-            isArrowsHidden={isMultiPage || type === 'shabad'}
-            isUnicode={unicode}
-            info={info}
-            nav={nav}
+          <Controls
+            media={
+              hideAddButton ? supportedMedia.filter(m => (m !== 'addShabad' && m !== 'random'))
+                : ['shabad', 'hukamnama', 'ang'].includes(type)
+                  ? supportedMedia
+                  : supportedMedia.filter(
+                    (m) => [
+                      'embed',
+                      'copyAll',
+                      'copy',
+                      'whatsapp',
+                      'print',].includes(m) === false
+                  )
+            }
+            onCopyAllClick={handleCopyAll}
+            onEmbedClick={handleEmbed}
             type={type}
-            translationLanguages={translationLanguages}
-            transliterationLanguages={transliterationLanguages}
-            showPinSettings={showPinSettings}
+            shabad={info}
+            highlight={isAskQuestion ? undefined : highlight}
+            gurbani={gurbani}
+            {...controlProps}
           />
         )}
-
         <div id="shabad" className={`shabad display display-${type}`}>
           <div className="shabad-container">
+            {isShowMetaData && (
+              <Meta
+                isArrowsHidden={isMultiPage || type === 'shabad'}
+                isUnicode={unicode}
+                info={info}
+                nav={nav}
+                type={type}
+                translationLanguages={translationLanguages}
+                transliterationLanguages={transliterationLanguages}
+                showPinSettings={showPinSettings}
+              />
+            )}
             {isMultiPage ? (
               <>
                 <MultiPageBaani

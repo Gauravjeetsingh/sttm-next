@@ -82,41 +82,39 @@ export default function NextShabad() {
             <div className="shabad-page-layout">
               <SearchSidePanel defaultQuery={q} />
               <div className="shabad-page-content">
-                <div className="shabad-page-content__inner">
-                  {!isSearchPanelOpen && (
-                    <PrimaryButton
-                      variant="plain"
-                      mode="icon"
-                      shape="circle"
-                      className="shabad-nav-arrow"
-                      onClick={goToPrevious}
-                      disabled={!hasPrevious}
-                      aria-label="Previous Shabad"
-                    >
-                      <Icon name="arrow-left" size={24} />
-                    </PrimaryButton>
-                  )}
-                  <Shabad
-                    random={false}
-                    id={id}
-                    q={q}
-                    type={type}
-                    highlight={highlight as string | number}
-                  />
-                  {!isSearchPanelOpen && (
-                    <PrimaryButton
-                      variant="plain"
-                      mode="icon"
-                      shape="circle"
-                      className="shabad-nav-arrow"
-                      onClick={goToNext}
-                      disabled={!hasNext}
-                      aria-label="Next Shabad"
-                    >
-                      <Icon name="arrow-right" size={24} />
-                    </PrimaryButton>
-                  )}
-                </div>
+                {!isSearchPanelOpen && (
+                  <PrimaryButton
+                    variant="plain"
+                    mode="icon"
+                    shape="circle"
+                    className="shabad-nav-arrow"
+                    onClick={goToPrevious}
+                    disabled={!hasPrevious}
+                    aria-label="Previous Shabad"
+                  >
+                    <Icon name="arrow-left" size={24} />
+                  </PrimaryButton>
+                )}
+                <Shabad
+                  random={false}
+                  id={id}
+                  q={q}
+                  type={type}
+                  highlight={highlight as string | number}
+                />
+                {!isSearchPanelOpen && (
+                  <PrimaryButton
+                    variant="plain"
+                    mode="icon"
+                    shape="circle"
+                    className="shabad-nav-arrow"
+                    onClick={goToNext}
+                    disabled={!hasNext}
+                    aria-label="Next Shabad"
+                  >
+                    <Icon name="arrow-right" size={24} />
+                  </PrimaryButton>
+                )}
               </div>
             </div>
           </Layout>
