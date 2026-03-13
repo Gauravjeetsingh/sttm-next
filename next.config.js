@@ -41,6 +41,12 @@ const nextConfig = {
   webpack: (config, { isServer }) => {
     // Add alias for @ to point to src/js (matching existing babel config)
     config.resolve.alias['@'] = require('path').resolve(__dirname, 'src/js');
+
+    // Replace anvaad-js with a shim on the server (its UMD bundle uses `self`)
+    if (isServer) {
+      config.resolve.alias['anvaad-js'] = require('path').resolve(__dirname, 'src/js/util/anvaad-shim.js');
+    }
+
     return config;
   },
 
