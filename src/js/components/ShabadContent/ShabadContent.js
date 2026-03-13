@@ -194,6 +194,7 @@ class Shabad extends React.PureComponent {
                 }
                 onCopyAllClick={handleCopyAll}
                 onEmbedClick={handleEmbed}
+                type={type}
                 shabad={info}
                 highlight={this.props.isAskQuestion ? undefined : highlight}
                 gurbani={gurbani}

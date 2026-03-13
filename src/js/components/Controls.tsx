@@ -7,7 +7,7 @@ import { showToast, copyToClipboard, shortenURL, multiviewFormattedShabad } from
 import { isFalsy } from '../util/misc';
 import { TEXTS } from '../constants';
 import { clickEvent, ACTIONS } from '../util/analytics';
-import { useMultiView, useFavourite, useGetUser } from '@/hooks';
+import { useMultiView, useFavourite, useGetUser, useShabadAudio } from '@/hooks';
 import WhatsAppIcon from './Icons/WhatsApp';
 import {
   setGurbaniVerses,
@@ -73,7 +73,8 @@ interface ControlsProps {
 }
 
 const Controls = (props: ControlsProps) => {
-  const { showSettingsPanel, showPinSettings, highlight, gurbani, onCopyAllClick, onEmbedClick, showAdvancedControls = false } = props;
+  const { showSettingsPanel, showPinSettings, highlight, gurbani, onCopyAllClick, onEmbedClick, showAdvancedControls = false, type, shabad } = props;
+  const { isShabadPlayable } = useShabadAudio(type, shabad);
   const settingsRef = useRef<HTMLDivElement>(null);
   const dispatch = useDispatch();
 
@@ -126,7 +127,7 @@ const Controls = (props: ControlsProps) => {
     { icon: <Icon name="cog" size={24} />, label: "Size & Font", onClick: () => props.toggleSettingsPanel() },
     { icon: <Icon name="repeat" size={24} />, label: "Larivaar", onClick: () => props.toggleLarivaarOption() },
     { icon: <Icon name="star" size={24} />, label: "Vishraam", onClick: () => props.toggleVisraams() },
-    { icon: <Icon name="headphones" size={24} />, label: "Audio On", onClick: () => props.toggleShabadAudioPlayer() },
+    { icon: <Icon name="headphones" size={24} />, label: "Audio On", visible: isShabadPlayable, onClick: () => props.toggleShabadAudioPlayer() },
     { icon: <Icon name="printer" size={24} />, label: "Print", onClick: () => window.print() },
     { icon: <Icon name="copy" size={24} />, label: "Copy", onClick: onCopyAllClick },
     {
