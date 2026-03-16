@@ -11,7 +11,6 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
     >
       <button>
         <span
-          data-size="24"
           data-testid="icon-search"
         />
       </button>
@@ -35,7 +34,7 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
         class="header-darkmode-btn"
       >
         <span
-          data-size="24"
+          class="sui-icon--base"
           data-testid="icon-moon"
         />
       </button>
@@ -48,7 +47,7 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
           class="header-notification-btn"
         >
           <span
-            data-size="24"
+            class="sui-icon--base"
             data-testid="icon-bell"
           />
         </button>
@@ -69,7 +68,7 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
           class="header-profile-btn"
         >
           <span
-            data-size="24"
+            class="sui-icon--base"
             data-testid="icon-user"
           />
         </button>
@@ -85,7 +84,6 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
         class="header-menu-btn"
       >
         <span
-          data-size="18"
           data-testid="icon-hamburger"
         />
         Menu
@@ -94,7 +92,6 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
         class="header-menu-btn-mobile"
       >
         <span
-          data-size="18"
           data-testid="icon-hamburger"
         />
       </button>
@@ -114,7 +111,6 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
     >
       <button>
         <span
-          data-size="24"
           data-testid="icon-search"
         />
       </button>
@@ -138,7 +134,7 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
         class="header-darkmode-btn"
       >
         <span
-          data-size="24"
+          class="sui-icon--base"
           data-testid="icon-moon"
         />
       </button>
@@ -152,7 +148,6 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
         class="header-menu-btn"
       >
         <span
-          data-size="18"
           data-testid="icon-hamburger"
         />
         Menu
@@ -161,7 +156,6 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
         class="header-menu-btn-mobile"
       >
         <span
-          data-size="18"
           data-testid="icon-hamburger"
         />
       </button>

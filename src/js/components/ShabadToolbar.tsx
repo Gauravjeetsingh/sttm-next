@@ -73,15 +73,15 @@ const ShabadToolbar = () => {
   const canShare = typeof window !== 'undefined' && 'share' in window.navigator;
 
   const toolbarItems: { icon: React.ReactNode; label: string; onClick: () => void; visible?: boolean }[] = [
-    { icon: <Icon name="list" size={24} />, label: "Translations", onClick: () => dispatch(toggleTranslationOptions()) },
-    { icon: <Icon name="cog" size={24} />, label: "Size & Font", onClick: () => dispatch(toggleSettingsPanel()) },
-    { icon: <Icon name="repeat" size={24} />, label: "Larivaar", onClick: () => dispatch(toggleLarivaarOption()) },
-    { icon: <Icon name="star" size={24} />, label: "Vishraam", onClick: () => dispatch(toggleVisraams()) },
-    { icon: <Icon name="headphones" size={24} />, label: "Audio On", visible: isShabadPlayable, onClick: () => dispatch(toggleShabadAudioPlayer()) },
-    { icon: <Icon name="printer" size={24} />, label: "Print", onClick: () => window.print() },
-    { icon: <Icon name="copy" size={24} />, label: "Copy", onClick: handleCopyAll },
+    { icon: <Icon name="list" className="sui-icon--base" />, label: "Translations", onClick: () => dispatch(toggleTranslationOptions()) },
+    { icon: <Icon name="cog" className="sui-icon--base" />, label: "Size & Font", onClick: () => dispatch(toggleSettingsPanel()) },
+    { icon: <Icon name="repeat" className="sui-icon--base" />, label: "Larivaar", onClick: () => dispatch(toggleLarivaarOption()) },
+    { icon: <Icon name="star" className="sui-icon--base" />, label: "Vishraam", onClick: () => dispatch(toggleVisraams()) },
+    { icon: <Icon name="headphones" className="sui-icon--base" />, label: "Audio On", visible: isShabadPlayable, onClick: () => dispatch(toggleShabadAudioPlayer()) },
+    { icon: <Icon name="printer" className="sui-icon--base" />, label: "Print", onClick: () => window.print() },
+    { icon: <Icon name="copy" className="sui-icon--base" />, label: "Copy", onClick: handleCopyAll },
     {
-      icon: <Icon name="share" size={24} />,
+      icon: <Icon name="share" className="sui-icon--base" />,
       label: "Share",
       visible: canShare,
       onClick: () => {
@@ -93,7 +93,7 @@ const ShabadToolbar = () => {
       },
     },
     {
-      icon: <WhatsAppIcon width={24} height={24} />,
+      icon: <WhatsAppIcon className="sui-icon--base" />,
       label: "WhatsApp",
       visible: canShare && showAdvancedControls,
       onClick: () => {
@@ -104,7 +104,7 @@ const ShabadToolbar = () => {
       },
     },
     {
-      icon: <Icon name="copy" size={24} />,
+      icon: <Icon name="copy" className="sui-icon--base" />,
       label: "URL Copy",
       visible: showAdvancedControls,
       onClick: () =>
@@ -113,22 +113,22 @@ const ShabadToolbar = () => {
           .then(() => clickEvent({ action: ACTIONS.COPY_SHORT_URL, label: shortenURL() }))
           .catch(() => showToast(TEXTS.COPY_FAILURE)),
     },
-    { icon: <Icon name="list" size={24} />, label: "Embed", visible: showAdvancedControls, onClick: handleEmbed },
+    { icon: <Icon name="list" className="sui-icon--base" />, label: "Embed", visible: showAdvancedControls, onClick: handleEmbed },
     {
-      icon: <Icon name={isInMultiView ? "x-circle-solid" : "plus-circle"} size={24} />,
+      icon: <Icon name={isInMultiView ? "x-circle-solid" : "plus-circle"} className="sui-icon--base" />,
       label: isInMultiView ? "Remove Multi" : "Add to Multi",
       visible: showAdvancedControls,
       onClick: handleToggleMultiViewShabad,
     },
-    { icon: <Icon name="panel-right-close" size={24} />, label: "Multi View", visible: showAdvancedControls, onClick: toggleMultiView },
+    { icon: <Icon name="panel-right-close" className="sui-icon--base" />, label: "Multi View", visible: showAdvancedControls, onClick: toggleMultiView },
     {
-      icon: <Icon name="heart-solid" size={24} />,
+      icon: <Icon name="heart-solid" className="sui-icon--base" />,
       label: isUserFavourite ? "Unfavourite" : "Favourite",
       visible: !!user && showAdvancedControls,
       onClick: handleFavouriteClick,
     },
-    { icon: <Icon name="random" size={24} />, label: "Random", visible: showAdvancedControls, onClick: () => { window.location.href = '/random'; } },
-    { icon: <Icon name="cog-four" size={24} />, label: "All Options", onClick: () => dispatch(toggleSettingsPanel()) },
+    { icon: <Icon name="random" className="sui-icon--base" />, label: "Random", visible: showAdvancedControls, onClick: () => { window.location.href = '/random'; } },
+    { icon: <Icon name="cog-four" className="sui-icon--base" />, label: "More", onClick: () => dispatch(toggleSettingsPanel()) },
   ];
 
   return (
