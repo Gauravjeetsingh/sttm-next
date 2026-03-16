@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { connect } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 
 import Pagination from '../../components/Pagination';
@@ -11,7 +11,7 @@ import {
   errorEvent,
   clickEvent,
 } from '../../util/analytics';
-import Controls, { supportedMedia } from '../../components/Controls';
+import ShabadToolbar, { supportedMedia } from '../../components/ShabadToolbar';
 import GenericError, { SachKaur } from '../../components/GenericError';
 import SearchResults from '../../components/SearchResults/SearchResults';
 import Breadcrumb from '@/components/Breadcrumb';
@@ -20,14 +20,26 @@ export function Stub() {
   return <div className="spinner" />;
 }
 
-const Layout = ({ pages, offset, q, type, source, resultsCount, shabads, autoDetectGurmukhi, ...props }) => {
+interface LayoutProps {
+  pages: number;
+  offset: number;
+  q: string;
+  type: number;
+  source: string;
+  resultsCount: number | string;
+  shabads: any[];
+  autoDetectGurmukhi?: boolean;
+  [key: string]: any;
+}
+
+const Layout: React.FC<LayoutProps> = ({ pages, offset, q, type, source, resultsCount, shabads, autoDetectGurmukhi, ...props }) => {
   const router = useRouter();
 
   useEffect(() => {
     pageView(toSearchURL({ q, type, source, offset, autoDetectGurmukhi }));
   }, []);
 
-  const handlePageClick = (pageNumber) => {
+  const handlePageClick = (pageNumber: number) => {
     if (pageNumber === offset) {
       return;
     }
@@ -44,7 +56,7 @@ const Layout = ({ pages, offset, q, type, source, resultsCount, shabads, autoDet
     }));
   };
 
-  if (parseInt(resultsCount, 10) === 0) {
+  if (parseInt(String(resultsCount), 10) === 0) {
     const className = PLACEHOLDERS[type][1] === true ? '' : 'gurbani-font';
 
     errorEvent({
@@ -79,7 +91,7 @@ const Layout = ({ pages, offset, q, type, source, resultsCount, shabads, autoDet
   }
 
   // I'm feeling lucky
-  if (parseInt(resultsCount, 10) === 1) {
+  if (parseInt(String(resultsCount), 10) === 1) {
     const [shabad] = shabads;
     router.replace(toShabadURL({ shabad, q, type, source }));
     return null;
@@ -88,7 +100,7 @@ const Layout = ({ pages, offset, q, type, source, resultsCount, shabads, autoDet
   return (
     <div className="row" id="content-root">
       <Breadcrumb links={[{ title: TEXTS.URIS.SEARCH_RESULTS }]} />
-      <Controls
+      <ShabadToolbar
         media={supportedMedia.filter(
           (m) => m === 'multiView' || m === 'settings' || m === 'random'
         )}
@@ -110,6 +122,4 @@ const Layout = ({ pages, offset, q, type, source, resultsCount, shabads, autoDet
   );
 };
 
-const stateToProps = (state) => state;
-
-export default connect(stateToProps)(Layout);
+export default Layout;

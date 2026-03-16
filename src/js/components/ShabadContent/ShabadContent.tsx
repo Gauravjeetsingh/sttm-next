@@ -1,28 +1,19 @@
-import React, { useCallback } from 'react';
+import React, { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useRouter, usePathname } from 'next/navigation';
 import { GlobalHotKeys } from 'react-hotkeys';
 
-import Controls, { supportedMedia } from '@/components/Controls';
 import FootNav from '@/components/FootNav';
-import Meta from '@/components/Meta';
-import ProgressBar from '@/components/ProgressBar';
 import Baani from '@/components/Baani';
 import RelatedShabads from '@/components/RelatedShabads';
 import { MultiPageBaani } from './MultiPageBaani';
+import { useShabadContext } from '@/hooks';
 
 import {
   getShabadId,
-  getSourceId,
-  getAng,
-  showToast,
-  copyToClipboard,
   toAngURL,
-  clickEvent,
-  ACTIONS,
-  errorEvent,
 } from '@/util';
-import { TEXTS, SHABAD_CONTENT_CLASSNAME, MAX_ANGS } from '@/constants';
+import { MAX_ANGS } from '@/constants';
 import { ViewerShortcuts, ViewerShortcutHanders } from '../../Shortcuts';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
@@ -38,9 +29,6 @@ interface ShabadContentProps {
     next?: number | string;
   };
   pages?: any[];
-  hideMeta?: boolean;
-  hideControls?: boolean;
-  controlProps?: Record<string, any>;
   isLoadingContent?: boolean;
   isMultiPage?: boolean;
   random?: boolean;
@@ -56,9 +44,6 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   info,
   nav = {},
   pages,
-  hideMeta = false,
-  hideControls = false,
-  controlProps = {},
   isLoadingContent,
   isMultiPage,
   random = false,
@@ -67,6 +52,22 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
 }) => {
   const router = useRouter();
   const pathname = usePathname();
+  const { setShabadData } = useShabadContext();
+
+  // Provide shabad data to context so toolbar can consume it
+  useEffect(() => {
+    if (gurbani && info) {
+      setShabadData({
+        type,
+        info,
+        gurbani,
+        highlight: isAskQuestion ? undefined : highlight,
+        hideAddButton,
+        nav,
+        isMultiPage,
+      });
+    }
+  }, [type, info, gurbani, highlight, isAskQuestion, hideAddButton]);
 
   // Display settings from Redux
   const splitView = useSelector((state: any) => state.splitView);
@@ -87,7 +88,6 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   const paragraphMode = useSelector((state: any) => state.paragraphMode);
   const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
   const fullScreenMode = useSelector((state: any) => state.fullScreenMode);
-  const showPinSettings = useSelector((state: any) => state.showPinSettings);
   const readingMode = useSelector((state: any) => state.readingMode);
   const visraams = useSelector((state: any) => state.visraams);
   const visraamStyle = useSelector((state: any) => state.visraamStyle);
@@ -117,42 +117,6 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     showFullScreen,
     hideAddButton,
   };
-
-  const handleCopyAll = useCallback(() =>
-    Promise.resolve(
-      document.querySelector(`.${SHABAD_CONTENT_CLASSNAME}`)?.children[0]?.textContent
-    )
-      .then(copyToClipboard)
-      .then(() => showToast(TEXTS.GURBAANI_COPIED))
-      .then(() => clickEvent({ action: ACTIONS.SHARE, label: 'copy-all' }))
-      .catch(({ message: label = '' } = {}) =>
-        errorEvent({ action: 'copy-all-failure', label })
-      ), []);
-
-  const handleEmbed = useCallback(() => {
-    clickEvent({ action: ACTIONS.SHARE, label: 'embed' });
-
-    const attrs = [
-      `data-sttm-height="500"`,
-      `data-sttm-width="500"`,
-      type === 'ang'
-        ? `data-sttm-ang="${getAng(
-          info.source
-        )}" data-sttm-source="${getSourceId(info)}"`
-        : `data-sttm-id="${getShabadId(info)}"`,
-    ].join(' ');
-
-    Promise.resolve(
-      `<div ${attrs}><a href="https://sttm.co/${type === 'ang'
-        ? 'ang?ang=' + getAng(info.source) + '&source=' + getSourceId(info)
-        : 'shabad?id=' + getShabadId(info)
-      }">SikhiToTheMax</a></div><script async src="${window.location.origin
-      }/embed.js"></script>`
-    )
-      .then(copyToClipboard)
-      .then(() => showToast(TEXTS.EMBED_COPIED))
-      .catch(() => showToast(TEXTS.EMBED_FAILURE));
-  }, [type, info]);
 
   const getContinueButton = () => {
     if (!pages || pages.length === 0) return null;
@@ -193,9 +157,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   const isSundarGutkaRoute = pathname.includes('sundar-gutka');
   const isAmritKeertanRoute = pathname.includes('amrit-keertan');
   const isParagraphMode = paragraphMode && isSundarGutkaRoute;
-  const isShowFooterNav = hideMeta === false && !isMultiPage && type !== 'shabad';
-  const isShowMetaData = hideMeta === false && !fullScreenMode;
-  const isShowControls = hideControls === false;
+  const isShowFooterNav = !isMultiPage && type !== 'shabad';
   const isShowRelatedShabads = !isAmritKeertanRoute && !isSundarGutkaRoute && !fullScreenMode;
 
   return (
@@ -205,44 +167,8 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
       root
     >
       <>
-        {isShowControls && (
-          <Controls
-            media={
-              hideAddButton ? supportedMedia.filter(m => (m !== 'addShabad' && m !== 'random'))
-                : ['shabad', 'hukamnama', 'ang'].includes(type)
-                  ? supportedMedia
-                  : supportedMedia.filter(
-                    (m) => [
-                      'embed',
-                      'copyAll',
-                      'copy',
-                      'whatsapp',
-                      'print',].includes(m) === false
-                  )
-            }
-            onCopyAllClick={handleCopyAll}
-            onEmbedClick={handleEmbed}
-            type={type}
-            shabad={info}
-            highlight={isAskQuestion ? undefined : highlight}
-            gurbani={gurbani}
-            {...controlProps}
-          />
-        )}
         <div id="shabad" className={`shabad display display-${type}`}>
           <div className="shabad-container">
-            {isShowMetaData && (
-              <Meta
-                isArrowsHidden={isMultiPage || type === 'shabad'}
-                isUnicode={unicode}
-                info={info}
-                nav={nav}
-                type={type}
-                translationLanguages={translationLanguages}
-                transliterationLanguages={transliterationLanguages}
-                showPinSettings={showPinSettings}
-              />
-            )}
             {isMultiPage ? (
               <>
                 <MultiPageBaani
@@ -271,7 +197,6 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
             )}
           </div>
         </div>
-        {!isMultiPage && <ProgressBar />}
       </>
     </GlobalHotKeys>
   );

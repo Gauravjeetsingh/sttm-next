@@ -93,7 +93,7 @@ const Shabad = (props: Props) => {
         loading ? (
           <Spinner />
         ) : (
-          <div className="row" id="content-root">
+          <>
             {state.isVisraam && state.isLarivaarAssist && !isHideBanner && (
               <Banner
                 banner={{
@@ -124,7 +124,7 @@ const Shabad = (props: Props) => {
                 hideAddButton={false}
               />
             )}
-          </div>
+          </>
         )
       }
     </PageLoader>

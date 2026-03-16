@@ -49,30 +49,23 @@ interface IShabadResultProps {
   q: string;
   type: number;
   source: string;
-  autoDetectGurmukhi: boolean;
-  translationLanguages: string[];
-  transliterationLanguages: string[];
-  larivaarAssist: boolean;
-  larivaar: boolean;
-  unicode: boolean;
-  fontSize: number;
-  fontFamily: string;
+  autoDetectGurmukhi?: boolean;
 }
 
 const SearchResult: React.FC<IShabadResultProps> = ({
-  transliterationLanguages,
-  translationLanguages,
   shabad,
-  fontSize,
-  fontFamily,
   q,
   type,
   source,
   autoDetectGurmukhi,
-  unicode,
-  larivaar,
-  larivaarAssist,
 }) => {
+  const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages) || [];
+  const translationLanguages = useSelector((state: any) => state.translationLanguages) || [];
+  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
+  const larivaar = useSelector((state: any) => state.larivaar);
+  const unicode = useSelector((state: any) => state.unicode);
+  const fontSize = useSelector((state: any) => state.fontSize);
+  const fontFamily = useSelector((state: any) => state.fontFamily);
   const { user } = useGetUser<IUser>();
   const pathName = usePathname();
   const searchParams = useSearchParams();

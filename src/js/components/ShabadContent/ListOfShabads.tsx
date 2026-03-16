@@ -2,7 +2,6 @@ import React from 'react';
 import { useSelector } from 'react-redux';
 import { GlobalHotKeys } from 'react-hotkeys';
 
-import Controls, { supportedMedia } from '@/components/Controls';
 import Meta from '@/components/Meta';
 import ProgressBar from '@/components/ProgressBar';
 import Baani from '@/components/Baani';
@@ -16,8 +15,6 @@ interface ListOfShabadsProps {
   highlights: string;
   type: ShabadContentType;
   hideMeta?: boolean;
-  hideControls?: boolean;
-  controlProps?: Record<string, any>;
   showFullScreen?: boolean;
 }
 
@@ -26,8 +23,6 @@ const ListOfShabads: React.FC<ListOfShabadsProps> = ({
   highlights,
   type,
   hideMeta = false,
-  hideControls = false,
-  controlProps = {},
   showFullScreen,
 }) => {
   // Display settings from Redux
@@ -74,7 +69,6 @@ const ListOfShabads: React.FC<ListOfShabadsProps> = ({
   };
 
   const isShowMetaData = hideMeta === false;
-  const isShowControls = hideControls === false;
   const highlightsArray = highlights.split(',');
 
   return (
@@ -84,13 +78,6 @@ const ListOfShabads: React.FC<ListOfShabadsProps> = ({
       root
     >
       <>
-        {isShowControls && (
-          <Controls
-            media={supportedMedia.filter(m => m !== 'addShabad')}
-            {...controlProps}
-          />
-        )}
-
         {shabads.map(({ shabadInfo: info, navigation: nav, verses: gurbani }, index) => {
           const highlight = parseInt(highlightsArray[index], 10);
           return (
