@@ -17,6 +17,7 @@ import SettingsPanel from '@/components/SettingsPanel';
 import ShabadMeta from '@/components/ShabadMeta';
 import ProgressBar from '@/components/ProgressBar';
 import { Icon, PrimaryButton } from '@sikhi-ui/core';
+import { ROUTES } from '@/routes';
 
 configure({
   defaultKeyEvent: 'keydown',
@@ -45,7 +46,7 @@ export default function NextShabad() {
       .then((data) => {
         const shabadId = data?.shabadInfo?.shabadId;
         if (shabadId) {
-          window.location.replace(`/shabad?id=${shabadId}`);
+          window.location.replace(`${ROUTES.SHABAD}?id=${shabadId}`);
         } else {
           setResolving(false);
         }
@@ -70,7 +71,7 @@ export default function NextShabad() {
 
   // If no search params at all, redirect to /random
   if (typeof window !== 'undefined' && !id && !isRandom) {
-    window.location.replace('/random');
+    window.location.replace(ROUTES.RANDOM);
   }
 
   // Show spinner while resolving random shabad

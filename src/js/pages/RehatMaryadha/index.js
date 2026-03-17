@@ -10,6 +10,7 @@ import Accordion from '@/components/Accordion';
 import { pageView } from '@/util/analytics';
 import { getTrailingParameter } from '@/util/url';
 import { TEXTS } from '@/constants';
+import { ROUTES } from '@/routes';
 
 const Stub = () => <div className="spinner" />;
 
@@ -22,7 +23,7 @@ const RehatMaryadha = () => {
   let url = process.env.API_URL + '/rehats/' + rehatId + '/chapters';
 
   useEffect(() => {
-    pageView('/rehat-maryadha');
+    pageView(ROUTES.REHAT_MARYADA);
     setRehatId(getRehatId())
   }, [pathname])
 
@@ -44,8 +45,8 @@ const RehatMaryadha = () => {
                   <div>
                     Available Languages:
                     <ul className="languages">
-                      <li><Link href="/rehat-maryadha/en" className={rehatId === 1 ? 'active' : ''}>English</Link></li>
-                      <li><Link href="/rehat-maryadha/pb" className={rehatId === 2 ? 'active' : ''}>Punjabi</Link></li>
+                      <li><Link href={`${ROUTES.REHAT_MARYADA}/en`} className={rehatId === 1 ? 'active' : ''}>English</Link></li>
+                      <li><Link href={`${ROUTES.REHAT_MARYADA}/pb`} className={rehatId === 2 ? 'active' : ''}>Punjabi</Link></li>
                     </ul>
                   </div>
                 </div>

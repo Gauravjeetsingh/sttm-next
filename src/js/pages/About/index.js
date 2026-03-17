@@ -2,10 +2,11 @@ import React, { useEffect } from 'react';
 import { pageView } from '../../util/analytics';
 import BreadCrumb from '../../components/Breadcrumb';
 import { TEXTS } from '../../constants';
+import { ROUTES } from '@/routes';
 
 const About = () => {
   useEffect(() => {
-    pageView('/about');
+    pageView(ROUTES.ABOUT);
   }, []);
 
   return (

@@ -7,6 +7,7 @@ import ShabadContent from '@/components/ShabadContent';
 import BreadCrumb from '@/components/Breadcrumb';
 import { getHukamnama } from '@/util/index';
 import GenericError, { BalpreetSingh } from '@/components/GenericError';
+import { ROUTES } from '@/routes';
 
 export const Stub = () => <div className="spinner" />;
 
@@ -14,7 +15,7 @@ const Layout = ({ data }) => {
   const [error] = useState(data.error);
 
   useEffect(() => {
-    pageView('/hukamnama');
+    pageView(ROUTES.HUKAMNAMA);
   }, []);
 
   let shabad;

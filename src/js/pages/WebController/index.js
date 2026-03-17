@@ -3,6 +3,7 @@ import cx from 'classnames';
 
 import { TEXTS } from '../../constants';
 import { pageView } from '../../util/analytics';
+import { ROUTES } from '@/routes';
 import BreadCrumb from '@/components/Breadcrumb';
 import SearchInput from './search-input';
 import SlideControls from './slide-controls';
@@ -307,7 +308,7 @@ export default class WebControllerPage extends React.PureComponent {
   }
 
   componentDidMount() {
-    pageView('/control');
+    pageView(ROUTES.CONTROLLER);
     this._mounted = true;
     const src = `${process.env.SYNC_API_URL}socket.io/socket.io.js`;
     if (document.querySelector(`script[src="${src}"]`) === null) {

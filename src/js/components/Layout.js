@@ -38,6 +38,7 @@ import {
 import { AddFavouriteShabadModal } from './Modals';
 import { MobileNavBar } from './MobileNavBar';
 import { SEARCH_TYPES } from '../constants';
+import { ROUTES } from '@/routes';
 
 class Layout extends React.PureComponent {
   static defaultProps = {
@@ -119,12 +120,12 @@ class Layout extends React.PureComponent {
     const isShowAI =
       queryParams.type &&
       parseInt(queryParams.type, 10) === SEARCH_TYPES.ASK_A_QUESTION &&
-      pathname.includes('/shabad');
+      pathname.includes(ROUTES.SHABAD);
 
     const isAskAISearch =
       queryParams.type &&
       parseInt(queryParams.type, 10) === SEARCH_TYPES.ASK_A_QUESTION &&
-      pathname.includes('/search');
+      pathname.includes(ROUTES.SEARCH);
 
     const isShowFullScreen = isShowFullscreenRoute(pathname);
     const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
@@ -168,7 +169,7 @@ class Layout extends React.PureComponent {
             {...props}
           />
 
-          {!isHome && !isController && !isAskAISearch && !pathname.includes('/shabad') && (
+          {!isHome && !isController && !isAskAISearch && !pathname.includes(ROUTES.SHABAD) && (
             <TopBarSearch
               defaultQuery={this.props.defaultQuery}
               isHome={isHome}
@@ -273,9 +274,9 @@ class Layout extends React.PureComponent {
 
   componentDidMount() {
     if (
-      this.props.pathname !== '/hukamnama' &&
-      this.props.pathname !== '/shabad' &&
-      this.props.pathname !== '/search'
+      this.props.pathname !== ROUTES.HUKAMNAMA &&
+      this.props.pathname !== ROUTES.SHABAD &&
+      this.props.pathname !== ROUTES.SEARCH
     ) {
       this.props.closeSettingsPanel();
     }

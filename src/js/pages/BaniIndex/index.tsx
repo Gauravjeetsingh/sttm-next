@@ -6,10 +6,11 @@ import { raagIndices } from './constants/raag-indices';
 import { pageView } from '../../util/analytics';
 import { sanitizeHash } from './util';
 import { TEXTS } from '../../constants';
+import { ROUTES } from '@/routes';
 
 export const BaniIndex: React.FC = () => {
   useEffect(() => {
-    pageView('/index');
+    pageView(ROUTES.BANI_INDEX);
   }, []);
 
   return (
@@ -27,7 +28,7 @@ export const BaniIndex: React.FC = () => {
                     <ul>
                       {indices.map(({ name }: { name: string }) => (
                         <li key={name}>
-                          <a href={`/index/${path}#${sanitizeHash(name)}`}>
+                          <a href={`${ROUTES.BANI_INDEX}/${path}#${sanitizeHash(name)}`}>
                             {name}
                           </a>
                         </li>
@@ -39,11 +40,11 @@ export const BaniIndex: React.FC = () => {
             )}
             {/* Bhai Nand Lal Ji Index */}
             <li>
-              <a href="/index/bhai-nand-lal-vaaran">Bhai Nand Lal Ji Vaaran</a>
+              <a href={`${ROUTES.BANI_INDEX}/bhai-nand-lal-vaaran`}>Bhai Nand Lal Ji Vaaran</a>
             </li>
             {/* Amrit keertan Index */}
             <li>
-              <a href="/index/amrit-keertan">Amrit Keertan</a>
+              <a href={`${ROUTES.BANI_INDEX}/amrit-keertan`}>Amrit Keertan</a>
             </li>
           </ul>
         </div>

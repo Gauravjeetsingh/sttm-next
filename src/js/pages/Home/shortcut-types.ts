@@ -3,6 +3,7 @@ import { TIMED_BAANI_LINKS, TEXTS, LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@
 import { toAngURL, readAng, timeMath } from '@/util';
 import { ACTIONS, clickEvent } from '@/util/analytics';
 import { setMultiViewPanel } from '@/features/actions';
+import { ROUTES } from '@/routes';
 
 function navigateOrLogin(history: { push: (path: string) => void }, path: string) {
   if (localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN)) {
@@ -70,7 +71,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     category: 'predefined',
     icon: 'sundar-gutka',
     getTitle: () => 'Sundar Gutka',
-    getAction: (history) => history.push('/sundar-gutka'),
+    getAction: (history) => history.push(ROUTES.SUNDAR_GUTKA),
     isAvailable: () => true,
   },
   {
@@ -78,7 +79,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     category: 'predefined',
     icon: 'hukamnama',
     getTitle: () => 'Hukamnama',
-    getAction: (history) => history.push('/hukamnama'),
+    getAction: (history) => history.push(ROUTES.HUKAMNAMA),
     isAvailable: () => true,
   },
   {
@@ -86,7 +87,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     category: 'predefined',
     icon: 'random',
     getTitle: () => 'Random',
-    getAction: (history) => history.push('/random'),
+    getAction: (history) => history.push(ROUTES.RANDOM),
     isAvailable: () => true,
   },
   {
@@ -94,7 +95,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     category: 'predefined',
     icon: 'rehat-maryada',
     getTitle: () => 'Rehat Maryada',
-    getAction: (history) => history.push('/rehat-maryadha'),
+    getAction: (history) => history.push(ROUTES.REHAT_MARYADA),
     isAvailable: () => true,
   },
   {
@@ -102,7 +103,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     category: 'predefined',
     icon: 'bani-index',
     getTitle: () => 'Bani Index',
-    getAction: (history) => history.push('/index'),
+    getAction: (history) => history.push(ROUTES.BANI_INDEX),
     isAvailable: () => true,
   },
   {
@@ -110,7 +111,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     category: 'predefined',
     icon: 'sangat-sync',
     getTitle: () => 'Sangat Sync',
-    getAction: (history) => history.push('/sync'),
+    getAction: (history) => history.push(ROUTES.SYNC),
     isAvailable: () => true,
   },
   {
@@ -118,7 +119,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     category: 'predefined',
     icon: 'bani-controller',
     getTitle: () => 'Bani Controller',
-    getAction: (history) => history.push('/control'),
+    getAction: (history) => history.push(ROUTES.CONTROLLER),
     isAvailable: () => true,
   },
   {
@@ -136,7 +137,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     category: 'predefined',
     icon: 'pothi',
     getTitle: () => 'My Pothi',
-    getAction: (history) => navigateOrLogin(history, '/pothi'),
+    getAction: (history) => navigateOrLogin(history, ROUTES.POTHI),
     isAvailable: () => true,
   },
   {
@@ -144,7 +145,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     category: 'predefined',
     icon: 'star',
     getTitle: () => 'My Favorites',
-    getAction: (history) => navigateOrLogin(history, '/favourite-shabads'),
+    getAction: (history) => navigateOrLogin(history, ROUTES.FAVOURITES),
     isAvailable: () => true,
   },
 ];

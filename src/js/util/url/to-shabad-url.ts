@@ -1,4 +1,5 @@
 import { objectToQueryParams } from '../misc';
+import { ROUTES } from '@/routes';
 interface IToShabadUrlArguments {
   shabad: {
     shabadId: string | number;
@@ -17,7 +18,7 @@ export const toShabadURL = ({
   source = undefined,
   autoDetectGurmukhi = false,
 }: IToShabadUrlArguments): string =>
-  `/shabad?${objectToQueryParams({
+  `${ROUTES.SHABAD}?${objectToQueryParams({
     id,
     q,
     type,

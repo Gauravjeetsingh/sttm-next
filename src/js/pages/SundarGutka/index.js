@@ -10,6 +10,7 @@ import { SundarGutkaHeader } from './SundarGutkaHeader';
 import { TEXTS, SG_BAANIS, SG_MULTIPLE_VERSION_BAANIS } from '@/constants';
 import { setSgBaaniLength } from '@/features/actions';
 import { pageView } from '@/util/analytics';
+import { ROUTES } from '@/routes';
 import { sanitizeBaani, baaniNameToIdMapper } from './utils';
 class SundarGutka extends React.PureComponent {
   static propTypes = {
@@ -19,7 +20,7 @@ class SundarGutka extends React.PureComponent {
   static HOME_LINKS = [{ title: TEXTS.URIS.SUNDAR_GUTKA }];
 
   static BAANI_LINKS = [
-    { url: '/sundar-gutka', title: TEXTS.URIS.SUNDAR_GUTKA },
+    { url: ROUTES.SUNDAR_GUTKA, title: TEXTS.URIS.SUNDAR_GUTKA },
     { title: TEXTS.URIS.SUNDAR_GUTKA_BAANI },
   ];
 
@@ -39,7 +40,7 @@ class SundarGutka extends React.PureComponent {
     } = this;
 
     const pathname = window.location.pathname;
-    const isSundarGutkaHome = pathname === '/sundar-gutka';
+    const isSundarGutkaHome = pathname === ROUTES.SUNDAR_GUTKA;
 
     const links = isSundarGutkaHome
       ? SundarGutka.HOME_LINKS
@@ -84,7 +85,7 @@ class SundarGutka extends React.PureComponent {
                       SG_MULTIPLE_VERSION_BAANIS.some((bId) => bId == ID);
                     return (
                       <Link
-                        href={`/sundar-gutka/${sanitizeBaani(transliteration)
+                        href={`${ROUTES.SUNDAR_GUTKA}/${sanitizeBaani(transliteration)
                           .split(' ')
                           .join('-')}`}
                         key={ID}
@@ -143,10 +144,10 @@ class SundarGutka extends React.PureComponent {
 
   componentDidUpdate() {
     const pathname = window.location.pathname;
-    const isSundarGutkaHome = pathname === '/sundar-gutka';
+    const isSundarGutkaHome = pathname === ROUTES.SUNDAR_GUTKA;
     if (this._prevPathname && this._prevPathname !== pathname) {
       if (isSundarGutkaHome) {
-        pageView('/sundar-gutka');
+        pageView(ROUTES.SUNDAR_GUTKA);
       }
       window.scrollTo(0, 0);
     }
@@ -155,8 +156,8 @@ class SundarGutka extends React.PureComponent {
 
   componentDidMount() {
     this._prevPathname = window.location.pathname;
-    if (window.location.pathname === '/sundar-gutka') {
-      pageView('/sundar-gutka');
+    if (window.location.pathname === ROUTES.SUNDAR_GUTKA) {
+      pageView(ROUTES.SUNDAR_GUTKA);
     }
 
     fetch(process.env.BANIS_API_URL)

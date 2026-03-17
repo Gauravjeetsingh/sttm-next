@@ -4,6 +4,7 @@ import { NavBar, Icon } from '@sikhi-ui/core';
 
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
+import { ROUTES } from '@/routes';
 
 export const MobileNavBar: React.FC = () => {
   const router = useRouter();
@@ -11,7 +12,7 @@ export const MobileNavBar: React.FC = () => {
   const { user } = useGetUser<IUser>();
   const loginUrl = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
 
-  const isHome = pathname === '/';
+  const isHome = pathname === ROUTES.HOME;
 
   return (
     <NavBar className="mobile-navbar">
@@ -19,13 +20,13 @@ export const MobileNavBar: React.FC = () => {
         icon={<Icon name="book-home" />}
         isActive={isHome}
         aria-label="Home"
-        onClick={() => router.push('/')}
+        onClick={() => router.push(ROUTES.HOME)}
       />
       <NavBar.Item
         icon={<Icon name="search" />}
-        isActive={pathname.startsWith('/search')}
+        isActive={pathname.startsWith(ROUTES.SEARCH)}
         aria-label="Search"
-        onClick={() => router.push('/')}
+        onClick={() => router.push(ROUTES.HOME)}
       />
       <NavBar.Item
         icon={<Icon name="bell" />}
@@ -41,7 +42,7 @@ export const MobileNavBar: React.FC = () => {
         aria-label="Profile"
         onClick={() => {
           if (user) {
-            window.location.href = '/user/favourite-shabads';
+            window.location.href = ROUTES.FAVOURITES;
           } else {
             window.location.href = loginUrl;
           }

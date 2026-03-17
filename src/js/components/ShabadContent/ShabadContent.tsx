@@ -14,6 +14,7 @@ import {
   toAngURL,
 } from '@/util';
 import { MAX_ANGS } from '@/constants';
+import { ROUTES } from '@/routes';
 import { ViewerShortcuts, ViewerShortcutHanders } from '../../Shortcuts';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
@@ -150,12 +151,12 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   };
 
   if (random) {
-    router.replace(`/shabad?id=${getShabadId(info)}`);
+    router.replace(`${ROUTES.SHABAD}?id=${getShabadId(info)}`);
     return null;
   }
 
-  const isSundarGutkaRoute = pathname.includes('sundar-gutka');
-  const isAmritKeertanRoute = pathname.includes('amrit-keertan');
+  const isSundarGutkaRoute = pathname.includes(ROUTES.SUNDAR_GUTKA);
+  const isAmritKeertanRoute = pathname.includes(ROUTES.AMRIT_KEERTAN);
   const isParagraphMode = paragraphMode && isSundarGutkaRoute;
   const isShowFooterNav = !isMultiPage && type !== 'shabad';
   const isShowRelatedShabads = !isAmritKeertanRoute && !isSundarGutkaRoute && !fullScreenMode;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { buildApiUrl } from '@sttm/banidb';
+import { ROUTES } from '@/routes';
 
 interface ShabadNav {
   previous: number | null;
@@ -25,11 +26,11 @@ export const useShabadNavigation = (shabadId: string) => {
   }, [shabadId]);
 
   const goToPrevious = () => {
-    if (nav.previous) router.push(`/shabad?id=${nav.previous}`);
+    if (nav.previous) router.push(`${ROUTES.SHABAD}?id=${nav.previous}`);
   };
 
   const goToNext = () => {
-    if (nav.next) router.push(`/shabad?id=${nav.next}`);
+    if (nav.next) router.push(`${ROUTES.SHABAD}?id=${nav.next}`);
   };
 
   return {

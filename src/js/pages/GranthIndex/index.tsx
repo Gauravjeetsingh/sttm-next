@@ -5,6 +5,7 @@ import { raagIndices, IRaagIndex } from '../BaniIndex/constants/raag-indices';
 import { sanitizeHash, scrollToHash } from '../BaniIndex/util';
 import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';
+import { ROUTES } from '@/routes';
 import { getGranthIndex } from './util/get-granth-index';
 
 export default function GranthIndex({ location }) {
@@ -28,7 +29,7 @@ export default function GranthIndex({ location }) {
     granth
     && (
       <div className="row" id="content-root">
-        <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: '/index' }, { title: granth.name }]} />
+        <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: ROUTES.BANI_INDEX }, { title: granth.name }]} />
         <div id="help">
           <div id="sidebar</div>">
             <div className="granthIndex">

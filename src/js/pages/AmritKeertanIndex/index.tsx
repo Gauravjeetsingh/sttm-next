@@ -4,6 +4,7 @@ import { IAmritKeertanHeader } from './types';
 import PageLoader from '@/pages/PageLoader';
 import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';
+import { ROUTES } from '@/routes';
 
 const Stub = () => <div className="spinner" />;
 
@@ -20,7 +21,7 @@ const AmritKeertanIndex: React.FC = () => {
           <Stub />
         ) : (
           <div className="row" id="content-root">
-            <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: '/index' }, { title: 'Amrit Keertan' }]} />
+            <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: ROUTES.BANI_INDEX }, { title: 'Amrit Keertan' }]} />
             <div id="help">
               <div id="sidebar">
                 <div className="granthIndex">

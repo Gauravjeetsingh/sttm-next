@@ -29,6 +29,7 @@ import {
   getWriterList,
   getRaagList,
 } from '@/util';
+import { ROUTES } from '@/routes';
 
 /**
  *
@@ -637,6 +638,6 @@ export default class SearchForm extends React.PureComponent {
    */
   static getFormDetails = (type) =>
     type === SEARCH_TYPES.ANG
-      ? ['/ang', 'ang', 'number']
-      : ['/search', 'q', 'search'];
+      ? [ROUTES.ANG, 'ang', 'number']
+      : [ROUTES.SEARCH, 'q', 'search'];
 }

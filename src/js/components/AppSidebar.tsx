@@ -6,6 +6,7 @@ import { setSidebarOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { ROUTES } from '@/routes';
 import DonateButton from './DonateButton';
 
 interface NavRoute {
@@ -18,20 +19,20 @@ interface NavRoute {
 }
 
 const navRoutes: NavRoute[] = [
-  { icon: 'search', label: 'Search', to: '/' },
-  { icon: 'random', label: 'Random Shabad', to: '/random' },
-  { icon: 'hukamnama', label: 'Hukamnama', to: '/hukamnama', divider: true },
-  { icon: 'sundar-gutka', label: 'Sundar Gutka', to: '/sundar-gutka' },
-  { icon: 'bani-index', label: 'Bani Index', to: '/index' },
-  { icon: 'rehat-maryada', label: 'Rehat Maryada', to: '/rehat-maryadha', divider: true },
-  { icon: 'sangat-sync', label: 'Sangat Sync', to: '/sync' },
-  { icon: 'bani-controller', label: 'Bani Controller', to: '/control', divider: true },
-  { icon: 'pothi', label: 'My Pothi', to: '/pothi', auth: 'loggedIn' },
-  { icon: 'star', label: 'My Favorites', to: '/favourite-shabads', auth: 'loggedIn' },
-  { icon: 'cog', label: 'Settings', to: '/settings', auth: 'loggedIn', divider: true },
+  { icon: 'search', label: 'Search', to: ROUTES.HOME },
+  { icon: 'random', label: 'Random Shabad', to: ROUTES.RANDOM },
+  { icon: 'hukamnama', label: 'Hukamnama', to: ROUTES.HUKAMNAMA, divider: true },
+  { icon: 'sundar-gutka', label: 'Sundar Gutka', to: ROUTES.SUNDAR_GUTKA },
+  { icon: 'bani-index', label: 'Bani Index', to: ROUTES.BANI_INDEX },
+  { icon: 'rehat-maryada', label: 'Rehat Maryada', to: ROUTES.REHAT_MARYADA, divider: true },
+  { icon: 'sangat-sync', label: 'Sangat Sync', to: ROUTES.SYNC },
+  { icon: 'bani-controller', label: 'Bani Controller', to: ROUTES.CONTROLLER, divider: true },
+  { icon: 'pothi', label: 'My Pothi', to: ROUTES.POTHI, auth: 'loggedIn' },
+  { icon: 'star', label: 'My Favorites', to: ROUTES.FAVOURITES, auth: 'loggedIn' },
+  { icon: 'cog', label: 'Settings', to: ROUTES.SETTINGS, auth: 'loggedIn', divider: true },
   { icon: 'power', label: 'Login', action: 'login', auth: 'loggedOut', divider: true },
   { icon: 'power', label: 'Logout', action: 'logout', auth: 'loggedIn', divider: true },
-  { icon: 'sundar-gutka', label: 'Help', to: '/help' },
+  { icon: 'sundar-gutka', label: 'Help', to: ROUTES.HELP },
 ];
 
 export const AppSidebar = () => {

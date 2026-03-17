@@ -7,6 +7,7 @@ import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { ROUTES } from '@/routes';
 import { Adorner, Indicator } from '@sikhi-ui/core';
 
 interface HeaderProps {
@@ -65,7 +66,7 @@ const HeaderActions: React.FC = () => {
             className="header-profile-btn"
             onClick={() => {
               clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'profile' });
-              window.location.href = '/user/favourite-shabads';
+              window.location.href = ROUTES.FAVOURITES;
             }}
             {...(profilePicture ? { imageSrc: profilePicture, imageAlt: "Profile" } : {})}
             aria-label={`${user?.firstname} ${user?.lastname}`}

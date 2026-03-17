@@ -3,6 +3,7 @@ import React from 'react';
 import { pageView } from '../../util/analytics';
 import { SHORT_DOMAIN, TEXTS } from '../../constants';
 import BreadCrumb from '../../components/Breadcrumb';
+import { ROUTES } from '@/routes';
 
 const content = {
   General: [
@@ -495,7 +496,7 @@ export default class Help extends React.Component {
 
   componentDidMount() {
     this.scrollToQuestion();
-    pageView('/help');
+    pageView(ROUTES.HELP);
     window.addEventListener('hashchange', this.scrollToQuestion);
   }
 

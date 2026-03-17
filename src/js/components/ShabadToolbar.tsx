@@ -17,6 +17,7 @@ import {
   toggleVisraams,
   toggleShabadAudioPlayer,
 } from '@/features/actions';
+import { ROUTES } from '@/routes';
 
 export const supportedMedia = ['addShabad', 'multiView', 'random', 'settings', 'print', 'copyAll', 'embed', 'copy'];
 
@@ -127,7 +128,7 @@ const ShabadToolbar = () => {
       visible: !!user && showAdvancedControls,
       onClick: handleFavouriteClick,
     },
-    { icon: <Icon name="random" className="sui-icon--base" />, label: "Random", visible: showAdvancedControls, onClick: () => { window.location.href = '/random'; } },
+    { icon: <Icon name="random" className="sui-icon--base" />, label: "Random", visible: showAdvancedControls, onClick: () => { window.location.href = ROUTES.RANDOM; } },
     { icon: <Icon name="cog-four" className="sui-icon--base" />, label: "More", onClick: () => dispatch(toggleSettingsPanel()) },
   ];
 

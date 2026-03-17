@@ -4,6 +4,7 @@ import { SearchBar } from '@sikhi-ui/core';
 import { AutoCompleteList } from '@sikhi-ui/core';
 import { CustomBaaniData } from './shortcut-types';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { ROUTES } from '@/routes';
 
 interface Baani {
   ID: number;
@@ -22,7 +23,7 @@ const titleCase = (str: string) =>
   str.replace(/\b\w/g, (c) => c.toUpperCase());
 
 const toBaaniUrl = (transliteration: string) =>
-  `/sundar-gutka/${sanitizeBaani(transliteration).split(' ').join('-')}`;
+  `${ROUTES.SUNDAR_GUTKA}/${sanitizeBaani(transliteration).split(' ').join('-')}`;
 
 const POPULAR_BAANIS: CustomBaaniData[] = [
   { baaniId: 2, title: 'Japujee Saahib', url: toBaaniUrl('japujee saahib') },

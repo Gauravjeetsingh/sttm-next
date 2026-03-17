@@ -8,6 +8,7 @@ import ShabadContent from '@/components/ShabadContent';
 import BreadCrumb from '@/components/Breadcrumb';
 import { saveAng, errorEvent, ACTIONS, isShowSehajPaathModeRoute } from '@/util';
 import { SOURCES, TEXTS } from '@/constants';
+import { ROUTES } from '@/routes';
 
 import { useKeydownEventHandler } from '@/hooks';
 import { useFetchAngData } from '../hooks/use-fetch-ang-data';
@@ -82,12 +83,12 @@ const Ang: React.FC<IAngProps> = ({
         description={
           <>
             {TEXTS.ANG_NOT_FOUND_DESCRIPTION(ang.toString(), SOURCES[source])}
-            <Link href="/help#Desktop-i-cant-find-my-shabad.">
+            <Link href={`${ROUTES.HELP}#Desktop-i-cant-find-my-shabad.`}>
               {' '}
               {TEXTS.HELP_SECTION}
             </Link>{' '}
             or
-            <Link href="/index"> {TEXTS.INDEX_SECTION}</Link>.
+            <Link href={ROUTES.BANI_INDEX}> {TEXTS.INDEX_SECTION}</Link>.
           </>
         }
         image={BalpreetSingh}

@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import Link from 'next/link';
 import ArrowIcon from './Icons/Arrow';
+import { ROUTES } from '@/routes';
 
 const ButtonList = ({ onButtonClick, buttons = [] }) =>
   buttons.map((button, i) => (
@@ -106,7 +107,7 @@ export default class GurmukhiKeyboard extends React.PureComponent {
         >
           <ArrowIcon />
         </button>
-        <Link href="/help#Web-how-to-type-gurmukhi-with-keyboard">
+        <Link href={`${ROUTES.HELP}#Web-how-to-type-gurmukhi-with-keyboard`}>
           <button type="button">?</button>
         </Link>
       </div>

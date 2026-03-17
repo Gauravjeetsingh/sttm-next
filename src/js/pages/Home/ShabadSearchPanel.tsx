@@ -5,6 +5,7 @@ import SearchBarGroup from '@/components/SearchBarGroup';
 import { Suggestion } from '@/components/SearchAutocomplete';
 import { CustomShabadData } from './shortcut-types';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { ROUTES } from '@/routes';
 
 // SearchForm uses PropTypes with defaultProps; TS infers required props too strictly
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -15,10 +16,10 @@ interface ShabadSearchPanelProps {
 }
 
 const POPULAR_SHABADS: CustomShabadData[] = [
-  { shabadId: 1, title: 'ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ', url: '/shabad?id=1' },
-  { shabadId: 2891, title: 'ਸੋ ਦਰੁ ਰਾਗੁ ਆਸਾ ਮਹਲਾ ੧', url: '/shabad?id=2891' },
-  { shabadId: 3993, title: 'ਸਲੋਕੁ ਮਹਲਾ ੯', url: '/shabad?id=3993' },
-  { shabadId: 2556, title: 'ਗਉੜੀ ਕੀ ਵਾਰ ਮਹਲਾ ੪', url: '/shabad?id=2556' },
+  { shabadId: 1, title: 'ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ', url: `${ROUTES.SHABAD}?id=1` },
+  { shabadId: 2891, title: 'ਸੋ ਦਰੁ ਰਾਗੁ ਆਸਾ ਮਹਲਾ ੧', url: `${ROUTES.SHABAD}?id=2891` },
+  { shabadId: 3993, title: 'ਸਲੋਕੁ ਮਹਲਾ ੯', url: `${ROUTES.SHABAD}?id=3993` },
+  { shabadId: 2556, title: 'ਗਉੜੀ ਕੀ ਵਾਰ ਮਹਲਾ ੪', url: `${ROUTES.SHABAD}?id=2556` },
 ];
 
 const noopHistory = { push: () => { } };

@@ -2,12 +2,13 @@ import React from 'react';
 import Link from 'next/link';
 import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';
+import { ROUTES } from '@/routes';
 import { chapterIndices } from "./constants/chapter-indices";
 
 const BhaiNandLalVaaranIndex: React.FC = () => {
   return (
     <div className="row" id="content-root">
-      <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: '/index' }, { title: 'Bhai Nand Lal Ji Vaaran' }]} />
+      <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: ROUTES.BANI_INDEX }, { title: 'Bhai Nand Lal Ji Vaaran' }]} />
       <div id="help">
         <div id="sidebar">
           <div className="granthIndex">

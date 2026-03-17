@@ -6,6 +6,7 @@ import {
 } from '../../constants';
 
 import { objectToQueryParams } from '../misc';
+import { ROUTES } from '@/routes';
 interface IToSearchURLArguments {
   query: string;
   type: number;
@@ -40,5 +41,5 @@ export const toSearchURL = ({
     params.autoDetectGurmukhi = 'true';
   }
 
-  return `/search?${objectToQueryParams(params)}`;
+  return `${ROUTES.SEARCH}?${objectToQueryParams(params)}`;
 };

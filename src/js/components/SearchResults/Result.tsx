@@ -27,6 +27,7 @@ import {
 } from '@/util/api/shabad';
 import { ShabadButtonWrapper } from '../ShabadButtonWrapper';
 import { useFavourite } from '@/hooks';
+import { ROUTES } from '@/routes';
 import { StarIcon } from '../Icons/StarIcon';
 import { isShabadExistMultiview } from '@/util/shabad';
 import { TypedUseSelectorHook, useSelector } from 'react-redux';
@@ -72,7 +73,7 @@ const SearchResult: React.FC<IShabadResultProps> = ({
   const searchQuery = '?' + searchParams.toString();
   const [isShabadPreview, setIsShabadPreview] = useState(false);
   const [verses, setVerses] = useState([]);
-  const isFavShabadPage = pathName === '/user/favourite-shabads';
+  const isFavShabadPage = pathName === ROUTES.FAVOURITES;
   const _source = getSource(shabad);
   const sourceId = getSourceId(shabad);
   const writerId = getWriterId(shabad);

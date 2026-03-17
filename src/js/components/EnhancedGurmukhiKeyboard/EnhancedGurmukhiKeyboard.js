@@ -4,7 +4,8 @@ import Link from 'next/link';
 
 import ArrowIcon from '../Icons/Arrow';
 import SpaceBar from '../Icons/Spacebar';
-import { SEARCH_TYPES } from '@/constants'
+import { SEARCH_TYPES } from '@/constants';
+import { ROUTES } from '@/routes';
 import { getKeyboardKeyValue, getMatraAkhar } from './utils';
 import { defaultMatraValue, matras, withMatra, withoutMatra } from './constants';
 
@@ -124,7 +125,7 @@ export class EnhancedGurmukhiKeyboard extends React.PureComponent {
         >
           <ArrowIcon />
         </button>
-        <Link href="/help#Web-how-to-type-gurmukhi-with-keyboard">
+        <Link href={`${ROUTES.HELP}#Web-how-to-type-gurmukhi-with-keyboard`}>
           <button type="button" key="help-key">?</button>
         </Link>
       </React.Fragment>
