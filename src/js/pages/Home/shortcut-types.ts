@@ -190,11 +190,11 @@ const EVENT_SHORTCUTS: ShortcutDefinition[] = [
     category: 'event',
     icon: 'pothi',
     getTitle: () => {
-      const ang = readAng();
+      const ang = readAng() || 1;
       return TEXTS.SEHAJ_PAATH(String(ang));
     },
     getAction: (history) => {
-      const ang = readAng();
+      const ang = readAng() || 1;
       clickEvent({
         action: ACTIONS.SEHAJ_PAATH_LINK,
         label: String(ang),
@@ -203,10 +203,7 @@ const EVENT_SHORTCUTS: ShortcutDefinition[] = [
         toAngURL({ ang, source: 'G', highlight: '' })
       );
     },
-    isAvailable: () => {
-      const ang = readAng();
-      return !Number.isNaN(ang) && ang > 0;
-    },
+    isAvailable: () => true,
   },
 ];
 

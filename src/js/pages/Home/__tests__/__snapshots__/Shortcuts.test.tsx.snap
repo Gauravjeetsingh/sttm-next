@@ -16,6 +16,16 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
       +
     </button>
     <button
+      aria-label="Sehaj Paath Ang 1"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="pothi"
+        data-testid="icon"
+      />
+      Sehaj Paath Ang 1
+    </button>
+    <button
       aria-label="Hukamnama"
       data-testid="labeled-btn"
     >
@@ -1078,14 +1088,14 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           </button>
         </div>
         <button
-          aria-label="Sehaj Paath Ang 0"
+          aria-label="Sehaj Paath Ang 1"
           data-testid="labeled-btn"
         >
           <span
             data-name="pothi"
             data-testid="icon"
           />
-          Sehaj Paath Ang 0
+          Sehaj Paath Ang 1
         </button>
       </div>
       <button
