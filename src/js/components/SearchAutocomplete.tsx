@@ -5,8 +5,6 @@ import { getShabadList, toSearchURL } from '@/util';
 import { SEARCH_TYPES } from '@/constants';
 import type { ShabadListItem } from '@/util/shabad/get-shabad-list';
 
-export type Suggestion = ShabadListItem;
-
 interface SearchOptions {
   type: number;
   source: string;
@@ -16,11 +14,10 @@ interface SearchOptions {
 }
 
 interface SearchAutocompleteProps {
-  getSuggestions: (query: string, options: SearchOptions) => Promise<Suggestion[]>;
   searchOptions: SearchOptions;
   value: string;
   isShowFullResults?: boolean;
-  onSuggestionSelect?: (suggestion: Suggestion) => void;
+  onSuggestionSelect?: (suggestion: ShabadListItem) => void;
 }
 
 export interface SearchAutocompleteHandle {
@@ -34,7 +31,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
   onSuggestionSelect,
 }, ref) => {
   const router = useRouter();
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [suggestions, setSuggestions] = useState<ShabadListItem[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -106,7 +103,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
   }));
 
   const handleSelect = (item: { id: string | number; text: string; data?: unknown }) => {
-    const suggestion = item.data as Suggestion;
+    const suggestion = item.data as ShabadListItem;
     if (!suggestion) return;
     if (onSuggestionSelect) {
       onSuggestionSelect(suggestion);
