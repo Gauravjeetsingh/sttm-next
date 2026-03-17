@@ -8,6 +8,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, 84px);
     justify-content: space-between;
+    padding: 12px 0 6px;
 
     @include container-max(566px, $name: shortcut-tray) {
       grid-template-columns: repeat(auto-fill, 80px);
