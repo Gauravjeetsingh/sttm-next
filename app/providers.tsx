@@ -47,7 +47,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   // ThemeProvider wraps everything including loading state so CSS variables are injected early
   return (
-    <ThemeProvider defaultTheme="khalis-blue-light">
+    <ThemeProvider defaultTheme="system">
       {(!mounted || !ProvidersComponent) ? (
         <div id="app-root"><div className="spinner" /></div>
       ) : (

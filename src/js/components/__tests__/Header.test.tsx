@@ -46,7 +46,16 @@ jest.mock('@sikhi-ui/core', () => {
   const Indicator = ({ color, ...rest }: any) => (
     <span data-testid={`indicator-${color}`} {...rest} />
   );
-  return { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, Adorner, Indicator };
+  const useTheme = () => ({
+    themeKey: 'system',
+    resolvedThemeKey: 'khalis-blue-light',
+    setTheme: jest.fn(),
+    theme: {},
+    themes: [],
+    themeOptions: [],
+    cssVariables: {},
+  });
+  return { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, Adorner, Indicator, useTheme };
 });
 
 jest.mock('@/features/actions', () => ({

@@ -1,9 +1,9 @@
 import React from 'react';
 import Link from 'next/link';
 import { useSelector, useDispatch } from 'react-redux';
-import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo } from '@sikhi-ui/core';
+import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme } from '@sikhi-ui/core';
 
-import { setSidebarOpen, setSearchPanelOpen, toggleDarkMode } from '@/features/actions';
+import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';
@@ -16,9 +16,9 @@ interface HeaderProps {
 }
 
 const HeaderActions: React.FC = () => {
-  const dispatch = useDispatch();
   const { user } = useGetUser<IUser>();
-  const isDarkMode = useSelector((state: { darkMode: boolean }) => state.darkMode);
+  const { resolvedThemeKey, setTheme } = useTheme();
+  const isDarkMode = resolvedThemeKey.includes('dark');
   const loginUrl = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
   const profilePicture = "";
 
@@ -32,7 +32,7 @@ const HeaderActions: React.FC = () => {
       aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
       onClick={() => {
         clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'dark_mode_toggle' });
-        dispatch(toggleDarkMode());
+        setTheme(isDarkMode ? 'khalis-blue-light' : 'khalis-blue-dark');
       }}
     >
       <Icon name={isDarkMode ? 'sun' : 'moon'} className="sui-icon--base" />
