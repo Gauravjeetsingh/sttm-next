@@ -16,27 +16,27 @@ export const MobileNavBar: React.FC = () => {
   return (
     <NavBar className="mobile-navbar">
       <NavBar.Item
-        icon={<Icon name="book-home" size={24} />}
+        icon={<Icon name="book-home" />}
         isActive={isHome}
         aria-label="Home"
         onClick={() => router.push('/')}
       />
       <NavBar.Item
-        icon={<Icon name="search" size={24} />}
+        icon={<Icon name="search" />}
         isActive={pathname.startsWith('/search')}
         aria-label="Search"
         onClick={() => router.push('/')}
       />
       <NavBar.Item
-        icon={<Icon name="bell" size={24} />}
+        icon={<Icon name="bell" />}
         aria-label="Notifications"
       />
       <NavBar.Item
-        icon={<Icon name="cog" size={24} />}
+        icon={<Icon name="cog" />}
         aria-label="Settings"
       />
       <NavBar.Item
-        icon={<Icon name="user" size={24} />}
+        icon={<Icon name="user" />}
         isActive={pathname.startsWith('/user')}
         aria-label="Profile"
         onClick={() => {

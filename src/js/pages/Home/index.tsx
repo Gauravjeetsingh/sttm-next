@@ -139,7 +139,7 @@ const Home: React.FC<HomeProps> = ({ history }) => {
                       aria-label="Help & Support"
                       onClick={() => clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'help_support' })}
                     >
-                      <Icon name="question-circle-solid" size={24} />
+                      <Icon name="question-circle-solid" className="sui-icon--base" />
                     </a>
                   </div>
 

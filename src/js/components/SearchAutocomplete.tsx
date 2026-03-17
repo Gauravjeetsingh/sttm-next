@@ -134,7 +134,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
   return (
     <AutoCompleteList
       items={items}
-      defaultIcon={<Icon name="plus" size={16} />}
+      defaultIcon={<Icon name="plus" className="sui-icon--sm" />}
       onSelect={handleSelect}
       onIconClick={handleSelect}
       maxHeight={300}

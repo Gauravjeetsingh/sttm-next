@@ -35,7 +35,7 @@ const HeaderActions: React.FC = () => {
         dispatch(toggleDarkMode());
       }}
     >
-      <Icon name={isDarkMode ? 'sun' : 'moon'} className='sui-icon--base' />
+      <Icon name={isDarkMode ? 'sun' : 'moon'} className="sui-icon--base" />
     </PrimaryButton>
   );
 
@@ -53,7 +53,7 @@ const HeaderActions: React.FC = () => {
             className="header-notification-btn"
             onClick={() => clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'notifications' })}
           >
-            <Icon name="bell" className='sui-icon--base' />
+            <Icon name="bell" className="sui-icon--base" />
           </PrimaryButton>
         </Adorner>
         <Adorner className="header-profile-adorner" bottomLeft={<Indicator color="green" />} placement="circle">
@@ -70,7 +70,7 @@ const HeaderActions: React.FC = () => {
             {...(profilePicture ? { imageSrc: profilePicture, imageAlt: "Profile" } : {})}
             aria-label={`${user?.firstname} ${user?.lastname}`}
           >
-            {!profilePicture && <Icon name="user" className='sui-icon--base' />}
+            {!profilePicture && <Icon name="user" className="sui-icon--base" />}
           </PrimaryButton>
         </Adorner>
       </>
@@ -141,7 +141,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
               aria-label="Close"
               onClick={() => dispatch(setSearchPanelOpen(false))}
             >
-              <Icon name="left-arrow" className='sui-icon--base' />
+              <Icon name="left-arrow" className="sui-icon--base" />
               Close Search
             </PrimaryButton>
           ) : (

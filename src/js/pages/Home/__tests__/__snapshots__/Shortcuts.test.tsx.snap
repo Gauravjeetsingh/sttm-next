@@ -21,7 +21,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="hukamnama"
-        data-size="24"
         data-testid="icon"
       />
       Hukamnama
@@ -32,7 +31,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="random"
-        data-size="24"
         data-testid="icon"
       />
       Random
@@ -43,7 +41,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="sundar-gutka"
-        data-size="24"
         data-testid="icon"
       />
       Sundar Gutka
@@ -54,7 +51,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="rehat-maryada"
-        data-size="24"
         data-testid="icon"
       />
       Rehat Maryada
@@ -65,7 +61,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="bani-index"
-        data-size="24"
         data-testid="icon"
       />
       Bani Index
@@ -76,7 +71,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="sangat-sync"
-        data-size="24"
         data-testid="icon"
       />
       Sangat Sync
@@ -87,7 +81,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="bani-controller"
-        data-size="24"
         data-testid="icon"
       />
       Bani Controller
@@ -98,7 +91,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="list"
-        data-size="24"
         data-testid="icon"
       />
       Multi-view
@@ -109,7 +101,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="pothi"
-        data-size="24"
         data-testid="icon"
       />
       My Pothi
@@ -120,7 +111,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="star"
-        data-size="24"
         data-testid="icon"
       />
       My Favorites
@@ -131,7 +121,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="pothi"
-        data-size="24"
         data-testid="icon"
       />
       Custom Shabad 1
@@ -142,7 +131,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="pothi"
-        data-size="24"
         data-testid="icon"
       />
       Custom Shabad 2
@@ -153,7 +141,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="pothi"
-        data-size="24"
         data-testid="icon"
       />
       Custom Shabad 3
@@ -164,7 +151,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="sundar-gutka"
-        data-size="24"
         data-testid="icon"
       />
       Custom Baani 1
@@ -175,7 +161,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="sundar-gutka"
-        data-size="24"
         data-testid="icon"
       />
       Custom Baani 2
@@ -186,7 +171,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
     >
       <span
         data-name="sundar-gutka"
-        data-size="24"
         data-testid="icon"
       />
       Custom Baani 3
@@ -216,7 +200,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
     >
       <span
         data-name="hukamnama"
-        data-size="24"
         data-testid="icon"
       />
       Hukamnama
@@ -227,7 +210,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
     >
       <span
         data-name="random"
-        data-size="24"
         data-testid="icon"
       />
       Random
@@ -238,7 +220,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
     >
       <span
         data-name="sundar-gutka"
-        data-size="24"
         data-testid="icon"
       />
       Sundar Gutka
@@ -249,7 +230,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
     >
       <span
         data-name="rehat-maryada"
-        data-size="24"
         data-testid="icon"
       />
       Rehat Maryada
@@ -260,7 +240,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
     >
       <span
         data-name="bani-index"
-        data-size="24"
         data-testid="icon"
       />
       Bani Index
@@ -271,7 +250,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
     >
       <span
         data-name="sangat-sync"
-        data-size="24"
         data-testid="icon"
       />
       Sangat Sync
@@ -282,7 +260,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
     >
       <span
         data-name="bani-controller"
-        data-size="24"
         data-testid="icon"
       />
       Bani Controller
@@ -293,7 +270,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
     >
       <span
         data-name="list"
-        data-size="24"
         data-testid="icon"
       />
       Multi-view
@@ -304,7 +280,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
     >
       <span
         data-name="pothi"
-        data-size="24"
         data-testid="icon"
       />
       My Pothi
@@ -315,7 +290,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
     >
       <span
         data-name="star"
-        data-size="24"
         data-testid="icon"
       />
       My Favorites
@@ -334,7 +308,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
       >
         <span
           data-name="left-arrow"
-          data-size="20"
           data-testid="icon"
         />
         Back to shortcuts
@@ -349,7 +322,6 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
       >
         <span
           data-name="x-circle-solid"
-          data-size="24"
           data-testid="icon"
         />
       </button>
@@ -473,7 +445,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
     >
       <span
         data-name="hukamnama"
-        data-size="24"
         data-testid="icon"
       />
       Hukamnama
@@ -484,7 +455,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
     >
       <span
         data-name="random"
-        data-size="24"
         data-testid="icon"
       />
       Random
@@ -495,7 +465,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
     >
       <span
         data-name="sundar-gutka"
-        data-size="24"
         data-testid="icon"
       />
       Sundar Gutka
@@ -506,7 +475,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
     >
       <span
         data-name="rehat-maryada"
-        data-size="24"
         data-testid="icon"
       />
       Rehat Maryada
@@ -517,7 +485,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
     >
       <span
         data-name="bani-index"
-        data-size="24"
         data-testid="icon"
       />
       Bani Index
@@ -528,7 +495,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
     >
       <span
         data-name="sangat-sync"
-        data-size="24"
         data-testid="icon"
       />
       Sangat Sync
@@ -539,7 +505,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
     >
       <span
         data-name="bani-controller"
-        data-size="24"
         data-testid="icon"
       />
       Bani Controller
@@ -550,7 +515,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
     >
       <span
         data-name="list"
-        data-size="24"
         data-testid="icon"
       />
       Multi-view
@@ -561,7 +525,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
     >
       <span
         data-name="pothi"
-        data-size="24"
         data-testid="icon"
       />
       My Pothi
@@ -572,7 +535,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
     >
       <span
         data-name="star"
-        data-size="24"
         data-testid="icon"
       />
       My Favorites
@@ -591,7 +553,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
       >
         <span
           data-name="left-arrow"
-          data-size="20"
           data-testid="icon"
         />
         Back to shortcuts
@@ -606,7 +567,6 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
       >
         <span
           data-name="x-circle-solid"
-          data-size="24"
           data-testid="icon"
         />
       </button>
@@ -686,7 +646,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
     >
       <span
         data-name="hukamnama"
-        data-size="24"
         data-testid="icon"
       />
       Hukamnama
@@ -697,7 +656,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
     >
       <span
         data-name="random"
-        data-size="24"
         data-testid="icon"
       />
       Random
@@ -708,7 +666,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
     >
       <span
         data-name="sundar-gutka"
-        data-size="24"
         data-testid="icon"
       />
       Sundar Gutka
@@ -719,7 +676,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
     >
       <span
         data-name="rehat-maryada"
-        data-size="24"
         data-testid="icon"
       />
       Rehat Maryada
@@ -730,7 +686,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
     >
       <span
         data-name="bani-index"
-        data-size="24"
         data-testid="icon"
       />
       Bani Index
@@ -741,7 +696,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
     >
       <span
         data-name="sangat-sync"
-        data-size="24"
         data-testid="icon"
       />
       Sangat Sync
@@ -752,7 +706,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
     >
       <span
         data-name="bani-controller"
-        data-size="24"
         data-testid="icon"
       />
       Bani Controller
@@ -763,7 +716,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
     >
       <span
         data-name="list"
-        data-size="24"
         data-testid="icon"
       />
       Multi-view
@@ -774,7 +726,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
     >
       <span
         data-name="pothi"
-        data-size="24"
         data-testid="icon"
       />
       My Pothi
@@ -785,7 +736,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
     >
       <span
         data-name="star"
-        data-size="24"
         data-testid="icon"
       />
       My Favorites
@@ -804,7 +754,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
       >
         <span
           data-name="x-circle-solid"
-          data-size="24"
           data-testid="icon"
         />
       </button>
@@ -828,7 +777,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           >
             <span
               data-name="x-circle-solid"
-              data-size="24"
               data-testid="icon"
             />
           </button>
@@ -839,7 +787,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         >
           <span
             data-name="bell"
-            data-size="24"
             data-testid="icon"
           />
           Nitnem Reminder
@@ -856,7 +803,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           >
             <span
               data-name="x-circle-solid"
-              data-size="24"
               data-testid="icon"
             />
           </button>
@@ -867,7 +813,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         >
           <span
             data-name="sundar-gutka"
-            data-size="24"
             data-testid="icon"
           />
           Sundar Gutka
@@ -884,7 +829,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           >
             <span
               data-name="x-circle-solid"
-              data-size="24"
               data-testid="icon"
             />
           </button>
@@ -895,7 +839,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         >
           <span
             data-name="hukamnama"
-            data-size="24"
             data-testid="icon"
           />
           Hukamnama
@@ -912,7 +855,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           >
             <span
               data-name="x-circle-solid"
-              data-size="24"
               data-testid="icon"
             />
           </button>
@@ -923,7 +865,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         >
           <span
             data-name="random"
-            data-size="24"
             data-testid="icon"
           />
           Random
@@ -940,7 +881,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           >
             <span
               data-name="x-circle-solid"
-              data-size="24"
               data-testid="icon"
             />
           </button>
@@ -951,7 +891,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         >
           <span
             data-name="rehat-maryada"
-            data-size="24"
             data-testid="icon"
           />
           Rehat Maryada
@@ -968,7 +907,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           >
             <span
               data-name="x-circle-solid"
-              data-size="24"
               data-testid="icon"
             />
           </button>
@@ -979,7 +917,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         >
           <span
             data-name="bani-index"
-            data-size="24"
             data-testid="icon"
           />
           Bani Index
@@ -996,7 +933,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           >
             <span
               data-name="x-circle-solid"
-              data-size="24"
               data-testid="icon"
             />
           </button>
@@ -1007,7 +943,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         >
           <span
             data-name="sangat-sync"
-            data-size="24"
             data-testid="icon"
           />
           Sangat Sync
@@ -1024,7 +959,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           >
             <span
               data-name="x-circle-solid"
-              data-size="24"
               data-testid="icon"
             />
           </button>
@@ -1035,7 +969,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         >
           <span
             data-name="bani-controller"
-            data-size="24"
             data-testid="icon"
           />
           Bani Controller
@@ -1052,7 +985,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           >
             <span
               data-name="x-circle-solid"
-              data-size="24"
               data-testid="icon"
             />
           </button>
@@ -1063,7 +995,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         >
           <span
             data-name="list"
-            data-size="24"
             data-testid="icon"
           />
           Multi-view
@@ -1080,7 +1011,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           >
             <span
               data-name="x-circle-solid"
-              data-size="24"
               data-testid="icon"
             />
           </button>
@@ -1091,7 +1021,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         >
           <span
             data-name="pothi"
-            data-size="24"
             data-testid="icon"
           />
           My Pothi
@@ -1108,7 +1037,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           >
             <span
               data-name="x-circle-solid"
-              data-size="24"
               data-testid="icon"
             />
           </button>
@@ -1119,7 +1047,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         >
           <span
             data-name="star"
-            data-size="24"
             data-testid="icon"
           />
           My Favorites
@@ -1146,7 +1073,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
           >
             <span
               data-name="plus-circle-solid"
-              data-size="24"
               data-testid="icon"
             />
           </button>
@@ -1157,7 +1083,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         >
           <span
             data-name="pothi"
-            data-size="24"
             data-testid="icon"
           />
           Sehaj Paath Ang 0
@@ -1169,7 +1094,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
       >
         <span
           data-name="plus"
-          data-size="24"
           data-testid="icon"
         />
         Add Shabad
@@ -1180,7 +1104,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
       >
         <span
           data-name="plus"
-          data-size="24"
           data-testid="icon"
         />
         Add Bani
@@ -1211,7 +1134,6 @@ exports[`Shortcuts renders the default tray layout 1`] = `
     >
       <span
         data-name="hukamnama"
-        data-size="24"
         data-testid="icon"
       />
       Hukamnama
@@ -1222,7 +1144,6 @@ exports[`Shortcuts renders the default tray layout 1`] = `
     >
       <span
         data-name="random"
-        data-size="24"
         data-testid="icon"
       />
       Random
@@ -1233,7 +1154,6 @@ exports[`Shortcuts renders the default tray layout 1`] = `
     >
       <span
         data-name="sundar-gutka"
-        data-size="24"
         data-testid="icon"
       />
       Sundar Gutka
@@ -1244,7 +1164,6 @@ exports[`Shortcuts renders the default tray layout 1`] = `
     >
       <span
         data-name="rehat-maryada"
-        data-size="24"
         data-testid="icon"
       />
       Rehat Maryada
@@ -1255,7 +1174,6 @@ exports[`Shortcuts renders the default tray layout 1`] = `
     >
       <span
         data-name="bani-index"
-        data-size="24"
         data-testid="icon"
       />
       Bani Index
@@ -1266,7 +1184,6 @@ exports[`Shortcuts renders the default tray layout 1`] = `
     >
       <span
         data-name="sangat-sync"
-        data-size="24"
         data-testid="icon"
       />
       Sangat Sync
@@ -1277,7 +1194,6 @@ exports[`Shortcuts renders the default tray layout 1`] = `
     >
       <span
         data-name="bani-controller"
-        data-size="24"
         data-testid="icon"
       />
       Bani Controller
@@ -1288,7 +1204,6 @@ exports[`Shortcuts renders the default tray layout 1`] = `
     >
       <span
         data-name="list"
-        data-size="24"
         data-testid="icon"
       />
       Multi-view
@@ -1299,7 +1214,6 @@ exports[`Shortcuts renders the default tray layout 1`] = `
     >
       <span
         data-name="pothi"
-        data-size="24"
         data-testid="icon"
       />
       My Pothi
@@ -1310,7 +1224,6 @@ exports[`Shortcuts renders the default tray layout 1`] = `
     >
       <span
         data-name="star"
-        data-size="24"
         data-testid="icon"
       />
       My Favorites

@@ -100,7 +100,7 @@ export default function NextShabad() {
                         disabled={!hasPrevious}
                         aria-label="Previous Shabad"
                       >
-                        <Icon name="arrow-left" size={24} />
+                        <Icon name="arrow-left" />
                       </PrimaryButton>
                     )}
                     <Shabad
@@ -120,7 +120,7 @@ export default function NextShabad() {
                         disabled={!hasNext}
                         aria-label="Next Shabad"
                       >
-                        <Icon name="arrow-right" size={24} />
+                        <Icon name="arrow-right" />
                       </PrimaryButton>
                     )}
                   </div>

@@ -83,7 +83,7 @@ export const AppSidebar = () => {
         .map((route) => (
           <React.Fragment key={route.to || route.action}>
             <Sidebar.Item
-              icon={<Icon name={route.icon as any} size={20} />}
+              icon={<Icon name={route.icon as any} className="sui-icon--sm" />}
               label={route.label}
               isActive={route.to ? pathname === route.to : false}
               onClick={() => {

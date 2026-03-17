@@ -288,7 +288,7 @@ function SehajPaathMixedView({
                             action.onClick(shabad);
                           }}
                         >
-                          <Icon name={action.icon} size={16} />
+                          <Icon name={action.icon} className="sui-icon--sm" />
                         </button>
                       ))}
                     </div>

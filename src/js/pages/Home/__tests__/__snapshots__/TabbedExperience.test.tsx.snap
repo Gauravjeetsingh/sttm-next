@@ -52,7 +52,6 @@ exports[`Home — snapshots snapshot: Ask Khalis AI tab active 1`] = `
               target="_blank"
             >
               <span
-                data-size="24"
                 data-testid="icon-question-circle-solid"
               />
             </a>
@@ -170,7 +169,6 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with filters selected 1`] = 
               target="_blank"
             >
               <span
-                data-size="24"
                 data-testid="icon-question-circle-solid"
               />
             </a>
@@ -288,7 +286,6 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with voice error state 1`] =
               target="_blank"
             >
               <span
-                data-size="24"
                 data-testid="icon-question-circle-solid"
               />
             </a>
@@ -406,7 +403,6 @@ exports[`Home — snapshots snapshot: Search tab active 1`] = `
               target="_blank"
             >
               <span
-                data-size="24"
                 data-testid="icon-question-circle-solid"
               />
             </a>
@@ -486,7 +482,6 @@ exports[`Home — snapshots snapshot: long question text layout 1`] = `
               target="_blank"
             >
               <span
-                data-size="24"
                 data-testid="icon-question-circle-solid"
               />
             </a>

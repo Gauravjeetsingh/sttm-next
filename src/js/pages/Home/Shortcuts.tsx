@@ -73,7 +73,7 @@ export const Shortcuts = () => {
             <LabeledButton
               key={shortcut.id}
               title={shortcut.getTitle()}
-              icon={<Icon name={shortcut.icon as IconProps["name"]} size={24} />}
+              icon={<Icon name={shortcut.icon as IconProps["name"]} className="sui-icon--base" />}
               aria-label={shortcut.getTitle()}
               onClick={() => runAction(shortcut)}
             />
@@ -89,14 +89,14 @@ export const Shortcuts = () => {
         headerLeft={
           dialogView !== 'browse' ? (
             <PrimaryButton variant="plain" size="sm" aria-label="Back" onClick={handleBack}>
-              <Icon name="left-arrow" size={20} />
+              <Icon name="left-arrow" className="sui-icon--base" />
               Back to shortcuts
             </PrimaryButton>
           ) : undefined
         }
         headerRight={
           <PrimaryButton variant="plain" mode="icon" size="sm" aria-label="Close" onClick={handleClose}>
-            <Icon name="x-circle-solid" size={24} fill="var(--sui-semantic-accent-default)" />
+            <Icon name="x-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
           </PrimaryButton>
         }
       >
@@ -133,13 +133,13 @@ export const Shortcuts = () => {
                           removeShortcut(shortcut.id);
                         }}
                       >
-                        <Icon name="x-circle-solid" size={24} fill="var(--sui-semantic-accent-default)" />
+                        <Icon name="x-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
                       </PrimaryButton>
                     }
                   >
                     <LabeledButton
                       title={shortcut.getTitle()}
-                      icon={<Icon name={shortcut.icon as IconProps["name"]} size={24} />}
+                      icon={<Icon name={shortcut.icon as IconProps["name"]} className="sui-icon--base" />}
                       aria-label={shortcut.getTitle()}
                     />
                   </Adorner>
@@ -172,20 +172,20 @@ export const Shortcuts = () => {
                         clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${shortcut.id},type:predefined` });
                       }}
                     >
-                      <Icon name="plus-circle-solid" size={24} fill="var(--sui-semantic-accent-default)" />
+                      <Icon name="plus-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
                     </PrimaryButton>
                   }
                 >
                   <LabeledButton
                     title={shortcut.getTitle()}
-                    icon={<Icon name={shortcut.icon as IconProps["name"]} size={24} />}
+                    icon={<Icon name={shortcut.icon as IconProps["name"]} className="sui-icon--base" />}
                     aria-label={shortcut.getTitle()}
                   />
                 </Adorner>
               ))}
               <LabeledButton
                 title="Add Shabad"
-                icon={<Icon name="plus" size={24} />}
+                icon={<Icon name="plus" className="sui-icon--base" />}
                 aria-label="Add Shabad"
                 onClick={() => {
                   clickEvent({ action: ACTIONS.ADD_SHABAD_MODAL_OPENED });
@@ -194,7 +194,7 @@ export const Shortcuts = () => {
               />
               <LabeledButton
                 title="Add Bani"
-                icon={<Icon name="plus" size={24} />}
+                icon={<Icon name="plus" className="sui-icon--base" />}
                 aria-label="Add Bani"
                 onClick={() => {
                   clickEvent({ action: ACTIONS.ADD_BANI_MODAL_OPENED });

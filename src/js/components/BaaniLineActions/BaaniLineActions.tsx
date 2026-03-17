@@ -50,7 +50,7 @@ const BaaniLineActions: React.FC<IBaaniLineActionsProps> = React.memo(({
         aria-label={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
         title={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
       >
-        <Icon name={isFavourite ? 'star-solid' : 'star'} size={18} />
+        <Icon name={isFavourite ? 'star-solid' : 'star'} className="sui-icon--base" />
       </a>
     ),
     openShabad: (
