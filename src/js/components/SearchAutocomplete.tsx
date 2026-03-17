@@ -1,28 +1,18 @@
 import React, { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { useRouter } from 'next/navigation';
 import { AutoCompleteList, Icon } from '@sikhi-ui/core';
-import { toSearchURL } from '@/util';
+import { getShabadList, toSearchURL } from '@/util';
 import { SEARCH_TYPES } from '@/constants';
+import type { ShabadListItem } from '@/util/shabad/get-shabad-list';
+
+export type Suggestion = ShabadListItem;
 
 interface SearchOptions {
   type: number;
   source: string;
-  writer: string;
+  writer?: string;
+  raag?: string;
   isGurmukhi?: boolean;
-}
-
-export interface Suggestion {
-  pankti: string;
-  translation: string;
-  query: string;
-  url: string;
-  highlightIndex: number[];
-  verseId: number;
-  shabadId: number;
-  verse: string;
-  sourceName?: string;
-  ang?: number | string;
-  writerName?: string;
 }
 
 interface SearchAutocompleteProps {
@@ -38,7 +28,6 @@ export interface SearchAutocompleteHandle {
 }
 
 export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAutocompleteProps>(({
-  getSuggestions,
   searchOptions,
   value,
   isShowFullResults = false,
@@ -80,7 +69,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
 
     setIsLoading(true);
     timeoutRef.current = setTimeout(() => {
-      getSuggestions(value, searchOptions)
+      getShabadList(value, searchOptions)
         .then((results) => {
           setSuggestions(results);
           setShowSuggestions(true);

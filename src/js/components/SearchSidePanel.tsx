@@ -57,6 +57,7 @@ const SidePanelSearchContent: React.FC<{
         writer,
         raag,
         isGurmukhi: parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+        livesearch: false,
       })
         .then((results: Suggestion[]) => {
           setSuggestions(results);

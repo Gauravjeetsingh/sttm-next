@@ -14,12 +14,35 @@ import {
 } from '../api/shabad';
 import { getHighlightIndices } from '../gurbani';
 
-export const getShabadList = (q, { type, source, writer, raag, isGurmukhi }) => {
+interface SearchParams {
+  type: number;
+  source: string;
+  writer?: string;
+  raag?: string;
+  isGurmukhi?: boolean;
+  livesearch?: boolean;
+}
+
+export interface ShabadListItem {
+  pankti: string;
+  translation: string;
+  query: string;
+  url: string;
+  highlightIndex: number[];
+  verseId: string | number;
+  shabadId: string | number;
+  verse: string;
+  sourceName: any;
+  ang: any;
+  writerName: string;
+}
+
+export const getShabadList = (q: string, { type, source, writer, raag, isGurmukhi, livesearch = true }: SearchParams): Promise<ShabadListItem[]> => {
   const offset = 1;
   const isSearchTypeRomanizedFirstLetters =
     type === SEARCH_TYPES.ROMANIZED_FIRST_LETTERS_ANYWHERE;
-  const livesearch = !isSearchTypeRomanizedFirstLetters;
 
+  // If LiveSearch is disabled, then we get all the shabad's information including the verse, translation, etc.
   const apiParams: Record<string, any> = { q, type, source, writer, offset, API_URL: process.env.API_URL, livesearch };
   // Add raag parameter if provided and not 'all'
   if (raag && raag !== 'all') {
@@ -31,21 +54,20 @@ export const getShabadList = (q, { type, source, writer, raag, isGurmukhi }) => 
   }
 
   let url = buildApiUrl(apiParams);
-
   url = encodeURI(url);
 
   return new Promise((resolve, reject) => {
-    const json = fetch(url).then((response) => response.json());
-    json.then(
-      (data) => {
-        let { verses } = data;
-        let panktiList = [];
+    fetch(url)
+      .then((response) => response.json())
+      .then((data) => {
+        const { verses } = data;
+        const panktiList: ShabadListItem[] = [];
+
         for (const shabad of verses) {
           let highlightPankti = getGurmukhiVerse(shabad);
           if (type === 3) {
             highlightPankti = translationMap['english'](shabad);
           }
-
           if (isSearchTypeRomanizedFirstLetters) {
             highlightPankti = transliterationMap['english'](shabad);
           }
@@ -62,15 +84,12 @@ export const getShabadList = (q, { type, source, writer, raag, isGurmukhi }) => 
             shabadId: getShabadId(shabad),
             verse: getUnicodeVerse(shabad),
             sourceName: shabad.source ? getSource(shabad) || '' : '',
-            ang: shabad.pageNo ?? '',
+            ang: getAng(shabad) ?? '',
             writerName: shabad.writer ? getWriter(shabad)?.english || '' : '',
           });
         }
         resolve(panktiList);
-      },
-      (error) => {
-        reject(error);
-      }
-    );
+      })
+      .catch(reject);
   });
 };
