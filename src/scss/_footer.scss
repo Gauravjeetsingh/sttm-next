@@ -5,7 +5,8 @@
   justify-content: flex-end;
   align-items: center;
   padding: 8px;
-  border-top: 1px solid #EEEEEE;
+  border-top: 1px solid var(--sui-semantic-border-muted);
+  border-radius: 0 0 var(--sui-radii-lg) var(--sui-radii-lg);
   margin-top: auto;
   position: sticky;
   bottom: 0;
