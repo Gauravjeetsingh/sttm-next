@@ -398,16 +398,7 @@ select {
 }
 
 .donate-button {
-  background-color: $sttm-dark-orange;
-
-  &-text {
-    color: white !important;
-    font-weight: bold;
-
-    &:hover {
-      color: $sttm-darker-grey !important;
-    }
-  }
+  font-weight: 700;
 }
 
 body:not(.dark-mode) a {

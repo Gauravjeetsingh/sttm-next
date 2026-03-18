@@ -9,7 +9,7 @@ const DonateButton: React.FC = () => {
   };
 
   return (
-    <PrimaryButton variant="warning" onClick={handleClick} shape="circle">
+    <PrimaryButton variant="warning" onClick={handleClick} shape="circle" className="donate-button">
       <Icon name="heart-solid" className="sui-icon--base" /> Donate
     </PrimaryButton>
   );
