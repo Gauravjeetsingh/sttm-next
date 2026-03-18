@@ -67,6 +67,11 @@ const Search: React.FC<SearchProps> = ({
           return VerseID;
         });
 
+        if (verseIdListRef.current.length === 0) {
+          setSearchURL('empty');
+          return;
+        }
+
         setSearchURL(
           `${process.env.API_URL}search-results/${verseIdListRef.current.toString()}?page=${offset}`
         );
@@ -105,10 +110,29 @@ const Search: React.FC<SearchProps> = ({
     );
   }
 
+  // Chatbot search returned no matching results for the selected filters
+  if (isChatBot && searchURL === 'empty') {
+    return (
+      <Layout
+        pages={0}
+        totalResults={0}
+        resultsCount={0}
+        offset={offset}
+        shabads={[]}
+        q={q}
+        type={type}
+        source={source}
+        writer={writer}
+        raag={raag}
+        autoDetectGurmukhi={autoDetectGurmukhi}
+      />
+    );
+  }
+
   return (
     <PageLoader url={url}>
       {({ loading, data }: { loading: boolean; data: any }) => {
-        if (loading || data === undefined) return <Stub />;
+        if (loading || data === undefined || !data.resultsInfo) return <Stub />;
 
         const { resultsInfo, verses } = data;
 
