@@ -51,6 +51,14 @@
 @import 'overrides/react-tooltip';
 
 html,
+:root {
+  --app-search-panel-bg: #fcfcfc;
+}
+
+.theme-khalis-blue-dark {
+  --app-search-panel-bg: #1e293b;
+}
+
 body {
   scroll-behavior: smooth;
 }
@@ -118,6 +126,7 @@ select {
 
 .error-message {
   align-items: center;
+  color: var(--sui-semantic-foreground-default);
   display: flex;
   justify-content: space-around;
   padding: 10vh 5vw;
