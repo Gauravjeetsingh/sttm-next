@@ -36,6 +36,11 @@ jest.mock('@sikhi-ui/core', () => ({
       {children}
     </button>
   ),
+  SortableList: ({ items, renderItem }: any) => (
+    <div data-testid="sortable-list">
+      {items.map((item: any, index: number) => renderItem(item, index, {}))}
+    </div>
+  ),
   AutoCompleteList: ({ items, isLoading, emptyMessage }: any) => (
     <ul data-testid="autocomplete-list">
       {isLoading && <li>Loading...</li>}

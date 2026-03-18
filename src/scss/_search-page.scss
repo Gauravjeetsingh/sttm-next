@@ -91,11 +91,6 @@
     padding: 10px;
     width: 50px;
 
-    .dark-mode & {
-      border-color: $sttm-dark-grey;
-      color: $sttm-dark-grey;
-    }
-
     &:hover {
       background-color: $sttm-blue;
       border-color: transparent;
@@ -107,10 +102,6 @@
       border-color: transparent;
       color: $sttm-white;
 
-      .dark-mode & {
-        border-color: transparent;
-        color: $sttm-white;
-      }
     }
   }
 }

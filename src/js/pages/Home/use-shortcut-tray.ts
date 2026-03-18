@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import {
   addEnabledId,
   removeEnabledId,
+  reorderEnabledIds,
   addCustomShabad as addCustomShabadAction,
   removeCustomShabad,
   addCustomBaani as addCustomBaaniAction,
@@ -22,26 +23,6 @@ import {
 const registryMap = new Map<string, ShortcutDefinition>(
   SHORTCUT_REGISTRY.map((s) => [s.id, s])
 );
-
-// Fixed display order — shortcuts not listed here appear after these in their original order
-const DISPLAY_ORDER: string[] = [
-  'last-ang-visited',
-  'hukamnama',
-  'random',
-  'sundar-gutka',
-  'rehat-maryada',
-  'nitnem-reminder',
-];
-
-function sortByDisplayOrder(shortcuts: ShortcutDefinition[]): ShortcutDefinition[] {
-  const orderMap = new Map(DISPLAY_ORDER.map((id, i) => [id, i]));
-  return [...shortcuts].sort((a, b) => {
-    const aIdx = orderMap.get(a.id) ?? DISPLAY_ORDER.length;
-    const bIdx = orderMap.get(b.id) ?? DISPLAY_ORDER.length;
-    if (aIdx !== bIdx) return aIdx - bIdx;
-    return 0; // preserve original order for items not in DISPLAY_ORDER
-  });
-}
 
 export function useShortcutTray() {
   const dispatch = useDispatch();
@@ -72,9 +53,9 @@ export function useShortcutTray() {
     [enabledIds, combinedMap]
   );
 
-  // Tray shortcuts — enabled AND currently available, sorted by fixed display order
+  // Tray shortcuts — enabled AND currently available, in user's order
   const trayShortcuts = useMemo(
-    () => sortByDisplayOrder(enabledShortcuts.filter((s) => s.isAvailable())),
+    () => enabledShortcuts.filter((s) => s.isAvailable()),
     [enabledShortcuts]
   );
 
@@ -113,6 +94,10 @@ export function useShortcutTray() {
     dispatch(resetShortcutsAction());
   }, [dispatch]);
 
+  const reorderShortcuts = useCallback((reorderedIds: string[]) => {
+    dispatch(reorderEnabledIds(reorderedIds));
+  }, [dispatch]);
+
   return {
     trayShortcuts,
     enabledShortcuts,
@@ -122,5 +107,6 @@ export function useShortcutTray() {
     addCustomShabad,
     addCustomBaani,
     resetShortcuts,
+    reorderShortcuts,
   };
 }

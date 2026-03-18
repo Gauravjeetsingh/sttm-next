@@ -29,17 +29,6 @@
   overflow-y: visible;
   white-space: nowrap;
 
-  .dark-mode & {
-    background-image:
-      linear-gradient(
-        to right,
-        $sttm-light-black,
-        $sttm-light-black
-      ),
-      linear-gradient(to right, $sttm-light-black, $sttm-light-black),
-      linear-gradient(to right, $sttm-black, $sttm-lighter-black),
-      linear-gradient(to left, $sttm-black, $sttm-lighter-black);
-  }
 }
 
 .custom-fa {
@@ -56,16 +45,6 @@
     background-color: $sttm-lighter-grey;
   }
 
-  .dark-mode & {
-    background-color: $sttm-lighter-black;
-    border-color: $sttm-light-black;
-    color: $sttm-white;
-
-    &:hover {
-      background-color: $sttm-dark-grey;
-    }
-  }
-
   &.fontsize-icon {
     background-color: transparent;
     border: none;
@@ -79,20 +58,12 @@
     &:active {
       background-color: $sttm-lighter-grey;
       color: $sttm-blue;
-
-      .dark-mode & {
-        background-color: $sttm-lighter-black;
-      }
     }
   }
 
   > svg {
     fill: $sttm-dark-grey;
     vertical-align: middle;
-
-    .dark-mode & {
-      fill: $sttm-white;
-    }
   }
 
   &.gear-icon {
@@ -152,12 +123,6 @@
     height: 42px;
     position: relative;
 
-    .dark-mode & {
-      background-color: $sttm-lighter-black;
-      border-color: $sttm-light-black;
-      color: $sttm-white;
-    }
-
     > span {
       display: inline-block;
       height: 100%;
@@ -167,10 +132,6 @@
 
       svg {
         fill: $sttm-dark-grey;
-
-        .dark-mode > & {
-          fill: $sttm-light-grey;
-        }
       }
     }
 
@@ -194,10 +155,6 @@
         height: 0;
       }
 
-      .dark-mode & {
-        background-color: $sttm-lighter-black;
-        color: $sttm-white;
-      }
     }
 
     ul {
@@ -236,9 +193,6 @@
           margin-right: 8px;
           width: 16px;
 
-          .dark-mode & {
-            border-color: $sttm-orange;
-          }
         }
 
         input[type="checkbox"]:checked + .fake-checkbox {
@@ -246,49 +200,26 @@
           background-image: url('/assets/images/tick.svg');
           background-position: center;
           background-repeat: no-repeat;
-
-          .dark-mode & {
-            background-color: $sttm-orange;
-          }
         }
 
         input[type="checkbox"]:checked + .check-fareedkot {
           background-color: $sttm-mint;
           border: none;
-
-          .dark-mode & {
-            background-color: $sttm-mint;
-            border: none;
-          }
         }
 
         input[type="checkbox"]:checked + .check-manmohan {
           background-color: $sttm-salmon;
           border: none;
-
-          .dark-mode & {
-            background-color: $sttm-salmon;
-            border: none;
-          }
         }
 
         input[type="checkbox"]:checked + .check-sahib {
           background-color: $sttm-lilac;
           border: none;
-
-          .dark-mode & {
-            background-color: $sttm-lilac;
-            border: none;
-          }
         }
 
         label {
           cursor: pointer;
           font-size: 16px;
-
-          .dark-mode & {
-            color: $sttm-white;
-          }
         }
       }
     }
@@ -337,9 +268,6 @@
       color: $sttm-black;
     }
 
-    .dark-mode & {
-      color: $sttm-orange;
-    }
   }
 
   &.text-option {
@@ -353,21 +281,6 @@
       color: $sttm-orange;
     }
 
-    .dark-mode & {
-      color: $sttm-orange;
-
-      &:hover {
-        color: $sttm-lighter-grey;
-      }
-
-      &:active {
-        background-color: $sttm-lighter-grey;
-
-        .dark-mode & {
-          background-color: $sttm-lighter-black;
-        }
-      }
-    }
   }
 
   &.dropdown {
@@ -378,10 +291,6 @@
     .toggle-text {
       color: $sttm-black;
       text-align: left;
-
-      .dark-mode & {
-        color: $sttm-white;
-      }
     }
   }
 
@@ -407,20 +316,8 @@
         display: none;
       }
 
-      .dark-mode & {
-        color: $sttm-orange;
-
-        &:hover {
-          color: $sttm-light-grey;
-        }
-      }
-
       &.icon-label:active {
         background-color: $sttm-lighter-grey;
-
-        .dark-mode & {
-          background-color: $sttm-lighter-black;
-        }
       }
     }
   }
@@ -464,10 +361,6 @@
 
   .controller-option {
     margin: 10px;
-  }
-
-  .dark-mode & {
-    background-color: $sttm-lighter-black;
   }
 
   .qs-option {

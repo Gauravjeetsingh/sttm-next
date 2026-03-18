@@ -13,14 +13,6 @@ $rhythm: 8px;
     box-shadow: 0 2px 2px 0 $sttm-transparent-black, 0 0 0 1px $sttm-transparent-light-black;
   }
 
-  .dark-mode & {
-    background-color: $sttm-lighter-black;
-    color: $sttm-dark-white;
-
-    &::placeholder {
-      color: $sttm-dark-grey;
-    }
-  }
 }
 
 .list {
@@ -59,14 +51,6 @@ $rhythm: 8px;
       box-shadow: 0 0 2px 1px $sttm-light-grey;
     }
 
-    .dark-mode & {
-      background-color: $sttm-transparent-dark-black;
-      border-color: $sttm-dark-grey;
-
-      &:hover {
-        box-shadow: none;
-      }
-    }
   }
 }
 
@@ -81,9 +65,6 @@ $rhythm: 8px;
     vertical-align: text-bottom;
     width: 1.25em;
 
-    .dark-mode & {
-      fill: $sttm-dark-white;
-    }
   }
 
   &--link {

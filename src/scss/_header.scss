@@ -52,10 +52,6 @@
   &,
   ul {
     background-color: $sttm-white;
-
-    .dark-mode & {
-      background-color: $sttm-light-black;
-    }
   }
 
   &-clean {
@@ -68,9 +64,6 @@
     }
   }
 
-  .dark-mode & {
-    border-color: $sttm-dark-grey;
-  }
 }
 
 .header-signin-btn {
@@ -189,21 +182,12 @@
     width: 100%;
   }
 
-  .dark-mode & {
-    background-color: $sttm-lighter-black;
-    box-shadow: 0 2px 2px 0 $sttm-black, 0 0 0 1px $sttm-black;
-  }
-
   .clear-search-toggle {
     background-color: $sttm-pure-white;
     width: 44px;
 
     svg {
       stroke: $sttm-grey;
-    }
-
-    .dark-mode & {
-      background-color: $sttm-lighter-black;
     }
 
     &.active svg {
@@ -239,15 +223,6 @@
       color: $sttm-grey;
     }
 
-    .dark-mode & {
-      background-color: $sttm-lighter-black;
-      border-color: $sttm-grey;
-
-      .toggle-text {
-        color: $sttm-lighter-grey;
-      }
-    }
-
     &.active {
       background-color: $sttm-blue;
       border-color: $sttm-dark-blue;
@@ -256,14 +231,6 @@
         color: $sttm-white;
       }
 
-      .dark-mode & {
-        background-color: $sttm-dark-blue;
-        border-color: $sttm-blue;
-
-        .toggle-text {
-          color: $sttm-pure-white;
-        }
-      }
     }
 
     &:hover {
@@ -293,13 +260,6 @@
     visibility: hidden;
   }
 
-  .dark-mode & {
-    color: $sttm-dark-white;
-
-    &::placeholder {
-      color: $sttm-dark-grey;
-    }
-  }
 }
 
 .gurmukhi-keyboard {
@@ -321,15 +281,6 @@
   width: 100%;
   z-index: 2;
 
-  .dark-mode & {
-    background-color: $sttm-light-black;
-
-    button.matra-button {
-      background-color: $sttm-dark-blue;
-      color: white;
-    }
-  }
-
   &.active {
     height: initial;
     opacity: 1;
@@ -346,9 +297,6 @@
   .keyboard-row:nth-child(2n) .keyboard-row-set:nth-child(2) {
     background-color: $sttm-lighter-grey;
 
-    .dark-mode & {
-      background-color: $sttm-lighter-black;
-    }
   }
 
   button {
@@ -368,17 +316,8 @@
       border-color: $sttm-darker-grey;
     }
 
-    .dark-mode & {
-      color: $sttm-lighter-grey;
-    }
-
     &.active {
       color: $sttm-orange;
-    }
-
-    .dark-mode &[data-action='bksp'],
-    .dark-mode &[data-action='space'] {
-      fill: $sttm-grey;
     }
 
     &[data-action='page-1'] {
@@ -403,10 +342,6 @@
 
     &.matra-button {
       background-color: $sttm-light-blue-30;
-
-      .dark-mode {
-        background-color: $sttm-dark-blue;
-      }
     }
   }
 }
@@ -515,10 +450,6 @@
       top: 44px;
       width: max-content;
 
-      .dark-mode & {
-        background-color: $sttm-light-black;
-        border-color: $sttm-dark-grey;
-      }
     }
   }
 

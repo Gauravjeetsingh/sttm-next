@@ -83,35 +83,15 @@ li.search-result {
     }
   }
 
-  .dark-mode & {
-    border-color: $sttm-dark-grey;
-
-    a {
-      color: $sttm-light-blue;
-
-      .search-highlight-word {
-        color: $sttm-lighter-blue;
-      }
-    }
-  }
-
   .english-translation-search &,
   .main-letter-search & {
     .gurbani-display {
       color: $sttm-blue;
-
-      .dark-mode & {
-        color: $sttm-light-blue;
-      }
     }
 
     .search-highlight-word {
       color: $sttm-black;
       font-size: 0.95em;
-
-      .dark-mode & {
-        color: $sttm-white;
-      }
     }
   }
 
@@ -197,9 +177,6 @@ li.search-result {
         // padding-bottom: 0.5rem;
         width: max-content;
 
-        .dark-mode & {
-          color: $sttm-white;
-        }
       }
 
       @media screen and (max-width: 37.5em) {
@@ -219,20 +196,12 @@ li.search-result {
     .date-time-icon {
       height: 1.5em;
       width: 1.5em;
-
-      .dark-mode & {
-        fill: $sttm-white;
-      }
     }
 
     .date-time {
       font-size: 15px;
       font-weight: 600;
       width: max-content;
-
-      .dark-mode & {
-        color: $sttm-white;
-      }
     }
   }
 }
@@ -263,9 +232,6 @@ li.search-result {
     display: none;
   }
 
-  .dark-mode & {
-    border-color: $sttm-dark-grey;
-  }
 }
 
 @media screen and (min-width: 46em) {
@@ -421,38 +387,6 @@ li.search-result {
     }
   }
 
-  // Dark mode support
-  .dark-mode & {
-    background: #2a2a2a;
-    border-color: #444;
-    color: #e0e0e0;
-
-    .floating-dialog-header {
-      border-bottom-color: #444;
-
-      h4 {
-        color: #e0e0e0;
-      }
-
-      .floating-dialog-toggle {
-        color: #ccc;
-
-        &:hover {
-          background-color: #444;
-        }
-      }
-    }
-
-    .floating-dialog-content {
-      .question {
-        color: #e0e0e0;
-      }
-
-      .answer {
-        color: #ccc;
-      }
-    }
-  }
 }
 
 @keyframes spin {

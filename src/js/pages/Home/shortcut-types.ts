@@ -213,7 +213,22 @@ export const SHORTCUT_REGISTRY: ShortcutDefinition[] = [
   ...PREDEFINED_SHORTCUTS,
 ];
 
-export const getDefaultEnabledIds = (): string[] => [
-  NITNEM_REMINDER.id,
-  ...PREDEFINED_SHORTCUTS.map((s) => s.id),
+// Initial display order for first-time users
+const DEFAULT_ORDER: string[] = [
+  'last-ang-visited',
+  'hukamnama',
+  'random',
+  'sundar-gutka',
+  'rehat-maryada',
+  'nitnem-reminder',
 ];
+
+export const getDefaultEnabledIds = (): string[] => {
+  const ids = [NITNEM_REMINDER.id, ...PREDEFINED_SHORTCUTS.map((s) => s.id)];
+  const orderMap = new Map(DEFAULT_ORDER.map((id, i) => [id, i]));
+  return ids.sort((a, b) => {
+    const aIdx = orderMap.get(a) ?? DEFAULT_ORDER.length;
+    const bIdx = orderMap.get(b) ?? DEFAULT_ORDER.length;
+    return aIdx - bIdx;
+  });
+};

@@ -19,10 +19,6 @@
     opacity: 1;
   }
 
-  .dark-mode & {
-    box-shadow: 0 2px 4px 0 $sttm-grey;
-  }
-
   &:hover {
     opacity: 1;
   }
@@ -129,10 +125,6 @@
 
 .no-shadow {
   box-shadow: none;
-
-  .dark-mode & {
-    box-shadow: none;
-  }
 }
 
 .no-float {

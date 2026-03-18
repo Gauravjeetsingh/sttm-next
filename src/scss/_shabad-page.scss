@@ -149,10 +149,6 @@ blockquote {
   background-position: top;
   background-repeat: no-repeat;
 
-  .dark-mode & {
-    background-image: none;
-  }
-
   .shabad-nav {
     .fullscreen-view & {
       display: none;
@@ -211,10 +207,6 @@ blockquote {
       &.showShare {
         align-items: center;
         display: flex;
-      }
-
-      .dark-mode & {
-        background-color: $sttm-lighter-black;
       }
 
       a {
@@ -486,9 +478,6 @@ blockquote {
   }
 
 
-  .dark-mode #controls-menu {
-    background-color: $sttm-light-black;
-  }
 }
 
 .relatedShabad {
@@ -516,17 +505,6 @@ blockquote {
   &:hover {
     box-shadow: 0 8px 16px 0 $sttm-grey;
     color: inherit;
-  }
-
-  .dark-mode & {
-    background-color: $sttm-lighter-black;
-    border: 1px solid $sttm-pure-black;
-    box-shadow: 0 4px 8px 0 $sttm-lighter-black;
-    color: $sttm-light-grey;
-
-    &:hover {
-      box-shadow: 0 8px 16px 0 $sttm-pure-black;
-    }
   }
 
   &Inner {
@@ -567,9 +545,6 @@ blockquote {
     font-size: 13px;
     margin-bottom: 4px;
 
-    .dark-mode & {
-      color: $sttm-light-grey;
-    }
   }
 
   &Content {
@@ -615,10 +590,6 @@ blockquote {
     margin-right: 8px;
     opacity: 0.9;
 
-    .dark-mode & {
-      color: $sttm-light-grey;
-    }
-
     &:last-child {
       margin-right: 0;
     }
@@ -627,9 +598,6 @@ blockquote {
       color: $sttm-pure-black;
       opacity: 1;
 
-      .dark-mode & {
-        color: $sttm-light-grey;
-      }
     }
   }
 
@@ -688,15 +656,6 @@ blockquote {
     margin-right: 0.25em;
   }
 
-  .dark-mode & {
-
-    &::after,
-    &::before {
-      border-bottom: 1px solid #fff;
-    }
-
-    color: $sttm-bright-blue;
-  }
 }
 
 .react-date-picker__button {

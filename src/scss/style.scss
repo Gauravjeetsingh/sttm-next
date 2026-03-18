@@ -62,31 +62,11 @@ body {
   height: auto;
   min-height: 100%;
 
-  &.dark-mode {
-    background-color: $sttm-light-black;
-    color: $sttm-white;
-
-    .translation,
-    .steek {
-      color: $sttm-grey;
-    }
-  }
-
   @include vishraamStyles($sttm-vishraam-red, $sttm-vishraam-yellow);
 }
 
 select {
   border-radius: 2px;
-
-  .dark-mode & {
-    background-color: $sttm-lighter-black;
-    border-color: $sttm-light-black;
-    color: $sttm-white;
-
-    &:disabled {
-      background-color: $sttm-dark-grey;
-    }
-  }
 }
 
 /* youtube responsive */
@@ -168,28 +148,6 @@ select {
 @media screen and (max-width: 800px) {
   h3 {
     font-weight: bold;
-  }
-}
-
-.dark-mode {
-  thead {
-    background-color: $sttm-dark-grey;
-
-    tr {
-      color: $sttm-light-grey;
-    }
-  }
-
-  tbody {
-    background-color: $sttm-darker-grey;
-
-    tr {
-      background-color: $sttm-lighter-black;
-
-      &:nth-child(even) {
-        background-color: $sttm-light-black;
-      }
-    }
   }
 }
 
@@ -399,10 +357,6 @@ select {
 
 .donate-button {
   font-weight: 700;
-}
-
-body:not(.dark-mode) a {
-  color: #1374b4;
 }
 
 .transparent-color {

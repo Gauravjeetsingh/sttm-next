@@ -144,37 +144,6 @@
     }
 }
 
-// Dark mode support
-.dark-mode {
-    .smartbanner {
-        background: #2a2a2a;
-        border-bottom-color: #404040;
-        color: #e0e0e0;
-
-        &__exit {
-            color: #bbb;
-
-            &:hover {
-                background-color: rgba(255, 255, 255, 0.1);
-            }
-        }
-
-        &__info {
-            &__title {
-                color: #e0e0e0;
-            }
-
-            &__author {
-                color: #bbb;
-            }
-
-            &__price {
-                color: #999;
-            }
-        }
-    }
-}
-
 // Responsive adjustments
 @media (max-width: 480px) {
     .smartbanner {

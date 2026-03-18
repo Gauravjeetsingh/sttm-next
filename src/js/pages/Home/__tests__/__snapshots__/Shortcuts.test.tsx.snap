@@ -26,6 +26,16 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
       Sehaj Paath Ang 1
     </button>
     <button
+      aria-label="Sundar Gutka"
+      data-testid="labeled-btn"
+    >
+      <span
+        data-name="sundar-gutka"
+        data-testid="icon"
+      />
+      Sundar Gutka
+    </button>
+    <button
       aria-label="Hukamnama"
       data-testid="labeled-btn"
     >
@@ -44,16 +54,6 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
         data-testid="icon"
       />
       Random
-    </button>
-    <button
-      aria-label="Sundar Gutka"
-      data-testid="labeled-btn"
-    >
-      <span
-        data-name="sundar-gutka"
-        data-testid="icon"
-      />
-      Sundar Gutka
     </button>
     <button
       aria-label="Rehat Maryada"
@@ -777,290 +777,294 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         CURRENT SHORTCUT TRAY:
       </span>
       <div
-        data-testid="adorner"
+        data-testid="sortable-list"
       >
         <div
-          data-testid="adorner-action"
+          data-testid="adorner"
         >
+          <div
+            data-testid="adorner-action"
+          >
+            <button
+              data-testid="primary-btn"
+            >
+              <span
+                data-name="x-circle-solid"
+                data-testid="icon"
+              />
+            </button>
+          </div>
           <button
-            data-testid="primary-btn"
+            aria-label="Hukamnama"
+            data-testid="labeled-btn"
           >
             <span
-              data-name="x-circle-solid"
+              data-name="hukamnama"
               data-testid="icon"
             />
+            Hukamnama
           </button>
         </div>
-        <button
-          aria-label="Nitnem Reminder"
-          data-testid="labeled-btn"
-        >
-          <span
-            data-name="bell"
-            data-testid="icon"
-          />
-          Nitnem Reminder
-        </button>
-      </div>
-      <div
-        data-testid="adorner"
-      >
         <div
-          data-testid="adorner-action"
+          data-testid="adorner"
         >
+          <div
+            data-testid="adorner-action"
+          >
+            <button
+              data-testid="primary-btn"
+            >
+              <span
+                data-name="x-circle-solid"
+                data-testid="icon"
+              />
+            </button>
+          </div>
           <button
-            data-testid="primary-btn"
+            aria-label="Random"
+            data-testid="labeled-btn"
           >
             <span
-              data-name="x-circle-solid"
+              data-name="random"
               data-testid="icon"
             />
+            Random
           </button>
         </div>
-        <button
-          aria-label="Sundar Gutka"
-          data-testid="labeled-btn"
-        >
-          <span
-            data-name="sundar-gutka"
-            data-testid="icon"
-          />
-          Sundar Gutka
-        </button>
-      </div>
-      <div
-        data-testid="adorner"
-      >
         <div
-          data-testid="adorner-action"
+          data-testid="adorner"
         >
+          <div
+            data-testid="adorner-action"
+          >
+            <button
+              data-testid="primary-btn"
+            >
+              <span
+                data-name="x-circle-solid"
+                data-testid="icon"
+              />
+            </button>
+          </div>
           <button
-            data-testid="primary-btn"
+            aria-label="Sundar Gutka"
+            data-testid="labeled-btn"
           >
             <span
-              data-name="x-circle-solid"
+              data-name="sundar-gutka"
               data-testid="icon"
             />
+            Sundar Gutka
           </button>
         </div>
-        <button
-          aria-label="Hukamnama"
-          data-testid="labeled-btn"
-        >
-          <span
-            data-name="hukamnama"
-            data-testid="icon"
-          />
-          Hukamnama
-        </button>
-      </div>
-      <div
-        data-testid="adorner"
-      >
         <div
-          data-testid="adorner-action"
+          data-testid="adorner"
         >
+          <div
+            data-testid="adorner-action"
+          >
+            <button
+              data-testid="primary-btn"
+            >
+              <span
+                data-name="x-circle-solid"
+                data-testid="icon"
+              />
+            </button>
+          </div>
           <button
-            data-testid="primary-btn"
+            aria-label="Rehat Maryada"
+            data-testid="labeled-btn"
           >
             <span
-              data-name="x-circle-solid"
+              data-name="rehat-maryada"
               data-testid="icon"
             />
+            Rehat Maryada
           </button>
         </div>
-        <button
-          aria-label="Random"
-          data-testid="labeled-btn"
-        >
-          <span
-            data-name="random"
-            data-testid="icon"
-          />
-          Random
-        </button>
-      </div>
-      <div
-        data-testid="adorner"
-      >
         <div
-          data-testid="adorner-action"
+          data-testid="adorner"
         >
+          <div
+            data-testid="adorner-action"
+          >
+            <button
+              data-testid="primary-btn"
+            >
+              <span
+                data-name="x-circle-solid"
+                data-testid="icon"
+              />
+            </button>
+          </div>
           <button
-            data-testid="primary-btn"
+            aria-label="Nitnem Reminder"
+            data-testid="labeled-btn"
           >
             <span
-              data-name="x-circle-solid"
+              data-name="bell"
               data-testid="icon"
             />
+            Nitnem Reminder
           </button>
         </div>
-        <button
-          aria-label="Rehat Maryada"
-          data-testid="labeled-btn"
-        >
-          <span
-            data-name="rehat-maryada"
-            data-testid="icon"
-          />
-          Rehat Maryada
-        </button>
-      </div>
-      <div
-        data-testid="adorner"
-      >
         <div
-          data-testid="adorner-action"
+          data-testid="adorner"
         >
+          <div
+            data-testid="adorner-action"
+          >
+            <button
+              data-testid="primary-btn"
+            >
+              <span
+                data-name="x-circle-solid"
+                data-testid="icon"
+              />
+            </button>
+          </div>
           <button
-            data-testid="primary-btn"
+            aria-label="Bani Index"
+            data-testid="labeled-btn"
           >
             <span
-              data-name="x-circle-solid"
+              data-name="bani-index"
               data-testid="icon"
             />
+            Bani Index
           </button>
         </div>
-        <button
-          aria-label="Bani Index"
-          data-testid="labeled-btn"
-        >
-          <span
-            data-name="bani-index"
-            data-testid="icon"
-          />
-          Bani Index
-        </button>
-      </div>
-      <div
-        data-testid="adorner"
-      >
         <div
-          data-testid="adorner-action"
+          data-testid="adorner"
         >
+          <div
+            data-testid="adorner-action"
+          >
+            <button
+              data-testid="primary-btn"
+            >
+              <span
+                data-name="x-circle-solid"
+                data-testid="icon"
+              />
+            </button>
+          </div>
           <button
-            data-testid="primary-btn"
+            aria-label="Sangat Sync"
+            data-testid="labeled-btn"
           >
             <span
-              data-name="x-circle-solid"
+              data-name="sangat-sync"
               data-testid="icon"
             />
+            Sangat Sync
           </button>
         </div>
-        <button
-          aria-label="Sangat Sync"
-          data-testid="labeled-btn"
-        >
-          <span
-            data-name="sangat-sync"
-            data-testid="icon"
-          />
-          Sangat Sync
-        </button>
-      </div>
-      <div
-        data-testid="adorner"
-      >
         <div
-          data-testid="adorner-action"
+          data-testid="adorner"
         >
+          <div
+            data-testid="adorner-action"
+          >
+            <button
+              data-testid="primary-btn"
+            >
+              <span
+                data-name="x-circle-solid"
+                data-testid="icon"
+              />
+            </button>
+          </div>
           <button
-            data-testid="primary-btn"
+            aria-label="Bani Controller"
+            data-testid="labeled-btn"
           >
             <span
-              data-name="x-circle-solid"
+              data-name="bani-controller"
               data-testid="icon"
             />
+            Bani Controller
           </button>
         </div>
-        <button
-          aria-label="Bani Controller"
-          data-testid="labeled-btn"
-        >
-          <span
-            data-name="bani-controller"
-            data-testid="icon"
-          />
-          Bani Controller
-        </button>
-      </div>
-      <div
-        data-testid="adorner"
-      >
         <div
-          data-testid="adorner-action"
+          data-testid="adorner"
         >
+          <div
+            data-testid="adorner-action"
+          >
+            <button
+              data-testid="primary-btn"
+            >
+              <span
+                data-name="x-circle-solid"
+                data-testid="icon"
+              />
+            </button>
+          </div>
           <button
-            data-testid="primary-btn"
+            aria-label="Multi-view"
+            data-testid="labeled-btn"
           >
             <span
-              data-name="x-circle-solid"
+              data-name="list"
               data-testid="icon"
             />
+            Multi-view
           </button>
         </div>
-        <button
-          aria-label="Multi-view"
-          data-testid="labeled-btn"
-        >
-          <span
-            data-name="list"
-            data-testid="icon"
-          />
-          Multi-view
-        </button>
-      </div>
-      <div
-        data-testid="adorner"
-      >
         <div
-          data-testid="adorner-action"
+          data-testid="adorner"
         >
+          <div
+            data-testid="adorner-action"
+          >
+            <button
+              data-testid="primary-btn"
+            >
+              <span
+                data-name="x-circle-solid"
+                data-testid="icon"
+              />
+            </button>
+          </div>
           <button
-            data-testid="primary-btn"
+            aria-label="My Pothi"
+            data-testid="labeled-btn"
           >
             <span
-              data-name="x-circle-solid"
+              data-name="pothi"
               data-testid="icon"
             />
+            My Pothi
           </button>
         </div>
-        <button
-          aria-label="My Pothi"
-          data-testid="labeled-btn"
-        >
-          <span
-            data-name="pothi"
-            data-testid="icon"
-          />
-          My Pothi
-        </button>
-      </div>
-      <div
-        data-testid="adorner"
-      >
         <div
-          data-testid="adorner-action"
+          data-testid="adorner"
         >
+          <div
+            data-testid="adorner-action"
+          >
+            <button
+              data-testid="primary-btn"
+            >
+              <span
+                data-name="x-circle-solid"
+                data-testid="icon"
+              />
+            </button>
+          </div>
           <button
-            data-testid="primary-btn"
+            aria-label="My Favorites"
+            data-testid="labeled-btn"
           >
             <span
-              data-name="x-circle-solid"
+              data-name="star"
               data-testid="icon"
             />
+            My Favorites
           </button>
         </div>
-        <button
-          aria-label="My Favorites"
-          data-testid="labeled-btn"
-        >
-          <span
-            data-name="star"
-            data-testid="icon"
-          />
-          My Favorites
-        </button>
       </div>
     </div>
     <hr />

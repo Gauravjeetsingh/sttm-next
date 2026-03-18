@@ -10,10 +10,6 @@
     text-transform: uppercase;
   }
 
-  .dark-mode & {
-    color: $sttm-white;
-  }
-
   &-error {
     color: $sttm-red;
   }
@@ -28,13 +24,6 @@
       background-color: transparent;
     }
 
-    .dark-mode & {
-      color: $sttm-dark-white;
-
-      &::placeholder {
-        color: $sttm-dark-grey;
-      }
-    }
   }
 
   &--button {

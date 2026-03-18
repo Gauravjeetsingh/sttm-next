@@ -71,6 +71,9 @@ const shortcutsSlice = createSlice({
       state.customShabads = [];
       state.customBaanis = [];
     },
+    reorderEnabledIds(state, action: PayloadAction<string[]>) {
+      state.enabledIds = action.payload;
+    },
     hydrateShortcuts(_state, action: PayloadAction<ShortcutsState>) {
       return action.payload;
     },
@@ -81,6 +84,7 @@ export const {
   setEnabledIds,
   addEnabledId,
   removeEnabledId,
+  reorderEnabledIds,
   addCustomShabad,
   removeCustomShabad,
   addCustomBaani,

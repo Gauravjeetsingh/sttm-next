@@ -52,9 +52,6 @@
         background-color: $sttm-blue;
       }
 
-      .dark-mode & {
-        background-color: $sttm-lighter-black;
-      }
     }
   }
 
@@ -120,10 +117,6 @@
   transition: 0.1s background-color ease;
   z-index: 1;
 
-  .dark-mode & {
-    background-color: $sttm-light-black;
-  }
-
   >.slide-type {
     background-color: $sttm-white;
     border-radius: 12px;
@@ -174,11 +167,6 @@
       padding: 12px;
     }
 
-    .dark-mode & {
-      background-color: $sttm-darker-blue-2;
-      color: $sttm-white;
-    }
-
     .line-count {
       align-items: center;
       background-color: $sttm-darker-blue;
@@ -190,9 +178,6 @@
       margin-right: 8px;
       min-width: 48px;
 
-      .dark-mode & {
-        background-color: $sttm-darkest-blue;
-      }
     }
 
     .pankti-wrapper {
@@ -211,9 +196,6 @@
         color: $sttm-lighter-grey;
       }
 
-      .dark-mode & {
-        color: $sttm-light-black;
-      }
     }
 
     &.active-slide {
@@ -225,13 +207,6 @@
         background-color: $sttm-darker-blue;
         color: $sttm-lighter-blue;
 
-        .dark-mode & {
-          background-color: $sttm-darkest-blue;
-        }
-      }
-
-      .dark-mode & {
-        color: $sttm-white;
       }
     }
 
@@ -376,10 +351,6 @@
   .controller-header {
     .menu {
       background-color: transparent;
-
-      .dark-mode & {
-        background-color: transparent;
-      }
 
       li.submenu>.submenu-items {
         border-color: transparent;

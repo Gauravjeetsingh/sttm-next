@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
-import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps } from '@sikhi-ui/core';
+import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps, SortableList } from '@sikhi-ui/core';
 import { Adorner, Divider } from '@sikhi-ui/core';
 import { useShortcutTray } from './use-shortcut-tray';
 import { ShortcutDefinition, CustomShabadData, CustomBaaniData } from './shortcut-types';
@@ -26,7 +26,13 @@ export const Shortcuts = () => {
     removeShortcut,
     addCustomShabad,
     addCustomBaani,
+    reorderShortcuts,
   } = useShortcutTray();
+
+  const sortableItems = useMemo(
+    () => enabledShortcuts.map((s) => ({ ...s, id: s.id })),
+    [enabledShortcuts]
+  );
 
   useEffect(() => {
     clickEvent({ action: ACTIONS.SHORTCUT_TRAY_LOADED, label: `count:${trayShortcuts.length}` });
@@ -117,11 +123,12 @@ export const Shortcuts = () => {
               title="CURRENT SHORTCUT TRAY:"
               showAdd={false}
             >
-              {enabledShortcuts.map((shortcut) => {
-                return (
+              <SortableList
+                items={sortableItems}
+                onReorder={(reordered) => reorderShortcuts(reordered.map((s) => s.id))}
+                renderItem={(shortcut, _index, dragProps) => (
                   <Adorner
                     revealOn="hover"
-                    key={`current-${shortcut.id}`}
                     topRight={
                       <PrimaryButton
                         variant="plain"
@@ -130,12 +137,13 @@ export const Shortcuts = () => {
                         shape="circle"
                         onClick={() => {
                           clickEvent({ action: ACTIONS.SHORTCUT_REMOVED, label: `id:${shortcut.id}` });
-                          removeShortcut(shortcut.id);
+                          removeShortcut(shortcut.id as string);
                         }}
                       >
                         <Icon name="x-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
                       </PrimaryButton>
                     }
+                    {...dragProps}
                   >
                     <LabeledButton
                       title={shortcut.getTitle()}
@@ -143,8 +151,8 @@ export const Shortcuts = () => {
                       aria-label={shortcut.getTitle()}
                     />
                   </Adorner>
-                );
-              })}
+                )}
+              />
             </ShortcutTray>
 
             <Divider variant="dashed" />

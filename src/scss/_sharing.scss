@@ -49,9 +49,6 @@
     color: $sttm-blue;
     height: 30px;
 
-    .dark-mode & {
-      color: $sttm-light-blue;
-    }
   }
 
   @media screen and (max-width: 790px) {
@@ -116,12 +113,6 @@
           position: relative;
           width: 175px;
 
-          .dark-mode & {
-            background-color: $sttm-lighter-black;
-            border-color: $sttm-black;
-            color: $sttm-white;
-          }
-
           @media screen and (max-width: 790px) {
             display: none;
           }
@@ -134,10 +125,6 @@
           position: absolute;
           right: 0;
           width: 0.8em;
-
-          .dark-mode & {
-            box-shadow: -5px 0 7px -6px $sttm-light-black;
-          }
 
           @media screen and (max-width: 790px) {
             box-shadow: none;
@@ -152,16 +139,6 @@
 #search-options,
 .search-options {
   @include select_highlight();
-}
-
-@media screen and (max-width: 45.999999em) {
-
-  .share-buttons,
-  #controls-menu {
-    .dark-mode & {
-      background-color: $sttm-light-black;
-    }
-  }
 }
 
 .toast-notification {
@@ -206,11 +183,6 @@
     text-align: left;
     top: 0;
     width: 100vw;
-  }
-
-  .dark-mode & {
-    background-color: $sttm-orange;
-    color: $sttm-black;
   }
 
   &-green {
