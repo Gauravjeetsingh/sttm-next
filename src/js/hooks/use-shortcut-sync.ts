@@ -5,8 +5,7 @@ import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
 import { hydrateShortcuts, type ShortcutsState } from '@/features/shortcuts/shortcutsSlice';
 import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
 
-// TODO: Move to SP_API once shortcuts endpoint is deployed
-const SHORTCUTS_API = 'http://localhost:8081/api/shortcuts';
+const SHORTCUTS_API = `${process.env.SP_API}/api/shortcuts`;
 
 function getToken() {
   return typeof window !== 'undefined'
