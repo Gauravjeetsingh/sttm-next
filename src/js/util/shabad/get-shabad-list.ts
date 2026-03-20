@@ -9,6 +9,7 @@ import {
   getShabadId,
   getUnicodeVerse,
   getSource,
+  getSourceId,
   getAng,
   getWriter,
 } from '../api/shabad';
@@ -32,6 +33,7 @@ export interface ShabadListItem {
   verseId: string | number;
   shabadId: string | number;
   verse: string;
+  sourceId: string;
   sourceName: any;
   ang: any;
   writerName: string;
@@ -85,6 +87,7 @@ export const getShabadList = (q: string, { type, source, writer, raag, isGurmukh
             verseId: getVerseId(shabad),
             shabadId: getShabadId(shabad),
             verse: getUnicodeVerse(shabad),
+            sourceId: shabad.source ? getSourceId(shabad) || '' : '',
             sourceName: shabad.source ? getSource(shabad) || '' : '',
             ang: getAng(shabad) ?? '',
             writerName: shabad.writer ? getWriter(shabad)?.english || '' : '',

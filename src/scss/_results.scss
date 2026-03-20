@@ -30,6 +30,18 @@
 /* stylelint-disable no-descending-specificity */
 li.search-result {
   list-style: none;
+  position: relative;
+
+  .search-result__actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+
+    svg {
+      color: var(--sui-semantic-accent-default);
+    }
+  }
 
   .shabad-detail {
     flex-basis: 100%;
@@ -47,19 +59,6 @@ li.search-result {
     }
   }
 
-  a {
-    color: $sttm-light-blue;
-    text-decoration: none;
-    transition: font-size 0.25s cubic-bezier(0.68, -0.55, 0.27, 1.55);
-
-    .search-highlight-word {
-      color: $sttm-orange;
-    }
-
-    .larivaar-assist-word {
-      color: #f39c1d;
-    }
-  }
 
   .english-translation-search &,
   .main-letter-search & {
@@ -210,17 +209,6 @@ li.search-result {
     display: none;
   }
 
-}
-
-@media screen and (min-width: 46em) {
-  .search-results {
-    margin: 1rem 2rem 1rem 3rem;
-  }
-
-  .search-result,
-  .load-more {
-    padding: 1rem 1rem 1rem 0;
-  }
 }
 
 .answer-box {

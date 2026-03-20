@@ -10,6 +10,7 @@ import { AskKhalisAI } from './Modals/AskKhalisAI';
 import type { Suggestion } from './SearchAutocomplete';
 import SearchForm from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
+import { getSourceColor } from '@/constants/source-colors';
 import {
   DEFAULT_SEARCH_SOURCE,
   DEFAULT_SEARCH_TYPE,
@@ -27,7 +28,8 @@ interface SearchSidePanelProps {
 const SidePanelSearchContent: React.FC<{
   searchFormProps: any;
   currentShabadId: string;
-}> = ({ searchFormProps, currentShabadId }) => {
+  currentHighlight: string;
+}> = ({ searchFormProps, currentShabadId, currentHighlight }) => {
   const router = useRouter();
   const { query, type, source, writer, raag, autoDetectGurmukhi } = searchFormProps;
 
@@ -125,7 +127,8 @@ const SidePanelSearchContent: React.FC<{
             source={s.sourceName || ''}
             ang={s.ang || ''}
             writer={s.writerName || ''}
-            isActive={String(s.shabadId) === currentShabadId}
+            isActive={String(s.shabadId) === currentShabadId && String(s.verseId) === currentHighlight}
+            sourceColor={getSourceColor(s.sourceId)}
             onClick={() => router.push(s.url)}
             style={{ cursor: 'pointer' }}
             displayOptions={{
@@ -150,6 +153,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
   const searchParams = useSearchParams();
   const currentShabadId = searchParams.get('id') || '';
+  const currentHighlight = searchParams.get('highlight') || '';
   const dispatch = useDispatch();
 
   return (
@@ -183,7 +187,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
               defaultRaag={DEFAULT_SEARCH_RAAG}
             >
               {(searchFormProps: any) => (
-                <SidePanelSearchContent searchFormProps={searchFormProps} currentShabadId={currentShabadId} />
+                <SidePanelSearchContent searchFormProps={searchFormProps} currentShabadId={currentShabadId} currentHighlight={currentHighlight} />
               )}
             </SearchForm>
           </FatehTabPanel>

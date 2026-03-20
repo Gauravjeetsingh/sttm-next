@@ -1,18 +1,13 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { ShabadCard } from '@sikhi-ui/core';
-import Larivaar from '../../components/Larivaar';
+import { usePathname } from 'next/navigation';
+import { ShabadCard, Icon, PrimaryButton } from '@sikhi-ui/core';
+import { getSourceColor } from '@/constants/source-colors';
+import { useMultiView, useFavourite, useGetUser, useEscapeKeyEventHandler } from '@/hooks';
 import {
   toShabadURL,
-  getHighlightIndices,
   multiviewFormattedShabad,
 } from '../../util';
-import { getHighlightString } from './util/get-highlight-string';
-
-import { SEARCH_TYPES } from '@/constants';
-
-import { getQueryParams, toAngURL } from '@/util';
 
 import {
   getAng,
@@ -22,30 +17,15 @@ import {
   getGurmukhiVerse,
   translationMap,
   transliterationMap,
-  getRaag,
   getWriter,
   getWriterId,
 } from '@/util/api/shabad';
-import { ShabadButtonWrapper } from '../ShabadButtonWrapper';
-import { useFavourite } from '@/hooks';
-import { ROUTES } from '@/routes';
-import { StarIcon } from '../Icons/StarIcon';
-import { isShabadExistMultiview } from '@/util/shabad';
-import { TypedUseSelectorHook, useSelector } from 'react-redux';
+import { getQueryParams, toAngURL } from '@/util';
+import { useSelector } from 'react-redux';
 import { IUser } from '@/types/user';
-import { useGetUser } from '@/hooks';
-import RaagIcon from '../Icons/RaagIcon';
-import WriterIcon from '../Icons/WriterIcon';
-import SourceIcon from '../Icons/SourceIcon';
-import { Play } from '../Icons/controls/Play';
+import { ROUTES } from '@/routes';
 import PreviewShabad from '../PreviewShabad';
-import { useEscapeKeyEventHandler } from '@/hooks';
-import DateAndTimeIcon from '@/components/Icons/DateAndTimeIcon';
-import { getFormattedDateTime } from '@/components/SearchResults/util/get-formatted-date-time';
 
-interface IShabadButtonWrapper {
-  multipleShabads: IMultipleShabadsProps[];
-}
 interface IShabadResultProps {
   shabad: any;
   q: string;
@@ -71,177 +51,147 @@ const SearchResult: React.FC<IShabadResultProps> = ({
   const lineHeight = useSelector((state: any) => state.lineHeight);
   const translationFontSize = useSelector((state: any) => state.translationFontSize);
   const transliterationFontSize = useSelector((state: any) => state.transliterationFontSize);
+
   const { user } = useGetUser<IUser>();
-  const pathName = usePathname();
-  const searchParams = useSearchParams();
-  const searchQuery = '?' + searchParams.toString();
+  const pathname = usePathname();
   const [isShabadPreview, setIsShabadPreview] = useState(false);
   const [verses, setVerses] = useState([]);
-  const isFavShabadPage = pathName === ROUTES.FAVOURITES;
+  const isFavShabadPage = pathname === ROUTES.FAVOURITES;
+
   const _source = getSource(shabad);
   const sourceId = getSourceId(shabad);
   const writerId = getWriterId(shabad);
   const shabadPageNo = getAng(shabad) === null ? '' : getAng(shabad);
-  const comment = shabad.comment;
-  const isSearchTypeEnglishWord = type === SEARCH_TYPES.ENGLISH_WORD;
-  const shabadEnglishTranslation = translationMap['english'](shabad);
+  const writerName = getWriter(shabad)?.['english'] || '';
+
+  const searchQuery = typeof window !== 'undefined' ? window.location.search : '';
+  const filterBySource = () => {
+    const { source: currentSource } = getQueryParams(searchQuery);
+    return pathname + searchQuery.replace(`source=${currentSource}`, `source=${sourceId}`);
+  };
+  const filterByWriter = () => {
+    const { writer: currentWriter } = getQueryParams(searchQuery);
+    return pathname + searchQuery.replace(`writer=${currentWriter}`, `writer=${writerId}`);
+  };
+
+  const formattedShabad = multiviewFormattedShabad(shabad);
+  const { removeFavourite: remove } = useFavourite();
+
+  const {
+    addShabadToMultiView,
+    removeShabadFromMultiView,
+    isShabadInMultiView,
+  } = useMultiView();
+  const isInMultiView = formattedShabad ? isShabadInMultiView(formattedShabad.verseId) : false;
+
+  const getShabadUrl = (id: string | number) => `${process.env.API_URL}shabads/${id}`;
+
+  useEscapeKeyEventHandler(() => setIsShabadPreview(false));
+
+  const handleMouseEnter = async (id: string | number) => {
+    setIsShabadPreview(true);
+    const response = await fetch(getShabadUrl(id));
+    const data = await response.json();
+    setVerses(data?.verses);
+  };
+
+  const handleRemoveClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (formattedShabad) remove.mutate(formattedShabad.shabadId);
+  };
 
   // Build transliterations array from user settings
   const cardTransliterations = transliterationLanguages
     .map((lang: string) => {
-      const text = transliterationMap[lang]?.(shabad);
-      return text ? { language: lang, text } : null;
+      try {
+        const text = transliterationMap[lang]?.(shabad);
+        return text ? { language: lang, text } : null;
+      } catch { return null; }
     })
     .filter(Boolean);
 
   // Build translations array from user settings
   const cardTranslations = translationLanguages
     .map((lang: string) => {
-      const result = translationMap[lang]?.(shabad);
-      if (!result) return null;
-      if (lang === 'punjabi') {
-        return { language: lang, text: { unicode: result.unicode, gurmukhi: result.gurmukhi } };
-      }
-      return { language: lang, text: result };
+      try {
+        const result = translationMap[lang]?.(shabad);
+        if (!result) return null;
+        if (lang === 'punjabi') {
+          return { language: lang, text: { unicode: result.unicode, gurmukhi: result.gurmukhi } };
+        }
+        return { language: lang, text: String(result) };
+      } catch { return null; }
     })
     .filter(Boolean);
 
-  const highlightIndex = getHighlightIndices(
-    getHighlightString(type, shabad),
-    q,
-    type
-  );
-
-  const formattedShabad = multiviewFormattedShabad(shabad);
-
-  const { removeFavourite: remove } = useFavourite();
-
-  const getShabadUrl = (id: string | number) => `${process.env.API_URL}shabads/${id}`;
-
-  useEscapeKeyEventHandler(() => setIsShabadPreview(false));
-
-  const handleRemoveClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    remove.mutate(formattedShabad.shabadId);
-  };
-  const typedUseSelector: TypedUseSelectorHook<IShabadButtonWrapper> =
-    useSelector;
-  const multipleShabads = typedUseSelector((state) => state.multipleShabads);
-  const isShabadAdded = isShabadExistMultiview(
-    multipleShabads,
-    formattedShabad.verseId
-  );
-  const showMultiViewPanel = typedUseSelector(
-    (state) => state.showMultiViewPanel
-  );
-  const showSettingsPanel = typedUseSelector(
-    (state) => state.showSettingsPanel
-  );
-
-  const handleSourceClick = () => {
-    const { source } = getQueryParams(searchQuery);
-    const newSearchQuery = searchQuery.replace(
-      `source=${source}`,
-      `source=${sourceId}`
-    );
-    const newUrl = pathName + newSearchQuery;
-    return newUrl;
-  };
-
-  const handleWriterClick = () => {
-    const { writer } = getQueryParams(searchQuery);
-    const newSearchQuery = searchQuery.replace(
-      `writer=${writer}`,
-      `writer=${writerId}`
-    );
-    const newUrl = pathName + newSearchQuery;
-    return newUrl;
-  };
-
-  const handleMouseEnter = async (id) => {
-    if (showMultiViewPanel || showSettingsPanel) {
-      setIsShabadPreview(false);
-    } else {
-      setIsShabadPreview(true);
-      let response = await fetch(getShabadUrl(id));
-      let shabad = await response.json();
-      setVerses(shabad?.verses);
-    }
-  };
-
   return (
-    <React.Fragment key={shabad.id}>
-      <li className="search-result">
-        <Link
-          href={toShabadURL({ shabad, q, type, source, autoDetectGurmukhi })}
-          className="search-result__link"
-          onMouseEnter={() => handleMouseEnter(shabad.shabadId)}
-          onMouseLeave={() => setIsShabadPreview(false)}
+    <li className="search-result">
+      <div className="search-result__actions">
+        <PrimaryButton
+          variant="outline"
+          mode="icon"
+          size="sm"
+          aria-label={isInMultiView ? 'Remove from multiview' : 'Add to multiview'}
+          title={isInMultiView ? 'Remove from multiview' : 'Add to multiview'}
+          onClick={() => {
+            if (!formattedShabad) return;
+            if (isInMultiView) {
+              removeShabadFromMultiView(formattedShabad.verseId);
+            } else {
+              addShabadToMultiView(formattedShabad);
+            }
+          }}
         >
-          <ShabadCard
-            text={{ unicode: getUnicodeVerse(shabad), gurmukhi: getGurmukhiVerse(shabad) }}
-            transliterations={cardTransliterations}
-            translations={cardTranslations}
-            source={_source || ''}
-            ang={shabadPageNo || ''}
-            writer={getWriter(shabad)?.['english'] || ''}
-            displayOptions={{
-              unicode,
-              larivaar,
-              larivaarAssist,
-              fontSize,
-              fontFamily,
-              lineHeight,
-              translationFontSize,
-              transliterationFontSize,
-              visraam: shabad.visraam,
-              isVisraam: true,
-            }}
-          />
-        </Link>
-
-        <div
-          className={`${
-            isShabadPreview ? 'preview-shabad-visible' : 'preview-shabad-hidden'
-          }`}
+          <Icon name={isInMultiView ? 'x-circle-solid' : 'plus-circle'} className="sui-icon--base" />
+        </PrimaryButton>
+      </div>
+      <Link
+        href={toShabadURL({ shabad, q, type, source, autoDetectGurmukhi })}
+        className="search-result__link"
+        onMouseEnter={() => handleMouseEnter(shabad.shabadId)}
+        onMouseLeave={() => setIsShabadPreview(false)}
+      >
+        <ShabadCard
+          text={{ unicode: getUnicodeVerse(shabad), gurmukhi: getGurmukhiVerse(shabad) }}
+          transliterations={cardTransliterations}
+          translations={cardTranslations}
+          source={_source || ''}
+          sourceColor={getSourceColor(sourceId)}
+          ang={shabadPageNo || ''}
+          writer={writerName}
+          sourceLink={{ as: Link, href: filterBySource() }}
+          angLink={{ as: Link, href: toAngURL({ ang: shabadPageNo, source: sourceId }) }}
+          writerLink={{ as: Link, href: filterByWriter() }}
+          displayOptions={{
+            unicode,
+            larivaar,
+            larivaarAssist,
+            fontSize,
+            fontFamily,
+            lineHeight,
+            translationFontSize,
+            transliterationFontSize,
+            visraam: shabad.visraam,
+            isVisraam: true,
+          }}
+        />
+      </Link>
+      <div className={isShabadPreview ? 'preview-shabad-visible' : 'preview-shabad-hidden'}>
+        <PreviewShabad verses={verses} />
+      </div>
+      {user && isFavShabadPage && (
+        <PrimaryButton
+          variant="ghost"
+          mode="icon"
+          size="sm"
+          className="search-result__fav-btn"
+          aria-label="Remove favourite"
+          onClick={handleRemoveClick}
         >
-          <PreviewShabad verses={verses} />
-        </div>
-
-        <div className="favourite-shabad-wrap">
-          {user && isFavShabadPage ? (
-            <div className="favourite-shabad-wrap icons">
-              <button
-                data-cy="favourite-shabad"
-                onClick={handleRemoveClick}
-                className="remove-fav-button"
-              >
-                <StarIcon />
-              </button>
-              <ShabadButtonWrapper shabad={formattedShabad} />
-              <DateAndTimeIcon className="date-time-icon" />
-            </div>
-          ) : (
-            <div className="favourite-shabad-wrap icons">
-              <ShabadButtonWrapper shabad={formattedShabad} />
-            </div>
-          )}
-          <div className="favourite-shabad-wrap labels">
-            {user && isFavShabadPage && (
-              <span className="remove-fav-title">Remove favourite</span>
-            )}
-            {isShabadAdded ? (
-              <span className="multiview-title">Remove from multiview</span>
-            ) : (
-              <span className="multiview-title">Add to multiview</span>
-            )}
-            <span className="date-time">
-              {shabad.createdAt && getFormattedDateTime(shabad.createdAt)}
-            </span>
-          </div>
-        </div>
-      </li>
-    </React.Fragment>
+          <Icon name="star-solid" className="sui-icon--base" />
+        </PrimaryButton>
+      )}
+    </li>
   );
 };
 

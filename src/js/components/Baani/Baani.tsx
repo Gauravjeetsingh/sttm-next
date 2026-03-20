@@ -1,15 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
-import { GurbaniVerseList, Icon } from '@sikhi-ui/core';
+import { GurbaniVerseList, Icon, useSharedTooltip } from '@sikhi-ui/core';
 
 import BaaniLine from '../BaaniLine';
 import Translation from '../Translation';
 import Transliteration from '../Transliteration';
 import Steek from './Steek';
 import HighlightedSearchResult from '../SearchResults/HighlightedResult';
-import { MahankoshTooltip } from '@/components/MahankoshTooltip';
-import { getMahankoshTooltipAttributes } from '@/components/MahankoshTooltip/util';
+import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';
 import { MahankoshContext } from '@/context';
 
 import {
@@ -521,6 +520,13 @@ const Baani: React.FC<BaaniProps> = (props) => {
     [dispatch, setMahankoshInformation]
   );
 
+  // Shared tooltip for Mahankosh
+  const { tooltipElement: mahankoshTooltipElement, getAnchorProps: getMahankoshAnchorProps } = useSharedTooltip({
+    position: 'top',
+    maxWidth: 400,
+    showClose: true,
+  });
+
   const handleMahankoshWordClick = useCallback(() => {
     dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: true });
   }, [dispatch]);
@@ -528,7 +534,6 @@ const Baani: React.FC<BaaniProps> = (props) => {
   const handleMahankoshWordLeave = useCallback(() => {
     dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });
   }, [dispatch]);
-
 
   // Highlight ref callback
   const setHighlightRef = useCallback(
@@ -538,13 +543,10 @@ const Baani: React.FC<BaaniProps> = (props) => {
     []
   );
 
-  // Mahankosh tooltip data
-  const gurbaniLineInfo = normalizedGurbani[selectedLine - 1];
-
-  // Tooltip attrs factory
+  // Tooltip attrs factory — getAnchorProps provides onClick for positioning
   const mahankoshTooltipAttrs = useCallback(
-    (content: any) => getMahankoshTooltipAttributes({ isDarkMode, content }),
-    [isDarkMode]
+    (word: string) => getMahankoshAnchorProps(<MahankoshTooltipContent word={word} />),
+    [getMahankoshAnchorProps]
   );
 
   // Render prop for non-larivaar mode (bridges library callback API to HighlightedSearchResult)
@@ -558,11 +560,12 @@ const Baani: React.FC<BaaniProps> = (props) => {
         onMouseEnter={onWordHover}
         onClick={onWordClick}
         onMouseLeave={onWordLeave}
+        getMahankoshAnchorProps={getMahankoshAnchorProps}
       >
         {children}
       </HighlightedSearchResult>
     ),
-    []
+    [getMahankoshAnchorProps]
   );
 
   // Sehaj paath mode uses legacy InView-based rendering
@@ -602,16 +605,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
           transliterationFontSize={transliterationFontSize}
           verseActions={verseActions}
         />
-        {selectedWord && gurbaniLineInfo && selectedWordIndex > -1 && (
-          <MahankoshTooltip
-            isTooltipOpen={isMahankoshTooltipActive}
-            clearMahankoshInformation={clearMahankoshInformation}
-            tooltipId="mahankoshTooltipHighlightSearchResult"
-            gurbaniWord={selectedWord}
-            gurbaniLineInfo={gurbaniLineInfo}
-            wordIndex={selectedWordIndex}
-          />
-        )}
+        {mahankoshTooltipElement}
       </div>
     );
   }
@@ -662,16 +656,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
         }
         highlightRef={setHighlightRef}
       />
-      {selectedWord && gurbaniLineInfo && selectedWordIndex > -1 && (
-        <MahankoshTooltip
-          isTooltipOpen={isMahankoshTooltipActive}
-          clearMahankoshInformation={clearMahankoshInformation}
-          tooltipId="mahankoshTooltipHighlightSearchResult"
-          gurbaniWord={selectedWord}
-          gurbaniLineInfo={gurbaniLineInfo}
-          wordIndex={selectedWordIndex}
-        />
-      )}
+      {mahankoshTooltipElement}
     </>
   );
 };

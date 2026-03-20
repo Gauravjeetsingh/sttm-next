@@ -106,6 +106,8 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
   const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
   const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
   const isShabadPage = pathname.includes(ROUTES.SHABAD);
+  const isSearchPage = pathname.includes(ROUTES.SEARCH);
+  const showHeaderSearch = !isHome && !isSearchPage;
 
   const openSidebar = () => {
     clickEvent({ action: ACTIONS.SIDEBAR_OPENED, label: `page:${window.location.pathname}` });
@@ -138,20 +140,18 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
       <Link href="/" aria-label="back to home" style={{ opacity: isHome ? 0 : 1 }}>
         <DoodleLogo height={48} width={150} />
       </Link>
-      {!isHome && (
-        <div className="header-search">
-          {isShabadPage && isSearchPanelOpen ? null : (
-            <div onClick={isShabadPage ? () => dispatch(setSearchPanelOpen(true)) : undefined}>
-              <TabbedSearch
-                defaultQuery={defaultQuery}
-                compact
-                plain
-                isShowFullResults={!isShabadPage}
-              />
-            </div>
-          )}
-        </div>
-      )}
+      <div className="header-search">
+        {showHeaderSearch && !(isShabadPage && isSearchPanelOpen) && (
+          <div onClick={isShabadPage ? () => dispatch(setSearchPanelOpen(true)) : undefined}>
+            <TabbedSearch
+              defaultQuery={defaultQuery}
+              compact
+              plain
+              isShowFullResults={!isShabadPage}
+            />
+          </div>
+        )}
+      </div>
       <div className="header-section header-section--right">
         <HeaderActions />
         {!isSidebarOpen && (
