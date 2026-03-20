@@ -4,7 +4,6 @@ import { SearchBar } from '@sikhi-ui/core';
 import { AutoCompleteList } from '@sikhi-ui/core';
 import { CustomBaaniData } from './shortcut-types';
 import { clickEvent, ACTIONS } from '@/util/analytics';
-import { ROUTES } from '@/routes';
 
 interface Baani {
   ID: number;
@@ -22,22 +21,22 @@ const sanitizeBaani = (name: string) => name.replace(/\(n\)/gi, 'n');
 const titleCase = (str: string) =>
   str.replace(/\b\w/g, (c) => c.toUpperCase());
 
-const toBaaniUrl = (transliteration: string) =>
-  `${ROUTES.SUNDAR_GUTKA}/${sanitizeBaani(transliteration).split(' ').join('-')}`;
+const toBaaniSlug = (transliteration: string) =>
+  sanitizeBaani(transliteration).split(' ').join('-');
 
 const POPULAR_BAANIS: CustomBaaniData[] = [
-  { baaniId: 2, title: 'Japujee Saahib', url: toBaaniUrl('japujee saahib') },
-  { baaniId: 4, title: 'Jaap Saahib', url: toBaaniUrl('jaap saahib') },
-  { baaniId: 20, title: 'Kirtan Sohilaa', url: toBaaniUrl('kirtan sohilaa') },
-  { baaniId: 10, title: 'Anandh Saahib', url: toBaaniUrl('ana(n)dh saahib') },
-  { baaniId: 21, title: 'Raharaas Saahib', url: toBaaniUrl('raharaas saahib') },
-  { baaniId: 23, title: 'Sohilaa Saahib', url: toBaaniUrl('sohilaa saahib') },
-  { baaniId: 31, title: 'Sukhamanee Saahib', url: toBaaniUrl('sukhamanee saahib') },
-  { baaniId: 36, title: 'Dhukh Bhanjanee Saahib', url: toBaaniUrl('dhukh bha(n)janee saahib') },
-  { baaniId: 22, title: 'Aaratee', url: toBaaniUrl('aaratee') },
-  { baaniId: 24, title: 'Aradhaas', url: toBaaniUrl('aradhaas') },
-  { baaniId: 30, title: 'Salok Mahalaa Nauvaa', url: toBaaniUrl('salok mahalaa nauvaa') },
-  { baaniId: 34, title: 'Sidh Gosat', url: toBaaniUrl('sidh gosaT') },
+  { baaniId: 2, title: 'Japujee Saahib', slug: toBaaniSlug('japujee saahib') },
+  { baaniId: 4, title: 'Jaap Saahib', slug: toBaaniSlug('jaap saahib') },
+  { baaniId: 20, title: 'Kirtan Sohilaa', slug: toBaaniSlug('kirtan sohilaa') },
+  { baaniId: 10, title: 'Anandh Saahib', slug: toBaaniSlug('ana(n)dh saahib') },
+  { baaniId: 21, title: 'Raharaas Saahib', slug: toBaaniSlug('raharaas saahib') },
+  { baaniId: 23, title: 'Sohilaa Saahib', slug: toBaaniSlug('sohilaa saahib') },
+  { baaniId: 31, title: 'Sukhamanee Saahib', slug: toBaaniSlug('sukhamanee saahib') },
+  { baaniId: 36, title: 'Dhukh Bhanjanee Saahib', slug: toBaaniSlug('dhukh bha(n)janee saahib') },
+  { baaniId: 22, title: 'Aaratee', slug: toBaaniSlug('aaratee') },
+  { baaniId: 24, title: 'Aradhaas', slug: toBaaniSlug('aradhaas') },
+  { baaniId: 30, title: 'Salok Mahalaa Nauvaa', slug: toBaaniSlug('salok mahalaa nauvaa') },
+  { baaniId: 34, title: 'Sidh Gosat', slug: toBaaniSlug('sidh gosaT') },
 ];
 
 export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
@@ -86,7 +85,7 @@ export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
     onAddBaani({
       baaniId: baani.ID,
       title: titleCase(sanitizeBaani(baani.transliteration)),
-      url: toBaaniUrl(baani.transliteration),
+      slug: toBaaniSlug(baani.transliteration),
     });
   };
 

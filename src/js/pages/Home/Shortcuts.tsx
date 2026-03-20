@@ -8,10 +8,12 @@ import { ShortcutDefinition, CustomShabadData, CustomBaaniData } from './shortcu
 import { ShabadSearchPanel } from './ShabadSearchPanel';
 import { BaaniSearchPanel } from './BaaniSearchPanel';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { useShortcutSync } from '@/hooks';
 
 type DialogView = 'browse' | 'search-shabad' | 'search-bani';
 
 export const Shortcuts = () => {
+  useShortcutSync();
   const router = useRouter();
   const dispatch = useDispatch();
   const showMultiViewPanel = useSelector((state: { showMultiViewPanel: boolean }) => state.showMultiViewPanel);

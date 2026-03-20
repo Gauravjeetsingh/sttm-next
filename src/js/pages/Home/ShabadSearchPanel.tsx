@@ -2,10 +2,9 @@ import React from 'react';
 import { PrimaryButton } from '@sikhi-ui/core';
 import _SearchForm from '@/components/SearchForm';
 import SearchBarGroup from '@/components/SearchBarGroup';
-import { Suggestion } from '@/components/SearchAutocomplete';
+import type { ShabadListItem } from '@/util/shabad/get-shabad-list';
 import { CustomShabadData } from './shortcut-types';
 import { clickEvent, ACTIONS } from '@/util/analytics';
-import { ROUTES } from '@/routes';
 
 // SearchForm uses PropTypes with defaultProps; TS infers required props too strictly
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -16,16 +15,16 @@ interface ShabadSearchPanelProps {
 }
 
 const POPULAR_SHABADS: CustomShabadData[] = [
-  { shabadId: 1, title: 'ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ', url: `${ROUTES.SHABAD}?id=1` },
-  { shabadId: 2891, title: 'ਸੋ ਦਰੁ ਰਾਗੁ ਆਸਾ ਮਹਲਾ ੧', url: `${ROUTES.SHABAD}?id=2891` },
-  { shabadId: 3993, title: 'ਸਲੋਕੁ ਮਹਲਾ ੯', url: `${ROUTES.SHABAD}?id=3993` },
-  { shabadId: 2556, title: 'ਗਉੜੀ ਕੀ ਵਾਰ ਮਹਲਾ ੪', url: `${ROUTES.SHABAD}?id=2556` },
+  { shabadId: 1, verseId: 1, title: 'ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ' },
+  { shabadId: 2891, verseId: 32785, title: 'ਸੋ ਦਰੁ ਰਾਗੁ ਆਸਾ ਮਹਲਾ ੧' },
+  { shabadId: 3993, verseId: 47461, title: 'ਸਲੋਕੁ ਮਹਲਾ ੯' },
+  { shabadId: 2556, verseId: 28984, title: 'ਗਉੜੀ ਕੀ ਵਾਰ ਮਹਲਾ ੪' },
 ];
 
 const noopHistory = { push: () => { } };
 
 export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
-  const handleSuggestionSelect = (suggestion: Suggestion) => {
+  const handleSuggestionSelect = (suggestion: ShabadListItem) => {
     const verse = suggestion.verse || suggestion.pankti;
     const title =
       verse.length > 40
@@ -33,9 +32,9 @@ export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
         : verse;
     clickEvent({ action: ACTIONS.ADD_SHABAD_SELECTED_SHORTCUT, label: `shabad_id:${suggestion.shabadId},source:search` });
     onAddShabad({
-      shabadId: suggestion.shabadId,
+      shabadId: suggestion.shabadId as number,
+      verseId: suggestion.verseId as number,
       title,
-      url: suggestion.url,
     });
   };
 

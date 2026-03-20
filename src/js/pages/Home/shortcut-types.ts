@@ -17,8 +17,8 @@ type ShortcutCategory = 'predefined' | 'timed-baani' | 'event' | 'custom-shabad'
 
 export interface CustomShabadData {
   shabadId: number;
+  verseId: number;
   title: string;
-  url: string;
 }
 
 export const customShabadId = (shabadId: number) => `custom-shabad-${shabadId}`;
@@ -30,14 +30,14 @@ export const createCustomShabadDefinition = (
   category: 'custom-shabad',
   icon: 'pothi',
   getTitle: () => data.title,
-  getAction: (history) => history.push(data.url),
+  getAction: (history) => history.push(`${ROUTES.SHABAD}?id=${data.shabadId}${data.verseId ? `&highlight=${data.verseId}` : ''}`),
   isAvailable: () => true,
 });
 
 export interface CustomBaaniData {
   baaniId: number;
   title: string;
-  url: string;
+  slug: string;
 }
 
 export const customBaaniId = (baaniId: number) => `custom-baani-${baaniId}`;
@@ -49,7 +49,7 @@ export const createCustomBaaniDefinition = (
   category: 'custom-baani',
   icon: 'sundar-gutka',
   getTitle: () => data.title,
-  getAction: (history) => history.push(data.url),
+  getAction: (history) => history.push(`${ROUTES.SUNDAR_GUTKA}/${data.slug}`),
   isAvailable: () => true,
 });
 
