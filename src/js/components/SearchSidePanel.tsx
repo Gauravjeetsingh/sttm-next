@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ShabadCard } from '@sikhi-ui/core';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ShabadCard, PrimaryButton, Icon } from '@sikhi-ui/core';
+import { setSearchPanelOpen } from '@/features/actions';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { SEARCH_TYPES } from '@/constants';
-import { getShabadList } from '@/util';
+import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './Modals/AskKhalisAI';
 import type { Suggestion } from './SearchAutocomplete';
 import SearchForm from './SearchForm';
@@ -29,6 +30,17 @@ const SidePanelSearchContent: React.FC<{
 }> = ({ searchFormProps, currentShabadId }) => {
   const router = useRouter();
   const { query, type, source, writer, raag, autoDetectGurmukhi } = searchFormProps;
+
+  const unicode = useSelector((state: any) => state.unicode);
+  const larivaar = useSelector((state: any) => state.larivaar);
+  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
+  const fontSize = useSelector((state: any) => state.fontSize);
+  const fontFamily = useSelector((state: any) => state.fontFamily);
+  const lineHeight = useSelector((state: any) => state.lineHeight);
+  const translationFontSize = useSelector((state: any) => state.translationFontSize);
+  const transliterationFontSize = useSelector((state: any) => state.transliterationFontSize);
+  const translationLanguages = useSelector((state: any) => state.translationLanguages) || [];
+  const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages) || [];
 
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -91,14 +103,41 @@ const SidePanelSearchContent: React.FC<{
         {suggestions.map((s) => (
           <ShabadCard
             key={s.verseId}
-            gurmukhi={s.verse}
-            translation={s.translation}
+            text={{ unicode: s.verse, gurmukhi: s.pankti }}
+            transliterations={transliterationLanguages
+              .map((lang: string) => {
+                try {
+                  const text = transliterationMap[lang]?.(s.raw);
+                  return text ? { language: lang, text } : null;
+                } catch { return null; }
+              })
+              .filter(Boolean)}
+            translations={translationLanguages
+              .map((lang: string) => {
+                try {
+                  const result = translationMap[lang]?.(s.raw);
+                  if (!result) return null;
+                  if (lang === 'punjabi') return { language: lang, text: { unicode: result.unicode, gurmukhi: result.gurmukhi } };
+                  return { language: lang, text: String(result) };
+                } catch { return null; }
+              })
+              .filter(Boolean)}
             source={s.sourceName || ''}
             ang={s.ang || ''}
             writer={s.writerName || ''}
             isActive={String(s.shabadId) === currentShabadId}
             onClick={() => router.push(s.url)}
             style={{ cursor: 'pointer' }}
+            displayOptions={{
+              unicode,
+              larivaar,
+              larivaarAssist,
+              fontSize,
+              fontFamily,
+              lineHeight,
+              translationFontSize,
+              transliterationFontSize,
+            }}
           />
         ))}
       </div>
@@ -116,6 +155,16 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   return (
     <aside className={`search-side-panel ${isOpen ? 'search-side-panel--open' : ''}`}>
       <div className="search-side-panel__inner">
+        <PrimaryButton
+          variant="ghost"
+          size="xs"
+          className="search-side-panel__close"
+          aria-label="Close search panel"
+          onClick={() => dispatch(setSearchPanelOpen(false))}
+          rightIcon={<Icon name="panel-left-close" className="sui-icon--base" />}
+        >
+          Hide Results
+        </PrimaryButton>
         <FatehTabs
           className="search-side-panel__tabs"
           index={searchTabIndex}

@@ -4,7 +4,6 @@ import { Header } from './Header';
 import Footer from './Footer';
 import Banner from './Banner/Banner';
 import GenericError, { SachKaur, BalpreetSingh } from './GenericError';
-import PropTypes from 'prop-types';
 import {
   DEFAULT_PAGE_TITLE,
   LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN,
@@ -25,7 +24,6 @@ import {
 } from '../features/actions';
 import { FloatingActions } from './FloatingActions';
 import MultipleShabadsDisplay from './MultipleShabadsDisplay';
-import TopBarSearch from './TopBarSearch';
 
 import {
   addVisraamClass,
@@ -40,42 +38,56 @@ import { MobileNavBar } from './MobileNavBar';
 import { SEARCH_TYPES } from '../constants';
 import { ROUTES } from '@/routes';
 
-class Layout extends React.PureComponent {
+interface LayoutProps {
+  title?: string;
+  online?: boolean;
+  children: React.ReactNode;
+  darkMode: boolean;
+  autoScrollMode: boolean;
+  pathname: string;
+  search?: string;
+  defaultQuery?: string;
+  isHome?: boolean;
+  isController?: boolean;
+  isAng?: boolean;
+  multipleShabads?: any[];
+  showPinSettings?: boolean;
+  isModalOpen?: boolean;
+  modalOpened?: string;
+  setOnlineMode: (online: boolean) => void;
+  toggleDarkMode: () => void;
+  closeSettingsPanel?: () => void;
+  router?: any;
+  [key: string]: any;
+}
+
+interface LayoutState {
+  error: Error | null;
+  errorProps?: {
+    title: string;
+    description: string;
+    image: any;
+  };
+  showScrollToTop: boolean;
+  isAIActive: boolean;
+  rephrasedTranslation: any;
+}
+
+class Layout extends React.PureComponent<LayoutProps, LayoutState> {
   static defaultProps = {
     isHome: false,
     title: DEFAULT_PAGE_TITLE,
   };
 
-  static propTypes = {
-    title: PropTypes.string,
-    online: PropTypes.bool,
-    children: PropTypes.node.isRequired,
-    darkMode: PropTypes.bool.isRequired,
-    autoScrollMode: PropTypes.bool.isRequired,
-    pathname: PropTypes.string.isRequired,
-    search: PropTypes.string,
-    defaultQuery: PropTypes.string,
-    isHome: PropTypes.bool,
-    isController: PropTypes.bool,
-    isAng: PropTypes.bool,
-    multipleShabads: PropTypes.array,
-    showPinSettings: PropTypes.bool,
-    isModalOpen: PropTypes.bool,
-    setOnlineMode: PropTypes.func.isRequired,
-    toggleDarkMode: PropTypes.func.isRequired,
-    closeSettingsPanel: PropTypes.func,
-    router: PropTypes.object,
-  };
-
-  state = {
+  state: LayoutState = {
     error: null,
     showScrollToTop: false,
     isAIActive: true,
     rephrasedTranslation: null,
   };
 
-  componentDidCatch(error) {
-    const newState = {
+  componentDidCatch(error: Error) {
+    const newState: Partial<LayoutState> = {
       error,
       errorProps: {
         title: TEXTS.GENERIC_ERROR,
@@ -92,7 +104,7 @@ class Layout extends React.PureComponent {
       }
     }
 
-    this.setState(newState);
+    this.setState(newState as LayoutState);
 
     errorEvent({
       action: ACTIONS.GENERIC_ERROR,
@@ -166,16 +178,9 @@ class Layout extends React.PureComponent {
           <Header
             isHome={isHome}
             isController={isController}
+            defaultQuery={this.props.defaultQuery}
             {...props}
           />
-
-          {!isHome && !isController && !isAskAISearch && !pathname.includes(ROUTES.SHABAD) && (
-            <TopBarSearch
-              defaultQuery={this.props.defaultQuery}
-              isHome={isHome}
-              isAng={isAng}
-            />
-          )}
 
           {this.state.error ? (
             <GenericError {...this.state.errorProps} />
@@ -290,7 +295,7 @@ class Layout extends React.PureComponent {
     addVisraamClass();
 
     // Expose setRephrasedTranslation globally for Shabad component
-    window.setRephrasedTranslation = this.setRephrasedTranslation;
+    (window as any).setRephrasedTranslation = this.setRephrasedTranslation;
   }
 
   componentWillUnmount() {
@@ -318,7 +323,7 @@ class Layout extends React.PureComponent {
 
   onOffline = () => this.props.setOnlineMode(false);
 
-  componentDidUpdate(prevProps, prevState) {
+  componentDidUpdate(prevProps: LayoutProps, prevState: LayoutState) {
     if (prevProps.darkMode !== this.props.darkMode) {
       this.updateTheme();
     }
@@ -334,7 +339,7 @@ class Layout extends React.PureComponent {
     }));
   };
 
-  setRephrasedTranslation = (translation) => {
+  setRephrasedTranslation = (translation: any) => {
     this.setState({
       rephrasedTranslation: translation,
       isAIActive: true, // Auto-open when translation is set
@@ -349,7 +354,7 @@ const ConnectedLayout = connect(
     autoScrollMode,
     showPinSettings,
     modalOpened,
-  }) => ({
+  }: any) => ({
     online,
     darkMode,
     autoScrollMode,
@@ -363,7 +368,11 @@ const ConnectedLayout = connect(
   }
 )(Layout);
 
-const LayoutWithRouter = (props) => {
+interface LayoutWithRouterProps {
+  [key: string]: any;
+}
+
+const LayoutWithRouter: React.FC<LayoutWithRouterProps> = (props) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

@@ -1,22 +1,3 @@
-.warning-box {
-  border: 1px solid $sttm-darker-blue-2;
-  border-radius: 8px;
-  margin: 32px auto;
-  max-width: 620px;
-  padding: 16px;
-  text-align: center;
-}
-
-.search-results-display {
-  margin-left: 8rem;
-  margin-right: 1rem;
-
-  @media screen and (max-width: 69.9em) {
-    margin-left: 1.5rem;
-    margin-right: 0;
-  }
-}
-
 .gurbani-word {
   position: relative;
 
@@ -48,10 +29,7 @@
 
 /* stylelint-disable no-descending-specificity */
 li.search-result {
-  border-bottom: 1px solid $sttm-lighter-grey;
-  display: flex;
   list-style: none;
-  padding: 0.5rem 1rem;
 
   .shabad-detail {
     flex-basis: 100%;
@@ -393,6 +371,7 @@ li.search-result {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }

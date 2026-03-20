@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
-import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 
-import Pagination from '../../components/Pagination';
+import { Pagination } from '@sikhi-ui/core';
 import { toShabadURL, toSearchURL } from '../../util';
 import { TYPES, SOURCES, PLACEHOLDERS, TEXTS } from '../../constants';
 import {
@@ -11,10 +10,8 @@ import {
   errorEvent,
   clickEvent,
 } from '../../util/analytics';
-import ShabadToolbar, { supportedMedia } from '../../components/ShabadToolbar';
 import GenericError, { SachKaur } from '../../components/GenericError';
 import SearchResults from '../../components/SearchResults/SearchResults';
-import Breadcrumb from '@/components/Breadcrumb';
 
 export function Stub() {
   return <div className="spinner" />;
@@ -98,13 +95,7 @@ const Layout: React.FC<LayoutProps> = ({ pages, offset, q, type, source, results
   }
 
   return (
-    <div className="row" id="content-root">
-      <Breadcrumb links={[{ title: TEXTS.URIS.SEARCH_RESULTS }]} />
-      <ShabadToolbar
-        media={supportedMedia.filter(
-          (m) => m === 'multiView' || m === 'settings' || m === 'random'
-        )}
-      />
+    <>
       <SearchResults
         q={q}
         type={type}
@@ -118,7 +109,7 @@ const Layout: React.FC<LayoutProps> = ({ pages, offset, q, type, source, results
         pages={pages}
         onPageClick={handlePageClick}
       />
-    </div>
+    </>
   );
 };
 

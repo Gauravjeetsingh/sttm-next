@@ -13,18 +13,6 @@
   &.doodle-logo-page {
     padding-top: 6vh;
   }
-
-  .new-text {
-    color: $sttm-orange;
-    font-size: 16px;
-    font-weight: 800;
-    margin: -10px 0 1rem;
-    text-align: center;
-
-    &-blue {
-      color: $sttm-blue;
-    }
-  }
 }
 
 .doodle-credit {
@@ -33,12 +21,6 @@
   margin-top: 16px;
   text-align: center;
 }
-
-/*
-.search-form {
-  max-width: calc(320px - 2rem);
-}
-*/
 
 .search-options {
   display: flex;
@@ -101,7 +83,6 @@
       background-color: $sttm-blue;
       border-color: transparent;
       color: $sttm-white;
-
     }
   }
 }
@@ -142,4 +123,29 @@
   .sui-fateh-tabs__panel {
     width: 100%;
   }
+}
+
+.search-results-page {
+  padding: 36px 24px;
+}
+
+.warning-box {
+  border: 1px solid $sttm-darker-blue-2;
+  border-radius: 8px;
+  margin: 32px auto;
+  max-width: $content-max-width;
+  padding: 16px;
+  text-align: center;
+}
+
+.search-results-display {
+  max-width: $content-max-width;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.search-results-tabbed {
+  max-width: $content-max-width;
+  margin: 0 auto 36px;
+  width: 100%;
 }

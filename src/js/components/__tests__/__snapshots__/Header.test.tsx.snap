@@ -6,15 +6,6 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
     class="header no-select "
     id="nav-bar"
   >
-    <div
-      class="header-section"
-    >
-      <button>
-        <span
-          data-testid="icon-search"
-        />
-      </button>
-    </div>
     <a
       aria-label="back to home"
       href="/"
@@ -27,7 +18,16 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
       />
     </a>
     <div
-      class="header-section"
+      class="header-search"
+    >
+      <div>
+        <div
+          data-testid="tabbed-search"
+        />
+      </div>
+    </div>
+    <div
+      class="header-section header-section--right"
     >
       <button
         aria-label="Switch to dark mode"
@@ -106,15 +106,6 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
     class="header no-select "
     id="nav-bar"
   >
-    <div
-      class="header-section"
-    >
-      <button>
-        <span
-          data-testid="icon-search"
-        />
-      </button>
-    </div>
     <a
       aria-label="back to home"
       href="/"
@@ -127,7 +118,16 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
       />
     </a>
     <div
-      class="header-section"
+      class="header-search"
+    >
+      <div>
+        <div
+          data-testid="tabbed-search"
+        />
+      </div>
+    </div>
+    <div
+      class="header-section header-section--right"
     >
       <button
         aria-label="Switch to dark mode"

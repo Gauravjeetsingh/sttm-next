@@ -14,8 +14,31 @@
   align-items: center;
   transition: border-radius 0.3s ease;
 
+  > a {
+    width: fit-content;
+  }
+
+  &.header-clean {
+    justify-content: center;
+
+    .header-section--right {
+      position: absolute;
+      right: 12px;
+    }
+  }
+
   body:has(.sui-sidebar:not(.sui-sidebar--closed)) & {
     border-radius: var(--sui-radii-lg) var(--sui-radii-lg) 0 0;
+  }
+
+  &-search {
+    flex: 1;
+    max-width: 500px;
+    margin: 0 24px;
+
+    .sui-search-bar {
+      padding: 0;
+    }
   }
 
   &-close-search-btn {

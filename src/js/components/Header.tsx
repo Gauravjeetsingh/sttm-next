@@ -4,16 +4,18 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme } from '@sikhi-ui/core';
 
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
+import { ROUTES } from '@/routes';
+import TabbedSearch from './TabbedSearch';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';
-import { ROUTES } from '@/routes';
 import { Adorner, Indicator } from '@sikhi-ui/core';
 
 interface HeaderProps {
   isHome?: boolean;
   isController?: boolean;
   fullScreenMode?: boolean;
+  defaultQuery?: string;
 }
 
 const HeaderActions: React.FC = () => {
@@ -98,10 +100,12 @@ const HeaderActions: React.FC = () => {
   );
 };
 
-export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = false, fullScreenMode = false }) => {
+export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = false, fullScreenMode = false, defaultQuery = '' }) => {
   const dispatch = useDispatch();
   const isSidebarOpen = useSelector((state: { isSidebarOpen: boolean }) => state.isSidebarOpen);
-  const isSearchOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
+  const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
+  const isShabadPage = pathname.includes(ROUTES.SHABAD);
 
   const openSidebar = () => {
     clickEvent({ action: ACTIONS.SIDEBAR_OPENED, label: `page:${window.location.pathname}` });
@@ -131,40 +135,24 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
       id="nav-bar"
       className={`header no-select ${isHome ? 'header-clean' : ''}`}
     >
-      {!isHome && (
-        <div className="header-section">
-          {isSearchOpen ? (
-            <PrimaryButton
-              key={0}
-              className='header-close-search-btn'
-              variant="ghost"
-              size='sm'
-              aria-label="Close"
-              onClick={() => dispatch(setSearchPanelOpen(false))}
-            >
-              <Icon name="left-arrow" className="sui-icon--base" />
-              Close Search
-            </PrimaryButton>
-          ) : (
-            <PrimaryButton
-              key={1}
-              mode='icon'
-              size='sm'
-              shape='circle'
-              onClick={() => {
-                clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'search_btn' });
-                dispatch(setSearchPanelOpen(true));
-              }}
-            >
-              <Icon name="search" />
-            </PrimaryButton>
-          )}
-        </div>
-      )}
       <Link href="/" aria-label="back to home" style={{ opacity: isHome ? 0 : 1 }}>
         <DoodleLogo height={48} width={150} />
       </Link>
-      <div className="header-section">
+      {!isHome && (
+        <div className="header-search">
+          {isShabadPage && isSearchPanelOpen ? null : (
+            <div onClick={isShabadPage ? () => dispatch(setSearchPanelOpen(true)) : undefined}>
+              <TabbedSearch
+                defaultQuery={defaultQuery}
+                compact
+                plain
+                isShowFullResults={!isShabadPage}
+              />
+            </div>
+          )}
+        </div>
+      )}
+      <div className="header-section header-section--right">
         <HeaderActions />
         {!isSidebarOpen && (
           <SideLabeledButton

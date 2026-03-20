@@ -35,6 +35,8 @@ export interface ShabadListItem {
   sourceName: any;
   ang: any;
   writerName: string;
+  /** Raw shabad object for extracting translations/transliterations per user settings */
+  raw: any;
 }
 
 export const getShabadList = (q: string, { type, source, writer, raag, isGurmukhi, livesearch = true }: SearchParams): Promise<ShabadListItem[]> => {
@@ -86,6 +88,7 @@ export const getShabadList = (q: string, { type, source, writer, raag, isGurmukh
             sourceName: shabad.source ? getSource(shabad) || '' : '',
             ang: getAng(shabad) ?? '',
             writerName: shabad.writer ? getWriter(shabad)?.english || '' : '',
+            raw: shabad,
           });
         }
         resolve(panktiList);

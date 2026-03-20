@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { ShabadCard } from '@sikhi-ui/core';
 import Larivaar from '../../components/Larivaar';
 import {
   toShabadURL,
@@ -67,6 +68,9 @@ const SearchResult: React.FC<IShabadResultProps> = ({
   const unicode = useSelector((state: any) => state.unicode);
   const fontSize = useSelector((state: any) => state.fontSize);
   const fontFamily = useSelector((state: any) => state.fontFamily);
+  const lineHeight = useSelector((state: any) => state.lineHeight);
+  const translationFontSize = useSelector((state: any) => state.translationFontSize);
+  const transliterationFontSize = useSelector((state: any) => state.transliterationFontSize);
   const { user } = useGetUser<IUser>();
   const pathName = usePathname();
   const searchParams = useSearchParams();
@@ -81,6 +85,26 @@ const SearchResult: React.FC<IShabadResultProps> = ({
   const comment = shabad.comment;
   const isSearchTypeEnglishWord = type === SEARCH_TYPES.ENGLISH_WORD;
   const shabadEnglishTranslation = translationMap['english'](shabad);
+
+  // Build transliterations array from user settings
+  const cardTransliterations = transliterationLanguages
+    .map((lang: string) => {
+      const text = transliterationMap[lang]?.(shabad);
+      return text ? { language: lang, text } : null;
+    })
+    .filter(Boolean);
+
+  // Build translations array from user settings
+  const cardTranslations = translationLanguages
+    .map((lang: string) => {
+      const result = translationMap[lang]?.(shabad);
+      if (!result) return null;
+      if (lang === 'punjabi') {
+        return { language: lang, text: { unicode: result.unicode, gurmukhi: result.gurmukhi } };
+      }
+      return { language: lang, text: result };
+    })
+    .filter(Boolean);
 
   const highlightIndex = getHighlightIndices(
     getHighlightString(type, shabad),
@@ -148,147 +172,33 @@ const SearchResult: React.FC<IShabadResultProps> = ({
   return (
     <React.Fragment key={shabad.id}>
       <li className="search-result">
-        <div className="shabad-detail">
-          <Link
-            style={{
-              fontSize: `${fontSize}em`,
-              fontFamily: `${fontFamily}`,
+        <Link
+          href={toShabadURL({ shabad, q, type, source, autoDetectGurmukhi })}
+          className="search-result__link"
+          onMouseEnter={() => handleMouseEnter(shabad.shabadId)}
+          onMouseLeave={() => setIsShabadPreview(false)}
+        >
+          <ShabadCard
+            text={{ unicode: getUnicodeVerse(shabad), gurmukhi: getGurmukhiVerse(shabad) }}
+            transliterations={cardTransliterations}
+            translations={cardTranslations}
+            source={_source || ''}
+            ang={shabadPageNo || ''}
+            writer={getWriter(shabad)?.['english'] || ''}
+            displayOptions={{
+              unicode,
+              larivaar,
+              larivaarAssist,
+              fontSize,
+              fontFamily,
+              lineHeight,
+              translationFontSize,
+              transliterationFontSize,
+              visraam: shabad.visraam,
+              isVisraam: true,
             }}
-            href={toShabadURL({ shabad, q, type, source, autoDetectGurmukhi })}
-            className="gurbani-font gurbani-display shabad-title"
-            onMouseEnter={() => handleMouseEnter(shabad.shabadId)}
-            onMouseLeave={() => setIsShabadPreview(false)}
-          >
-            {unicode ? (
-              <div className={`unicode ${larivaar ? 'larivaar' : ''}`}>
-                <Larivaar
-                  type={type}
-                  larivaarAssist={larivaarAssist}
-                  enable={larivaar}
-                  unicode={unicode}
-                  highlightIndex={isSearchTypeEnglishWord ? [] : highlightIndex}
-                  query={q}
-                  visraam={shabad.visraam}
-                >
-                  {getUnicodeVerse(shabad)}
-                </Larivaar>
-              </div>
-            ) : (
-              <div className={`gurlipi ${larivaar ? 'larivaar' : ''}`}>
-                <Larivaar
-                  type={type}
-                  larivaarAssist={larivaarAssist}
-                  enable={larivaar}
-                  highlightIndex={isSearchTypeEnglishWord ? [] : highlightIndex}
-                  query={q}
-                  visraam={shabad.visraam}
-                >
-                  {getGurmukhiVerse(shabad)}
-                </Larivaar>
-              </div>
-            )}
-          </Link>
-
-          {transliterationLanguages.includes('english') && (
-            <p className="transliteration english">
-              {transliterationMap['english'](shabad)}
-            </p>
-          )}
-
-          {transliterationLanguages.includes('hindi') && (
-            <p className="transliteration hindi">
-              {transliterationMap['hindi'](shabad)}
-            </p>
-          )}
-
-          {transliterationLanguages.includes('shahmukhi') && (
-            <p className="transliteration shahmukhi">
-              {transliterationMap['shahmukhi'](shabad)}
-            </p>
-          )}
-
-          {transliterationLanguages.includes('IPA') && (
-            <p className="transliteration IPA">
-              {transliterationMap['IPA'](shabad)}
-            </p>
-          )}
-
-          {translationLanguages.includes('punjabi') && (
-            <blockquote className="translation punjabi gurbani-font">
-              {unicode ? (
-                <div className="unicode">
-                  {translationMap['punjabi'](shabad).unicode}
-                </div>
-              ) : (
-                <div className="gurlipi">
-                  {translationMap['punjabi'](shabad).gurmukhi}
-                </div>
-              )}
-            </blockquote>
-          )}
-
-          {translationLanguages.includes('english') && (
-            <blockquote className="translation english">
-              {isSearchTypeEnglishWord ? (
-                <Larivaar
-                  larivaarAssist={false}
-                  enable={false}
-                  unicode={false}
-                  highlightIndex={highlightIndex}
-                  query={q}
-                  type={type}
-                >
-                  {shabadEnglishTranslation}
-                </Larivaar>
-              ) : (
-                shabadEnglishTranslation
-              )}
-            </blockquote>
-          )}
-
-          {translationLanguages.includes('spanish') && (
-            <blockquote className="translation spanish">
-              {translationMap['spanish'](shabad)}
-            </blockquote>
-          )}
-
-          {translationLanguages.includes('hindi') && (
-            <blockquote className="translation hindi">
-              {translationMap['hindi'](shabad)}
-            </blockquote>
-          )}
-
-          <div className="meta flex wrap">
-            {_source && (
-              <div className="search-result-icon-wrap">
-                <SourceIcon />
-                <Link href={handleSourceClick()}>{_source}</Link>
-              </div>
-            )}
-            {shabadPageNo && (
-              <div className="search-result-icon-wrap">
-                <Play className="search-result-icon" />
-                <Link href={toAngURL({ ang: shabadPageNo, source: sourceId })}>
-                  {shabadPageNo}
-                </Link>
-              </div>
-            )}
-            <div className="search-result-icon-wrap">
-              <WriterIcon className="search-result-icon" />
-              <Link href={handleWriterClick()}>{getWriter(shabad)['english']}</Link>
-            </div>
-            {getRaag(shabad)['english'] === 'No Raag' ||
-            getRaag(shabad)['english'] === null ? (
-              ''
-            ) : (
-              <div className="search-result-icon-wrap">
-                <RaagIcon className="search-result-icon" />
-                <p className="raag-title">{getRaag(shabad)['english']}</p>
-              </div>
-            )}
-          </div>
-          {comment?.trim() && <p className="comments">{comment}</p>}
-        </div>
+          />
+        </Link>
 
         <div
           className={`${

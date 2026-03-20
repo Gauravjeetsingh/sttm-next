@@ -13,11 +13,28 @@ $side-panel-width: 500px;
   &--open {
     width: $side-panel-width;
     overflow: hidden;
+    border-right: 1px solid var(--sui-semantic-border-muted);
+  }
+
+  &__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: var(--sui-typography-font-sizes-xs);
+    letter-spacing: 10%;
+    text-transform: uppercase;
+    color: var(--sui-semantic-foreground-disabled);
+    z-index: 1;
+
+    svg {
+      color: var(--sui-semantic-foreground-disabled);
+    }
   }
 
   &__inner {
+    position: relative;
     width: $side-panel-width;
-    padding: 30px 24px;
+    padding: 48px 24px 30px;
     height: 100%;
     display: flex;
     flex-direction: column;

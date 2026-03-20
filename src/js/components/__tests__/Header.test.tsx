@@ -60,7 +60,10 @@ jest.mock('@sikhi-ui/core', () => {
 
 jest.mock('@/features/actions', () => ({
   setSidebarOpen: jest.fn((open: boolean) => ({ type: 'ui/setSidebarOpen', payload: open })),
+  setSearchPanelOpen: jest.fn((open: boolean) => ({ type: 'ui/setSearchPanelOpen', payload: open })),
 }));
+
+jest.mock('../TabbedSearch', () => () => <div data-testid="tabbed-search" />);
 
 // ── Helpers ────────────────────────────────────────────────────────────
 
@@ -70,7 +73,7 @@ const mockStore = configureStore([]);
 
 const renderHeader = (props: any = {}, userState: any = undefined) => {
   mockUseGetUser.mockReturnValue({ user: userState, isLoading: false });
-  const store = mockStore({ isSidebarOpen: false });
+  const store = mockStore({ isSidebarOpen: false, isSearchPanelOpen: false });
   store.dispatch = jest.fn(store.dispatch);
   const result = render(
     <Provider store={store}>

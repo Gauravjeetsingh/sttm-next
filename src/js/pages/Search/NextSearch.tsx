@@ -8,6 +8,7 @@ import Search from '@/pages/Search';
 import { AppSidebar } from '@/components/AppSidebar';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
+import TabbedSearch from '@/components/TabbedSearch';
 import { toAngURL } from '@/util';
 import {
   DEFAULT_SEARCH_SOURCE,
@@ -35,6 +36,8 @@ export default function NextSearch() {
   const raag = searchParams.get('raag') || String(DEFAULT_SEARCH_RAAG);
   const autoDetectGurmukhi = searchParams.get('autoDetectGurmukhi') || '';
 
+  const isChatBot = parseInt(type, 10) === SEARCH_TYPES.ASK_A_QUESTION;
+
   // Redirect ANG searches to the ang viewer
   if (parseInt(type, 10) === SEARCH_TYPES.ANG) {
     if (typeof window !== 'undefined') {
@@ -51,15 +54,31 @@ export default function NextSearch() {
             defaultQuery={q}
             title="Search Results - SikhiToTheMax"
           >
-            <Search
-              q={q ? decodeURIComponent(q) : ''}
-              type={parseInt(type, 10)}
-              source={source}
-              offset={parseInt(offset, 10)}
-              writer={writer}
-              raag={raag}
-              autoDetectGurmukhi={!!autoDetectGurmukhi}
-            />
+            <div className="search-results-page">
+              <TabbedSearch
+                className="search-results-tabbed"
+                defaultQuery={q ? decodeURIComponent(q) : ''}
+                defaultType={parseInt(type, 10)}
+                defaultSource={source}
+                defaultWriter={writer}
+                defaultRaag={raag}
+                defaultAutoDetectGurmukhi={!!autoDetectGurmukhi}
+                forceTab={isChatBot ? 1 : undefined}
+                showFilters
+                plain
+                submitOnChangeOf={['type', 'source', 'writer', 'raag']}
+              />
+
+              <Search
+                q={q ? decodeURIComponent(q) : ''}
+                type={parseInt(type, 10)}
+                source={source}
+                offset={parseInt(offset, 10)}
+                writer={writer}
+                raag={raag}
+                autoDetectGurmukhi={!!autoDetectGurmukhi}
+              />
+            </div>
           </Layout>
           <Notifier />
         </div>

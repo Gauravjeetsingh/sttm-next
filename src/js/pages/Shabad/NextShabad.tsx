@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { GlobalHotKeys, configure } from 'react-hotkeys';
 import { buildApiUrl } from '@sttm/banidb';
 import Layout from '@/components/Layout';
@@ -16,7 +16,8 @@ import ShabadToolbar from '@/components/ShabadToolbar';
 import SettingsPanel from '@/components/SettingsPanel';
 import ShabadMeta from '@/components/ShabadMeta';
 import ProgressBar from '@/components/ProgressBar';
-import { Icon, PrimaryButton } from '@sikhi-ui/core';
+import { Icon, PrimaryButton, SideLabeledButton } from '@sikhi-ui/core';
+import { setSearchPanelOpen } from '@/features/actions';
 import { ROUTES } from '@/routes';
 
 configure({
@@ -56,6 +57,7 @@ export default function NextShabad() {
 
   const id = searchParams.get('id') || '';
   const { hasPrevious, hasNext, goToPrevious, goToNext } = useShabadNavigation(id);
+  const dispatch = useDispatch();
   const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
 
   const q = searchParams.get('q') || '';
@@ -88,6 +90,17 @@ export default function NextShabad() {
               <div className="shabad-page-layout">
                 <SearchSidePanel defaultQuery={q} />
                 <div className="shabad-page-content">
+                  {!isSearchPanelOpen && (
+                    <SideLabeledButton
+                      className="show-results-btn"
+                      label="Show Results"
+                      icon={<Icon name="panel-right-close" />}
+                      direction="right"
+                      variant='filled'
+                      size="sm"
+                      onClick={() => dispatch(setSearchPanelOpen(true))}
+                    />
+                  )}
                   <ShabadToolbar />
                   <ShabadMeta />
                   <div className="shabad-content-viewer">
