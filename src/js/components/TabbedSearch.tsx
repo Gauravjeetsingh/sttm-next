@@ -6,6 +6,7 @@ import SearchForm from '@/components/SearchForm';
 import SearchBarGroup from '@/components/SearchBarGroup';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { SEARCH_TYPES, DEFAULT_SEARCH_TYPE } from '@/constants';
 
 interface TabbedSearchProps {
   /** Pre-fill the search query */
@@ -71,10 +72,16 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
 
   const activeTab = searchTabIndex;
 
+  // If on Search Gurbani tab but URL type is ASK_A_QUESTION, use default search type
+  const effectiveType = activeTab === 0 && defaultType === SEARCH_TYPES.ASK_A_QUESTION
+    ? DEFAULT_SEARCH_TYPE
+    : defaultType;
+
   const searchBar = (
     <SearchForm
+      key={activeTab}
       defaultQuery={defaultQuery}
-      defaultType={defaultType}
+      defaultType={effectiveType}
       defaultSource={defaultSource}
       defaultWriter={defaultWriter}
       defaultRaag={defaultRaag}

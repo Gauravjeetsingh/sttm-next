@@ -422,7 +422,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
       ? gurbani.find((v) => v.verseId === highlight) ?? gurbani[0]
       : gurbani[0];
   }, [gurbani, highlight]);
-  const verseActions = useVerseActions({
+  const { actions: verseActions, menuActions: verseMenuActions } = useVerseActions({
     type,
     gurbani,
     highlightedShabad,
@@ -648,6 +648,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
           isDarkMode,
         }}
         actions={verseActions}
+        menuActions={verseMenuActions}
         renderPlainText={renderPlainText}
         onVerseClick={
           onBaaniLineClick

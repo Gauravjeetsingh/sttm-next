@@ -13,6 +13,9 @@ import {
   showToast,
   shortenURL,
   toShabadURL,
+  toAngURL,
+  getAng,
+  getSourceId,
 } from '@/util';
 import { useFavourite, useGetUser } from '@/hooks';
 import { setGurbaniVerses, setModalOpen } from '@/features/actions';
@@ -22,6 +25,8 @@ interface GurbaniVerse {
   verseId: number;
   shabadid?: string;
   shabadId?: string;
+  pageNo?: number;
+  source?: { sourceId: string };
   [key: string]: unknown;
 }
 
@@ -34,6 +39,11 @@ interface UseVerseActionsOptions {
   steekLanguages: string[];
 }
 
+interface UseVerseActionsReturn {
+  actions: VerseAction[];
+  menuActions: VerseAction[];
+}
+
 export function useVerseActions({
   type,
   gurbani,
@@ -41,7 +51,7 @@ export function useVerseActions({
   transliterationLanguages,
   translationLanguages,
   steekLanguages,
-}: UseVerseActionsOptions): VerseAction[] {
+}: UseVerseActionsOptions): UseVerseActionsReturn {
   const dispatch = useDispatch();
   const { user } = useGetUser();
   const { isFavourite, removeFavourite } = useFavourite(
@@ -72,29 +82,42 @@ export function useVerseActions({
     [transliterationLanguages, translationLanguages, steekLanguages]
   );
 
-  const verseActions = useMemo((): VerseAction[] => {
-    const actions: VerseAction[] = [];
+  // Inline actions (shown directly on the verse)
+  const actions = useMemo((): VerseAction[] => {
+    const items: VerseAction[] = [];
 
     if (user) {
-      actions.push({
+      items.push({
         icon: isUserFavourite ? 'star-solid' : 'star',
         label: isUserFavourite ? 'Remove from favourites' : 'Add to favourites',
         onClick: () => handleFavouriteClick(),
       });
     }
 
-    if (!['ang', 'hukamnama'].includes(type)) {
-      actions.push({
-        icon: 'arrow-right',
-        label: 'Go to Shabad',
-        onClick: (verse) => {
-          clickEvent({ action: ACTIONS.LINE_SHARER, label: 'open-shabad' });
-          window.location.href = toShabadURL({ shabad: verse });
-        },
-      });
-    }
+    return items;
+  }, [user, isUserFavourite, handleFavouriteClick]);
 
-    actions.push({
+  // Menu actions (shown in dots popup)
+  const menuActions = useMemo((): VerseAction[] => {
+    const items: VerseAction[] = [];
+
+    items.push({
+      icon: 'share',
+      label: 'Share',
+      onClick: (verse) => {
+        clickEvent({ action: ACTIONS.LINE_SHARER, label: 'share' });
+        const text = getShareLine(verse as GurbaniVerse) + '\n' + shortenURL();
+        if (navigator.share) {
+          navigator.share({ text, url: shortenURL() });
+        } else {
+          copyToClipboard(text)
+            .then(() => showToast(TEXTS.LINK_COPIED))
+            .catch(() => showToast(TEXTS.COPY_FAILURE));
+        }
+      },
+    });
+
+    items.push({
       icon: 'copy',
       label: 'Copy to clipboard',
       onClick: (verse) =>
@@ -104,22 +127,48 @@ export function useVerseActions({
           .catch(() => showToast(TEXTS.COPY_FAILURE)),
     });
 
-    actions.push({
-      icon: 'share',
-      label: 'Share on Facebook',
+    if (!['ang', 'hukamnama'].includes(type)) {
+      items.push({
+        icon: 'arrow-right',
+        label: 'Go to Shabad',
+        onClick: (verse) => {
+          clickEvent({ action: ACTIONS.LINE_SHARER, label: 'open-shabad' });
+          window.location.href = toShabadURL({ shabad: verse });
+        },
+      });
+    }
+
+    items.push({
+      icon: 'pothi',
+      label: 'Add to Pothi',
       onClick: (verse) => {
-        clickEvent({ action: ACTIONS.LINE_SHARER, label: 'facebook' });
-        const text = getShareLine(verse as GurbaniVerse) + '\n#sttm';
-        window.open(
-          `https://www.facebook.com/sharer/sharer.php?t=${encodeURIComponent(text)}&u=${encodeURIComponent(shortenURL())}`,
-          '_blank',
-          'noreferrer noopener'
-        );
+        dispatch(setGurbaniVerses([verse]));
+        dispatch(setModalOpen('addToPothi'));
       },
     });
 
-    return actions;
-  }, [type, user, isUserFavourite, handleFavouriteClick, getShareLine]);
+    items.push({
+      icon: 'book-home',
+      label: 'Open Ang',
+      onClick: (verse) => {
+        const ang = getAng(verse);
+        const sourceId = getSourceId(verse);
+        if (ang) {
+          window.location.href = toAngURL({ ang, source: sourceId });
+        }
+      },
+    });
 
-  return verseActions;
+    items.push({
+      icon: 'question-circle-solid',
+      label: 'Report a Problem',
+      onClick: () => {
+        window.open('https://support.khalisfoundation.org/support/tickets/new', '_blank', 'noopener');
+      },
+    });
+
+    return items;
+  }, [type, getShareLine, dispatch]);
+
+  return { actions, menuActions };
 }
