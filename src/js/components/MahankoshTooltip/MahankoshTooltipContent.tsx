@@ -1,7 +1,7 @@
 import React from 'react';
+import { unicode } from 'anvaad-js';
 import { useQuery } from 'react-query';
 import { apiClient } from '@/util/api-client';
-import { MAHANKOSH_TOOLTIP_SOURCE } from '@/constants';
 
 interface Props {
   word: string;
@@ -20,9 +20,8 @@ export const MahankoshTooltipContent: React.FC<Props> = ({ word }) => {
 
   if (isLoading) {
     return (
-      <div className="mahankosh-tooltip">
-        <span className="mahankosh-tooltip__word">{word}</span>
-        <span className="mahankosh-tooltip__loading">Loading...</span>
+      <div className="mahankosh-tooltip mahankosh-tooltip--loading">
+        Loading...
       </div>
     );
   }
@@ -33,9 +32,8 @@ export const MahankoshTooltipContent: React.FC<Props> = ({ word }) => {
 
     return (
       <div className="mahankosh-tooltip">
-        <span className="mahankosh-tooltip__word">{word}</span>
-        <p className="mahankosh-tooltip__definition">{definition}</p>
-        <span className="mahankosh-tooltip__source">{MAHANKOSH_TOOLTIP_SOURCE}</span>
+        <span className="mahankosh-tooltip__word">{unicode(word)}</span>
+        <p className="mahankosh-tooltip__definition">{unicode(definition)}</p>
       </div>
     );
   }

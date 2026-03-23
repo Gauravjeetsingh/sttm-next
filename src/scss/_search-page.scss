@@ -134,12 +134,30 @@
 }
 
 .warning-box {
-  border: 1px solid $sttm-darker-blue-2;
-  border-radius: 8px;
-  margin: 32px auto;
+  border: 1px solid var(--sui-semantic-border-muted);
+  border-radius: var(--sui-radii-lg);
+  margin: 0 auto 24px;
   max-width: $content-max-width;
-  padding: 16px;
+  padding: 12px 24px;
   text-align: center;
+  background-color: var(--sui-semantic-background-surface);
+  color: var(--sui-semantic-foreground-default);
+  font-size: var(--sui-typography-font-sizes-sm);
+
+  h4 {
+    font-size: var(--sui-typography-font-sizes-base);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    margin: 0 0 12px;
+    color: var(--sui-semantic-accent-default);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: var(--sui-semantic-accent-default);
+  }
 }
 
 .search-results-display {

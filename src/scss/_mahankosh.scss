@@ -1,58 +1,21 @@
-.mahankosh {
-  &SelectedGurbaniWord {
-    cursor: help;
-    font-weight: 700;
-  }
-}
-
-.mahankoshTooltip {
-  align-items: space-between;
+.mahankosh-tooltip {
   display: flex;
   flex-direction: column;
-  font-family: 'gurmukhi_heavy', serif;
-  font-size: 18px;
-  justify-content: center;
-  padding: 8px;
+  color: var(--sui-semantic-accent-default);
 
-  &NoExplainations {
-    font-family: 'Muli', sans-serif;
-    font-weight: 700;
+  &__word {
+    font-size: var(--sui-typography-font-sizes-xl);
+    font-weight: var(--sui-typography-font-weights-regular);
   }
 
-  &Explainations {
-    font-family: inherit;
-    font-size: 1em;
+  &__definition {
+    font-size: var(--sui-typography-font-sizes-sm);
+    margin: 0;
   }
 
-  &Word {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 32px;
-    padding: 8px;
-  }
-
-  &GurbaniWord {
-    display: inline-block;
-    margin-bottom: 16px;
-  }
-
-  &Loading {
-    font-family: Muli, sans-serif;
-  }
-
-  &Source {
-    align-self: flex-end;
-    flex-shrink: 0;
-    font-family: Muli, sans-serif;
-    font-size: 0.75em;
-    font-weight: 600;
-  }
-
-  &Wrapper {
-    max-width: 800px;
-
-    @media screen and (max-width: 500px) {
-      max-width: 90vw;
-    }
+  &__empty,
+  &--loading {
+    font-size: var(--sui-typography-font-sizes-sm);
+    padding: 12px;
   }
 }

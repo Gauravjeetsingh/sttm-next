@@ -128,9 +128,9 @@ const SearchResult: React.FC<IShabadResultProps> = ({
     <li className="search-result">
       <div className="search-result__actions">
         <PrimaryButton
-          variant="outline"
+          variant="plain"
           mode="icon"
-          size="sm"
+          size="xs"
           aria-label={isInMultiView ? 'Remove from multiview' : 'Add to multiview'}
           title={isInMultiView ? 'Remove from multiview' : 'Add to multiview'}
           onClick={() => {

@@ -2,6 +2,7 @@ interface FontOptionsTypes {
   [key: string]: string
 }
 export const FONT_OPTIONS: FontOptionsTypes = {
+  'Baloo Paaji 2': 'Baloo Paaji 2',
   anmol_lipi: 'Anmol Lipi',
   anmol_bold: 'Anmol Lipi Bold',
   notosans: 'Noto Sans',

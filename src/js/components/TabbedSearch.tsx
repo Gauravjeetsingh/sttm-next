@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon } from '@sikhi-ui/core';
 import { AskKhalisAI } from '@/components/Modals/AskKhalisAI';
@@ -59,7 +59,17 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
 }) => {
   const dispatch = useDispatch();
   const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
-  const activeTab = forceTab ?? searchTabIndex;
+  const initializedRef = useRef(false);
+
+  // Set initial tab on mount if forceTab is provided
+  useEffect(() => {
+    if (forceTab != null && !initializedRef.current) {
+      initializedRef.current = true;
+      dispatch(setSearchTabIndex(forceTab));
+    }
+  }, [forceTab, dispatch]);
+
+  const activeTab = searchTabIndex;
 
   const searchBar = (
     <SearchForm
