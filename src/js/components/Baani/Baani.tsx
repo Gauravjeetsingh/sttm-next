@@ -441,8 +441,11 @@ const Baani: React.FC<BaaniProps> = (props) => {
 
   const scrollToHighlight = useCallback(() => {
     if (highlightRef.current) {
-      const { top } = highlightRef.current.getBoundingClientRect();
-      requestAnimationFrame(() => window.scrollTo(0, window.scrollY + top));
+      requestAnimationFrame(() => {
+        const headerOffset = 80;
+        const { top } = highlightRef.current!.getBoundingClientRect();
+        window.scrollTo({ top: window.scrollY + top - headerOffset, behavior: 'smooth' });
+      });
     }
   }, []);
 
@@ -535,12 +538,17 @@ const Baani: React.FC<BaaniProps> = (props) => {
     dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });
   }, [dispatch]);
 
-  // Highlight ref callback
+  // Highlight ref callback — scroll when first set
+  const hasScrolled = useRef(false);
   const setHighlightRef = useCallback(
     (node: HTMLElement | null) => {
       highlightRef.current = node;
+      if (node && isScroll && !hasScrolled.current) {
+        hasScrolled.current = true;
+        scrollToHighlight();
+      }
     },
-    []
+    [isScroll, scrollToHighlight]
   );
 
   // Tooltip attrs factory — getAnchorProps provides onClick for positioning
