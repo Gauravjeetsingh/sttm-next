@@ -73,6 +73,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
       defaultRaag={defaultRaag}
       defaultAutoDetectGurmukhi={defaultAutoDetectGurmukhi}
       submitOnChangeOf={submitOnChangeOf}
+      onSubmit={() => {}}
     >
       {(searchFormProps: any) =>
         renderSearchTab ? (
