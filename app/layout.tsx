@@ -117,6 +117,7 @@ export default function RootLayout({
           {`
             window.fwSettings={ 'widget_id':63000000151 };
             !function(){if("function"!=typeof window.FreshworksWidget){var n=function(){n.q.push(arguments)};n.q=[],window.FreshworksWidget=n}}()
+            window.FreshworksWidget('hide', 'launcher');
           `}
         </Script>
         <Script

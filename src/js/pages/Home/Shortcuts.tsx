@@ -72,7 +72,7 @@ export const Shortcuts = () => {
 
   return (
     <>
-      <ShortcutTray className='shortcut-tray' title='SHORTCUTS' onAdd={() => {
+      <ShortcutTray variant="default" className='shortcut-tray' title='SHORTCUTS' onAdd={() => {
         clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPENED });
         setIsAddDialogOpen(true);
       }}>

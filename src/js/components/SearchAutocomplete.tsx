@@ -35,6 +35,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isFirstRender = useRef(true);
 
   useImperativeHandle(ref, () => ({
     close: () => setShowSuggestions(false),
@@ -56,6 +57,12 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
   useEffect(() => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
+    }
+
+    // Skip fetching on initial mount to prevent autocomplete from opening on re-render
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
     }
 
     if (!value || !isQueryValid(value)) {

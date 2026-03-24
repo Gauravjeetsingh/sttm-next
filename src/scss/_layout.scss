@@ -18,6 +18,18 @@
   }
 }
 
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+
+  &__help-button {
+    padding-left: 6px;
+  }
+}
+
 .app-main-content {
   flex: 1;
   min-width: 0; // Prevent flex item from overflowing

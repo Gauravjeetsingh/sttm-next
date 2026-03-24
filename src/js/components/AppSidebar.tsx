@@ -1,13 +1,14 @@
 import React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
-import { Sidebar, Icon, DoodleLogo, useKeyboardShortcut } from '@sikhi-ui/core';
+import { Sidebar, Icon, DoodleLogo, PrimaryButton, useKeyboardShortcut } from '@sikhi-ui/core';
 import { setSidebarOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import { ROUTES } from '@/routes';
 import DonateButton from './DonateButton';
+import { openFreshworksWidget } from '@/util/freshworks';
 
 interface NavRoute {
   icon: string;
@@ -73,7 +74,20 @@ export const AppSidebar = () => {
       isOpen={isSidebarOpen}
       onClose={handleClose}
       header={<DoodleLogo height={84} width={204} />}
-      footer={<DonateButton />}
+      footer={
+        <div className="sidebar-footer">
+          <DonateButton />
+          <PrimaryButton
+            className="sidebar-footer__help-button"
+            size="sm"
+            shape="circle"
+            onClick={openFreshworksWidget}
+          >
+            <Icon name="question-circle" className="sui-icon--base" />
+            Need Help?
+          </PrimaryButton>
+        </div>
+      }
     >
       {navRoutes
         .filter((route) => {

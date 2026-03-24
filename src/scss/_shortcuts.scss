@@ -6,20 +6,14 @@
 
   .sui-shortcut-tray {
     display: grid;
-    grid-template-columns: repeat(auto-fill, 84px);
+    grid-template-columns: repeat(auto-fill, 48px);
+    gap: 36px;
     justify-content: space-between;
     padding: 12px 0 6px;
-
-    @include container-max(566px, $name: shortcut-tray) {
-      grid-template-columns: repeat(auto-fill, 80px);
-    }
 
     .sui-labeled-button {
       width: 48px;
       margin: 0 auto;
-      // @include container-max(566px, $name: shortcut-tray) {
-      //   width: 80px;
-      // }
     }
 
     .sui-labeled-button__title {
