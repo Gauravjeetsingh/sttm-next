@@ -176,9 +176,7 @@ const SearchResult: React.FC<IShabadResultProps> = ({
           }}
         />
       </Link>
-      <div className={isShabadPreview ? 'preview-shabad-visible' : 'preview-shabad-hidden'}>
-        <PreviewShabad verses={verses} />
-      </div>
+      <PreviewShabad verses={verses} isVisible={isShabadPreview} />
       {user && isFavShabadPage && (
         <PrimaryButton
           variant="ghost"

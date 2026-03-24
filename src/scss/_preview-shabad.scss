@@ -5,7 +5,6 @@
     }
 
     align-items: center;
-    background-color: $sttm-dark-orange;
     bottom: 0;
     display: flex;
     height: 30rem;
@@ -13,53 +12,66 @@
     position: fixed;
     right: 2.5rem;
     top: 1.75rem;
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    pointer-events: none;
+
+    &--visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
   }
 
   &-container {
-    color: $sttm-white;
+    color: var(--sui-semantic-accent-default);
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 0.3rem 0.5rem;
+    padding: 12px 24px;
     width: 35rem;
   }
 
   &-title {
-    font-family: sans-serif;
-    font-size: 1.5rem;
-    font-weight: 900;
+    font-size: var(--sui-typography-font-sizes-lg);
+    font-weight: var(--sui-typography-font-weights-bold);
     text-align: right;
+    margin: 0 0 12px;
   }
 
   &-body {
     align-items: flex-start;
     display: flex;
-    height: 30rem;
-    justify-content: flex-start;
+    flex: 1;
     overflow-y: hidden;
-    padding: 0 1rem;
 
     .shabad-verses {
-      align-items: flex-start;
       display: flex;
       flex-direction: column;
-      font-size: 1.2rem;
+      font-size: var(--sui-typography-font-sizes-base);
       line-height: 2rem;
+
+      p {
+        margin: 0;
+      }
     }
   }
 
   &-loading {
     display: flex;
-    font-size: 1.2rem;
-    font-weight: 800;
+    font-size: var(--sui-typography-font-sizes-base);
+    font-weight: var(--sui-typography-font-weights-semibold);
     justify-content: center;
+    padding: 24px;
   }
 
   &-footer {
-    align-items: center;
     display: flex;
-    font-size: 1.2rem;
-    font-weight: 800;
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-semibold);
     justify-content: center;
+    padding: 12px 0;
   }
 }
