@@ -574,7 +574,7 @@ blockquote {
 
       @media screen and (min-width: 701px) and (max-width: 900px),
       (max-width: 500px) {
-        align-items: start;
+        align-items: flex-start;
         flex-direction: column;
       }
     }
