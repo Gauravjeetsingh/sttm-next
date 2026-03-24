@@ -1,7 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useDispatch } from 'react-redux';
+import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { GlobalHotKeys, configure } from 'react-hotkeys';
 import Layout from '@/components/Layout';
 import Search from '@/pages/Search';
@@ -36,7 +38,13 @@ export default function NextSearch() {
   const raag = searchParams.get('raag') || String(DEFAULT_SEARCH_RAAG);
   const autoDetectGurmukhi = searchParams.get('autoDetectGurmukhi') || '';
 
+  const dispatch = useDispatch();
   const isChatBot = parseInt(type, 10) === SEARCH_TYPES.ASK_A_QUESTION;
+
+  // Set initial tab based on URL search type
+  useEffect(() => {
+    dispatch(setSearchTabIndex(isChatBot ? 1 : 0));
+  }, [isChatBot, dispatch]);
 
   // Redirect ANG searches to the ang viewer
   if (parseInt(type, 10) === SEARCH_TYPES.ANG) {
@@ -57,13 +65,13 @@ export default function NextSearch() {
             <div className="search-results-page">
               <TabbedSearch
                 className="search-results-tabbed"
-                defaultQuery={q ? decodeURIComponent(q) : ''}
-                defaultType={parseInt(type, 10)}
+                defaultQuery={!isChatBot && q ? decodeURIComponent(q) : ''}
+                defaultAIQuery={isChatBot && q ? decodeURIComponent(q) : ''}
+                defaultType={isChatBot ? DEFAULT_SEARCH_TYPE : parseInt(type, 10)}
                 defaultSource={source}
                 defaultWriter={writer}
                 defaultRaag={raag}
                 defaultAutoDetectGurmukhi={!!autoDetectGurmukhi}
-                forceTab={isChatBot ? 1 : undefined}
                 showFilters
                 plain
                 submitOnChangeOf={['type', 'source', 'writer', 'raag']}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon } from '@sikhi-ui/core';
 import { AskKhalisAI } from '@/components/Modals/AskKhalisAI';
@@ -6,11 +6,12 @@ import SearchForm from '@/components/SearchForm';
 import SearchBarGroup from '@/components/SearchBarGroup';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { clickEvent, ACTIONS } from '@/util/analytics';
-import { SEARCH_TYPES, DEFAULT_SEARCH_TYPE } from '@/constants';
 
 interface TabbedSearchProps {
   /** Pre-fill the search query */
   defaultQuery?: string;
+  /** Pre-fill the AI query (separate from search query) */
+  defaultAIQuery?: string;
   /** Pre-fill search type */
   defaultType?: number;
   /** Pre-fill source */
@@ -43,6 +44,7 @@ interface TabbedSearchProps {
 
 const TabbedSearch: React.FC<TabbedSearchProps> = ({
   defaultQuery = '',
+  defaultAIQuery = '',
   defaultType,
   defaultSource,
   defaultWriter,
@@ -60,28 +62,12 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
 }) => {
   const dispatch = useDispatch();
   const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
-  const initializedRef = useRef(false);
-
-  // Set initial tab on mount if forceTab is provided
-  useEffect(() => {
-    if (forceTab != null && !initializedRef.current) {
-      initializedRef.current = true;
-      dispatch(setSearchTabIndex(forceTab));
-    }
-  }, [forceTab, dispatch]);
-
-  const activeTab = searchTabIndex;
-
-  // If on Search Gurbani tab but URL type is ASK_A_QUESTION, use default search type
-  const effectiveType = activeTab === 0 && defaultType === SEARCH_TYPES.ASK_A_QUESTION
-    ? DEFAULT_SEARCH_TYPE
-    : defaultType;
+  const activeTab = forceTab ?? searchTabIndex;
 
   const searchBar = (
     <SearchForm
-      key={activeTab}
       defaultQuery={defaultQuery}
-      defaultType={effectiveType}
+      defaultType={defaultType}
       defaultSource={defaultSource}
       defaultWriter={defaultWriter}
       defaultRaag={defaultRaag}
@@ -141,7 +127,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
         <AskKhalisAI
           className="search-bar-with-voice"
           plain={plain}
-          defaultQuery={activeTab === 1 ? defaultQuery : ''}
+          defaultQuery={defaultAIQuery}
           defaultSource={defaultSource}
           defaultWriter={defaultWriter}
           defaultRaag={defaultRaag}
