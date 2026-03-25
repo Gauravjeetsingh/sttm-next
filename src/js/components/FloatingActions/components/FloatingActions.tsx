@@ -1,94 +1,85 @@
 import React from 'react';
-
-import AutoScrollControl from '../../AutoScrollControl';
-import ScrollToTop from './ScrollToTop';
-import FullScreen from './FullScreen';
-import DisplaySettingsButton from '@/components/DisplaySettingsButton';
-import AIButton from './AIButton';
+import { useSelector, useDispatch } from 'react-redux';
+import { PrimaryButton, Icon } from '@sikhi-ui/core';
+import { setAutoScrolling, setFullScreenMode as setFullScreenModeAction } from '@/features/actions';
+import { toggleFullScreenMode } from '@/util';
 
 interface Props {
-  onIconButtonClick?: () => {},
   isShowAutoScroll?: boolean;
   isShowScrollToTop?: boolean;
   isShowFullScreen?: boolean;
   isShowSettings?: boolean;
   isShowAI?: boolean;
-  isNoFloat?: boolean;
-  iconPosition?: 'Top' | 'Bottom';
-  iconShadow?: 'show' | 'hide';
-  customization?: {
-    iconClassName?: string;
-  }
-  CustomIcon?: React.FC | React.ReactNode;
-  customIconProps?: React.ComponentProps<any>;
   showPinSettings?: boolean;
   onAIClick?: () => void;
   isAIActive?: boolean;
 }
 
-export const FloatingActions = (props: Props) => {
-  const {
-    isShowFullScreen,
-    isShowScrollToTop,
-    isShowAutoScroll,
-    isShowSettings,
-    isShowAI,
-    showPinSettings,
-    onAIClick,
-    isAIActive,
-  } = props;
-  const isShowIcons = isShowScrollToTop || isShowFullScreen || isShowAI
-  const isShowNothing = !isShowFullScreen && !isShowAutoScroll && !isShowScrollToTop && !isShowAI && !Boolean(props.CustomIcon);
-  const isLastIcon = [isShowScrollToTop, isShowFullScreen, isShowAI]
-    .filter(isShowEntry => isShowEntry).length === 1;
-  const lastIconStyles = isLastIcon ? { margin: 0 } : {};
+export const FloatingActions: React.FC<Props> = ({
+  isShowFullScreen,
+  isShowScrollToTop,
+  isShowAI,
+  onAIClick,
+  isAIActive,
+}) => {
+  const dispatch = useDispatch();
+  const fullScreenMode = useSelector((state: any) => state.fullScreenMode);
+
+  const isShowNothing = !isShowFullScreen && !isShowScrollToTop && !isShowAI;
   if (isShowNothing) return null;
+
+  const handleScrollToTop = () => {
+    dispatch(setAutoScrolling(false));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleFullScreen = () => {
+    try {
+      toggleFullScreenMode(!fullScreenMode);
+    } catch (err: any) {
+      console.error(err.message);
+    }
+    dispatch(setFullScreenModeAction(!fullScreenMode));
+  };
+
   return (
-    <div className={`floatingActions floatingActions${props.iconPosition ?? 'Bottom'} ${showPinSettings ? 'pin-settings-floating-icons' : ''} ${props.iconShadow === 'hide' ? 'no-shadow' : ''} ${props.customization?.iconClassName ?? ''} ${props.isNoFloat ? 'no-float' : ''}`}>
-      {props.CustomIcon ?
-        <button className='floatingActionsTopIcon' onClick={props.onIconButtonClick}>
-          <props.CustomIcon {...props.customIconProps} />
-        </button>
-        :
-        <>
-          {isShowAutoScroll &&
-            <AutoScrollControl
-              hideSliderScreenSize="mobile"
-              isControlsAlwaysVisible={false}
-              isBackgroundTransparent />}
-          {isShowIcons &&
-            <div className="floatingActionsIcons">
-              {isShowScrollToTop &&
-                <div
-                  style={lastIconStyles}
-                  className="floatingActionsControl">
-                  <ScrollToTop />
-                </div>}
-              {isShowFullScreen &&
-                <div
-                  style={lastIconStyles}
-                  className="floatingActionsControl">
-                  <FullScreen />
-                </div>}
-              {isShowAI &&
-                <div
-                  style={lastIconStyles}
-                  className="floatingActionsControl">
-                  <AIButton
-                    onClick={onAIClick || (() => {})}
-                    isActive={isAIActive || false}
-                  />
-                </div>}
-              {isShowScrollToTop &&
-                <div style={lastIconStyles} className="floatingActionsControl">
-                  <DisplaySettingsButton isShowSettings={isShowSettings} />
-                </div>
-              }
-            </div>
-          }
-        </>}
+    <div className="floating-actions">
+      {isShowScrollToTop && (
+        <PrimaryButton
+          mode="icon"
+          shape="circle"
+          size="sm"
+          aria-label="Scroll to top"
+          onClick={handleScrollToTop}
+        >
+          <Icon name="chevron-up-circle-solid" className="sui-icon--base" />
+        </PrimaryButton>
+      )}
+      {isShowFullScreen && (
+        <PrimaryButton
+          mode="icon"
+          shape="circle"
+          size="sm"
+          aria-label={fullScreenMode ? 'Exit fullscreen' : 'Enter fullscreen'}
+          onClick={handleFullScreen}
+        >
+          <Icon name={fullScreenMode ? 'x-circle-solid' : 'cog-four'} className="sui-icon--base" />
+        </PrimaryButton>
+      )}
+      {isShowAI && (
+        <PrimaryButton
+          variant={isAIActive ? 'default' : 'outline'}
+          mode="icon"
+          shape="circle"
+          size="sm"
+          aria-label="Ask AI"
+          onClick={onAIClick}
+        >
+          <Icon name="star-solid" className="sui-icon--base" />
+        </PrimaryButton>
+      )}
     </div>
-  )
-}
+  );
+};
 
 export default FloatingActions;
