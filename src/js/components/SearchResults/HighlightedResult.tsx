@@ -7,6 +7,8 @@ interface Props {
   highlightIndex: string[];
   visraams: any;
   mahankoshIndex?: number;
+  selectedWordClassName?: string;
+  activeWordClassName?: string;
   onMouseOver?: (word: string, index: number) => void;
   onMouseEnter?: (word: string, index: number) => void;
   onMouseLeave?: () => void;
@@ -31,7 +33,8 @@ const HighlightedSearchResult = (props: Props) => {
 
     const isMahankoshLookupAvailable = (i === props.mahankoshIndex);
     if (isMahankoshLookupAvailable) {
-      akharClass += ' mahankoshSelectedGurbaniWord';
+      akharClass += ` ${props.selectedWordClassName || 'sui-mahankosh-word--selected'}`;
+      akharClass += ` ${props.activeWordClassName || 'sui-mahankosh-word--active'}`;
     }
 
     // Get tooltip anchor props if mahankosh is enabled

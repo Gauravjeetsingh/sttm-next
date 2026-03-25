@@ -524,11 +524,23 @@ const Baani: React.FC<BaaniProps> = (props) => {
   );
 
   // Shared tooltip for Mahankosh
-  const { tooltipElement: mahankoshTooltipElement, getAnchorProps: getMahankoshAnchorProps } = useSharedTooltip({
+  const { tooltipElement: mahankoshTooltipElement, getAnchorProps: getMahankoshAnchorProps, isOpen: isMahankoshTooltipOpen, close: closeMahankoshTooltip } = useSharedTooltip({
     position: 'top',
     maxWidth: 400,
     showClose: true,
   });
+
+  // Close tooltip on unmount
+  useEffect(() => {
+    return () => closeMahankoshTooltip();
+  }, [closeMahankoshTooltip]);
+
+  // Clear selected word when tooltip closes
+  useEffect(() => {
+    if (!isMahankoshTooltipOpen) {
+      clearMahankoshInformation();
+    }
+  }, [isMahankoshTooltipOpen, clearMahankoshInformation]);
 
   const handleMahankoshWordClick = useCallback(() => {
     dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: true });
@@ -536,7 +548,9 @@ const Baani: React.FC<BaaniProps> = (props) => {
 
   const handleMahankoshWordLeave = useCallback(() => {
     dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });
-  }, [dispatch]);
+    clearMahankoshInformation();
+    closeMahankoshTooltip();
+  }, [dispatch, clearMahankoshInformation, closeMahankoshTooltip]);
 
   // Highlight ref callback — scroll when first set
   const hasScrolled = useRef(false);
@@ -559,11 +573,13 @@ const Baani: React.FC<BaaniProps> = (props) => {
 
   // Render prop for non-larivaar mode (bridges library callback API to HighlightedSearchResult)
   const renderPlainText = useCallback(
-    ({ children, highlightIndex, visraams, mahankoshIndex, onWordHover, onWordClick, onWordLeave, enableMahankoshTooltip }: any) => (
+    ({ children, highlightIndex, visraams, mahankoshIndex, onWordHover, onWordClick, onWordLeave, enableMahankoshTooltip, selectedWordClassName, activeWordClassName }: any) => (
       <HighlightedSearchResult
         highlightIndex={highlightIndex}
         visraams={visraams}
         mahankoshIndex={mahankoshIndex}
+        selectedWordClassName={selectedWordClassName}
+        activeWordClassName={activeWordClassName}
         isShowMahankoshTooltip={enableMahankoshTooltip}
         onMouseEnter={onWordHover}
         onClick={onWordClick}
