@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, useImperativeHandle, forwardRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
-import { GurbaniVerseList, useSharedTooltip } from '@sikhi-ui/core';
+import { GurbaniVerseList, useSharedTooltip, Icon } from '@sikhi-ui/core';
 
 import HighlightedSearchResult from '../Search/SearchResults/HighlightedResult';
 import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';
@@ -379,6 +379,31 @@ const Baani: React.FC<BaaniProps> = (props) => {
         actions={verseActions}
         menuActions={verseMenuActions}
         renderPlainText={renderPlainText}
+        enableTextSelection
+        selectionActions={[
+          {
+            icon: <Icon name="copy" className="sui-icon--sm" />,
+            label: 'Copy',
+            onClick: (text: string) => {
+              navigator.clipboard.writeText(text).then(() => {
+                import('@/util').then(({ showToast }) => showToast('Copied to clipboard'));
+              });
+            },
+          },
+          {
+            icon: <Icon name="share" className="sui-icon--sm" />,
+            label: 'Share',
+            onClick: (text: string) => {
+              if (navigator.share) {
+                navigator.share({ text }).catch(() => {});
+              } else {
+                navigator.clipboard.writeText(text).then(() => {
+                  import('@/util').then(({ showToast }) => showToast('Copied to clipboard'));
+                });
+              }
+            },
+          },
+        ]}
         onVerseClick={
           onBaaniLineClick
             ? (verseId: any) => onBaaniLineClick(verseId)()
