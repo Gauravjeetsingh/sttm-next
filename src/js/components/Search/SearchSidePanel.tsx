@@ -173,6 +173,24 @@ const AIAnswerCard: React.FC = () => {
 /**
  * AI results panel — fetches chatbot results and shows as ShabadCards
  */
+interface ChatbotResult {
+  Payload: {
+    ShabadID: string;
+    VerseID: string;
+    SourceID: string;
+  };
+}
+
+interface VerseDetail {
+  verseId: string;
+  shabadId: string;
+  verse?: { unicode: string; gurmukhi: string };
+  translation?: { en?: { bdb?: string } };
+  source?: { english: string; sourceId: string };
+  pageNo?: string;
+  writer?: { english: string };
+}
+
 const AISidePanelResults: React.FC<{
   query: string;
   source: string;
@@ -180,7 +198,7 @@ const AISidePanelResults: React.FC<{
   currentHighlight: string;
 }> = ({ query, source, currentShabadId, currentHighlight }) => {
   const router = useRouter();
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<VerseDetail[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const fetchedRef = useRef(false);
 
@@ -196,7 +214,7 @@ const AISidePanelResults: React.FC<{
     fetch(semanticApi)
       .then((r) => r.json())
       .then(async (data) => {
-        const filtered = data.results.filter((r: any) => {
+        const filtered = (data.results as ChatbotResult[]).filter((r) => {
           const { SourceID } = r.Payload;
           return source === 'all' || SourceID === source;
         });
@@ -208,7 +226,7 @@ const AISidePanelResults: React.FC<{
         }
 
         // Fetch verse details for each result
-        const verseIds = filtered.map((r: any) => r.Payload.VerseID).join(',');
+        const verseIds = filtered.map((r) => r.Payload.VerseID).join(',');
         const detailsUrl = `${process.env.API_URL}search-results/${verseIds}`;
         const detailsResponse = await fetch(detailsUrl);
         const detailsData = await detailsResponse.json();
@@ -231,7 +249,7 @@ const AISidePanelResults: React.FC<{
 
   return (
     <div className="search-side-panel__results">
-      {results.map((verse: any) => (
+      {results.filter((verse) => !(String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight)).map((verse) => (
         <ShabadCard
           key={verse.verseId}
           text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}

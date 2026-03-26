@@ -120,6 +120,11 @@ $side-panel-width: 500px;
     line-height: 100%;
     margin: 24px 0 12px;
     color: var(--sui-semantic-foreground-default);
+
+    & + .search-side-panel__results .sui-shabad-card {
+      padding-left: 0;
+      padding-right: 0;
+    }
   }
 
   @include mobile {
