@@ -24,11 +24,19 @@ interface ShabadData {
   isMultiPage?: boolean;
 }
 
+interface RephrasedTranslation {
+  question: string;
+  answer: string;
+  verse: any;
+}
+
 interface ShabadContextValue {
   shabadData: ShabadData | null;
   setShabadData: (data: ShabadData) => void;
   handleCopyAll: () => void;
   handleEmbed: () => void;
+  rephrasedTranslation: RephrasedTranslation | null;
+  setRephrasedTranslation: (data: RephrasedTranslation | null) => void;
 }
 
 const ShabadContext = createContext<ShabadContextValue>({
@@ -36,10 +44,13 @@ const ShabadContext = createContext<ShabadContextValue>({
   setShabadData: () => {},
   handleCopyAll: () => {},
   handleEmbed: () => {},
+  rephrasedTranslation: null,
+  setRephrasedTranslation: () => {},
 });
 
 export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [shabadData, setShabadData] = useState<ShabadData | null>(null);
+  const [rephrasedTranslation, setRephrasedTranslation] = useState<RephrasedTranslation | null>(null);
 
   const handleCopyAll = useCallback(() => {
     Promise.resolve(
@@ -84,7 +95,9 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setShabadData,
     handleCopyAll,
     handleEmbed,
-  }), [shabadData, handleCopyAll, handleEmbed]);
+    rephrasedTranslation,
+    setRephrasedTranslation,
+  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation]);
 
   return (
     <ShabadContext.Provider value={value}>

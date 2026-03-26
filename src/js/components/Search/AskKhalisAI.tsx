@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { SearchBarWithVoice } from './SearchBarWithVoice';
-import { toSearchURL, getWriterList, getRaagList } from '@/util';
+import { getWriterList, getRaagList } from '@/util';
 import { SEARCH_TYPES, SOURCES, SOURCE_WRITER_FILTER } from '@/constants';
 import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
+import { ROUTES } from '@/routes';
 
 interface Writer {
   writerID: number | string;
@@ -91,19 +92,45 @@ export const AskKhalisAI = ({
     }
   };
 
-  const handleSearch = () => {
-    if (!query.trim()) return;
+  const [isSearching, setIsSearching] = useState(false);
+
+  const handleSearch = async () => {
+    if (!query.trim() || isSearching) return;
+    setIsSearching(true);
     clickEvent({ action: ACTIONS.ASK_SUBMITTED, label: `query_length:${query.length},source:${source},writer:${writer},raag:${raag}` });
-    router.push(
-      toSearchURL({
-        query,
-        type: SEARCH_TYPES.ASK_A_QUESTION,
-        writer,
-        source,
-        raag,
-        offset: '',
-      })
-    );
+
+    try {
+      const processedQuery = [...query.matchAll(/[a-zA-Z0-9 ]/g)].join('');
+      const semanticApi = encodeURI(
+        `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=100`
+      );
+      const response = await fetch(semanticApi);
+      const data = await response.json();
+
+      // Filter results by source/writer/raag
+      const filtered = data.results.filter((r: any) => {
+        const { SourceID, WriterID, RaagID } = r.Payload;
+        if (source !== 'all' && SourceID !== source) return false;
+        if (writer && writer !== 'all' && String(WriterID) !== String(writer)) return false;
+        if (raag && raag !== 'all' && String(RaagID) !== String(raag)) return false;
+        return true;
+      });
+
+      if (filtered.length > 0) {
+        const first = filtered[0].Payload;
+        // Navigate to shabad page with first result, pass query for side panel
+        router.push(
+          `${ROUTES.SHABAD}?id=${first.ShabadID}&highlight=${first.VerseID}&q=${encodeURIComponent(query)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`
+        );
+      } else {
+        // No results — stay and show message
+        errorEvent({ action: ACTIONS.ASK_REQUEST_FAILED, label: 'no_results' });
+      }
+    } catch (err: any) {
+      errorEvent({ action: ACTIONS.ASK_REQUEST_FAILED, label: err?.message || 'fetch_failed' });
+    } finally {
+      setIsSearching(false);
+    }
   };
 
   return (

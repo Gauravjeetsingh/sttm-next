@@ -19,6 +19,7 @@ import ProgressBar from '@/components/ProgressBar';
 import { Icon, PrimaryButton, SideLabeledButton } from '@sikhi-ui/core';
 import { setSearchPanelOpen } from '@/features/actions';
 import { ROUTES } from '@/routes';
+import { SEARCH_TYPES } from '@/constants';
 
 configure({
   defaultKeyEvent: 'keydown',
@@ -62,6 +63,14 @@ export default function NextShabad() {
 
   const q = searchParams.get('q') || '';
   const type = searchParams.get('type') || '';
+  const isAISearch = parseInt(type, 10) === SEARCH_TYPES.ASK_A_QUESTION;
+
+  // Auto-open side panel for AI search results
+  useEffect(() => {
+    if (isAISearch && q) {
+      dispatch(setSearchPanelOpen(true));
+    }
+  }, [isAISearch, q, dispatch]);
   const highlightParam = searchParams.get('highlight');
 
   const highlight =

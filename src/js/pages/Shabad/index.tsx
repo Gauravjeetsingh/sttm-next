@@ -9,6 +9,7 @@ import Banner from '../../components/Banner/Banner';
 import ListOfShabads from '../../components/ShabadContent/ListOfShabads';
 import { toShabadURL, isKeyExists } from '../../util';
 import { SEARCH_TYPES } from '../../constants';
+import { useShabadContext } from '@/hooks';
 const Spinner = () => <div className="spinner" />;
 
 interface Props {
@@ -32,6 +33,7 @@ const Shabad = (props: Props) => {
     isLarivaarAssist: state.larivaarAssist,
   }));
 
+  const { setRephrasedTranslation } = useShabadContext();
   const [isHideBanner, setIsHideBanner] = useState<boolean>(false);
 
   useEffect(() => {
@@ -66,8 +68,8 @@ const Shabad = (props: Props) => {
         .then((semanticData: any) => {
           // Get the answer from the first result
           const answer = semanticData.rephrased_translation || '';
-          if (answer && (window as any).setRephrasedTranslation) {
-            (window as any).setRephrasedTranslation({
+          if (answer) {
+            setRephrasedTranslation({
               question: props.q as string,
               answer: answer,
               verse: semanticData.verse,

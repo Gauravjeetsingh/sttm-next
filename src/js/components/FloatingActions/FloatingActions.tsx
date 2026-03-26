@@ -9,23 +9,17 @@ interface Props {
   isShowScrollToTop?: boolean;
   isShowFullScreen?: boolean;
   isShowSettings?: boolean;
-  isShowAI?: boolean;
   showPinSettings?: boolean;
-  onAIClick?: () => void;
-  isAIActive?: boolean;
 }
 
 export const FloatingActions: React.FC<Props> = ({
   isShowFullScreen,
   isShowScrollToTop,
-  isShowAI,
-  onAIClick,
-  isAIActive,
 }) => {
   const dispatch = useDispatch();
   const fullScreenMode = useSelector((state: any) => state.fullScreenMode);
 
-  const isShowNothing = !isShowFullScreen && !isShowScrollToTop && !isShowAI;
+  const isShowNothing = !isShowFullScreen && !isShowScrollToTop;
   if (isShowNothing) return null;
 
   const handleScrollToTop = () => {
@@ -64,18 +58,6 @@ export const FloatingActions: React.FC<Props> = ({
           onClick={handleFullScreen}
         >
           <Icon name={fullScreenMode ? 'x-circle-solid' : 'cog-four'} className="sui-icon--base" />
-        </PrimaryButton>
-      )}
-      {isShowAI && (
-        <PrimaryButton
-          variant={isAIActive ? 'default' : 'outline'}
-          mode="icon"
-          shape="circle"
-          size="sm"
-          aria-label="Ask AI"
-          onClick={onAIClick}
-        >
-          <Icon name="star-solid" className="sui-icon--base" />
         </PrimaryButton>
       )}
     </div>

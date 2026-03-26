@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, screen, act } from '@testing-library/react';
+import { render, fireEvent, screen, act, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
@@ -280,7 +280,22 @@ describe('Home — submit triggers request with filters', () => {
     mockCapturedProps = {};
   });
 
-  it('calls history.push with search URL including type=9 on submit', async () => {
+  it('calls router.push with shabad URL including type=9 on submit', async () => {
+    // Mock fetch to handle both doodle and chatbot API calls
+    global.fetch = jest.fn((url: string) => {
+      if (typeof url === 'string' && url.includes('search/?query=')) {
+        return Promise.resolve({
+          json: () => Promise.resolve({
+            results: [
+              { Payload: { ShabadID: '123', VerseID: '456', SourceID: 'G', WriterID: 1, RaagID: 1 } },
+            ],
+          }),
+        });
+      }
+      // Default: doodle fetch
+      return Promise.resolve({ json: () => Promise.resolve({ rows: [] }) });
+    }) as jest.Mock;
+
     await act(async () => {
       renderHome(1);
     });
@@ -288,17 +303,21 @@ describe('Home — submit triggers request with filters', () => {
     const input = screen.getByTestId('ask-input');
     fireEvent.change(input, { target: { value: 'What is naam?' } });
 
-    fireEvent.click(screen.getByTestId('ask-submit'));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('ask-submit'));
+    });
 
-    expect(mockHistoryPush).toHaveBeenCalledWith(
-      expect.stringContaining('/search?')
-    );
-    expect(mockHistoryPush).toHaveBeenCalledWith(
-      expect.stringContaining('q=What%20is%20naam%3F')
-    );
-    expect(mockHistoryPush).toHaveBeenCalledWith(
-      expect.stringContaining('type=9')
-    );
+    await waitFor(() => {
+      expect(mockHistoryPush).toHaveBeenCalledWith(
+        expect.stringContaining('/shabad?')
+      );
+      expect(mockHistoryPush).toHaveBeenCalledWith(
+        expect.stringContaining('q=What%20is%20naam%3F')
+      );
+      expect(mockHistoryPush).toHaveBeenCalledWith(
+        expect.stringContaining('type=9')
+      );
+    });
   });
 
   it('passes filters and chat variant to SearchBarWithVoice', async () => {
