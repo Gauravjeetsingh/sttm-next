@@ -7,6 +7,7 @@ interface Props {
   highlightIndex: string[];
   visraams: any;
   mahankoshIndex?: number;
+  activeWordIndex?: number;
   selectedWordClassName?: string;
   activeWordClassName?: string;
   onMouseOver?: (word: string, index: number) => void;
@@ -31,9 +32,10 @@ const HighlightedSearchResult = (props: Props) => {
       }
     }
 
-    const isMahankoshLookupAvailable = (i === props.mahankoshIndex);
-    if (isMahankoshLookupAvailable) {
+    if (i === props.mahankoshIndex) {
       akharClass += ` ${props.selectedWordClassName || 'sui-mahankosh-word--selected'}`;
+    }
+    if (i === props.activeWordIndex) {
       akharClass += ` ${props.activeWordClassName || 'sui-mahankosh-word--active'}`;
     }
 

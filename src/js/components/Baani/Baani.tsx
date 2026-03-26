@@ -1,10 +1,47 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, useImperativeHandle, forwardRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
 import { GurbaniVerseList, useSharedTooltip } from '@sikhi-ui/core';
 
 import HighlightedSearchResult from '../Search/SearchResults/HighlightedResult';
 import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';
+
+// ---------------------------------------------------------------------------
+// Imperative tooltip manager — lives outside Baani's render cycle
+// ---------------------------------------------------------------------------
+
+interface MahankoshTooltipHandle {
+  open: (element: HTMLElement, word: string) => void;
+  close: () => void;
+}
+
+const MahankoshTooltipManager = forwardRef<MahankoshTooltipHandle, { onOpenChange?: (open: boolean) => void }>(
+  ({ onOpenChange }, ref) => {
+    const { tooltipElement, isOpen, close, open } = useSharedTooltip({
+      position: 'top',
+      maxWidth: 400,
+      showClose: true,
+    });
+
+    const prevIsOpen = useRef(isOpen);
+    useEffect(() => {
+      if (prevIsOpen.current !== isOpen) {
+        prevIsOpen.current = isOpen;
+        onOpenChange?.(isOpen);
+      }
+    }, [isOpen, onOpenChange]);
+
+    useImperativeHandle(ref, () => ({
+      open: (element: HTMLElement, word: string) => {
+        open(element, <MahankoshTooltipContent word={word} />);
+      },
+      close,
+    }), [open, close]);
+
+    return <>{tooltipElement}</>;
+  }
+);
+MahankoshTooltipManager.displayName = 'MahankoshTooltipManager';
 
 import {
   PUNJABI_LANGUAGE,
@@ -134,9 +171,11 @@ const Baani: React.FC<BaaniProps> = (props) => {
     steekLanguages,
   });
 
-  // Mahankosh state
+  // Mahankosh state — selectedWordIndex/selectedLine use state (hover doesn't open tooltip)
+  // activeWordIndex uses a ref + direct DOM manipulation to avoid re-rendering (which would destroy the tooltip's reference element)
   const [selectedWordIndex, setSelectedWordIndex] = useState(-1);
   const [selectedLine, setSelectedLine] = useState(-1);
+  const activeElementRef = useRef<HTMLElement | null>(null);
 
   // Highlight ref for scroll
   const highlightRef = useRef<HTMLElement | null>(null);
@@ -198,10 +237,15 @@ const Baani: React.FC<BaaniProps> = (props) => {
   const clearMahankoshInformation = useCallback(() => {
     setSelectedLine(-1);
     setSelectedWordIndex(-1);
+    // Remove active class from DOM directly
+    activeElementRef.current?.classList.remove('sui-mahankosh-word--active');
+    activeElementRef.current = null;
   }, []);
 
   const handleMahankoshWordHover = useCallback(
     (word: string, wordIndex: number, lineIndex: number) => {
+      // Don't change selection while tooltip is actively open
+      if (activeElementRef.current) return;
       dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });
       setSelectedWordIndex(wordIndex);
       setSelectedLine(lineIndex);
@@ -209,34 +253,37 @@ const Baani: React.FC<BaaniProps> = (props) => {
     [dispatch]
   );
 
-  // Shared tooltip for Mahankosh
-  const { tooltipElement: mahankoshTooltipElement, getAnchorProps: getMahankoshAnchorProps, isOpen: isMahankoshTooltipOpen, close: closeMahankoshTooltip } = useSharedTooltip({
-    position: 'top',
-    maxWidth: 400,
-    showClose: true,
-  });
+  // Imperative tooltip ref — state changes here don't re-render Baani
+  const tooltipRef = useRef<MahankoshTooltipHandle>(null);
+  const clickedElementRef = useRef<HTMLElement | null>(null);
+  const clickedWordRef = useRef<string>('');
 
-  // Close tooltip on unmount
-  useEffect(() => {
-    return () => closeMahankoshTooltip();
-  }, [closeMahankoshTooltip]);
-
-  // Clear selected word when tooltip closes
-  useEffect(() => {
-    if (!isMahankoshTooltipOpen) {
+  // Clear all mahankosh state when tooltip is closed (close button / outside click)
+  const handleTooltipOpenChange = useCallback((isOpen: boolean) => {
+    if (!isOpen) {
+      activeElementRef.current?.classList.remove('sui-mahankosh-word--active');
+      activeElementRef.current = null;
+      dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });
       clearMahankoshInformation();
     }
-  }, [isMahankoshTooltipOpen, clearMahankoshInformation]);
+  }, [dispatch, clearMahankoshInformation]);
 
   const handleMahankoshWordClick = useCallback(() => {
     dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: true });
+    activeElementRef.current?.classList.remove('sui-mahankosh-word--active');
+    if (clickedElementRef.current) {
+      clickedElementRef.current.classList.add('sui-mahankosh-word--active');
+      activeElementRef.current = clickedElementRef.current;
+      tooltipRef.current?.open(clickedElementRef.current, clickedWordRef.current);
+    }
   }, [dispatch]);
 
   const handleMahankoshWordLeave = useCallback(() => {
+    // If tooltip is actively open (word was clicked), don't close on mouse leave
+    if (activeElementRef.current) return;
     dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });
     clearMahankoshInformation();
-    closeMahankoshTooltip();
-  }, [dispatch, clearMahankoshInformation, closeMahankoshTooltip]);
+  }, [dispatch, clearMahankoshInformation]);
 
   // Highlight ref callback — scroll when first set
   const hasScrolled = useRef(false);
@@ -251,31 +298,46 @@ const Baani: React.FC<BaaniProps> = (props) => {
     [isScroll, scrollToHighlight]
   );
 
-  // Tooltip attrs factory
+  // Tooltip attrs factory — stores clicked element for tooltip positioning
   const mahankoshTooltipAttrs = useCallback(
-    (word: string) => getMahankoshAnchorProps(<MahankoshTooltipContent word={word} />),
-    [getMahankoshAnchorProps]
+    (word: string) => ({
+      onClick: (e: React.MouseEvent<HTMLElement>) => {
+        e.stopPropagation();
+        clickedElementRef.current = e.currentTarget;
+        clickedWordRef.current = word;
+      },
+      style: { cursor: 'pointer' },
+    }),
+    []
   );
 
   // Render prop for non-larivaar mode
   const renderPlainText = useCallback(
-    ({ children, highlightIndex, visraams, mahankoshIndex, onWordHover, onWordClick, onWordLeave, enableMahankoshTooltip, selectedWordClassName, activeWordClassName }: any) => (
+    ({ children, highlightIndex, visraams, mahankoshIndex, activeWordIndex: activeIdx, onWordHover, onWordClick, onWordLeave, enableMahankoshTooltip, selectedWordClassName, activeWordClassName }: any) => (
       <HighlightedSearchResult
         highlightIndex={highlightIndex}
         visraams={visraams}
         mahankoshIndex={mahankoshIndex}
+        activeWordIndex={activeIdx}
         selectedWordClassName={selectedWordClassName}
         activeWordClassName={activeWordClassName}
         isShowMahankoshTooltip={enableMahankoshTooltip}
         onMouseEnter={onWordHover}
         onClick={onWordClick}
         onMouseLeave={onWordLeave}
-        getMahankoshAnchorProps={getMahankoshAnchorProps}
+        getMahankoshAnchorProps={() => ({
+          onClick: (e: React.MouseEvent) => {
+            e.stopPropagation();
+            clickedElementRef.current = e.currentTarget as HTMLElement;
+            clickedWordRef.current = (e.currentTarget as HTMLElement).textContent?.trim() || '';
+          },
+          style: { cursor: 'pointer' },
+        })}
       >
         {children}
       </HighlightedSearchResult>
     ),
-    [getMahankoshAnchorProps]
+    []
   );
 
   return (
@@ -337,7 +399,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
           </h4>
         </>
       )}
-      {mahankoshTooltipElement}
+      <MahankoshTooltipManager ref={tooltipRef} onOpenChange={handleTooltipOpenChange} />
     </>
   );
 };

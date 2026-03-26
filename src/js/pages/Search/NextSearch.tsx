@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { GlobalHotKeys, configure } from 'react-hotkeys';
 import Layout from '@/components/Layout';
@@ -39,6 +39,7 @@ export default function NextSearch() {
   const autoDetectGurmukhi = searchParams.get('autoDetectGurmukhi') || '';
 
   const dispatch = useDispatch();
+  const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
   const isChatBot = parseInt(type, 10) === SEARCH_TYPES.ASK_A_QUESTION;
 
   // Set initial tab based on URL search type
@@ -77,15 +78,18 @@ export default function NextSearch() {
                 submitOnChangeOf={['type', 'source', 'writer', 'raag']}
               />
 
-              <Search
-                q={q ? decodeURIComponent(q) : ''}
-                type={parseInt(type, 10)}
-                source={source}
-                offset={parseInt(offset, 10)}
-                writer={writer}
-                raag={raag}
-                autoDetectGurmukhi={!!autoDetectGurmukhi}
-              />
+              {/* Only show results when active tab matches the search type */}
+              {((searchTabIndex === 0 && !isChatBot) || (searchTabIndex === 1 && isChatBot)) && (
+                <Search
+                  q={q ? decodeURIComponent(q) : ''}
+                  type={parseInt(type, 10)}
+                  source={source}
+                  offset={parseInt(offset, 10)}
+                  writer={writer}
+                  raag={raag}
+                  autoDetectGurmukhi={!!autoDetectGurmukhi}
+                />
+              )}
             </div>
           </Layout>
           <Notifier />

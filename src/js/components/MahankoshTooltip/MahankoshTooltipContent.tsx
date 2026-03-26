@@ -1,5 +1,4 @@
 import React from 'react';
-import { unicode } from 'anvaad-js';
 import { useQuery } from 'react-query';
 import { apiClient } from '@/util/api-client';
 
@@ -27,13 +26,15 @@ export const MahankoshTooltipContent: React.FC<Props> = ({ word }) => {
   }
 
   if (data && data.length > 0) {
-    let definition = data[0].definition;
-    definition = definition.length > 300 ? definition.substring(0, 300) + '...' : definition;
+    const { wordUni, definitionUni } = data[0];
+    const definition = definitionUni.length > 300
+      ? definitionUni.substring(0, 300) + '...'
+      : definitionUni;
 
     return (
       <div className="mahankosh-tooltip">
-        <span className="mahankosh-tooltip__word">{unicode(word)}</span>
-        <p className="mahankosh-tooltip__definition">{unicode(definition)}</p>
+        <span className="mahankosh-tooltip__word">{wordUni}</span>
+        <p className="mahankosh-tooltip__definition">{definition}</p>
       </div>
     );
   }
