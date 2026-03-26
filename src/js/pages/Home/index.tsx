@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 
-import SearchForm from '@/components/SearchForm';
-import SearchBarGroup from '@/components/SearchBarGroup';
+import SearchForm from '@/components/Search/SearchForm';
+import SearchBarGroup from '@/components/Search/SearchBarGroup';
 import { Shortcuts } from './Shortcuts';
 import { SEARCH_TYPES } from '../../constants';
 import { toSearchURL } from '../../util';
 import { pageView, clickEvent, ACTIONS } from '../../util/analytics';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo, Icon } from '@sikhi-ui/core';
-import { AskKhalisAI } from '@/components/Modals';
+import { AskKhalisAI } from '@/components/Search/AskKhalisAI';
 import { useSyncShortcuts } from '@/hooks/use-sync-shortcuts';
 
 interface DoodleData {

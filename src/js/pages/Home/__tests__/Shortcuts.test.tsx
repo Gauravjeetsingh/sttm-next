@@ -65,7 +65,7 @@ jest.mock('next/navigation', () => ({
   usePathname: () => '/',
 }));
 
-jest.mock('@/components/SearchForm', () => {
+jest.mock('@/components/Search/SearchForm', () => {
   const MockSearchForm = ({ children }: any) => (
     <div data-testid="search-form">
       {children({
@@ -92,7 +92,7 @@ jest.mock('@/components/SearchForm', () => {
   return MockSearchForm;
 });
 
-jest.mock('@/components/SearchBarGroup', () => (props: any) => (
+jest.mock('@/components/Search/SearchBarGroup', () => (props: any) => (
   <div data-testid="search-bar-group" data-query={props.query} />
 ));
 

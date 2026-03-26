@@ -6,7 +6,7 @@ import { setSearchPanelOpen } from '@/features/actions';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { SEARCH_TYPES } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
-import { AskKhalisAI } from './Modals/AskKhalisAI';
+import { AskKhalisAI } from './AskKhalisAI';
 import type { Suggestion } from './SearchAutocomplete';
 import SearchForm from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';

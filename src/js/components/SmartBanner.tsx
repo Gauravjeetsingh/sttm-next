@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useCookies } from 'react-cookie';
 import { isMobile, isAndroid, isIOS } from 'react-device-detect';
-import { clickEvent, ACTIONS } from '../../util/analytics';
+import { clickEvent, ACTIONS } from '../util/analytics';
 
 interface SmartBannerProps {
   title: string;

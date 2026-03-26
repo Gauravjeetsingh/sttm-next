@@ -8,7 +8,7 @@ let mockCapturedProps: any = {};
 
 // ── Mocks ──────────────────────────────────────────────────────────────
 
-jest.mock('@/components/SearchBarWithVoice', () => ({
+jest.mock('@/components/Search/SearchBarWithVoice', () => ({
   SearchBarWithVoice: (props: any) => {
     mockCapturedProps = props;
     return (
@@ -27,7 +27,7 @@ jest.mock('@/components/SearchBarWithVoice', () => ({
   },
 }));
 
-jest.mock('@/components/SearchAutocomplete', () => {
+jest.mock('@/components/Search/SearchAutocomplete', () => {
   const R = require('react');
   return {
     SearchAutocomplete: R.forwardRef((_props: any, _ref: any) => (

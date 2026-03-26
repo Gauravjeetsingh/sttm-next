@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
+import { SearchBarWithVoice } from './SearchBarWithVoice';
 import { toSearchURL, getWriterList, getRaagList } from '@/util';
 import { SEARCH_TYPES, SOURCES, SOURCE_WRITER_FILTER } from '@/constants';
 import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';

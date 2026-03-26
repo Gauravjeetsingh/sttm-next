@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShabadCard, Icon, PrimaryButton } from '@sikhi-ui/core';
 import { getSourceColor } from '@/constants/source-colors';
-import { useMultiView, useFavourite, useGetUser, useEscapeKeyEventHandler } from '@/hooks';
+import { useMultiView, useFavourite, useGetUser } from '@/hooks';
 import {
   toShabadURL,
   multiviewFormattedShabad,
-} from '../../util';
+} from '../../../util';
 
 import {
   getAng,
@@ -24,7 +24,6 @@ import { getQueryParams, toAngURL } from '@/util';
 import { useSelector } from 'react-redux';
 import { IUser } from '@/types/user';
 import { ROUTES } from '@/routes';
-import PreviewShabad from '../PreviewShabad';
 
 interface IShabadResultProps {
   shabad: any;
@@ -54,8 +53,6 @@ const SearchResult: React.FC<IShabadResultProps> = ({
 
   const { user } = useGetUser<IUser>();
   const pathname = usePathname();
-  const [isShabadPreview, setIsShabadPreview] = useState(false);
-  const [verses, setVerses] = useState([]);
   const isFavShabadPage = pathname === ROUTES.FAVOURITES;
 
   const _source = getSource(shabad);
@@ -84,23 +81,11 @@ const SearchResult: React.FC<IShabadResultProps> = ({
   } = useMultiView();
   const isInMultiView = formattedShabad ? isShabadInMultiView(formattedShabad.verseId) : false;
 
-  const getShabadUrl = (id: string | number) => `${process.env.API_URL}shabads/${id}`;
-
-  useEscapeKeyEventHandler(() => setIsShabadPreview(false));
-
-  const handleMouseEnter = async (id: string | number) => {
-    setIsShabadPreview(true);
-    const response = await fetch(getShabadUrl(id));
-    const data = await response.json();
-    setVerses(data?.verses);
-  };
-
   const handleRemoveClick = (e: React.MouseEvent) => {
     e.preventDefault();
     if (formattedShabad) remove.mutate(formattedShabad.shabadId);
   };
 
-  // Build transliterations array from user settings
   const cardTransliterations = transliterationLanguages
     .map((lang: string) => {
       try {
@@ -110,7 +95,6 @@ const SearchResult: React.FC<IShabadResultProps> = ({
     })
     .filter(Boolean);
 
-  // Build translations array from user settings
   const cardTranslations = translationLanguages
     .map((lang: string) => {
       try {
@@ -148,8 +132,6 @@ const SearchResult: React.FC<IShabadResultProps> = ({
       <Link
         href={toShabadURL({ shabad, q, type, source, autoDetectGurmukhi })}
         className="search-result__link"
-        onMouseEnter={() => handleMouseEnter(shabad.shabadId)}
-        onMouseLeave={() => setIsShabadPreview(false)}
       >
         <ShabadCard
           text={{ unicode: getUnicodeVerse(shabad), gurmukhi: getGurmukhiVerse(shabad) }}
@@ -176,7 +158,6 @@ const SearchResult: React.FC<IShabadResultProps> = ({
           }}
         />
       </Link>
-      <PreviewShabad verses={verses} isVisible={isShabadPreview} />
       {user && isFavShabadPage && (
         <PrimaryButton
           variant="ghost"

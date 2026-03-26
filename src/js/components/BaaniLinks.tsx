@@ -1,10 +1,10 @@
 import React, { MouseEvent } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { IBAANI_LINK, TIMED_BAANI_LINKS } from '../../constants';
-import { clickEvent } from '../../util/analytics';
-import { timeMath } from '../../util';
-import { Clock } from '../Icons/Clock';
+import { IBAANI_LINK, TIMED_BAANI_LINKS } from '../constants';
+import { clickEvent } from '../util/analytics';
+import { timeMath } from '../util';
+import { Clock } from './Icons/Clock';
 
 export const BaaniLinks: React.FC = () => {
   const router = useRouter();

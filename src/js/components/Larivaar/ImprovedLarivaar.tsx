@@ -2,7 +2,7 @@ import React, { memo, useContext } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 
 import LarivaarWord from './Word';
-import HighlightedSearchResult from '../SearchResults/HighlightedResult';
+import HighlightedSearchResult from '../Search/SearchResults/HighlightedResult';
 
 import { getVisraamClass } from '@sikhi-ui/core';
 import { getLarivaarAssistColor } from '@/features/selectors';

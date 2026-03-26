@@ -11,7 +11,7 @@ import {
   clickEvent,
 } from '../../util/analytics';
 import GenericError, { SachKaur } from '../../components/GenericError';
-import SearchResults from '../../components/SearchResults/SearchResults';
+import SearchResults from '../../components/Search/SearchResults/SearchResults';
 
 export function Stub() {
   return <div className="spinner" />;

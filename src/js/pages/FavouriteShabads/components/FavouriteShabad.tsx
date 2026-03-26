@@ -5,8 +5,8 @@ import { apiClient } from '@/util/api-client';
 import { isKeyExists } from '@/util';
 
 import { useFavourite } from '@/hooks';
-import Spinner from '@/components/Spinner/Spinner';
-import SearchResults from '@/components/SearchResults';
+import Spinner from '@/components/Spinner';
+import SearchResults from '@/components/Search/SearchResults';
 import { useGetUser } from '@/hooks';
 
 import { IUser } from '@/types/user'

@@ -63,7 +63,7 @@ jest.mock('@/features/actions', () => ({
   setSearchPanelOpen: jest.fn((open: boolean) => ({ type: 'ui/setSearchPanelOpen', payload: open })),
 }));
 
-jest.mock('../TabbedSearch', () => () => <div data-testid="tabbed-search" />);
+jest.mock('../Search/TabbedSearch', () => () => <div data-testid="tabbed-search" />);
 
 // ── Helpers ────────────────────────────────────────────────────────────
 

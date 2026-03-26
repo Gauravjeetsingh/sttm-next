@@ -1,9 +1,9 @@
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon } from '@sikhi-ui/core';
-import { AskKhalisAI } from '@/components/Modals/AskKhalisAI';
-import SearchForm from '@/components/SearchForm';
-import SearchBarGroup from '@/components/SearchBarGroup';
+import { AskKhalisAI } from './AskKhalisAI';
+import SearchForm from './SearchForm';
+import SearchBarGroup from './SearchBarGroup';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 

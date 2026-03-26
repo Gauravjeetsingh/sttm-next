@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
 import { connect } from 'react-redux';
 
-import { setAutoScrolling } from '../../../features/actions';
-import Chevron from '../../Icons/Chevron';
+import { setAutoScrolling } from '../../features/actions';
+import Chevron from '../Icons/Chevron';
 
 interface ScrollToTopProps {
   disableSmoothScrollingAt?: number;

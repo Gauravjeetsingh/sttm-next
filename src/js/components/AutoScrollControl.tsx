@@ -2,8 +2,8 @@ import React from 'react';
 import { connect } from 'react-redux';
 import { Range } from 'react-range';
 
-import { toFixedFloat } from '../../util/numbers';
-import { Pause, Play, Loop } from '../../components/Icons/controls';
+import { toFixedFloat } from '../util/numbers';
+import { Pause, Play, Loop } from './Icons/controls';
 import { setAutoScrolling } from '@/features/actions';
 
 interface IReduxStateAsProps {

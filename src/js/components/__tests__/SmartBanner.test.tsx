@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { CookiesProvider } from 'react-cookie';
-import SmartBanner from '../SmartBanner/index';
+import SmartBanner from '../SmartBanner';
 import '@testing-library/jest-dom';
 
 // Mock react-device-detect

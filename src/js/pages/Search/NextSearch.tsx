@@ -10,7 +10,7 @@ import Search from '@/pages/Search';
 import { AppSidebar } from '@/components/AppSidebar';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
-import TabbedSearch from '@/components/TabbedSearch';
+import TabbedSearch from '@/components/Search/TabbedSearch';
 import { toAngURL } from '@/util';
 import {
   DEFAULT_SEARCH_SOURCE,

@@ -84,7 +84,7 @@ jest.mock('@sikhi-ui/core', () => {
 });
 
 // SearchBarWithVoice: capture props + render interactive controls with filter detail
-jest.mock('@/components/SearchBarWithVoice', () => ({
+jest.mock('@/components/Search/SearchBarWithVoice', () => ({
   SearchBarWithVoice: (props: any) => {
     mockCapturedProps = props;
     return (
@@ -122,7 +122,7 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-jest.mock('@/components/SearchForm', () => {
+jest.mock('@/components/Search/SearchForm', () => {
   const MockSearchForm = ({ children }: any) => (
     <>
       {children({
@@ -150,7 +150,7 @@ jest.mock('@/components/SearchForm', () => {
   return MockSearchForm;
 });
 
-jest.mock('@/components/SearchBarGroup', () => () => (
+jest.mock('@/components/Search/SearchBarGroup', () => () => (
   <div data-testid="search-bar-group">Search Gurbani Panel</div>
 ));
 

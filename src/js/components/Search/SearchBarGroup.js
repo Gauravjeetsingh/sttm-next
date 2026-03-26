@@ -9,11 +9,11 @@ import {
   SOURCES_WITH_ANG,
   SOURCE_WRITER_FILTER,
   PLACEHOLDERS,
-} from '../constants';
+} from '../../constants';
 
 import { unicode } from 'anvaad-js';
-import { SearchBarWithVoice } from '@/components/SearchBarWithVoice';
-import { SearchAutocomplete } from '@/components/SearchAutocomplete';
+import { SearchBarWithVoice } from './SearchBarWithVoice';
+import { SearchAutocomplete } from './SearchAutocomplete';
 import { toSearchURL, getShabadList, reformatSearchTypes, clickEvent, errorEvent, ACTIONS } from '@/util';
 
 const SearchBarGroup = ({

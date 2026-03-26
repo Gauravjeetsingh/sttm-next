@@ -5,7 +5,7 @@ import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme } from '@s
 
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
 import { ROUTES } from '@/routes';
-import TabbedSearch from './TabbedSearch';
+import TabbedSearch from './Search/TabbedSearch';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';

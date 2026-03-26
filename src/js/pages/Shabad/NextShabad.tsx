@@ -8,7 +8,7 @@ import { buildApiUrl } from '@sttm/banidb';
 import Layout from '@/components/Layout';
 import Shabad from '@/pages/Shabad';
 import { AppSidebar } from '@/components/AppSidebar';
-import SearchSidePanel from '@/components/SearchSidePanel';
+import SearchSidePanel from '@/components/Search/SearchSidePanel';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
 import { useShabadNavigation, ShabadProvider } from '@/hooks';

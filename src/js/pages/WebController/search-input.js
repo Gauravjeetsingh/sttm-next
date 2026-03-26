@@ -4,7 +4,7 @@ import SearchIcon from '../../components/Icons/Search';
 import { EnhancedGurmukhiKeyboard } from '../../components/EnhancedGurmukhiKeyboard';
 import GurmukhiKeyboardToggleButton from '../../components/GurmukhiKeyboardToggleButton';
 import AutoDetectGurmukhiToggle from '../../components/AutoDetectGurmukhiToggle';
-import SearchForm from '../../components/SearchForm';
+import SearchForm from '../../components/Search/SearchForm';
 import ClearSearchButton from '../../components/ClearSearchButton';
 
 import {

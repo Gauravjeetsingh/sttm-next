@@ -1,32 +1,19 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
-import { GurbaniVerseList, Icon, useSharedTooltip } from '@sikhi-ui/core';
+import { GurbaniVerseList, useSharedTooltip } from '@sikhi-ui/core';
 
-import BaaniLine from '../BaaniLine';
-import Translation from '../Translation';
-import Transliteration from '../Transliteration';
-import Steek from './Steek';
-import HighlightedSearchResult from '../SearchResults/HighlightedResult';
+import HighlightedSearchResult from '../Search/SearchResults/HighlightedResult';
 import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';
-import { MahankoshContext } from '@/context';
 
 import {
-  SHABAD_CONTENT_CLASSNAME,
   PUNJABI_LANGUAGE,
   STEEK_LANGUAGES,
   SG_BAANIS_LENGTH_TO_EXISTS_MAP,
-  SPANISH_LANGUAGE,
-  HINDI_LANGUAGE,
-  ENGLISH_LANGUAGE,
 } from '@/constants';
 
 import {
-  translationMap,
-  englishTranslationMap,
-  transliterationMap,
   getVerseId,
-  hindiTranslationMap,
   isShowSehajPaathModeRoute,
 } from '@/util';
 
@@ -38,23 +25,6 @@ import { useVerseActions } from './use-verse-actions';
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-function normalizeGurbani(gurbani: any[], isParagraphMode: boolean): Record<string | number, any[]> {
-  if (isParagraphMode) {
-    const grouped: Record<string | number, any[]> = {};
-    gurbani.forEach((shabad) => {
-      const key = shabad.paragraph || 0;
-      if (!grouped[key]) grouped[key] = [];
-      grouped[key].push(shabad);
-    });
-    return grouped;
-  }
-  const result: Record<number, any[]> = {};
-  gurbani.forEach((v, i) => {
-    result[i] = [v];
-  });
-  return result;
-}
 
 function filterGurbaniOnSgBaaniLength(gurbani: any[], sgBaaniLength: any): any[] {
   const key = SG_BAANIS_LENGTH_TO_EXISTS_MAP[sgBaaniLength];
@@ -72,273 +42,7 @@ function getEffectiveTranslationLanguages(translationLanguages: string[], steekL
 }
 
 // ---------------------------------------------------------------------------
-// Sehaj Paath Mixed View (legacy - uses InView for intersection observing)
-// ---------------------------------------------------------------------------
-
-interface SehajPaathMixedViewProps {
-  normalizedGurbani: Record<string | number, any[]>;
-  source: string;
-  history: any;
-  ang: number;
-  onBaaniLineClick: any;
-  isParagraphMode: boolean;
-  transliterationLanguages: string[];
-  steekLanguages: string[];
-  translationLanguages: string[];
-  englishTranslationLanguages: string[];
-  hindiTranslationLanguages: string[];
-  selectedWord: string;
-  selectedWordIndex: number;
-  selectedLine: number;
-  setMahankoshInformation: (info: { selectedWord: string; selectedLine: number; selectedWordIndex: number }) => void;
-  highlight: any;
-  highlightRef: (node: HTMLElement | null) => void;
-  larivaarAssist: boolean;
-  larivaar: boolean;
-  unicode: boolean;
-  fontSize: any;
-  lineHeight: any;
-  fontFamily: string;
-  showFullScreen: boolean;
-  visraams: boolean;
-  isReadingMode: boolean;
-  translationFontSize: any;
-  transliterationFontSize: any;
-  verseActions: any[];
-}
-
-function SehajPaathMixedView({
-  normalizedGurbani,
-  source,
-  history,
-  ang,
-  onBaaniLineClick,
-  isParagraphMode,
-  transliterationLanguages,
-  steekLanguages,
-  translationLanguages,
-  englishTranslationLanguages,
-  hindiTranslationLanguages,
-  selectedWord,
-  selectedWordIndex,
-  selectedLine,
-  setMahankoshInformation,
-  highlight,
-  highlightRef,
-  // Display props
-  larivaarAssist,
-  larivaar,
-  unicode,
-  fontSize,
-  lineHeight,
-  fontFamily,
-  showFullScreen,
-  visraams,
-  isReadingMode,
-  translationFontSize,
-  transliterationFontSize,
-  // Actions
-  verseActions,
-}: SehajPaathMixedViewProps) {
-  const paragraphModeClass = isParagraphMode ? 'paragraph-mode' : '';
-  const cls = 'mixed-view-baani';
-  const totalParagraphs = Object.keys(normalizedGurbani).length - 1;
-  const hasSpanish = translationLanguages.includes('spanish');
-  let lineIndex = 0;
-
-  const showSelectionOptions = (e: React.MouseEvent<HTMLElement>) => {
-    const currentShare = document.querySelector('.showShare');
-    if (currentShare) currentShare.classList.remove('showShare');
-    if (window.getSelection().toString()) {
-      e.currentTarget.querySelector('.share')?.classList.add('showShare');
-    }
-  };
-  const removeSelection = () => window.getSelection().removeAllRanges();
-
-
-  return (
-    <div className={`${cls} ${paragraphModeClass}`}>
-      {Object.entries(normalizedGurbani).map(([idx, shabads]) => {
-        const isMiddleParagraph = idx == String(Math.ceil(totalParagraphs / 2));
-        const isFirstParagraph = idx == String(totalParagraphs);
-        const middleParagraphAttributes = isFirstParagraph
-          ? { 'data-middle-paragraph': true, 'data-ang': ang }
-          : {};
-        const firstParagraphAttributes = isMiddleParagraph
-          ? { 'data-first-paragraph': true, 'data-ang': ang }
-          : {};
-        const highlightVerseId = shabads[0].verseId;
-        const Wrapper: any = isMiddleParagraph || isFirstParagraph ? InView : 'div';
-        let handleChange: any;
-        if (isMiddleParagraph) {
-          handleChange = prefetchAng;
-        } else if (isFirstParagraph) {
-          handleChange = changeAng({ history, source, ang });
-        }
-
-        return (
-          <Wrapper
-            key={idx}
-            {...firstParagraphAttributes}
-            {...middleParagraphAttributes}
-            onChange={handleChange}
-            onClick={onBaaniLineClick ? onBaaniLineClick(highlightVerseId) : undefined}
-            onMouseUp={isParagraphMode ? undefined : showSelectionOptions}
-            onMouseDown={isParagraphMode ? undefined : removeSelection}
-            className={`${cls}-wrapper ${paragraphModeClass}`}
-          >
-            <div className={`${cls}-paragraph ${paragraphModeClass}`}>
-              {shabads.map((shabad: any) => {
-                lineIndex++;
-                const verseId = parseInt(getVerseId(shabad), 10);
-                const isHighlighted = highlight === verseId;
-                return (
-                  <MahankoshContext.Provider
-                    key={lineIndex}
-                    value={{
-                      currentLine: lineIndex,
-                      selectedLine,
-                      selectedWord,
-                      selectedWordIndex,
-                      setMahankoshInformation,
-                    }}
-                  >
-                    <div
-                      className="line"
-                      ref={isHighlighted ? highlightRef : undefined}
-                    >
-                      <BaaniLine
-                        text={shabad.verse}
-                        unicode={unicode}
-                        shouldHighlight={showFullScreen ? false : isHighlighted}
-                        larivaar={larivaar}
-                        larivaarAssist={larivaarAssist}
-                        fontSize={fontSize}
-                        lineHeight={lineHeight}
-                        fontFamily={fontFamily}
-                        isVisraam={visraams}
-                        visraam={shabad.visraam}
-                        isReadingMode={isReadingMode}
-                      />
-                    </div>
-                  </MahankoshContext.Provider>
-                );
-              })}
-            </div>
-            <div className={`${cls}-transliteration ${paragraphModeClass}`}>
-              {transliterationLanguages.map((language) => (
-                <div key={language} className={`${cls}-transliteration-${language} ${paragraphModeClass}`}>
-                  {shabads.map((shabad: any) => {
-                    const text = transliterationMap[language](shabad);
-                    if (!text) return null;
-                    return (
-                      <div key={`${getVerseId(shabad)}-line`} className="line">
-                        <Transliteration fontSize={transliterationFontSize} key={getVerseId(shabad) + language}>
-                          {text}
-                        </Transliteration>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-            {/* English */}
-            <div className={`${cls}-translation ${paragraphModeClass}`}>
-              {englishTranslationLanguages.map((src) => (
-                <div key={src} className={`${cls}-translation-${ENGLISH_LANGUAGE} ${paragraphModeClass}`}>
-                  {shabads.map((shabad: any) => {
-                    const props = Translation.getTranslationProps({ translationMap: englishTranslationMap, language: src, shabad, unicode });
-                    if (!props.children && !props.text) return null;
-                    return (
-                      <div key={`${getVerseId(shabad)}-line`} className="line">
-                        <Translation fontSize={translationFontSize} type={src} {...props} />
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-            {/* Spanish */}
-            <div className={`${cls}-translation ${paragraphModeClass}`}>
-              {hasSpanish && (
-                <div key={SPANISH_LANGUAGE} className={`${cls}-translation-${SPANISH_LANGUAGE} ${paragraphModeClass}`}>
-                  {shabads.map((shabad: any) => {
-                    const props = Translation.getTranslationProps({ translationMap, language: SPANISH_LANGUAGE, shabad, unicode });
-                    if (!props.children && !props.text) return null;
-                    return (
-                      <div key={`${getVerseId(shabad)}-line`} className="line">
-                        <Translation fontSize={translationFontSize} type={SPANISH_LANGUAGE} {...props} />
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-            {/* Steek */}
-            <div className={`${cls}-steek ${paragraphModeClass}`}>
-              {steekLanguages.map((language) => (
-                <div key={language} className={`${cls}-steek-${language} ${paragraphModeClass}`}>
-                  {shabads.map((shabad: any) => (
-                    <div key={`${getVerseId(shabad)}-line`} className="line">
-                      <Steek fontSize={translationFontSize} type={language} shabad={shabad} unicode={unicode} />
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-            {/* Hindi */}
-            <div className={`${cls}-translation ${paragraphModeClass}`}>
-              {hindiTranslationLanguages.map((src) => (
-                <div key={src} className={`${cls}-translation-${HINDI_LANGUAGE} ${paragraphModeClass}`}>
-                  {shabads.map((shabad: any) => {
-                    const props = Translation.getTranslationProps({ translationMap: hindiTranslationMap, language: src, shabad, unicode });
-                    if (!props.children && !props.text) return null;
-                    return (
-                      <div key={`${getVerseId(shabad)}-line`} className="line">
-                        <Translation fontSize={translationFontSize} type={src} {...props} />
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-            {/* Actions */}
-            {!isParagraphMode && (
-              <div className={`${cls}-actions ${paragraphModeClass}`}>
-                {shabads.map((shabad: any) => (
-                  <div key={`${getVerseId(shabad)}-line`} className="line">
-                    <div className="sui-gurbani-verse-actions">
-                      {verseActions.map((action: any) => (
-                        <button
-                          key={action.label}
-                          className="sui-btn sui-btn--ghost sui-btn--icon sui-btn--xs"
-                          aria-label={action.label}
-                          title={action.label}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            action.onClick(shabad);
-                          }}
-                        >
-                          <Icon name={action.icon} className="sui-icon--sm" />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Wrapper>
-        );
-      })}
-      <h4 className="separator">
-        {source === 'G' ? 'Ang' : 'Pannaa'} {ang + 1}
-      </h4>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Main Baani Component (functional)
+// Main Baani Component
 // ---------------------------------------------------------------------------
 
 interface BaaniProps {
@@ -403,7 +107,6 @@ const Baani: React.FC<BaaniProps> = (props) => {
     visraamStyle,
     isScroll = true,
     onBaaniLineClick,
-    // Sehaj paath specific
     source,
     history,
     ang,
@@ -411,7 +114,6 @@ const Baani: React.FC<BaaniProps> = (props) => {
 
   // Redux state
   const dispatch = useDispatch();
-  const isMahankoshTooltipActive = useSelector((state: any) => state.isMahankoshTooltipActive);
   const isMahaanKoshTooltipEnabled = useSelector((state: any) => state.mahaanKoshTooltip);
   const larivaarAssistColor = useSelector(getLarivaarAssistColor);
   const isDarkMode = useSelector((state: any) => state.darkMode);
@@ -422,6 +124,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
       ? gurbani.find((v) => v.verseId === highlight) ?? gurbani[0]
       : gurbani[0];
   }, [gurbani, highlight]);
+
   const { actions: verseActions, menuActions: verseMenuActions } = useVerseActions({
     type,
     gurbani,
@@ -432,7 +135,6 @@ const Baani: React.FC<BaaniProps> = (props) => {
   });
 
   // Mahankosh state
-  const [selectedWord, setSelectedWord] = useState('');
   const [selectedWordIndex, setSelectedWordIndex] = useState(-1);
   const [selectedLine, setSelectedLine] = useState(-1);
 
@@ -474,12 +176,6 @@ const Baani: React.FC<BaaniProps> = (props) => {
       : gurbani;
   }, [gurbani, isSundarGutkaRoute, sgBaaniLength]);
 
-  // Normalized for MahankoshTooltip lookup
-  const normalizedGurbani = useMemo(
-    () => normalizeGurbani(filteredGurbani, isParagraphMode),
-    [filteredGurbani, isParagraphMode]
-  );
-
   // Language lists
   const orderedSteekLanguages = useMemo(
     () => getOrderedSteekLanguages(steekLanguages),
@@ -499,14 +195,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
   );
 
   // Mahankosh callbacks
-  const setMahankoshInformation = useCallback(({ selectedWord, selectedLine, selectedWordIndex }: { selectedWord: string; selectedLine: number; selectedWordIndex: number }) => {
-    setSelectedWord(selectedWord);
-    setSelectedLine(selectedLine);
-    setSelectedWordIndex(selectedWordIndex);
-  }, []);
-
   const clearMahankoshInformation = useCallback(() => {
-    setSelectedWord('');
     setSelectedLine(-1);
     setSelectedWordIndex(-1);
   }, []);
@@ -514,13 +203,10 @@ const Baani: React.FC<BaaniProps> = (props) => {
   const handleMahankoshWordHover = useCallback(
     (word: string, wordIndex: number, lineIndex: number) => {
       dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });
-      setMahankoshInformation({
-        selectedWord: word,
-        selectedWordIndex: wordIndex,
-        selectedLine: lineIndex,
-      });
+      setSelectedWordIndex(wordIndex);
+      setSelectedLine(lineIndex);
     },
-    [dispatch, setMahankoshInformation]
+    [dispatch]
   );
 
   // Shared tooltip for Mahankosh
@@ -565,13 +251,13 @@ const Baani: React.FC<BaaniProps> = (props) => {
     [isScroll, scrollToHighlight]
   );
 
-  // Tooltip attrs factory — getAnchorProps provides onClick for positioning
+  // Tooltip attrs factory
   const mahankoshTooltipAttrs = useCallback(
     (word: string) => getMahankoshAnchorProps(<MahankoshTooltipContent word={word} />),
     [getMahankoshAnchorProps]
   );
 
-  // Render prop for non-larivaar mode (bridges library callback API to HighlightedSearchResult)
+  // Render prop for non-larivaar mode
   const renderPlainText = useCallback(
     ({ children, highlightIndex, visraams, mahankoshIndex, onWordHover, onWordClick, onWordLeave, enableMahankoshTooltip, selectedWordClassName, activeWordClassName }: any) => (
       <HighlightedSearchResult
@@ -592,62 +278,19 @@ const Baani: React.FC<BaaniProps> = (props) => {
     [getMahankoshAnchorProps]
   );
 
-  // Sehaj paath mode uses legacy InView-based rendering
-  if (viewMode === 'mixed' && isSehajPaathMode) {
-    return (
-      <div
-        className={`${SHABAD_CONTENT_CLASSNAME} ${centerAlignGurbani ? ' center-align' : ''}`}
-      >
-        <SehajPaathMixedView
-          normalizedGurbani={normalizedGurbani}
-          source={source}
-          history={history}
-          ang={ang}
-          onBaaniLineClick={onBaaniLineClick}
-          isParagraphMode={isParagraphMode}
-          transliterationLanguages={transliterationLanguages}
-          steekLanguages={orderedSteekLanguages}
-          translationLanguages={effectiveTranslationLanguages}
-          englishTranslationLanguages={sortedEnglishSources}
-          hindiTranslationLanguages={sortedHindiSources}
-          selectedWord={selectedWord}
-          selectedWordIndex={selectedWordIndex}
-          selectedLine={selectedLine}
-          setMahankoshInformation={setMahankoshInformation}
-          highlight={highlight}
-          highlightRef={setHighlightRef}
-          larivaarAssist={larivaarAssist}
-          larivaar={larivaar}
-          unicode={unicode}
-          fontSize={fontSize}
-          lineHeight={lineHeight}
-          fontFamily={fontFamily}
-          showFullScreen={showFullScreen}
-          visraams={visraams}
-          isReadingMode={isReadingMode}
-          translationFontSize={translationFontSize}
-          transliterationFontSize={transliterationFontSize}
-          verseActions={verseActions}
-        />
-        {mahankoshTooltipElement}
-      </div>
-    );
-  }
-
-  // All other view modes use GurbaniVerseList from the library
   return (
     <>
       <GurbaniVerseList
         verses={filteredGurbani}
         highlight={highlight != null ? parseInt(highlight, 10) : undefined}
         activeVerse={filteredGurbani.length > 0 ? getVerseId(filteredGurbani[0]) : undefined}
-        viewMode={viewMode}
+        viewMode={viewMode as any}
         unicode={unicode}
         larivaar={larivaar}
         larivaarAssist={larivaarAssist}
         larivaarAssistColor={larivaarAssistColor}
         visraams={visraams}
-        visraamStyle={visraamStyle}
+        visraamStyle={visraamStyle as any}
         fontSize={fontSize}
         lineHeight={lineHeight}
         fontFamily={fontFamily}
@@ -681,6 +324,19 @@ const Baani: React.FC<BaaniProps> = (props) => {
         }
         highlightRef={setHighlightRef}
       />
+      {isSehajPaathMode && source && ang != null && (
+        <>
+          <InView onChange={prefetchAng}>
+            <div data-first-paragraph data-ang={ang} />
+          </InView>
+          <InView onChange={changeAng({ history, source, ang })}>
+            <div data-middle-paragraph data-ang={ang} />
+          </InView>
+          <h4 className="separator">
+            {source === 'G' ? 'Ang' : 'Pannaa'} {ang + 1}
+          </h4>
+        </>
+      )}
       {mahankoshTooltipElement}
     </>
   );
