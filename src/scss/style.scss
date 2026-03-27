@@ -379,6 +379,10 @@ select {
   width: 100%;
   padding: 0 8px;
   max-width: 684px;
+
+  @include tablet {
+    padding: 0 48px;
+  }
 }
 
 .apps-item {

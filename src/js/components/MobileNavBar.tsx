@@ -17,16 +17,16 @@ export const MobileNavBar: React.FC = () => {
   return (
     <NavBar className="mobile-navbar">
       <NavBar.Item
-        icon={<Icon name="book-home" />}
-        isActive={isHome}
-        aria-label="Home"
+        icon={<Icon name="search" />}
+        isActive={isHome || pathname.startsWith(ROUTES.SEARCH)}
+        aria-label="Search"
         onClick={() => router.push(ROUTES.HOME)}
       />
       <NavBar.Item
-        icon={<Icon name="search" />}
-        isActive={pathname.startsWith(ROUTES.SEARCH)}
-        aria-label="Search"
-        onClick={() => router.push(ROUTES.HOME)}
+        icon={<Icon name="sundar-gutka" />}
+        isActive={pathname.startsWith(ROUTES.SUNDAR_GUTKA)}
+        aria-label="Sundar Gutka"
+        onClick={() => router.push(ROUTES.SUNDAR_GUTKA)}
       />
       <NavBar.Item
         icon={<Icon name="bell" />}
