@@ -395,7 +395,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
             label: 'Share',
             onClick: (text: string) => {
               if (navigator.share) {
-                navigator.share({ text }).catch(() => {});
+                navigator.share({ text }).catch(() => { });
               } else {
                 navigator.clipboard.writeText(text).then(() => {
                   import('@/util').then(({ showToast }) => showToast('Copied to clipboard'));

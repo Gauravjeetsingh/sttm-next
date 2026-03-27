@@ -1,0 +1,57 @@
+'use client';
+
+import React from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { Icon, SideLabeledButton } from '@sikhi-ui/core';
+import SearchSidePanel from '@/components/Search/SearchSidePanel';
+import ShabadToolbar from '@/components/ShabadToolbar';
+import ShabadMeta from '@/components/ShabadMeta';
+import SettingsPanel from '@/components/SettingsPanel';
+import ProgressBar from '@/components/ProgressBar';
+import { ShabadProvider } from '@/hooks';
+import { setSearchPanelOpen } from '@/features/actions';
+
+interface BaaniPageLayoutProps {
+  children: React.ReactNode;
+  defaultQuery?: string;
+  showMeta?: boolean;
+}
+
+const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
+  children,
+  defaultQuery = '',
+  showMeta = true,
+}) => {
+  const dispatch = useDispatch();
+  const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
+
+  return (
+    <ShabadProvider>
+      <div className="shabad-page-layout">
+        <SearchSidePanel defaultQuery={defaultQuery} />
+        <div className="shabad-page-content">
+          {!isSearchPanelOpen && (
+            <SideLabeledButton
+              className="show-results-btn"
+              label="Show Results"
+              icon={<Icon name="panel-right-close" />}
+              direction="right"
+              variant="filled"
+              size="sm"
+              onClick={() => dispatch(setSearchPanelOpen(true))}
+            />
+          )}
+          <ShabadToolbar />
+          {showMeta && <ShabadMeta />}
+          <div className="shabad-content-viewer">
+            {children}
+          </div>
+        </div>
+        <SettingsPanel />
+        <ProgressBar />
+      </div>
+    </ShabadProvider>
+  );
+};
+
+export default BaaniPageLayout;

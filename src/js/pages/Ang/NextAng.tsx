@@ -8,6 +8,7 @@ import Ang from '@/pages/Ang';
 import { AppSidebar } from '@/components/AppSidebar';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
+import BaaniPageLayout from '@/components/BaaniPageLayout';
 import { SOURCES } from '@/constants';
 
 configure({
@@ -33,11 +34,13 @@ export default function NextAng() {
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout defaultQuery={ang} title={title} isAng>
-            <Ang
-              ang={parseInt(ang, 10)}
-              source={source}
-              highlight={highlight === null ? undefined : parseInt(highlight, 10)}
-            />
+            <BaaniPageLayout>
+              <Ang
+                ang={parseInt(ang, 10)}
+                source={source}
+                highlight={highlight === null ? undefined : parseInt(highlight, 10)}
+              />
+            </BaaniPageLayout>
           </Layout>
           <Notifier />
         </div>

@@ -5,7 +5,6 @@ import { connect } from 'react-redux';
 import SmartBanner from '@/components/SmartBanner';
 
 import { RenderShabads } from '@/components/RenderShabads';
-import BreadCrumb from '@/components/Breadcrumb';
 import { SundarGutkaHeader } from './SundarGutkaHeader';
 import { TEXTS, SG_BAANIS, SG_MULTIPLE_VERSION_BAANIS } from '@/constants';
 import { setSgBaaniLength } from '@/features/actions';
@@ -16,13 +15,6 @@ class SundarGutka extends React.PureComponent {
   static propTypes = {
     transliterationLanguages: PropTypes.array.isRequired,
   };
-
-  static HOME_LINKS = [{ title: TEXTS.URIS.SUNDAR_GUTKA }];
-
-  static BAANI_LINKS = [
-    { url: ROUTES.SUNDAR_GUTKA, title: TEXTS.URIS.SUNDAR_GUTKA },
-    { title: TEXTS.URIS.SUNDAR_GUTKA_BAANI },
-  ];
 
   state = {
     baanies: null,
@@ -42,10 +34,6 @@ class SundarGutka extends React.PureComponent {
     const pathname = window.location.pathname;
     const isSundarGutkaHome = pathname === ROUTES.SUNDAR_GUTKA;
 
-    const links = isSundarGutkaHome
-      ? SundarGutka.HOME_LINKS
-      : SundarGutka.BAANI_LINKS;
-
     //eg /sundar-gutka/japji-sahib, get japji-sahib from this
     const baaniIdOrName = pathname.split('/')[2];
     const baaniId = baanies
@@ -55,7 +43,6 @@ class SundarGutka extends React.PureComponent {
     return (
       <div className="row" id="content-root">
         <SmartBanner key="sundarGutka" title={'Sundar Gutka'} />
-        <BreadCrumb links={links} />
         <div id="help">
           {baanies === null ? (
             <div className="spinner" />

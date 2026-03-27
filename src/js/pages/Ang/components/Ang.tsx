@@ -5,7 +5,6 @@ import { useRouter, usePathname } from 'next/navigation';
 
 import GenericError, { BalpreetSingh } from '@/components/GenericError';
 import ShabadContent from '@/components/ShabadContent';
-import BreadCrumb from '@/components/Breadcrumb';
 import { saveAng, errorEvent, ACTIONS, isShowSehajPaathModeRoute } from '@/util';
 import { SOURCES, TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
@@ -14,6 +13,7 @@ import { useKeydownEventHandler } from '@/hooks';
 import { useFetchAngData } from '../hooks/use-fetch-ang-data';
 import { changeHighlightedPankti } from '../utils';
 import { createAngTitle } from '@/util/ang/create-ang-page-title';
+import { ShabadInfo } from '@/types/shabad';
 
 export const Stub = () => <div className="spinner" />;
 
@@ -97,19 +97,25 @@ const Ang: React.FC<IAngProps> = ({
   }
 
   let nav = {};
-  let info = { source: '' };
-  if (!isLoadingAng && angsDataMap[ang]) {
-    nav = Array.isArray(angsDataMap[ang].navigation) ? {} : angsDataMap[ang].navigation;
-    info = { source: angsDataMap[ang].source }
+  let info: ShabadInfo | null = null;
+  if (angData) {
+    nav = Array.isArray(angData.navigation) ? {} : angData.navigation;
+    const firstVerse = angData.page?.[0];
+    info = {
+      source: angData.source,
+      ...(firstVerse && {
+        raag: firstVerse.raag,
+        writer: firstVerse.writer,
+      }),
+    };
   }
 
   const pages = Object.values(angsDataMap).filter(pageData => !!pageData);
-  const gurbani = isSehajPaathMode ? null : angsDataMap[ang].page;
+  const gurbani = !angData ? null : isSehajPaathMode ? null : angData.page;
 
 
   return (
     <div className="row" id="content-root">
-      <BreadCrumb links={[{ title: TEXTS.URIS.ANG }]} />
       <ShabadContent
         type="ang"
         isMultiPage={isSehajPaathMode}

@@ -1,3 +1,35 @@
+export interface ShabadSource {
+  sourceId: string;
+  gurmukhi: string;
+  unicode: string;
+  english: string;
+  pageNo: number;
+}
+
+export interface ShabadRaag {
+  raagId: number | null;
+  gurmukhi: string | null;
+  unicode: string | null;
+  english: string | null;
+  raagWithPage?: string;
+}
+
+export interface ShabadWriter {
+  writerId: number | null;
+  gurmukhi: string | null;
+  unicode: string | null;
+  english: string | null;
+}
+
+export interface ShabadInfo {
+  shabadId?: number;
+  shabadName?: number;
+  pageNo?: number;
+  source: ShabadSource;
+  raag?: ShabadRaag;
+  writer?: ShabadWriter;
+}
+
 export type IShabad = {
   shabadid: string;
   id: string;

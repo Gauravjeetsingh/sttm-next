@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation';
 import { pageView, toAngURL } from '@/util';
 import { raagIndices, IRaagIndex } from '../BaniIndex/constants/raag-indices';
 import { sanitizeHash, scrollToHash } from '../BaniIndex/util';
@@ -8,8 +9,9 @@ import { TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
 import { getGranthIndex } from './util/get-granth-index';
 
-export default function GranthIndex({ location }) {
-  const { pathname, hash } = location;
+export default function GranthIndex() {
+  const pathname = usePathname();
+  const hash = typeof window !== 'undefined' ? window.location.hash : '';
 
   const [granth, setGranth] = useState<IRaagIndex | null>(null)
 

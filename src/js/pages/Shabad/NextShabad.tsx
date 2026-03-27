@@ -8,15 +8,11 @@ import { buildApiUrl } from '@sttm/banidb';
 import Layout from '@/components/Layout';
 import Shabad from '@/pages/Shabad';
 import { AppSidebar } from '@/components/AppSidebar';
-import SearchSidePanel from '@/components/Search/SearchSidePanel';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
-import { useShabadNavigation, ShabadProvider } from '@/hooks';
-import ShabadToolbar from '@/components/ShabadToolbar';
-import SettingsPanel from '@/components/SettingsPanel';
-import ShabadMeta from '@/components/ShabadMeta';
-import ProgressBar from '@/components/ProgressBar';
-import { Icon, PrimaryButton, SideLabeledButton } from '@sikhi-ui/core';
+import { useShabadNavigation } from '@/hooks';
+import BaaniPageLayout from '@/components/BaaniPageLayout';
+import { PrimaryButton, Icon } from '@sikhi-ui/core';
 import { setSearchPanelOpen } from '@/features/actions';
 import { ROUTES } from '@/routes';
 import { SEARCH_TYPES } from '@/constants';
@@ -95,63 +91,41 @@ export default function NextShabad() {
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout defaultQuery={q} title="Shabad - SikhiToTheMax">
-            <ShabadProvider>
-              <div className="shabad-page-layout">
-                <SearchSidePanel defaultQuery={q} />
-                <div className="shabad-page-content">
-                  {!isSearchPanelOpen && (
-                    <SideLabeledButton
-                      className="show-results-btn"
-                      label="Show Results"
-                      icon={<Icon name="panel-right-close" />}
-                      direction="right"
-                      variant='filled'
-                      size="sm"
-                      onClick={() => dispatch(setSearchPanelOpen(true))}
-                    />
-                  )}
-                  <ShabadToolbar />
-                  <ShabadMeta />
-                  <div className="shabad-content-viewer">
-                    {!isSearchPanelOpen && (
-                      <PrimaryButton
-                        variant="plain"
-                        mode="icon"
-                        shape="circle"
-                        className="shabad-nav-arrow"
-                        onClick={goToPrevious}
-                        disabled={!hasPrevious}
-                        aria-label="Previous Shabad"
-                      >
-                        <Icon name="arrow-left" />
-                      </PrimaryButton>
-                    )}
-                    <Shabad
-                      random={false}
-                      id={id}
-                      q={q}
-                      type={type}
-                      highlight={highlight as string | number}
-                    />
-                    {!isSearchPanelOpen && (
-                      <PrimaryButton
-                        variant="plain"
-                        mode="icon"
-                        shape="circle"
-                        className="shabad-nav-arrow"
-                        onClick={goToNext}
-                        disabled={!hasNext}
-                        aria-label="Next Shabad"
-                      >
-                        <Icon name="arrow-right" />
-                      </PrimaryButton>
-                    )}
-                  </div>
-                </div>
-                <SettingsPanel />
-                <ProgressBar />
-              </div>
-            </ShabadProvider>
+            <BaaniPageLayout defaultQuery={q}>
+              {!isSearchPanelOpen && (
+                <PrimaryButton
+                  variant="plain"
+                  mode="icon"
+                  shape="circle"
+                  className="shabad-nav-arrow"
+                  onClick={goToPrevious}
+                  disabled={!hasPrevious}
+                  aria-label="Previous Shabad"
+                >
+                  <Icon name="arrow-left" />
+                </PrimaryButton>
+              )}
+              <Shabad
+                random={false}
+                id={id}
+                q={q}
+                type={type}
+                highlight={highlight as string | number}
+              />
+              {!isSearchPanelOpen && (
+                <PrimaryButton
+                  variant="plain"
+                  mode="icon"
+                  shape="circle"
+                  className="shabad-nav-arrow"
+                  onClick={goToNext}
+                  disabled={!hasNext}
+                  aria-label="Next Shabad"
+                >
+                  <Icon name="arrow-right" />
+                </PrimaryButton>
+              )}
+            </BaaniPageLayout>
           </Layout>
           <Notifier />
         </div>
