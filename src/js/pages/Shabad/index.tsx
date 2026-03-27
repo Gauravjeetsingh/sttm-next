@@ -97,17 +97,16 @@ const Shabad = (props: Props) => {
         ) : (
           <>
             {state.isVisraam && state.isLarivaarAssist && !isHideBanner && (
-              <Banner
-                banner={{
-                  classes: {
-                    notification: 'notification-shabad',
-                  },
-                  type: '2',
-                  message: `Larivaar Assist & Vishraams: Larivaar Assist will be displayed using different colors for words and the vishraams will be
-                shown by orange and red flashing icons between words to guide you when to pause.`,
-                }}
-                onCrossIconClick={() => setIsHideBanner(true)}
-              />
+              <div className="banner-floating">
+                <Banner
+                  banner={{
+                    type: '2',
+                    message: `Larivaar Assist & Vishraams: Larivaar Assist will be displayed using different colors for words and the vishraams will be
+                  shown by orange and red flashing icons between words to guide you when to pause.`,
+                  }}
+                  onCrossIconClick={() => setIsHideBanner(true)}
+                />
+              </div>
             )}
             {isKeyExists(data, 'shabadIds') ? (
               <ListOfShabads
