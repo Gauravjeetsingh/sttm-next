@@ -45,10 +45,6 @@ export const RenderShabads: React.FC<IRenderShabadsProps> = ({
               info={data.baniInfo || data.shabadInfo}
               nav={data.nav}
               gurbani={getGurbani({ data, routeValue })}
-              hideMeta
-              controlProps={{
-                disableSplitView: true,
-              }}
             />
           );
         }}
