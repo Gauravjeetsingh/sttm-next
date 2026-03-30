@@ -1,3 +1,5 @@
+@import '../../node_modules/@sikhi-ui/core/src/theme/scss/mixins';
+
 .favourite-shabads {
   &--row {
     display: flex;
@@ -10,20 +12,21 @@
     .favourite-shabads-no-select,
     .favourite-shabads-loading {
       text-align: center;
+      font-family: var(--sui-typography-fonts-primary);
+      font-size: var(--sui-typography-font-sizes-sm);
+      color: var(--sui-semantic-foreground-muted);
+      padding: 24px;
     }
   }
 
   &-heading {
-    border-bottom: 1px solid $sttm-darkest-grey;
+    font-family: var(--sui-typography-fonts-primary);
     font-size: 2rem;
-    margin-left: 7.5rem;
-    margin-right: 3rem;
-    padding: 1rem;
-    padding-left: 0;
-
-    @media screen and (max-width: 69.9em) {
-      margin-left: 1.5rem;
-      margin-right: 0;
-    }
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-accent-default);
+    text-align: center;
+    padding: 24px 0 16px;
+    margin: 0;
+    width: 100%;
   }
 }

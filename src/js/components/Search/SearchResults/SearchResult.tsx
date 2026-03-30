@@ -110,25 +110,6 @@ const SearchResult: React.FC<IShabadResultProps> = ({
 
   return (
     <li className="search-result">
-      <div className="search-result__actions">
-        <PrimaryButton
-          variant="plain"
-          mode="icon"
-          size="xs"
-          aria-label={isInMultiView ? 'Remove from multiview' : 'Add to multiview'}
-          title={isInMultiView ? 'Remove from multiview' : 'Add to multiview'}
-          onClick={() => {
-            if (!formattedShabad) return;
-            if (isInMultiView) {
-              removeShabadFromMultiView(formattedShabad.verseId);
-            } else {
-              addShabadToMultiView(formattedShabad);
-            }
-          }}
-        >
-          <Icon name={isInMultiView ? 'x-circle-solid' : 'plus-circle'} className="sui-icon--base" />
-        </PrimaryButton>
-      </div>
       <Link
         href={toShabadURL({ shabad, q, type, source, autoDetectGurmukhi })}
         className="search-result__link"
@@ -156,20 +137,41 @@ const SearchResult: React.FC<IShabadResultProps> = ({
             visraam: shabad.visraam,
             isVisraam: true,
           }}
+          actions={
+            <>
+              {user && isFavShabadPage && (
+                <PrimaryButton
+                  variant="plain"
+                  mode="icon"
+                  size="xs"
+                  aria-label="Remove favourite"
+                  onClick={(e: React.MouseEvent) => { e.preventDefault(); handleRemoveClick(e); }}
+                >
+                  <Icon name="star-solid" className="sui-icon--base" />
+                </PrimaryButton>
+              )}
+              <PrimaryButton
+                variant="plain"
+                mode="icon"
+                size="xs"
+                aria-label={isInMultiView ? 'Remove from multiview' : 'Add to multiview'}
+                title={isInMultiView ? 'Remove from multiview' : 'Add to multiview'}
+                onClick={(e: React.MouseEvent) => {
+                  e.preventDefault();
+                  if (!formattedShabad) return;
+                  if (isInMultiView) {
+                    removeShabadFromMultiView(formattedShabad.verseId);
+                  } else {
+                    addShabadToMultiView(formattedShabad);
+                  }
+                }}
+              >
+                <Icon name={isInMultiView ? 'x-circle-solid' : 'plus-circle'} className="sui-icon--base" />
+              </PrimaryButton>
+            </>
+          }
         />
       </Link>
-      {user && isFavShabadPage && (
-        <PrimaryButton
-          variant="ghost"
-          mode="icon"
-          size="sm"
-          className="search-result__fav-btn"
-          aria-label="Remove favourite"
-          onClick={handleRemoveClick}
-        >
-          <Icon name="star-solid" className="sui-icon--base" />
-        </PrimaryButton>
-      )}
     </li>
   );
 };

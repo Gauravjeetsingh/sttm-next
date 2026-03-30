@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { AutoCompleteList, Icon } from '@sikhi-ui/core';
 import { getShabadList, toSearchURL } from '@/util';
 import { SEARCH_TYPES } from '@/constants';
+import { useMultiView } from '@/hooks';
 import type { ShabadListItem } from '@/util/shabad/get-shabad-list';
 
 interface SearchOptions {
@@ -31,6 +32,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
   onSuggestionSelect,
 }, ref) => {
   const router = useRouter();
+  const { addShabadToMultiView } = useMultiView();
   const [suggestions, setSuggestions] = useState<ShabadListItem[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -143,7 +145,16 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
       items={items}
       defaultIcon={<Icon name="plus" className="sui-icon--sm" />}
       onSelect={handleSelect}
-      onIconClick={handleSelect}
+      onIconClick={(item: { id: string | number; text: string; data?: unknown }) => {
+        const suggestion = item.data as ShabadListItem;
+        if (!suggestion) return;
+        addShabadToMultiView({
+          verseId: Number(suggestion.verseId),
+          shabadId: Number(suggestion.shabadId),
+          verse: suggestion.verse,
+          url: suggestion.url,
+        });
+      }}
       maxHeight={300}
       isLoading={isLoading}
       loadingMessage="Searching..."
