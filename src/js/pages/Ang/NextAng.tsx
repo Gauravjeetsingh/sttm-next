@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { GlobalHotKeys, configure } from 'react-hotkeys';
 import Layout from '@/components/Layout';
 import Ang from '@/pages/Ang';
@@ -9,7 +9,9 @@ import { AppSidebar } from '@/components/AppSidebar';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
 import BaaniPageLayout from '@/components/BaaniPageLayout';
-import { SOURCES } from '@/constants';
+import { PrimaryButton, Icon } from '@sikhi-ui/core';
+import { toAngURL } from '@/util';
+import { SOURCES, MAX_ANGS } from '@/constants';
 
 configure({
   defaultKeyEvent: 'keydown',
@@ -20,10 +22,22 @@ configure({
 
 export default function NextAng() {
   const searchParams = useSearchParams();
+  const router = useRouter();
 
-  const ang = searchParams.get('ang') || '';
-  const source = searchParams.get('source') || '';
+  const ang = parseInt(searchParams.get('ang') || '1', 10);
+  const source = searchParams.get('source') || 'G';
   const highlight = searchParams.get('highlight');
+
+  const maxAng = MAX_ANGS[source] || MAX_ANGS['G'];
+  const hasPrevious = ang > 1;
+  const hasNext = ang < maxAng;
+
+  const goToPrevious = () => {
+    if (hasPrevious) router.push(toAngURL({ ang: ang - 1, source }));
+  };
+  const goToNext = () => {
+    if (hasNext) router.push(toAngURL({ ang: ang + 1, source }));
+  };
 
   const title = `Ang ${ang} of ${
     SOURCES[source] || SOURCES.G
@@ -33,13 +47,35 @@ export default function NextAng() {
     <div id="app-root">
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
-          <Layout defaultQuery={ang} title={title} isAng>
+          <Layout defaultQuery={String(ang)} title={title} isAng>
             <BaaniPageLayout>
+              <PrimaryButton
+                variant="plain"
+                mode="icon"
+                shape="circle"
+                className="shabad-nav-arrow"
+                onClick={goToPrevious}
+                disabled={!hasPrevious}
+                aria-label="Previous Ang"
+              >
+                <Icon name="arrow-left" />
+              </PrimaryButton>
               <Ang
-                ang={parseInt(ang, 10)}
+                ang={ang}
                 source={source}
                 highlight={highlight === null ? undefined : parseInt(highlight, 10)}
               />
+              <PrimaryButton
+                variant="plain"
+                mode="icon"
+                shape="circle"
+                className="shabad-nav-arrow"
+                onClick={goToNext}
+                disabled={!hasNext}
+                aria-label="Next Ang"
+              >
+                <Icon name="arrow-right" />
+              </PrimaryButton>
             </BaaniPageLayout>
           </Layout>
           <Notifier />

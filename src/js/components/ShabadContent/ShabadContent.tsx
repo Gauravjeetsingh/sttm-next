@@ -158,7 +158,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   const isSundarGutkaRoute = pathname.includes(ROUTES.SUNDAR_GUTKA);
   const isAmritKeertanRoute = pathname.includes(ROUTES.AMRIT_KEERTAN);
   const isParagraphMode = paragraphMode && isSundarGutkaRoute;
-  const isShowFooterNav = !isMultiPage && type !== 'shabad';
+  const isShowFooterNav = !isMultiPage && type !== 'shabad' && type !== 'ang';
   const isShowRelatedShabads = !isAmritKeertanRoute && !isSundarGutkaRoute && !fullScreenMode;
 
   return (
