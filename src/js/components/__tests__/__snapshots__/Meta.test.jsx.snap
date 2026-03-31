@@ -47,74 +47,118 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
         class="meta-hukamnama"
       >
         <div
-          class="meta-hukamnama-left"
+          class="meta-hukamnama__header"
         >
-          <div
-            class="meta-hukamnama-left-row"
+          <svg
+            class="sui-icon--base"
+            fill="none"
+            height="24"
+            viewBox="0 0 25 26"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
           >
-            <div>
-              react calendar
-            </div>
-            <a
-              class="hukam-text-link"
-            >
-              <span
-                title="Past Hukamnamas"
-              >
-                Archive
-              </span>
-            </a>
-          </div>
-          <div
-            class="meta-hukamnama-left-gotoshabad"
+            <path
+              d="M0.75 24.75H23.8929"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+            />
+            <path
+              d="M0.75 11.8928H23.8929"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+            />
+            <path
+              d="M3.32141 9.32138L8.38222 7.15246C10.8977 6.07439 13.7451 6.07439 16.2606 7.15246L21.3214 9.32138"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+            />
+            <path
+              d="M2.03571 11.8928L2.03571 24.75"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+            />
+            <path
+              d="M22.6071 11.8928L22.6071 24.75"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+            />
+            <path
+              d="M9.75 24.7501V19.1397C9.75 18.5817 10.0209 18.0465 10.5032 17.652C10.9854 17.2574 11.6394 17.0358 12.3214 17.0358C13.0034 17.0358 13.6575 17.2574 14.1397 17.652C14.6219 18.0465 14.8929 18.5817 14.8929 19.1397V24.7501"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+            />
+            <path
+              d="M12.3214 0.75V4.60714"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+            />
+            <path
+              d="M14.8929 4.60718H9.75003"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+            />
+          </svg>
+          <h4
+            class="meta-hukamnama__title"
           >
-            <a
-              class="hukamnama-right-link"
-              href="/shabad?id=4299"
+            Daily Hukamnama Sri Harmandir Sahib, Amritsar
+          </h4>
+          <span
+            class="meta-hukamnama__date"
+          />
+        </div>
+        <div
+          class="meta-hukamnama__actions"
+        >
+          <input
+            aria-label="Select hukamnama date"
+            class="meta-hukamnama__date-input"
+            max="2026-03-31"
+            min="2002/01/01"
+            type="date"
+            value=""
+          />
+          <a
+            href="/shabad?id=4299"
+          >
+            <button
+              class="sui-button sui-button--outline sui-button--xs"
             >
               <svg
-                style="fill: rgb(1, 102, 155); width: 22px;"
-                viewBox="0 0 491.807 491.807"
+                class="sui-icon--sm"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                viewBox="0 0 24 24"
+                width="24"
                 xmlns="http://www.w3.org/2000/svg"
               >
                 <path
-                  d="M485.802 221.184l-184.32-184.32a20.506 20.506 0 00-22.323-4.444c-7.659 3.154-12.636 10.65-12.636 18.924v82.002c-117.842 4.833-220.651 84.398-253.583 198.41C-1.314 381.195-.208 421.356.201 436.491l.082 3.973c0 9.216 6.164 17.306 15.032 19.743 1.823.492 3.645.737 5.448.737a20.51 20.51 0 0017.592-9.994c81.121-136.356 188.6-140.227 228.168-136.376v105.411c0 8.274 4.977 15.77 12.636 18.924 7.68 3.195 16.466 1.413 22.323-4.444l184.32-184.32c8.007-8.01 8.007-20.954 0-28.961z"
+                  d="M4.5 12h15m0 0-5.625-6m5.625 6-5.625 6"
                 />
               </svg>
               Go to Shabad
-            </a>
-          </div>
-        </div>
-        <h4>
-          Daily Hukamnama Sri Harmandir Sahib, Amritsar
-          , 
-          <span />
-        </h4>
-        <div
-          class="meta-hukamnama-right"
-          role="button"
-        >
-          <span
-            class="hukamnama-right-headphonesIcon"
-          >
-            <svg
-              style="fill: rgb(1, 102, 155); width: 18px;"
-              viewBox="0 0 512 512"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M256 31C115.39 31 0 145.39 0 286v120c0 24.814 20.186 45 45 45h15V301H45c-5.284 0-10.285 1.082-15 2.763V286C30 161.928 131.928 61 256 61s226 100.928 226 225v17.763c-4.715-1.681-9.716-2.763-15-2.763h-15v150h15c24.814 0 45-20.186 45-45V286c0-140.61-115.39-255-256-255z"
-              />
-              <path
-                d="M135 271h-15c-16.569 0-30 13.431-30 30v150c0 16.569 13.431 30 30 30h15c8.284 0 15-6.716 15-15V286c0-8.284-6.716-15-15-15zM392 271h-15c-8.284 0-15 6.716-15 15v180c0 8.284 6.716 15 15 15h15c16.569 0 30-13.431 30-30V301c0-16.569-13.431-30-30-30z"
-              />
-            </svg>
-            <a
-              title="Listen to Today's Hukamnama"
-            >
-              Today's Hukamnama
-            </a>
-          </span>
+            </button>
+          </a>
         </div>
       </div>
       <p
@@ -158,10 +202,10 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
             <h3
               class="hukamnama-player-title"
             >
-              Listen to Today's Hukamnama
+              Listen to Hukamnama
             </h3>
             <span
-              class="hukamnama-player-close-icon"
+              class="shabad-player-close-icon"
             >
               <svg
                 height=".9em"

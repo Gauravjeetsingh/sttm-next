@@ -8,6 +8,7 @@ import Hukamnama from '@/pages/Hukamnama';
 import { AppSidebar } from '@/components/AppSidebar';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
+import BaaniPageLayout from '@/components/BaaniPageLayout';
 
 configure({
   defaultKeyEvent: 'keydown',
@@ -25,7 +26,9 @@ export default function NextHukamnama() {
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout title="Hukamnama - SikhiToTheMax">
-            <Hukamnama date={date} />
+            <BaaniPageLayout>
+              <Hukamnama date={date} />
+            </BaaniPageLayout>
           </Layout>
           <Notifier />
         </div>

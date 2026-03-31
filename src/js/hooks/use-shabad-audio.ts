@@ -1,10 +1,16 @@
 import { useState, useEffect } from 'react';
 import { checkAPIHealth, getShabadAudioUrl } from '@/util';
+import { HUKAMNAMA_AUDIO_URL } from '@/constants';
 
-export const useShabadAudio = (type: string, info: any) => {
+export const useShabadAudio = (type: string | undefined, info: any) => {
   const [shabadURL, setShabadURL] = useState('');
 
   useEffect(() => {
+    if (type === 'hukamnama') {
+      setShabadURL(HUKAMNAMA_AUDIO_URL);
+      return;
+    }
+
     if (type !== 'shabad') {
       setShabadURL('');
       return;

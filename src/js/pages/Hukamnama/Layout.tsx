@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { TEXTS } from '@/constants';
 import { pageView } from '@/util/analytics';
 import ShabadContent from '@/components/ShabadContent';
-import BreadCrumb from '@/components/Breadcrumb';
 import { getHukamnama } from '@/util/index';
 import GenericError, { BalpreetSingh } from '@/components/GenericError';
 import { ROUTES } from '@/routes';
@@ -36,9 +35,6 @@ const Layout = ({ data }) => {
     />
   ) : (
       <div className="row" id="content-root">
-        <BreadCrumb
-          links={[{ title: TEXTS.HUKAMNAMA + ' | ' + shabad.expandedDate }]}
-        />
         <ShabadContent
           gurbani={shabad.verses}
           info={shabad.shabadInfo}
