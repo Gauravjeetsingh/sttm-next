@@ -4,6 +4,7 @@ import Select from 'react-select';
 import { useFavourite } from '@/hooks';
 import { setModalOpen } from '@/features/actions';
 import { getShabadId } from '@/util';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import Dialog from './Dialog';
 
 interface Props {
@@ -29,6 +30,7 @@ const AddFavouriteShabadModal = (props: Props) => {
 
   const handleShabadSave = (e: FormEvent) => {
     e.preventDefault();
+    clickEvent({ action: ACTIONS.FAVOURITE_MODAL_SAVED, label: `shabad:${shabadId}` });
     create.mutate({ shabadId, comment, verseId: pankti });
     dispatch(setModalOpen(''))
   }

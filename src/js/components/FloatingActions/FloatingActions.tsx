@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { PrimaryButton, Icon } from '@sikhi-ui/core';
 import { setAutoScrolling, setFullScreenMode as setFullScreenModeAction } from '@/features/actions';
 import { toggleFullScreenMode } from '@/util';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface Props {
   isShowAutoScroll?: boolean;
@@ -23,11 +24,13 @@ export const FloatingActions: React.FC<Props> = ({
   if (isShowNothing) return null;
 
   const handleScrollToTop = () => {
+    clickEvent({ action: ACTIONS.SCROLL_TO_TOP, label: 'floating_action' });
     dispatch(setAutoScrolling(false));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleFullScreen = () => {
+    clickEvent({ action: ACTIONS.FULLSCREEN_TOGGLED, label: fullScreenMode ? 'exit' : 'enter' });
     try {
       toggleFullScreenMode(!fullScreenMode);
     } catch (err: any) {

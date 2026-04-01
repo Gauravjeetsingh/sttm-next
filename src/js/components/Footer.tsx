@@ -3,6 +3,7 @@ import { PrimaryButton, Icon, FatehLinkBar } from '@sikhi-ui/core';
 import DonateButton from './DonateButton';
 import { ROUTES } from '@/routes';
 import { openFreshworksWidget } from '@/util/freshworks';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 const footerLinks = [
   { id: 'help', label: 'Help', href: 'https://support.khalisfoundation.org/' },
@@ -19,12 +20,16 @@ const Footer: React.FC = () => {
           className="footer__help-button"
           size="sm"
           shape="circle"
-          onClick={openFreshworksWidget}
+          onClick={() => { clickEvent({ action: ACTIONS.FOOTER_NEED_HELP, label: 'footer' }); openFreshworksWidget(); }}
         >
           <Icon name="question-circle" className="sui-icon--base" />
           Need Help?
         </PrimaryButton>
-        <FatehLinkBar links={footerLinks} className="footer__links" />
+        <FatehLinkBar
+          links={footerLinks}
+          className="footer__links"
+          onChange={(id) => clickEvent({ action: ACTIONS.FOOTER_LINK_CLICKED, label: id })}
+        />
       </div>
       <div className="footer__right">
         <span className="footer__copyright">

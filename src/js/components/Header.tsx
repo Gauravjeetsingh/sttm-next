@@ -142,7 +142,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
       </Link>
       <div className="header-search">
         {showHeaderSearch && !(isShabadPage && isSearchPanelOpen) && (
-          <div onClick={isShabadPage ? () => dispatch(setSearchPanelOpen(true)) : undefined}>
+          <div onClick={isShabadPage ? () => { clickEvent({ action: ACTIONS.HEADER_SEARCH_PANEL_OPENED, label: 'header_search' }); dispatch(setSearchPanelOpen(true)); } : undefined}>
             <TabbedSearch
               defaultQuery={defaultQuery}
               compact

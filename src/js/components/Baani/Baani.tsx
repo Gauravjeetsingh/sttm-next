@@ -5,6 +5,7 @@ import { GurbaniVerseList, useSharedTooltip, Icon } from '@sikhi-ui/core';
 
 import HighlightedSearchResult from '../Search/SearchResults/HighlightedResult';
 import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 // ---------------------------------------------------------------------------
 // Imperative tooltip manager — lives outside Baani's render cycle
@@ -269,6 +270,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
   }, [dispatch, clearMahankoshInformation]);
 
   const handleMahankoshWordClick = useCallback(() => {
+    clickEvent({ action: ACTIONS.MAHANKOSH_OPENED, label: clickedWordRef.current || '' });
     dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: true });
     activeElementRef.current?.classList.remove('sui-mahankosh-word--active');
     if (clickedElementRef.current) {
@@ -385,6 +387,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
             icon: <Icon name="copy" className="sui-icon--sm" />,
             label: 'Copy',
             onClick: (text: string) => {
+              clickEvent({ action: ACTIONS.TEXT_SELECTION_COPY, label: `length:${text.length}` });
               navigator.clipboard.writeText(text).then(() => {
                 import('@/util').then(({ showToast }) => showToast('Copied to clipboard'));
               });
@@ -394,6 +397,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
             icon: <Icon name="share" className="sui-icon--sm" />,
             label: 'Share',
             onClick: (text: string) => {
+              clickEvent({ action: ACTIONS.TEXT_SELECTION_SHARE, label: `length:${text.length}` });
               if (navigator.share) {
                 navigator.share({ text }).catch(() => { });
               } else {

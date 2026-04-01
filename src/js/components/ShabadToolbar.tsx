@@ -53,8 +53,10 @@ const ShabadToolbar = () => {
   const handleFavouriteClick = () => {
     if (!formattedShabad) return;
     if (isUserFavourite) {
+      clickEvent({ action: ACTIONS.FAVOURITE_REMOVED, label: `shabad:${formattedShabad.shabadId}` });
       removeFavourite.mutate(formattedShabad.shabadId);
     } else {
+      clickEvent({ action: ACTIONS.FAVOURITE_ADDED, label: `shabad:${formattedShabad.shabadId}` });
       dispatch(setGurbaniVerses(gurbani));
       dispatch(setModalOpen('addFavoriteShabad'));
     }
@@ -74,10 +76,10 @@ const ShabadToolbar = () => {
   const canShare = typeof window !== 'undefined' && 'share' in window.navigator;
 
   const toolbarItems: { icon: React.ReactNode; label: string; onClick: () => void; visible?: boolean }[] = [
-    { icon: <Icon name="list" className="sui-icon--base" />, label: "Translations", onClick: () => dispatch(toggleTranslationOptions()) },
-    { icon: <Icon name="cog" className="sui-icon--base" />, label: "Size & Font", onClick: () => dispatch(toggleSettingsPanel()) },
-    { icon: <Icon name="repeat" className="sui-icon--base" />, label: "Larivaar", onClick: () => dispatch(toggleLarivaarOption()) },
-    { icon: <Icon name="star" className="sui-icon--base" />, label: "Vishraam", onClick: () => dispatch(toggleVisraams()) },
+    { icon: <Icon name="meanings" className="sui-icon--base" />, label: "Translations", onClick: () => dispatch(toggleTranslationOptions()) },
+    { icon: <Icon name="font-style" className="sui-icon--base" />, label: "Size & Font", onClick: () => dispatch(toggleSettingsPanel()) },
+    { icon: <Icon name="larivaar" className="sui-icon--base" />, label: "Larivaar", onClick: () => dispatch(toggleLarivaarOption()) },
+    { icon: <Icon name="comma" className="sui-icon--base" />, label: "Vishraam", onClick: () => dispatch(toggleVisraams()) },
     { icon: <Icon name="headphones" className="sui-icon--base" />, label: "Audio On", visible: isShabadPlayable, onClick: () => dispatch(toggleShabadAudioPlayer()) },
     { icon: <Icon name="printer" className="sui-icon--base" />, label: "Print", onClick: () => window.print() },
     { icon: <Icon name="copy" className="sui-icon--base" />, label: "Copy", onClick: handleCopyAll },

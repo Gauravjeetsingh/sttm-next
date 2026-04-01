@@ -45,6 +45,56 @@ export const ACTIONS = {
   ASK_VOICE_INPUT_FAILED: 'ask_voice_input_failed',
   ASK_REQUEST_FAILED: 'ask_request_failed',
 
+  // Footer
+  FOOTER_LINK_CLICKED: 'footer_link_clicked',
+  FOOTER_NEED_HELP: 'footer_need_help',
+
+  // Mobile NavBar
+  MOBILE_NAV_CLICKED: 'mobile_nav_clicked',
+
+  // Baani Page
+  SHOW_RESULTS_CLICKED: 'show_results_clicked',
+  TEXT_SELECTION_COPY: 'text_selection_copy',
+  TEXT_SELECTION_SHARE: 'text_selection_share',
+
+  // Autocomplete
+  AUTOCOMPLETE_SUGGESTION_CLICKED: 'autocomplete_suggestion_clicked',
+  AUTOCOMPLETE_ADD_TO_MULTIVIEW: 'autocomplete_add_to_multiview',
+
+  // Favourites
+  FAVOURITE_ADDED: 'favourite_added',
+  FAVOURITE_REMOVED: 'favourite_removed',
+
+  // Navigation
+  ANG_NAVIGATION: 'ang_navigation',
+  HUKAMNAMA_DATE_CHANGED: 'hukamnama_date_changed',
+
+  // Display
+  FULLSCREEN_TOGGLED: 'fullscreen_toggled',
+  SCROLL_TO_TOP: 'scroll_to_top',
+  MAHANKOSH_OPENED: 'mahankosh_opened',
+  SETTINGS_CHANGED: 'settings_changed',
+
+  // Search Side Panel
+  SIDE_PANEL_RESULT_CLICKED: 'side_panel_result_clicked',
+  SIDE_PANEL_AI_RESULT_CLICKED: 'side_panel_ai_result_clicked',
+  SIDE_PANEL_CLOSED: 'side_panel_closed',
+  SIDE_PANEL_TAB_CHANGED: 'side_panel_tab_changed',
+
+  // Shabad Navigation
+  SHABAD_NAVIGATION: 'shabad_navigation',
+
+  // Favourite Modal
+  FAVOURITE_MODAL_SAVED: 'favourite_modal_saved',
+
+  // Sidebar
+  SIDEBAR_NEED_HELP: 'sidebar_need_help',
+  SIDEBAR_LOGIN: 'sidebar_login',
+  SIDEBAR_LOGOUT: 'sidebar_logout',
+
+  // Header
+  HEADER_SEARCH_PANEL_OPENED: 'header_search_panel_opened',
+
   // Shortcuts
   SHORTCUT_TRAY_LOADED: 'shortcut_tray_loaded',
   SHORTCUT_ADDED: 'shortcut_added',

@@ -81,7 +81,7 @@ export const AppSidebar = () => {
             className="sidebar-footer__help-button"
             size="sm"
             shape="circle"
-            onClick={openFreshworksWidget}
+            onClick={() => { clickEvent({ action: ACTIONS.SIDEBAR_NEED_HELP, label: 'sidebar' }); openFreshworksWidget(); }}
           >
             <Icon name="question-circle" className="sui-icon--base" />
             Need Help?

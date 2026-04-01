@@ -13,6 +13,7 @@ import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
 import { getSourceColor } from '@/constants/source-colors';
 import { ROUTES } from '@/routes';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
   DEFAULT_SEARCH_SOURCE,
   DEFAULT_SEARCH_TYPE,
@@ -131,7 +132,7 @@ const SidePanelSearchContent: React.FC<{
             writer={s.writerName || ''}
             isActive={String(s.shabadId) === currentShabadId && String(s.verseId) === currentHighlight}
             sourceColor={getSourceColor(s.sourceId)}
-            onClick={() => router.push(s.url)}
+            onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_RESULT_CLICKED, label: `shabad:${s.shabadId}` }); router.push(s.url); }}
             style={{ cursor: 'pointer' }}
             displayOptions={{
               unicode,
@@ -259,7 +260,7 @@ const AISidePanelResults: React.FC<{
           ang={verse.pageNo || ''}
           writer={verse.writer?.english || ''}
           isActive={String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight}
-          onClick={() => router.push(`${ROUTES.SHABAD}?id=${verse.shabadId}&highlight=${verse.verseId}&q=${encodeURIComponent(query)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`)}
+          onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${verse.shabadId}` }); router.push(`${ROUTES.SHABAD}?id=${verse.shabadId}&highlight=${verse.verseId}&q=${encodeURIComponent(query)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`); }}
           style={{ cursor: 'pointer' }}
         />
       ))}
@@ -294,7 +295,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
           size="xs"
           className="search-side-panel__close"
           aria-label="Close search panel"
-          onClick={() => dispatch(setSearchPanelOpen(false))}
+          onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_CLOSED, label: 'hide_results' }); dispatch(setSearchPanelOpen(false)); }}
           rightIcon={<Icon name="panel-left-close" className="sui-icon--base" />}
         >
           Hide Results
@@ -302,7 +303,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
         <FatehTabs
           className="search-side-panel__tabs"
           index={searchTabIndex}
-          onChange={(i: number) => dispatch(setSearchTabIndex(i))}
+          onChange={(i: number) => { clickEvent({ action: ACTIONS.SIDE_PANEL_TAB_CHANGED, label: i === 0 ? 'search_gurbani' : 'ask_khalis_ai' }); dispatch(setSearchTabIndex(i)); }}
         >
           <FatehTabList>
             <FatehTab>Search Gurbani</FatehTab>

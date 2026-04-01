@@ -11,6 +11,7 @@ import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
 import BaaniPageLayout from '@/components/BaaniPageLayout';
 import { PrimaryButton, Icon } from '@sikhi-ui/core';
 import { toAngURL } from '@/util';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import { SOURCES, MAX_ANGS } from '@/constants';
 
 configure({
@@ -33,10 +34,10 @@ export default function NextAng() {
   const hasNext = ang < maxAng;
 
   const goToPrevious = () => {
-    if (hasPrevious) router.push(toAngURL({ ang: ang - 1, source }));
+    if (hasPrevious) { clickEvent({ action: ACTIONS.ANG_NAVIGATION, label: 'previous' }); router.push(toAngURL({ ang: ang - 1, source })); }
   };
   const goToNext = () => {
-    if (hasNext) router.push(toAngURL({ ang: ang + 1, source }));
+    if (hasNext) { clickEvent({ action: ACTIONS.ANG_NAVIGATION, label: 'next' }); router.push(toAngURL({ ang: ang + 1, source })); }
   };
 
   const title = `Ang ${ang} of ${

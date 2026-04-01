@@ -11,6 +11,8 @@ import {
   getSourceId,
   getWriter,
   getRaag,
+  clickEvent,
+  ACTIONS,
 } from '@/util';
 import {
   TEXTS,
@@ -63,6 +65,7 @@ const Meta: React.FC<MetaProps> = ({
   const goToParticularHukamnama = useCallback((dateStr: string) => {
     const date = new Date(dateStr);
     if (isNaN(date.getTime())) return;
+    clickEvent({ action: ACTIONS.HUKAMNAMA_DATE_CHANGED, label: dateStr });
     const hukamnamaDate = `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`;
     const link = toNavURL({ type, info });
     router.push(link + hukamnamaDate);

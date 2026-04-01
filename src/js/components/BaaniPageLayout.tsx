@@ -10,6 +10,7 @@ import SettingsPanel from '@/components/SettingsPanel';
 import ProgressBar from '@/components/ProgressBar';
 import { ShabadProvider } from '@/hooks';
 import { setSearchPanelOpen } from '@/features/actions';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface BaaniPageLayoutProps {
   children: React.ReactNode;
@@ -38,7 +39,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
               direction="right"
               variant="filled"
               size="sm"
-              onClick={() => dispatch(setSearchPanelOpen(true))}
+              onClick={() => { clickEvent({ action: ACTIONS.SHOW_RESULTS_CLICKED, label: 'show_results' }); dispatch(setSearchPanelOpen(true)); }}
             />
           )}
           <ShabadToolbar />

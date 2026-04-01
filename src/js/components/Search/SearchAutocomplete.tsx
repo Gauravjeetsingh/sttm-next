@@ -4,6 +4,7 @@ import { AutoCompleteList, Icon } from '@sikhi-ui/core';
 import { getShabadList, toSearchURL } from '@/util';
 import { SEARCH_TYPES } from '@/constants';
 import { useMultiView } from '@/hooks';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import type { ShabadListItem } from '@/util/shabad/get-shabad-list';
 
 interface SearchOptions {
@@ -114,6 +115,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
   const handleSelect = (item: { id: string | number; text: string; data?: unknown }) => {
     const suggestion = item.data as ShabadListItem;
     if (!suggestion) return;
+    clickEvent({ action: ACTIONS.AUTOCOMPLETE_SUGGESTION_CLICKED, label: `type:${searchOptions.type}` });
     if (onSuggestionSelect) {
       onSuggestionSelect(suggestion);
       setShowSuggestions(false);
@@ -148,6 +150,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
       onIconClick={(item: { id: string | number; text: string; data?: unknown }) => {
         const suggestion = item.data as ShabadListItem;
         if (!suggestion) return;
+        clickEvent({ action: ACTIONS.AUTOCOMPLETE_ADD_TO_MULTIVIEW, label: `shabad:${suggestion.shabadId}` });
         addShabadToMultiView({
           verseId: Number(suggestion.verseId),
           shabadId: Number(suggestion.shabadId),

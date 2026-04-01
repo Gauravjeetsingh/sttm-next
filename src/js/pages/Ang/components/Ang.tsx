@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 
 import GenericError, { BalpreetSingh } from '@/components/GenericError';
 import ShabadContent from '@/components/ShabadContent';
-import { saveAng, errorEvent, ACTIONS, isShowSehajPaathModeRoute } from '@/util';
+import { saveAng, errorEvent, pageView, ACTIONS, isShowSehajPaathModeRoute } from '@/util';
 import { SOURCES, TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
 
@@ -42,10 +42,8 @@ const Ang: React.FC<IAngProps> = ({
   const angData = angsDataMap[ang];
 
   useEffect(() => {
-    document.title = createAngTitle({
-      ang,
-      source,
-    })
+    document.title = createAngTitle({ ang, source });
+    pageView(`/ang?ang=${ang}&source=${source}`);
   }, [ang, source])
 
   const changeHighlightedPanktiHandler = useCallback(changeHighlightedPankti({

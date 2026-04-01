@@ -14,6 +14,7 @@ import { useShabadNavigation } from '@/hooks';
 import BaaniPageLayout from '@/components/BaaniPageLayout';
 import { PrimaryButton, Icon } from '@sikhi-ui/core';
 import { setSearchPanelOpen } from '@/features/actions';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import { ROUTES } from '@/routes';
 import { SEARCH_TYPES } from '@/constants';
 
@@ -98,7 +99,7 @@ export default function NextShabad() {
                   mode="icon"
                   shape="circle"
                   className="shabad-nav-arrow"
-                  onClick={goToPrevious}
+                  onClick={() => { clickEvent({ action: ACTIONS.SHABAD_NAVIGATION, label: 'previous' }); goToPrevious(); }}
                   disabled={!hasPrevious}
                   aria-label="Previous Shabad"
                 >
@@ -118,7 +119,7 @@ export default function NextShabad() {
                   mode="icon"
                   shape="circle"
                   className="shabad-nav-arrow"
-                  onClick={goToNext}
+                  onClick={() => { clickEvent({ action: ACTIONS.SHABAD_NAVIGATION, label: 'next' }); goToNext(); }}
                   disabled={!hasNext}
                   aria-label="Next Shabad"
                 >
