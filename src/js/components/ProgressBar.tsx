@@ -1,61 +1,35 @@
-import React from 'react';
-import PropTypes from 'prop-types';
+import React, { useState, useEffect, useCallback } from 'react';
 
-export default class ProgressBar extends React.PureComponent {
-  static defaultProps = {
-    percent: 0,
-  };
-  static propTypes = {
-    percent: PropTypes.number,
-  };
+const ProgressBar: React.FC = () => {
+  const [percent, setPercent] = useState(0);
 
-  constructor(props) {
-    super(props)
-    this.state = {
-      percent: 0
-    }
-  }
-
-  scrollListener = () => {
+  const scrollListener = useCallback(() => {
     requestAnimationFrame(() => {
       const y = window.scrollY;
       const maxY =
         document.documentElement.scrollHeight -
         document.documentElement.clientHeight;
-      const percent = parseFloat((y / maxY).toPrecision(2));
-      this.setState({ percent });
+      setPercent(parseFloat((y / maxY).toPrecision(2)));
     });
-  };
+  }, []);
 
-  componentDidMount() {
-    addEventListener('scroll', this.scrollListener, { passive: true });
-    this.scrollListener();
-  }
+  useEffect(() => {
+    addEventListener('scroll', scrollListener, { passive: true });
+    scrollListener();
+    return () => removeEventListener('scroll', scrollListener);
+  }, [scrollListener]);
 
-  componentWillUnmount() {
-    removeEventListener('scroll', this.scrollListener);
-  }
+  return (
+    <div id="progressbar-root">
+      <div
+        className="progressbar"
+        style={{
+          transform: `scaleX(${percent}) translateZ(0)`,
+          transformOrigin: '0 0',
+        }}
+      />
+    </div>
+  );
+};
 
-  componentDidUpdate(prevProps) {
-    if (prevProps.percent !== this.props.percent) {
-      this.setState({ percent: this.props.percent });
-    }
-  }
-  render() {
-    const {
-      percent
-    } = this.state;
-
-    return (
-      <div id="progressbar-root">
-        <div
-          className="progressbar"
-          style={{
-            transform: `scaleX(${percent}) translateZ(0)`,
-            transformOrigin: '0 0',
-          }}
-        />
-      </div>
-    );
-  }
-}
+export default ProgressBar;
