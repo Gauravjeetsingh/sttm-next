@@ -2,14 +2,17 @@
 
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { usePathname } from 'next/navigation';
 import { Icon, SideLabeledButton } from '@sikhi-ui/core';
 import SearchSidePanel from '@/components/Search/SearchSidePanel';
 import ShabadToolbar from '@/components/ShabadToolbar';
 import ShabadMeta from '@/components/ShabadMeta';
 import SettingsPanel from '@/components/SettingsPanel';
 import ProgressBar from '@/components/ProgressBar';
+import AutoScrollControl from '@/components/AutoScrollControl';
 import { ShabadProvider } from '@/hooks';
 import { setSearchPanelOpen } from '@/features/actions';
+import { isShowAutoScrollRoute } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface BaaniPageLayoutProps {
@@ -24,7 +27,10 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   showMeta = true,
 }) => {
   const dispatch = useDispatch();
+  const pathname = usePathname();
   const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
+  const autoScrollMode = useSelector((state: any) => state.autoScrollMode);
+  const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
 
   return (
     <ShabadProvider>
@@ -48,6 +54,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
             {children}
           </div>
         </div>
+        {isShowAutoScroll && <AutoScrollControl />}
         <SettingsPanel />
         <ProgressBar />
       </div>
