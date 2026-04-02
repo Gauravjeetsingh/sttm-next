@@ -183,7 +183,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
         />
 
         <MobileNavBar />
-        {isHome && <Footer showPinSettings={showPinSettings} />}
+        <Footer showPinSettings={showPinSettings} />
       </div>
     ) : (
       <>

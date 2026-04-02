@@ -151,6 +151,10 @@ export const Shortcuts = () => {
                       title={shortcut.getTitle()}
                       icon={<Icon name={shortcut.icon as IconProps["name"]} className="sui-icon--base" />}
                       aria-label={shortcut.getTitle()}
+                      onClick={() => {
+                        clickEvent({ action: ACTIONS.SHORTCUT_REMOVED, label: `id:${shortcut.id}` });
+                        removeShortcut(shortcut.id as string);
+                      }}
                     />
                   </Adorner>
                 )}
@@ -190,6 +194,11 @@ export const Shortcuts = () => {
                     title={shortcut.getTitle()}
                     icon={<Icon name={shortcut.icon as IconProps["name"]} className="sui-icon--base" />}
                     aria-label={shortcut.getTitle()}
+                    onClick={() => {
+                      clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPTION_SELECTED, label: `id:${shortcut.id}` });
+                      addShortcut(shortcut.id);
+                      clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${shortcut.id},type:predefined` });
+                    }}
                   />
                 </Adorner>
               ))}

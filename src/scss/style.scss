@@ -454,6 +454,11 @@ select {
 
 .logo-long {
   margin: 0 auto 36px auto;
+
+  @include mobile {
+    max-width: 200px;
+    margin-bottom: 24px;
+  }
 }
 
 // This is for the Freshworks Widget

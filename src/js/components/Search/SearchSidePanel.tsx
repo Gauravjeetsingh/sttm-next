@@ -298,7 +298,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
           onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_CLOSED, label: 'hide_results' }); dispatch(setSearchPanelOpen(false)); }}
           rightIcon={<Icon name="panel-left-close" className="sui-icon--base" />}
         >
-          Hide Results
+          {searchTabIndex === 1 ? 'Hide Answers' : 'Hide Results'}
         </PrimaryButton>
         <FatehTabs
           className="search-side-panel__tabs"

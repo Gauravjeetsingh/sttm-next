@@ -27,6 +27,12 @@
 
 .shortcut-edit-dialog {
   min-height: 450px;
+  max-height: 90vh;
+
+  @include mobile {
+    max-height: 85vh;
+    min-height: unset;
+  }
 
   .sui-dialog__header {
     padding: 12px;
@@ -90,6 +96,12 @@
       font-size: var(--sui-typography-font-sizes-xs);
       color: var(--sui-atom-fateh-tabs-text);
       width: fit-content;
+      cursor: pointer;
+      transition: color 0.15s ease;
+
+      &:hover {
+        color: var(--sui-semantic-accent-default);
+      }
 
       &-english {
         text-transform: uppercase;
