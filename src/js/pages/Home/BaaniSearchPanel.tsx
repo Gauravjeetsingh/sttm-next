@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { PrimaryButton } from '@sikhi-ui/core';
 import { SearchBar } from '@sikhi-ui/core';
 import { AutoCompleteList } from '@sikhi-ui/core';
+import { unicode } from 'anvaad-js';
 import { CustomBaaniData } from './shortcut-types';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
@@ -69,7 +70,7 @@ export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
 
   const items = filtered.map((b) => ({
     id: b.ID,
-    text: sanitizeBaani(b.transliteration).toUpperCase(),
+    text: `${titleCase(sanitizeBaani(b.transliteration))} - ${unicode(b.gurmukhi)}`,
     data: b,
   }));
 
@@ -104,7 +105,7 @@ export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
             <AutoCompleteList
               items={items}
               onSelect={handleSelect}
-              maxHeight={400}
+              maxHeight={250}
               isLoading={isLoading}
               loadingMessage="Loading banis..."
               emptyMessage="No matching banis."
