@@ -34,7 +34,7 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
         class="header-darkmode-btn"
       >
         <span
-          class="sui-icon--base"
+          class="sui-icon--sm"
           data-testid="icon-moon"
         />
       </button>
@@ -47,7 +47,7 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
           class="header-notification-btn"
         >
           <span
-            class="sui-icon--base"
+            class="sui-icon--sm"
             data-testid="icon-bell"
           />
         </button>
@@ -68,7 +68,7 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
           class="header-profile-btn"
         >
           <span
-            class="sui-icon--base"
+            class="sui-icon--sm"
             data-testid="icon-user"
           />
         </button>
@@ -134,7 +134,7 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
         class="header-darkmode-btn"
       >
         <span
-          class="sui-icon--base"
+          class="sui-icon--sm"
           data-testid="icon-moon"
         />
       </button>

@@ -96,7 +96,7 @@ export const Shortcuts = () => {
         variant='dashed'
         headerLeft={
           dialogView !== 'browse' ? (
-            <PrimaryButton variant="plain" size="sm" aria-label="Back" onClick={handleBack}>
+            <PrimaryButton variant="muted" size="sm" aria-label="Back" shape='circle' onClick={handleBack}>
               <Icon name="left-arrow" className="sui-icon--base" />
               Back to shortcuts
             </PrimaryButton>

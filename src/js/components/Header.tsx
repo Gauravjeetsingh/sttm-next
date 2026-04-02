@@ -27,7 +27,7 @@ const HeaderActions: React.FC = () => {
 
   const darkModeButton = (
     <PrimaryButton
-      variant="ghost"
+      variant="link"
       shape="circle"
       mode="icon"
       size="sm"
@@ -38,7 +38,7 @@ const HeaderActions: React.FC = () => {
         setTheme(isDarkMode ? 'khalis-blue-light' : 'khalis-blue-dark');
       }}
     >
-      <Icon name={isDarkMode ? 'sun' : 'moon'} className="sui-icon--base" />
+      <Icon name={isDarkMode ? 'sun' : 'moon'} className="sui-icon--sm" />
     </PrimaryButton>
   );
 
@@ -48,7 +48,7 @@ const HeaderActions: React.FC = () => {
         {darkModeButton}
         <Adorner className="header-notification-adorner" bottomLeft={<Indicator color="red" />} placement="circle">
           <PrimaryButton
-            variant="ghost"
+            variant="light"
             shape="circle"
             mode="icon"
             size='sm'
@@ -56,12 +56,12 @@ const HeaderActions: React.FC = () => {
             className="header-notification-btn"
             onClick={() => clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'notifications' })}
           >
-            <Icon name="bell" className="sui-icon--base" />
+            <Icon name="bell" className="sui-icon--sm" />
           </PrimaryButton>
         </Adorner>
         <Adorner className="header-profile-adorner" bottomLeft={<Indicator color="green" />} placement="circle">
           <PrimaryButton
-            variant="ghost"
+            variant="link"
             shape="circle"
             mode={profilePicture ? "image" : "icon"}
             size='sm'
@@ -73,7 +73,7 @@ const HeaderActions: React.FC = () => {
             {...(profilePicture ? { imageSrc: profilePicture, imageAlt: "Profile" } : {})}
             aria-label={`${user?.firstname} ${user?.lastname}`}
           >
-            {!profilePicture && <Icon name="user" className="sui-icon--base" />}
+            {!profilePicture && <Icon name="user" className="sui-icon--sm" />}
           </PrimaryButton>
         </Adorner>
       </>

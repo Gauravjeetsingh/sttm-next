@@ -28,6 +28,19 @@
 .shortcut-edit-dialog {
   min-height: 450px;
 
+  .sui-dialog__header {
+    padding: 12px;
+
+    .sui-dialog__header-left .sui-button {
+      font-weight: var(--sui-typography-font-weights-normal);
+      gap: 12px;
+    }
+  }
+
+  .sui-dialog__body {
+    padding-bottom: 48px;
+  }
+
   .sui-search-bar {
     padding: 0;
     margin-bottom: 18px;

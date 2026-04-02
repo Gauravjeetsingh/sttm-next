@@ -52,6 +52,7 @@ const SearchBarGroup = ({
         label,
       })),
       position: 'left',
+      defaultValue: String(SEARCH_TYPES.FIRST_LETTERS),
     },
     raag: {
       options: raags
@@ -59,11 +60,13 @@ const SearchBarGroup = ({
           value: String(r.raagID),
           label: r.raagEnglish,
         })) || [],
+      defaultValue: 'all',
     },
     source: {
       options: Object.entries(
         type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SOURCES
       ).map(([value, label]) => ({ value, label })),
+      defaultValue: 'all',
     },
     writer: {
       options: writers
@@ -78,6 +81,7 @@ const SearchBarGroup = ({
           value: String(w.writerID),
           label: w.writerEnglish,
         })) || [],
+      defaultValue: 'all',
     },
   };
 
@@ -125,12 +129,21 @@ const SearchBarGroup = ({
   const handleTranscriptionResult = (result) => {
     setVoiceError(null);
     clickEvent({ action: ACTIONS.VOICE_INPUT_SUCCEEDED, label: result.unicode });
-    if (type !== SEARCH_TYPES.FIRST_LETTERS_ANYWHERE) {
+    const searchType = SEARCH_TYPES.FIRST_LETTERS_ANYWHERE;
+    if (type !== searchType) {
       handleSearchTypeChange({
-        currentTarget: { value: SEARCH_TYPES.FIRST_LETTERS_ANYWHERE },
+        currentTarget: { value: searchType },
       });
     }
     setQueryAs(result.unicode)();
+    // Auto-navigate to search results after voice transcription
+    router.push(toSearchURL({
+      query: result.unicode.trim(),
+      type: searchType,
+      source,
+      writer,
+      raag,
+    }));
   };
 
   const handleTranscriptionError = (error) => {

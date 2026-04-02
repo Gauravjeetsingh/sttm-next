@@ -1,116 +1,65 @@
-import React from 'react';
-
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { TEXTS } from '@/constants';
 
-const defaultProps = {
-  options: {},
-  timeout: 10000,
-};
-
-interface IFetchState {
+interface FetchState {
   loading: boolean;
-  res: Response | {} | null;
+  res: Response | null;
   data: any;
   error: any;
 }
 
-export interface IFetchProps extends Required<typeof defaultProps> {
-  transform?: (res: Response) => Promise<any>;
+interface FetchProps {
   url: string;
-  children: (options: IFetchState) => React.ReactNode;
-  options: {};
-  timeout: number;
+  children: (state: FetchState) => React.ReactNode;
+  options?: RequestInit;
+  timeout?: number;
+  transform?: (res: Response) => Promise<any>;
 }
 
-// This component uses children as a function pattern
-export default class Fetch extends React.PureComponent<
-  IFetchProps,
-  IFetchState
-  > {
-  public static defaultProps = defaultProps;
-
-  public state = {
+const Fetch: React.FC<FetchProps> = ({
+  url,
+  children,
+  options = {},
+  timeout = 10000,
+  transform = (r: Response) => r.json(),
+}) => {
+  const [state, setState] = useState<FetchState>({
     loading: true,
     res: null,
     data: null,
     error: null,
-  };
+  });
+  const mountedRef = useRef(true);
 
-  private mounted = false;
-  private setStateSafely = (state: Partial<IFetchState>, cb?: () => void) =>
-    this.mounted && this.setState(state as IFetchState, cb);
-
-  public componentDidMount() {
-    this.mounted = true;
-    const { url, options, transform, timeout } = this.props;
-
-    this.fetchData(url, options, transform, timeout);
-  }
-
-  public componentWillUnmount() {
-    this.mounted = false;
-    this.setState = (state, callback) => {
-      return;
-    };
-
-  }
-
-  public componentDidUpdate(prevProps: IFetchProps) {
-    const { url, options, transform, timeout } = this.props;
-
-    if (
-      prevProps.url !== url ||
-      prevProps.options !== options ||
-      prevProps.transform !== transform
-    ) {
-      this.fetchData(url, options, transform, timeout);
-    }
-  }
-
-  public fetchData = (
-    url: IFetchProps['url'],
-    options: IFetchProps['options'],
-    transform: IFetchProps['transform'] = (r: Response) => r.json(),
-    timeout: IFetchProps['timeout'] = Fetch.defaultProps.timeout
-  ) => {
-    this.setStateSafely({ loading: true });
+  const fetchData = useCallback(() => {
+    setState((s) => ({ ...s, loading: true }));
 
     const timeoutPromise = new Promise((_, reject) =>
       setTimeout(reject, timeout, TEXTS.TIMEOUT_ERROR)
     );
 
-
-    // If timeoutPromise completes before fetch the top level catch is executed
-    return Promise.race([timeoutPromise, fetch(url, options)])
-      .then(res =>
+    Promise.race([timeoutPromise, fetch(url, options)])
+      .then((res) =>
         transform(res as Response)
-          .then(data =>
-            this.setStateSafely({
-              loading: false,
-              res,
-              data,
-              error: null,
-            })
-          )
-          .catch(error =>
-            this.setStateSafely({
-              loading: false,
-              res,
-              data: null,
-              error,
-            })
-          )
+          .then((data) => {
+            if (mountedRef.current) setState({ loading: false, res: res as Response, data, error: null });
+          })
+          .catch((error) => {
+            if (mountedRef.current) setState({ loading: false, res: res as Response, data: null, error });
+          })
       )
-      .catch(error =>
-        this.setStateSafely({
-          loading: false,
-          data: null,
-          error,
-        })
-      );
-  };
+      .catch((error) => {
+        if (mountedRef.current) setState({ loading: false, res: null, data: null, error });
+      });
+  }, [url, timeout]);
 
-  public render() {
-    return this.props.children(this.state);
-  }
-}
+  useEffect(() => {
+    mountedRef.current = true;
+    fetchData();
+    return () => { mountedRef.current = false; };
+  }, [fetchData]);
+
+  return <>{children(state)}</>;
+};
+
+export default Fetch;

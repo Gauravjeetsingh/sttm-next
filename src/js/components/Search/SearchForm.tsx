@@ -573,10 +573,10 @@ export default class SearchForm extends React.PureComponent {
 
   handleReset = (e) => {
     e.preventDefault();
-    const { type } = this.state;
     this.setState(
       {
-        source: type === SEARCH_TYPES.ANG ? 'G' : DEFAULT_SEARCH_SOURCE, // For Ang type: default to G
+        type: DEFAULT_SEARCH_TYPE,
+        source: DEFAULT_SEARCH_SOURCE,
         writer: DEFAULT_SEARCH_WRITER,
         raag: DEFAULT_SEARCH_RAAG,
         isSourceChanged: false,
@@ -588,7 +588,7 @@ export default class SearchForm extends React.PureComponent {
           this.state.query !== '',
       },
       () => {
-        clickEvent({ action: ACTIONS.FILTERS_CLEARED, label: `source:${this.state.source}` });
+        clickEvent({ action: ACTIONS.FILTERS_CLEARED, label: `type:${this.state.type},source:${this.state.source}` });
         localStorage.setItem(
           LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE,
           this.state.source
