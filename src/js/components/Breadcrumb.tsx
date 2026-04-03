@@ -10,12 +10,14 @@ interface BreadcrumbLink {
 
 interface BreadCrumbProps {
   links: BreadcrumbLink[];
+  separator?: React.ReactNode;
 }
 
-const BreadCrumb: React.FC<BreadCrumbProps> = ({ links }) => (
+const BreadCrumb: React.FC<BreadCrumbProps> = ({ links, separator }) => (
   <SuiBreadcrumb
     links={[{ title: TEXTS.URIS.HOME, url: '/' }, ...links]}
     linkAs={Link}
+    {...(separator ? { separator } : {})}
   />
 );
 

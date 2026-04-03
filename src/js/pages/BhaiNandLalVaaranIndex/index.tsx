@@ -1,41 +1,43 @@
 import React from 'react';
 import Link from 'next/link';
+import { DataTable, Icon } from '@sikhi-ui/core';
+import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
 import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
-import { chapterIndices } from "./constants/chapter-indices";
+import { chapterIndices } from './constants/chapter-indices';
+
+const columns: DataTableColumn<DataTableRow>[] = [
+  {
+    header: 'Chapter',
+    accessor: (row) => (
+      <Link href={row.path as string} style={{ textDecoration: 'none', color: 'inherit' }}>
+        {row.name as string}
+      </Link>
+    ),
+    width: '60%',
+  },
+  {
+    header: 'Author',
+    accessor: 'author',
+    width: '40%',
+  },
+];
+
+const rows: DataTableRow[] = Object.entries(chapterIndices).map(([name, { path }]) => ({
+  key: name,
+  name,
+  path,
+  author: 'Bhai Nand Lal Ji',
+}));
 
 const BhaiNandLalVaaranIndex: React.FC = () => {
   return (
-    <div className="row" id="content-root">
-      <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: ROUTES.BANI_INDEX }, { title: 'Bhai Nand Lal Ji Vaaran' }]} />
-      <div id="help">
-        <div id="sidebar">
-          <div className="granthIndex">
-            <h3 id='amritKeertan'>Bhai Nand Lal Ji Vaaran</h3>
-            <table>
-              <thead>
-                <tr className="GranthRows-Heading">
-                  <th> Chapter name </th>
-                </tr>
-              </thead>
-              <tbody>
-                {
-                  Object.entries(chapterIndices).map(([key, { path }]) => {
-                    return (
-                      <tr key={key}>
-                        <td><Link href={path}>{key}</Link></td>
-                      </tr>
-                    )
-                  })
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+    <div className="granthIndex">
+      <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: ROUTES.BANI_INDEX }, { title: 'Bhai Nand Lal Ji Vaaran' }]} separator=" → " />
+      <DataTable columns={columns} rows={rows} />
     </div>
+  );
+};
 
-  )
-}
-export default BhaiNandLalVaaranIndex
+export default BhaiNandLalVaaranIndex;

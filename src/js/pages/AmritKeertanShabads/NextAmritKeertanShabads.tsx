@@ -7,6 +7,7 @@ import { AmritKeertanShabads } from '@/pages/AmritKeertanShabads';
 import { AppSidebar } from '@/components/AppSidebar';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
+import BaaniPageLayout from '@/components/BaaniPageLayout';
 
 configure({
   defaultKeyEvent: 'keydown',
@@ -21,7 +22,9 @@ export default function NextAmritKeertanShabads() {
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout title="Amrit Keertan shabads - SikhiToTheMax">
-            <AmritKeertanShabads />
+            <BaaniPageLayout>
+              <AmritKeertanShabads />
+            </BaaniPageLayout>
           </Layout>
           <Notifier />
         </div>
