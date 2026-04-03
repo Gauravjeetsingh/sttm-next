@@ -42,7 +42,8 @@
 "mobile-navbar",
 "layout",
 "shortcuts",
-"about";
+"about",
+"bani-index";
 @import 'smartbanner';
 @import 'node_modules/react-toastify/dist/ReactToastify.css';
 @import 'react-h5-audio-player';
@@ -460,6 +461,7 @@ select {
     margin-bottom: 24px;
   }
 }
+
 
 // This is for the Freshworks Widget
 #launcher-frame {
