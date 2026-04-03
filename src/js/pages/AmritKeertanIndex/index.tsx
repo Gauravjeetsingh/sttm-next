@@ -129,6 +129,7 @@ const AmritKeertanTable: React.FC<{ headers: IAmritKeertanHeader[] }> = ({ heade
     <DataTable
       columns={columns}
       rows={rows}
+      stickyHeader
       onRowClick={(row) => {
         if (row.isSection && row.headerId) {
           toggleChapter(row.headerId as number);

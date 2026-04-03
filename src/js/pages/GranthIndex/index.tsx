@@ -150,6 +150,7 @@ export default function GranthIndex() {
       <DataTable
         columns={columns}
         rows={rows}
+        stickyHeader
         onRowClick={(row) => {
           if (row.isSection && row.sectionTitle) {
             toggleSection(row.sectionTitle as string);
