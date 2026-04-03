@@ -96,31 +96,6 @@ select {
   width: 100%;
 }
 
-.breadcrumb {
-  font-size: 1rem;
-  margin: 5px 3rem;
-
-  &Last {
-    font-weight: 500;
-  }
-
-  @media screen and (max-width: 950px) {
-    display: none;
-  }
-
-  .fullscreen-view & {
-    display: none;
-  }
-
-  +#controls-menu {
-    margin-top: -27px;
-
-    @media screen and (max-width: 950px) {
-      margin-top: 0;
-    }
-  }
-}
-
 .wrapper {
   padding: 0 1rem;
 }
