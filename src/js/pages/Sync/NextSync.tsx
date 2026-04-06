@@ -7,6 +7,7 @@ import Sync from '@/pages/Sync';
 import { AppSidebar } from '@/components/AppSidebar';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
+import BaaniPageLayout from '@/components/BaaniPageLayout';
 
 configure({
   defaultKeyEvent: 'keydown',

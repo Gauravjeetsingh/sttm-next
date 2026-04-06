@@ -2,10 +2,10 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { TEXTS, LOCAL_STORAGE_KEY_FOR_SYNC_CODE } from '../../constants';
 import Viewer from './Viewer';
-import BreadCrumb from '../../components/Breadcrumb';
 import { saveToLocalStorage, getStringFromLocalStorage } from '@/util'
 import { connect } from 'react-redux';
 import { setFullScreenMode } from '../../features/actions';
+import BaaniPageLayout from '@/components/BaaniPageLayout';
 /**
  *
  *
@@ -53,30 +53,31 @@ class Sync extends React.PureComponent {
     const { fullScreenMode } = this.props;
     return (
       <div className="row" id="content-root">
-        <BreadCrumb links={[{ title: TEXTS.SYNC }]} />
         <div className="wrapper">
           {connected ? (
-            <div className='sync-viewer'>
-              <div className='sync-controls'>
-                <div className='sync-id'>
-                  <p>Sync Mode</p>
-                  <p className='sync-id'>{this.state.namespaceString}</p>
+            <BaaniPageLayout showMeta={false}>
+              <div className='sync-viewer'>
+                <div className='sync-controls'>
+                  <div className='sync-id'>
+                    <p>Sync Mode</p>
+                    <p className='sync-id'>{this.state.namespaceString}</p>
+                  </div>
+                  {<div className='full-screen'>
+                    <span>Full screen</span>
+                    <input type='checkbox'
+                      id='fullscreen-control'
+                      className="toggle-checkbox"
+                      checked={fullScreenMode}
+                      onChange={this.fullScreenView} />
+                    <label className="toggle-label" htmlFor='fullscreen-control'></label>
+                  </div>}
+                  <div className='exit-button'>
+                    <button onClick={this.stopSync}>Exit</button>
+                  </div>
                 </div>
-                {<div className='full-screen'>
-                  <span>Full screen</span>
-                  <input type='checkbox'
-                    id='fullscreen-control'
-                    className="toggle-checkbox"
-                    checked={fullScreenMode}
-                    onChange={this.fullScreenView} />
-                  <label className="toggle-label" htmlFor='fullscreen-control'></label>
-                </div>}
-                <div className='exit-button'>
-                  <button onClick={this.stopSync}>Exit</button>
-                </div>
+                <Viewer showFullScreen={fullScreenMode} {...this.state} />
               </div>
-              <Viewer showFullScreen={fullScreenMode} {...this.state} />
-            </div>
+            </BaaniPageLayout>
           ) : (
               <Sync.Form onSubmit={this.handleSubmit} error={error} getCode={this.getPrevCode} />
             )}
