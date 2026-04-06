@@ -60,24 +60,28 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
         </div>
       </div>
       <div
-        class="header-profile-adorner"
-        data-testid="adorner"
+        data-testid="popup-menu"
       >
-        <button
-          aria-label="Harpreet Singh"
-          class="header-profile-btn"
-        >
-          <span
-            class="sui-icon--sm"
-            data-testid="icon-user"
-          />
-        </button>
         <div
-          data-testid="adorner-bottom-left"
+          class="header-profile-adorner"
+          data-testid="adorner"
         >
-          <span
-            data-testid="indicator-green"
-          />
+          <button
+            aria-label="Harpreet Singh"
+            class="header-profile-btn"
+          >
+            <span
+              class="sui-icon--sm"
+              data-testid="icon-user"
+            />
+          </button>
+          <div
+            data-testid="adorner-bottom-left"
+          >
+            <span
+              data-testid="indicator-green"
+            />
+          </div>
         </div>
       </div>
       <button

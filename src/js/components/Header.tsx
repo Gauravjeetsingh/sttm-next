@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useSelector, useDispatch } from 'react-redux';
-import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme } from '@sikhi-ui/core';
+import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme, PopupMenu } from '@sikhi-ui/core';
 
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
 import { ROUTES } from '@/routes';
@@ -59,23 +59,45 @@ const HeaderActions: React.FC = () => {
             <Icon name="bell" className="sui-icon--sm" />
           </PrimaryButton>
         </Adorner>
-        <Adorner className="header-profile-adorner" bottomLeft={<Indicator color="green" />} placement="circle">
-          <PrimaryButton
-            variant="link"
-            shape="circle"
-            mode={profilePicture ? "image" : "icon"}
-            size='sm'
-            className="header-profile-btn"
-            onClick={() => {
-              clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'profile' });
-              window.location.href = ROUTES.FAVOURITES;
-            }}
-            {...(profilePicture ? { imageSrc: profilePicture, imageAlt: "Profile" } : {})}
-            aria-label={`${user?.firstname} ${user?.lastname}`}
-          >
-            {!profilePicture && <Icon name="user" className="sui-icon--sm" />}
-          </PrimaryButton>
-        </Adorner>
+        <PopupMenu
+          items={[
+            {
+              key: 'favourites',
+              label: 'Favourites',
+              icon: <Icon name="heart-solid" className="sui-icon--sm" />,
+              onClick: () => {
+                clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'favourites' });
+                window.location.href = ROUTES.FAVOURITES;
+              },
+            },
+            { key: 'divider', label: '', divider: true },
+            {
+              key: 'logout',
+              label: 'Logout',
+              icon: <Icon name="power" className="sui-icon--sm" />,
+              danger: true,
+              onClick: () => {
+                clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'logout' });
+                window.location.href = '/?logout=success';
+              },
+            },
+          ]}
+          placement="bottom-end"
+        >
+          <Adorner className="header-profile-adorner" bottomLeft={<Indicator color="green" />} placement="circle">
+            <PrimaryButton
+              variant="link"
+              shape="circle"
+              mode={profilePicture ? "image" : "icon"}
+              size='sm'
+              className="header-profile-btn"
+              {...(profilePicture ? { imageSrc: profilePicture, imageAlt: "Profile" } : {})}
+              aria-label={`${user?.firstname} ${user?.lastname}`}
+            >
+              {!profilePicture && <Icon name="user" className="sui-icon--sm" />}
+            </PrimaryButton>
+          </Adorner>
+        </PopupMenu>
       </>
     );
   }

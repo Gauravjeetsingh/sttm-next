@@ -55,7 +55,10 @@ jest.mock('@sikhi-ui/core', () => {
     themeOptions: [],
     cssVariables: {},
   });
-  return { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, Adorner, Indicator, useTheme };
+  const PopupMenu = ({ children, items }: any) => (
+    <div data-testid="popup-menu">{children}</div>
+  );
+  return { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, Adorner, Indicator, useTheme, PopupMenu };
 });
 
 jest.mock('@/features/actions', () => ({
