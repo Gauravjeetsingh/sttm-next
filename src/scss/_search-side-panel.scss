@@ -1,17 +1,22 @@
-$side-panel-width: 500px;
-
 .search-side-panel {
+  --side-panel-width: 40vw;
+
+  @include mobile {
+    --side-panel-width: 100vw;
+  }
+
   width: 0;
   flex-shrink: 0;
   overflow: hidden;
   border-right: none;
-  transition: width 0.3s ease, border-right 0.3s ease;
+  transition: width 0.3s ease,
+  border-right 0.3s ease;
   height: 100dvh;
   position: sticky;
   top: 0;
 
   &--open {
-    width: $side-panel-width;
+    width: min(var(--side-panel-width), 708px);
     overflow: hidden;
     border-right: 1px solid var(--sui-semantic-border-muted);
   }
@@ -33,7 +38,7 @@ $side-panel-width: 500px;
 
   &__inner {
     position: relative;
-    width: $side-panel-width;
+    width: 100%;
     padding: 48px 0 30px;
     height: 100%;
     display: flex;
