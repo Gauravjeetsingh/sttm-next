@@ -120,7 +120,7 @@
     ]
   },
   "dependencies": {
-    "@sikhi-ui/core": "npm:@divyanshugarg36/sikhi-ui@*",
+    "@sikhi-ui/core": "npm:@sikhi-ui/core@*",
     "@reduxjs/toolkit": "^2.11.2",
     "@sttm/banidb": "^3.0.1",
     "ajv-keywords": "^5.1.0",
