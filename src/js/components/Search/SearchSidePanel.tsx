@@ -154,8 +154,22 @@ const SidePanelSearchContent: React.FC<{
 /**
  * AI Answer Card — shows the rephrased translation from Gurbani Assistant
  */
-const AIAnswerCard: React.FC = () => {
-  const { rephrasedTranslation } = useShabadContext();
+const AIAnswerCard: React.FC<{ query?: string; hideUntilReady?: boolean }> = ({ query, hideUntilReady }) => {
+  const { rephrasedTranslation, setRephrasedTranslation } = useShabadContext();
+  const prevQueryRef = useRef(query);
+
+  // Clear stale answer when query changes
+  useEffect(() => {
+    if (query && prevQueryRef.current !== query) {
+      prevQueryRef.current = query;
+      setRephrasedTranslation(null);
+    }
+  }, [query, setRephrasedTranslation]);
+
+  // Show loading while waiting for both AI answer and results
+  if (query && (!rephrasedTranslation || hideUntilReady)) {
+    return <p className="search-side-panel__loading">Generating AI response...</p>;
+  }
 
   if (!rephrasedTranslation) return null;
 
@@ -197,15 +211,22 @@ const AISidePanelResults: React.FC<{
   source: string;
   currentShabadId: string;
   currentHighlight: string;
-}> = ({ query, source, currentShabadId, currentHighlight }) => {
+  onLoadingChange?: (loading: boolean) => void;
+}> = ({ query, source, currentShabadId, currentHighlight, onLoadingChange }) => {
   const router = useRouter();
   const [results, setResults] = useState<VerseDetail[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const fetchedRef = useRef(false);
+  const prevQueryRef = useRef('');
 
   useEffect(() => {
-    if (fetchedRef.current) return;
-    fetchedRef.current = true;
+    // Skip if same query
+    if (prevQueryRef.current === query) return;
+    prevQueryRef.current = query;
+
+    // Clear old results and show loading
+    setResults([]);
+    setIsLoading(true);
+    onLoadingChange?.(true);
 
     const processedQuery = [...query.matchAll(/[a-zA-Z0-9 ]/g)].join('');
     const semanticApi = encodeURI(
@@ -223,34 +244,38 @@ const AISidePanelResults: React.FC<{
         if (filtered.length === 0) {
           setResults([]);
           setIsLoading(false);
+          onLoadingChange?.(false);
           return;
         }
 
-        // Fetch verse details for each result
         const verseIds = filtered.map((r) => r.Payload.VerseID).join(',');
         const detailsUrl = `${process.env.API_URL}search-results/${verseIds}`;
         const detailsResponse = await fetch(detailsUrl);
         const detailsData = await detailsResponse.json();
         setResults(detailsData.verses || []);
         setIsLoading(false);
+        onLoadingChange?.(false);
       })
       .catch(() => {
         setResults([]);
         setIsLoading(false);
+        onLoadingChange?.(false);
       });
   }, [query, source]);
 
-  if (isLoading) {
-    return <p className="search-side-panel__loading">Searching...</p>;
+  if (isLoading || results.length === 0) {
+    return null;
   }
 
-  if (results.length === 0) {
-    return <p className="search-side-panel__empty">No results found.</p>;
-  }
+  const filtered = results.filter((verse) => !(String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight));
+
+  if (filtered.length === 0) return null;
 
   return (
-    <div className="search-side-panel__results">
-      {results.filter((verse) => !(String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight)).map((verse) => (
+    <>
+      <p className="search-side-panel__other-answers">Other Answers:</p>
+      <div className="search-side-panel__results">
+        {filtered.map((verse) => (
         <ShabadCard
           key={verse.verseId}
           text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}
@@ -264,7 +289,8 @@ const AISidePanelResults: React.FC<{
           style={{ cursor: 'pointer' }}
         />
       ))}
-    </div>
+      </div>
+    </>
   );
 };
 
@@ -278,6 +304,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const urlQuery = searchParams.get('q') || '';
   const urlSource = searchParams.get('source') || 'all';
   const isAISearch = parseInt(urlType, 10) === SEARCH_TYPES.ASK_A_QUESTION;
+  const [aiResultsLoading, setAiResultsLoading] = useState(true);
   const dispatch = useDispatch();
 
   // Auto-switch to AI tab when coming from AI search
@@ -327,11 +354,11 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
               defaultQuery={isAISearch ? decodeURIComponent(urlQuery) : ''}
               defaultSource={urlSource}
             />
-            <AIAnswerCard />
+            <AIAnswerCard query={isAISearch ? urlQuery : undefined} hideUntilReady={aiResultsLoading} />
             {isAISearch && urlQuery && (
               <>
-              <p className="search-side-panel__other-answers">Other Answers:</p>
               <AISidePanelResults
+                onLoadingChange={setAiResultsLoading}
                 query={decodeURIComponent(urlQuery)}
                 source={urlSource}
                 currentShabadId={currentShabadId}

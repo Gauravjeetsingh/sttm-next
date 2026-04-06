@@ -96,7 +96,7 @@ $side-panel-width: 500px;
     border: 1px solid var(--sui-semantic-border-muted);
     border-radius: var(--sui-radii-lg);
     padding: 12px;
-    margin-top: 36px;
+    margin: 12px 24px 0;
     color: var(--sui-semantic-foreground-default);
     font-family: 'Baloo Paaji 2', sans-serif;
 
@@ -121,7 +121,7 @@ $side-panel-width: 500px;
     font-weight: var(--sui-typography-font-weights-semibold);
     font-size: var(--sui-typography-font-sizes-base);
     line-height: 100%;
-    margin: 24px 0 12px;
+    margin: 24px 24px 12px;
     color: var(--sui-semantic-foreground-default);
 
     &+.search-side-panel__results .sui-shabad-card {
