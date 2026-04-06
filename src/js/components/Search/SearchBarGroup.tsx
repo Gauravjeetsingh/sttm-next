@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import PropTypes from 'prop-types';
 import { useRouter } from 'next/navigation';
 
 import {
@@ -13,10 +12,54 @@ import {
 
 import { unicode } from 'anvaad-js';
 import { SearchBarWithVoice } from './SearchBarWithVoice';
-import { SearchAutocomplete } from './SearchAutocomplete';
-import { toSearchURL, getShabadList, reformatSearchTypes, clickEvent, errorEvent, ACTIONS } from '@/util';
+import { SearchAutocomplete, SearchAutocompleteHandle } from './SearchAutocomplete';
+import { toSearchURL, reformatSearchTypes, clickEvent, errorEvent, ACTIONS } from '@/util';
+import type { ShabadListItem } from '@/util/shabad/get-shabad-list';
 
-const SearchBarGroup = ({
+interface Writer {
+  writerID: number | string;
+  writerEnglish: string;
+}
+
+interface Raag {
+  raagID: number | string;
+  raagEnglish: string;
+}
+
+interface SearchBarValues {
+  query?: string;
+  [key: string]: string | undefined;
+}
+
+interface SearchBarGroupProps {
+  query: string;
+  type: number;
+  source: string;
+  writer: string;
+  writers: Writer[];
+  raag: string;
+  raags: Raag[];
+  placeholder: string;
+  isShowKeyboard: boolean;
+  setQueryAs: (value: string) => () => void;
+  handleSearchSourceChange: (e: { target: { value: string } }) => void;
+  handleSearchTypeChange: (e: { currentTarget: { value: string | number } }) => void;
+  handleSearchWriterChange: (e: { target: { value: string } }) => void;
+  handleSearchRaagChange: (e: { target: { value: string } }) => void;
+  handleSubmit: () => void;
+  handleReset: (e: React.MouseEvent) => void;
+  autoDetectGurmukhi: boolean;
+  handleAutoDetectGurmukhiToggle?: () => void;
+  className?: string;
+  plain?: boolean;
+  enableFilters?: boolean;
+  isShowFullResults?: boolean;
+  onSuggestionSelect?: (suggestion: ShabadListItem) => void;
+  disableDropdown?: boolean;
+  preventNavigation?: boolean;
+}
+
+const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
   query,
   type,
   source,
@@ -41,17 +84,19 @@ const SearchBarGroup = ({
   isShowFullResults,
   onSuggestionSelect,
   disableDropdown,
+  preventNavigation,
 }) => {
   const router = useRouter();
-  const autocompleteRef = useRef(null);
-  const [voiceError, setVoiceError] = useState(null);
+  const autocompleteRef = useRef<SearchAutocompleteHandle>(null);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+
   const filters = {
     type: {
-      options: reformatSearchTypes(TYPES).map(({ type: label, value }) => ({
+      options: reformatSearchTypes(TYPES).map(({ type: label, value }: { type: string; value: number }) => ({
         value: String(value),
         label,
       })),
-      position: 'left',
+      position: 'left' as const,
       defaultValue: String(SEARCH_TYPES.FIRST_LETTERS),
     },
     raag: {
@@ -65,7 +110,7 @@ const SearchBarGroup = ({
     source: {
       options: Object.entries(
         type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SOURCES
-      ).map(([value, label]) => ({ value, label })),
+      ).map(([value, label]) => ({ value, label: label as string })),
       defaultValue: 'all',
     },
     writer: {
@@ -85,29 +130,29 @@ const SearchBarGroup = ({
     },
   };
 
-  const handleChange = (values) => {
+  const handleChange = (values: SearchBarValues) => {
     if (voiceError) setVoiceError(null);
     if (values.query !== query) {
       setQueryAs(values.query || '')();
     }
     if (values.type !== String(type)) {
       handleSearchTypeChange({
-        currentTarget: { value: values.type },
+        currentTarget: { value: values.type || '' },
       });
     }
     if (values.source !== String(source)) {
       handleSearchSourceChange({
-        target: { value: values.source },
+        target: { value: values.source || '' },
       });
     }
     if (values.writer !== String(writer)) {
       handleSearchWriterChange({
-        target: { value: values.writer },
+        target: { value: values.writer || '' },
       });
     }
     if (values.raag !== String(raag)) {
       handleSearchRaagChange({
-        target: { value: values.raag },
+        target: { value: values.raag || '' },
       });
     }
   };
@@ -116,17 +161,19 @@ const SearchBarGroup = ({
     if (!query || !query.trim()) return;
     if (voiceError) setVoiceError(null);
     handleSubmit();
-    router.push(toSearchURL({
-      query: query.trim(),
-      type,
-      source,
-      writer,
-      raag,
-      autoDetectGurmukhi,
-    }));
+    if (!preventNavigation) {
+      router.push(toSearchURL({
+        query: query.trim(),
+        type,
+        source,
+        writer,
+        raag,
+        autoDetectGurmukhi,
+      }));
+    }
   };
 
-  const handleTranscriptionResult = (result) => {
+  const handleTranscriptionResult = (result: { ascii: string; unicode: string }) => {
     setVoiceError(null);
     clickEvent({ action: ACTIONS.VOICE_INPUT_SUCCEEDED, label: result.unicode });
     const searchType = SEARCH_TYPES.FIRST_LETTERS_ANYWHERE;
@@ -136,23 +183,24 @@ const SearchBarGroup = ({
       });
     }
     setQueryAs(result.unicode)();
-    // Auto-navigate to search results after voice transcription
-    router.push(toSearchURL({
-      query: result.unicode.trim(),
-      type: searchType,
-      source,
-      writer,
-      raag,
-    }));
+    if (!preventNavigation) {
+      router.push(toSearchURL({
+        query: result.unicode.trim(),
+        type: searchType,
+        source,
+        writer,
+        raag,
+      }));
+    }
   };
 
-  const handleTranscriptionError = (error) => {
+  const handleTranscriptionError = (error: string) => {
     console.error('Transcription error:', error);
     setVoiceError(error);
     errorEvent({ action: ACTIONS.VOICE_INPUT_FAILED, label: error });
   };
 
-  const typeInt = parseInt(type);
+  const typeInt = parseInt(String(type));
   const useEnglish = typeInt === SEARCH_TYPES.AUTO_DETECT
     ? !autoDetectGurmukhi
     : Boolean(PLACEHOLDERS[typeInt]?.[1]);
@@ -190,14 +238,13 @@ const SearchBarGroup = ({
           <SearchAutocomplete
             ref={autocompleteRef}
             isShowFullResults={isShowFullResults}
-            getSuggestions={getShabadList}
             searchOptions={{
-              type: parseInt(type),
+              type: typeInt,
               source,
               writer,
               raag,
               isGurmukhi:
-                parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+                typeInt === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
             }}
             value={query}
             onSuggestionSelect={onSuggestionSelect}
@@ -207,32 +254,6 @@ const SearchBarGroup = ({
       onDropdownClose={disableDropdown ? undefined : () => autocompleteRef.current?.close()}
     />
   );
-};
-
-SearchBarGroup.propTypes = {
-  query: PropTypes.string,
-  type: PropTypes.number,
-  source: PropTypes.string,
-  writer: PropTypes.number,
-  writers: PropTypes.array,
-  raag: PropTypes.string,
-  raags: PropTypes.array,
-  placeholder: PropTypes.string,
-  isShowKeyboard: PropTypes.bool,
-  setQueryAs: PropTypes.func,
-  handleSearchSourceChange: PropTypes.func,
-  handleSearchTypeChange: PropTypes.func,
-  handleSearchWriterChange: PropTypes.func,
-  handleSearchRaagChange: PropTypes.func,
-  handleSubmit: PropTypes.func,
-  handleReset: PropTypes.func,
-  autoDetectGurmukhi: PropTypes.bool,
-  className: PropTypes.string,
-  plain: PropTypes.bool,
-  enableFilters: PropTypes.bool,
-  isShowFullResults: PropTypes.bool,
-  onSuggestionSelect: PropTypes.func,
-  disableDropdown: PropTypes.bool,
 };
 
 export default SearchBarGroup;

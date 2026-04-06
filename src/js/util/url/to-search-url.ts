@@ -13,7 +13,7 @@ interface IToSearchURLArguments {
   source: string;
   writer: string;
   raag?: string;
-  offset: string;
+  offset?: string;
   isGurmukhi?: boolean;
   autoDetectGurmukhi?: boolean;
 }
