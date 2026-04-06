@@ -129,7 +129,7 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
           <input
             aria-label="Select hukamnama date"
             class="meta-hukamnama__date-input"
-            max="2026-04-04"
+            max="2026-04-06"
             min="2002/01/01"
             type="date"
             value=""

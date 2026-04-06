@@ -357,7 +357,7 @@ select {
   padding: 0 8px;
   max-width: 684px;
 
-  @include tablet {
+  @include mobile {
     padding: 0 48px;
   }
 }

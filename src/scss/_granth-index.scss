@@ -16,6 +16,15 @@
   }
 }
 
+.granthIndex .sui-table__row--section .sui-table__cell:last-child {
+  font-weight: var(--sui-typography-font-weights-normal);
+}
+
+// First collapsed spacer after table rows gets top margin
+.granthIndex .sui-table__row:not(.sui-table__row--spacer) + .sui-table__row--spacer .granth-index__collapsed-section {
+  margin-top: 12px;
+}
+
 .granth-index__collapsed-section {
   display: flex;
   align-items: center;
@@ -43,5 +52,10 @@
   &__badge {
     min-width: 48px;
     font-size: var(--sui-typography-font-sizes-sm);
+    background-color: #eeeeee;
+
+    &--accent {
+      background-color: #D7E7FF80;
+    }
   }
 }

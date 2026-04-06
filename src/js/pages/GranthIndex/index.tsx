@@ -36,7 +36,7 @@ function buildRows(
         key: `section-${section.title}`,
         isSection: true,
         isAccent: true,
-        icon: <Icon name="arrow-right-waves-solid" className="sui-icon--sm" />,
+        icon: <Icon name="arrow-down-waves-solid" className="sui-icon--sm" />,
         name: section.title,
         angRange: [lowestAng, highestAng] as [number, number],
         contributors: allContributors,
@@ -88,11 +88,11 @@ function makeColumns(source: string): DataTableColumn<DataTableRow>[] {
         return (
           <span className="granth-index__ang-range">
             <Link href={toAngURL({ ang: from, source: src, highlight: row.highlight as number })}>
-              <Badge variant="secondary" size="xs" shape="rounded" className="granth-index__ang-range__badge">{from}</Badge>
+              <Badge variant="secondary" size="xs" shape="rounded" className={`granth-index__ang-range__badge ${row.isSection ? 'granth-index__ang-range__badge--accent' : ''}`}>{from}</Badge>
             </Link>
             <Icon name="right-arrow" className="sui-icon--xs" />
             <Link href={toAngURL({ ang: to, source: src })}>
-              <Badge variant="secondary" size="xs" shape="rounded" className="granth-index__ang-range__badge">{to}</Badge>
+              <Badge variant="secondary" size="xs" shape="rounded" className={`granth-index__ang-range__badge ${row.isSection ? 'granth-index__ang-range__badge--accent' : ''}`}>{to}</Badge>
             </Link>
           </span>
         );
@@ -146,7 +146,10 @@ export default function GranthIndex() {
 
   return (
     <div className="granthIndex">
-      <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: ROUTES.BANI_INDEX }, { title: granth.name }]} separator=" → " />
+      <BreadCrumb
+        links={[{ title: TEXTS.URIS.INDEX, url: ROUTES.BANI_INDEX }, { title: granth.name }]}
+        separator={<Icon name="small-arrow-right" className="sui-icon--xs" />}
+      />
       <DataTable
         columns={columns}
         rows={rows}
