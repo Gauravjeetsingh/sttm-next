@@ -57,6 +57,15 @@
   .sui-search-bar {
     margin: 0 24px;
     margin-bottom: 24px;
+
+    .sui-search-bar__filters {
+      gap: 24px;
+    }
+
+    .sui-search-bar__filters-left .sui-simple-select-wrapper,
+    .sui-search-bar__filters-right .sui-simple-select-wrapper {
+      width: auto;
+    }
   }
 
   &__tabs {
