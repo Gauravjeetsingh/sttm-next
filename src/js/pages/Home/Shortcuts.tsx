@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
-import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps, SortableList } from '@sikhi-ui/core';
+import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps, DraggableGroup, useInteractionMode } from '@sikhi-ui/core';
+import type { DraggableGroupRef } from '@sikhi-ui/core';
 import { Adorner, Divider } from '@sikhi-ui/core';
 import { useShortcutTray } from './use-shortcut-tray';
 import { ShortcutDefinition, CustomShabadData, CustomBaaniData } from './shortcut-types';
@@ -16,16 +17,17 @@ export const Shortcuts = () => {
   useShortcutSync();
   const router = useRouter();
   const dispatch = useDispatch();
+  const interactionMode = useInteractionMode();
+  const adornerReveal = interactionMode === 'touch' ? 'always' : 'hover';
   const showMultiViewPanel = useSelector((state: { showMultiViewPanel: boolean }) => state.showMultiViewPanel);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [dialogView, setDialogView] = useState<DialogView>('browse');
+  const draggableGroupRef = useRef<DraggableGroupRef>(null);
 
   const {
     trayShortcuts,
     enabledShortcuts,
     addableShortcuts,
-    addShortcut,
-    removeShortcut,
     addCustomShabad,
     addCustomBaani,
     reorderShortcuts,
@@ -35,6 +37,21 @@ export const Shortcuts = () => {
     () => enabledShortcuts.map((s) => ({ ...s, id: s.id })),
     [enabledShortcuts]
   );
+
+  const addableItems = useMemo(
+    () => addableShortcuts.map((s) => ({ ...s, id: s.id })),
+    [addableShortcuts]
+  );
+
+  const [containerMap, setContainerMap] = useState<Record<string, any[]>>({
+    enabled: sortableItems,
+    addable: addableItems,
+  });
+
+  // Sync local state when Redux state changes (e.g. from custom shabad/bani additions)
+  useEffect(() => {
+    setContainerMap({ enabled: sortableItems, addable: addableItems });
+  }, [sortableItems, addableItems]);
 
   useEffect(() => {
     clickEvent({ action: ACTIONS.SHORTCUT_TRAY_LOADED, label: `count:${trayShortcuts.length}` });
@@ -118,19 +135,58 @@ export const Shortcuts = () => {
 
         {dialogView === 'browse' && (
           <>
-            <ShortcutTray
-              className="shortcut-tray"
-              titleVariant="accent"
-              variant="default"
-              title="CURRENT SHORTCUT TRAY:"
-              showAdd={false}
-            >
-              <SortableList
-                items={sortableItems}
-                onReorder={(reordered) => reorderShortcuts(reordered.map((s) => s.id))}
-                renderItem={(shortcut, _index, dragProps) => (
+            <DraggableGroup
+              ref={draggableGroupRef}
+              containers={[
+                { id: 'enabled', items: containerMap.enabled, label: 'CURRENT SHORTCUT TRAY:' },
+                { id: 'addable', items: containerMap.addable, label: 'ADD TO SHORTCUT TRAY:' },
+              ]}
+              onReorder={(result) => {
+                setContainerMap(result as Record<string, any[]>);
+                reorderShortcuts(result.enabled.map((s: any) => s.id as string));
+              }}
+              renderContainer={(children, container, droppableProps) => (
+                <>
+                {container.id === 'addable' && <Divider variant="dashed" />}
+                <ShortcutTray
+                  className="shortcut-tray"
+                  titleVariant="accent"
+                  variant="default"
+                  title={container.label || ''}
+                  showAdd={false}
+                  ref={droppableProps.ref}
+                >
+                  {children}
+                  {container.id === 'addable' && (
+                    <>
+                      <LabeledButton
+                        title="Add Shabad"
+                        icon={<Icon name="plus" className="sui-icon--base" />}
+                        aria-label="Add Shabad"
+                        onClick={() => {
+                          clickEvent({ action: ACTIONS.ADD_SHABAD_MODAL_OPENED, label: 'add_shabad' });
+                          setDialogView('search-shabad');
+                        }}
+                      />
+                      <LabeledButton
+                        title="Add Bani"
+                        icon={<Icon name="plus" className="sui-icon--base" />}
+                        aria-label="Add Bani"
+                        onClick={() => {
+                          clickEvent({ action: ACTIONS.ADD_BANI_MODAL_OPENED, label: 'add_bani' });
+                          setDialogView('search-bani');
+                        }}
+                      />
+                    </>
+                  )}
+                </ShortcutTray>
+                </>
+              )}
+              renderItem={(shortcut: any, _index, dragProps, containerId) => {
+                const isEnabled = containerId === 'enabled';
+                return (
                   <Adorner
-                    revealOn="hover"
+                    revealOn={adornerReveal}
                     topRight={
                       <PrimaryButton
                         variant="plain"
@@ -138,11 +194,20 @@ export const Shortcuts = () => {
                         size="xs"
                         shape="circle"
                         onClick={() => {
-                          clickEvent({ action: ACTIONS.SHORTCUT_REMOVED, label: `id:${shortcut.id}` });
-                          removeShortcut(shortcut.id as string);
+                          if (isEnabled) {
+                            clickEvent({ action: ACTIONS.SHORTCUT_REMOVED, label: `id:${shortcut.id}` });
+                            draggableGroupRef.current?.transferItem(shortcut.id, 'addable');
+                          } else {
+                            clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${shortcut.id},type:predefined` });
+                            draggableGroupRef.current?.transferItem(shortcut.id, 'enabled');
+                          }
                         }}
                       >
-                        <Icon name="x-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
+                        <Icon
+                          name={isEnabled ? 'x-circle-solid' : 'plus-circle-solid'}
+                          className="sui-icon--base"
+                          fill="var(--sui-semantic-accent-default)"
+                        />
                       </PrimaryButton>
                     }
                     {...dragProps}
@@ -152,75 +217,26 @@ export const Shortcuts = () => {
                       icon={<Icon name={shortcut.icon as IconProps["name"]} className="sui-icon--base" />}
                       aria-label={shortcut.getTitle()}
                       onClick={() => {
-                        clickEvent({ action: ACTIONS.SHORTCUT_REMOVED, label: `id:${shortcut.id}` });
-                        removeShortcut(shortcut.id as string);
+                        if (isEnabled) {
+                          clickEvent({ action: ACTIONS.SHORTCUT_REMOVED, label: `id:${shortcut.id}` });
+                          draggableGroupRef.current?.transferItem(shortcut.id, 'addable');
+                        } else {
+                          clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${shortcut.id},type:predefined` });
+                          draggableGroupRef.current?.transferItem(shortcut.id, 'enabled');
+                        }
                       }}
                     />
                   </Adorner>
-                )}
-              />
-            </ShortcutTray>
-
-            <Divider variant="dashed" />
-
-            <ShortcutTray
-              className="shortcut-tray"
-              titleVariant="accent"
-              variant="default"
-              title="ADD TO SHORTCUT TRAY:"
-              showAdd={false}
-            >
-              {addableShortcuts.map((shortcut) => (
-                <Adorner
-                  revealOn="hover"
-                  key={`add-${shortcut.id}`}
-                  topRight={
-                    <PrimaryButton
-                      variant="plain"
-                      mode="icon"
-                      size="xs"
-                      shape="circle"
-                      onClick={() => {
-                        clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPTION_SELECTED, label: `id:${shortcut.id}` });
-                        addShortcut(shortcut.id);
-                        clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${shortcut.id},type:predefined` });
-                      }}
-                    >
-                      <Icon name="plus-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
-                    </PrimaryButton>
-                  }
-                >
-                  <LabeledButton
-                    title={shortcut.getTitle()}
-                    icon={<Icon name={shortcut.icon as IconProps["name"]} className="sui-icon--base" />}
-                    aria-label={shortcut.getTitle()}
-                    onClick={() => {
-                      clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPTION_SELECTED, label: `id:${shortcut.id}` });
-                      addShortcut(shortcut.id);
-                      clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${shortcut.id},type:predefined` });
-                    }}
-                  />
-                </Adorner>
-              ))}
-              <LabeledButton
-                title="Add Shabad"
-                icon={<Icon name="plus" className="sui-icon--base" />}
-                aria-label="Add Shabad"
-                onClick={() => {
-                  clickEvent({ action: ACTIONS.ADD_SHABAD_MODAL_OPENED });
-                  setDialogView('search-shabad');
-                }}
-              />
-              <LabeledButton
-                title="Add Bani"
-                icon={<Icon name="plus" className="sui-icon--base" />}
-                aria-label="Add Bani"
-                onClick={() => {
-                  clickEvent({ action: ACTIONS.ADD_BANI_MODAL_OPENED });
-                  setDialogView('search-bani');
-                }}
-              />
-            </ShortcutTray>
+                );
+              }}
+              renderOverlay={(shortcut: any) => (
+                <LabeledButton
+                  title={shortcut.getTitle()}
+                  icon={<Icon name={shortcut.icon as IconProps["name"]} className="sui-icon--base" />}
+                  aria-label={shortcut.getTitle()}
+                />
+              )}
+            />
           </>
         )}
       </Dialog>

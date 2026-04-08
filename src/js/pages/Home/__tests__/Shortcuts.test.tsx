@@ -36,11 +36,15 @@ jest.mock('@sikhi-ui/core', () => ({
       {children}
     </button>
   ),
-  SortableList: ({ items, renderItem }: any) => (
-    <div data-testid="sortable-list">
-      {items.map((item: any, index: number) => renderItem(item, index, {}))}
+  DraggableGroup: require('react').forwardRef(({ containers, renderItem, renderContainer }: any, _ref: any) => (
+    <div data-testid="draggable-group">
+      {containers.map((c: any) => {
+        const children = c.items.map((item: any, index: number) => renderItem(item, index, {}, c.id));
+        return <div key={c.id}>{renderContainer(children, c, { ref: undefined })}</div>;
+      })}
     </div>
-  ),
+  )),
+  useInteractionMode: () => 'pointer',
   AutoCompleteList: ({ items, isLoading, emptyMessage }: any) => (
     <ul data-testid="autocomplete-list">
       {isLoading && <li>Loading...</li>}

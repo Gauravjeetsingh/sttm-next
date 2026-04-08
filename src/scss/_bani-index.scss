@@ -14,13 +14,27 @@
   a:not(.sui-breadcrumb__link) {
     text-decoration: none;
     text-transform: uppercase;
+    transition: transform 0.2s ease;
+
+    &:hover {
+      transform: scale(1.05) translateY(-4px);
+    }
   }
 
-  @media (max-width: 1200px) {
-    grid-template-columns: repeat(2, 240px);
+  @include desktop {
+    grid-template-columns: repeat(2, minmax(0, 240px));
+
+    .sui-labeled-image img,
+    .sui-image {
+      max-width: 240px;
+      width: 100% !important;
+      height: unset !important;
+      aspect-ratio: 1;
+      object-fit: cover;
+    }
   }
 
-  @media (max-width: 600px) {
-    grid-template-columns: 240px;
+  @include mobile {
+    gap: 24px;
   }
 }
