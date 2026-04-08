@@ -4,20 +4,20 @@ import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 
+const mockToggle = jest.fn();
+let mockIsFullscreen = false;
+
 jest.mock('@sikhi-ui/core', () => ({
   PrimaryButton: ({ children, onClick, 'aria-label': label }: any) => (
     <button onClick={onClick} aria-label={label}>{children}</button>
   ),
   Icon: ({ name }: any) => <span data-testid={`icon-${name}`} />,
+  useFullscreen: () => ({ isFullscreen: mockIsFullscreen, toggle: mockToggle, enter: jest.fn(), exit: jest.fn() }),
 }));
 
 jest.mock('@/features/actions', () => ({
   setAutoScrolling: jest.fn((v) => ({ type: 'SET_AUTO_SCROLLING', payload: v })),
   setFullScreenMode: jest.fn((v) => ({ type: 'SET_FULL_SCREEN_MODE', payload: v })),
-}));
-
-jest.mock('@/util', () => ({
-  toggleFullScreenMode: jest.fn(),
 }));
 
 import { FloatingActions } from '../FloatingActions';
@@ -49,8 +49,10 @@ describe('FloatingActions', () => {
   });
 
   it('shows exit fullscreen when in fullscreen mode', () => {
-    renderFA({ isShowFullScreen: true }, { fullScreenMode: true });
+    mockIsFullscreen = true;
+    renderFA({ isShowFullScreen: true });
     expect(screen.getByLabelText('Exit fullscreen')).toBeInTheDocument();
+    mockIsFullscreen = false;
   });
 
   it('scroll to top dispatches setAutoScrolling(false)', () => {
@@ -60,9 +62,9 @@ describe('FloatingActions', () => {
     expect(store.dispatch).toHaveBeenCalled();
   });
 
-  it('fullscreen button dispatches setFullScreenMode', () => {
-    const { store } = renderFA({ isShowFullScreen: true });
+  it('fullscreen button calls toggle', () => {
+    renderFA({ isShowFullScreen: true });
     fireEvent.click(screen.getByLabelText('Enter fullscreen'));
-    expect(store.dispatch).toHaveBeenCalled();
+    expect(mockToggle).toHaveBeenCalled();
   });
 });

@@ -1,8 +1,7 @@
-import React from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { PrimaryButton, Icon } from '@sikhi-ui/core';
+import React, { useState, useEffect, useRef } from 'react';
+import { useDispatch } from 'react-redux';
+import { PrimaryButton, Icon, useFullscreen } from '@sikhi-ui/core';
 import { setAutoScrolling, setFullScreenMode as setFullScreenModeAction } from '@/features/actions';
-import { toggleFullScreenMode } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface Props {
@@ -18,7 +17,46 @@ export const FloatingActions: React.FC<Props> = ({
   isShowScrollToTop,
 }) => {
   const dispatch = useDispatch();
-  const fullScreenMode = useSelector((state: any) => state.fullScreenMode);
+  const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
+  const [footerOffset, setFooterOffset] = useState(0);
+  const isFooterVisibleRef = useRef(false);
+
+  useEffect(() => {
+    const footer = document.querySelector('.footer') as HTMLElement | null;
+    if (!footer) return;
+
+    const updateOffset = () => {
+      if (!isFooterVisibleRef.current) return;
+      const footerTop = footer.getBoundingClientRect().top;
+      setFooterOffset(Math.max(0, window.innerHeight - footerTop + 8));
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isFooterVisibleRef.current = entry.isIntersecting;
+        if (entry.isIntersecting) {
+          updateOffset();
+          window.addEventListener('scroll', updateOffset, { passive: true });
+        } else {
+          setFooterOffset(0);
+          window.removeEventListener('scroll', updateOffset);
+        }
+      },
+      { threshold: 0 }
+    );
+
+    observer.observe(footer);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', updateOffset);
+    };
+  }, []);
+
+  // Sync Redux and body class with browser fullscreen state
+  useEffect(() => {
+    dispatch(setFullScreenModeAction(isFullscreen));
+    document.body.classList.toggle('fullscreen-view', isFullscreen);
+  }, [isFullscreen, dispatch]);
 
   const isShowNothing = !isShowFullScreen && !isShowScrollToTop;
   if (isShowNothing) return null;
@@ -30,17 +68,12 @@ export const FloatingActions: React.FC<Props> = ({
   };
 
   const handleFullScreen = () => {
-    clickEvent({ action: ACTIONS.FULLSCREEN_TOGGLED, label: fullScreenMode ? 'exit' : 'enter' });
-    try {
-      toggleFullScreenMode(!fullScreenMode);
-    } catch (err: any) {
-      console.error(err.message);
-    }
-    dispatch(setFullScreenModeAction(!fullScreenMode));
+    clickEvent({ action: ACTIONS.FULLSCREEN_TOGGLED, label: isFullscreen ? 'exit' : 'enter' });
+    toggleFullscreen();
   };
 
   return (
-    <div className="floating-actions">
+    <div className="floating-actions" style={footerOffset > 0 ? { bottom: footerOffset } : undefined}>
       {isShowScrollToTop && (
         <PrimaryButton
           mode="icon"
@@ -49,7 +82,7 @@ export const FloatingActions: React.FC<Props> = ({
           aria-label="Scroll to top"
           onClick={handleScrollToTop}
         >
-          <Icon name="chevron-up-circle-solid" className="sui-icon--base" />
+          <Icon name="chevron-up" className="sui-icon--base" />
         </PrimaryButton>
       )}
       {isShowFullScreen && (
@@ -57,10 +90,10 @@ export const FloatingActions: React.FC<Props> = ({
           mode="icon"
           shape="circle"
           size="sm"
-          aria-label={fullScreenMode ? 'Exit fullscreen' : 'Enter fullscreen'}
+          aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
           onClick={handleFullScreen}
         >
-          <Icon name={fullScreenMode ? 'x-circle-solid' : 'cog-four'} className="sui-icon--base" />
+          <Icon name={isFullscreen ? 'minimize' : 'maximize'} className="sui-icon--base" />
         </PrimaryButton>
       )}
     </div>

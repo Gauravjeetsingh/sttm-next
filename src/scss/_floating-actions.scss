@@ -6,6 +6,7 @@
   bottom: 24px;
   right: 24px;
   z-index: 99;
+  transition: bottom 0.2s ease;
 
   @include mobile {
     bottom: 84px;

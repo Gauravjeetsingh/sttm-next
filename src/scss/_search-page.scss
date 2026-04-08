@@ -101,6 +101,10 @@
   svg {
     color: var(--sui-semantic-accent-default);
   }
+
+  &:hover {
+    color: var(--sui-atom-button-default-background-hover);
+  }
 }
 
 .search-bar-container {
