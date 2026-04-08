@@ -2,6 +2,12 @@
   max-width: 1000px;
   margin: 0 auto;
   padding: 72px 0 48px;
+
+  .sui-table__row:not(.sui-table__row--section):not(.sui-table__row--spacer) {
+    &:hover {
+      background-color: var(--sui-semantic-background-surface);
+    }
+  }
 }
 
 .granthIndex .sui-table__row--section .sui-table__cell:first-child {
@@ -21,7 +27,7 @@
 }
 
 // First collapsed spacer after table rows gets top margin
-.granthIndex .sui-table__row:not(.sui-table__row--spacer) + .sui-table__row--spacer .granth-index__collapsed-section {
+.granthIndex .sui-table__row:not(.sui-table__row--spacer)+.sui-table__row--spacer .granth-index__collapsed-section {
   margin-top: 12px;
 }
 
