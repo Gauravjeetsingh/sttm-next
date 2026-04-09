@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, Dialog, useIsMobile } from '@sikhi-ui/core';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile } from '@sikhi-ui/core';
 import { ROUTES } from '@/routes';
 import { sanitizeBaani } from './utils';
 import { useSundarGutka } from './use-sundar-gutka';
 import { useFolders } from './use-folders';
+import { CreateFolderDialog } from './CreateFolderDialog';
+import { AddBaaniDialog } from './AddBaaniDialog';
 
 const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
   const { baanies, isLoading } = useSundarGutka();
@@ -35,25 +37,11 @@ const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
 };
 
 const FolderList: React.FC = () => {
-  const { folders, createFolder } = useFolders();
+  const { folders } = useFolders();
   const { baanies } = useSundarGutka();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [newName, setNewName] = useState('');
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [pickerFolderId, setPickerFolderId] = useState<string | null>(null);
-
-  const handleCreate = () => {
-    const trimmed = newName.trim();
-    if (!trimmed) return;
-    createFolder(trimmed);
-    setNewName('');
-    setIsCreateOpen(false);
-  };
-
-  const handleClose = () => {
-    setIsCreateOpen(false);
-    setNewName('');
-  };
 
   return (
     <div className="sundar-gutka-side-panel__folder-section">
@@ -123,86 +111,9 @@ const FolderList: React.FC = () => {
         New Folder
       </PrimaryButton>
 
-      <Dialog
-        isOpen={isCreateOpen}
-        onClose={handleClose}
-        variant="dashed"
-        headerLeft={<span style={{ fontWeight: 600 }}>New Folder</span>}
-        headerRight={
-          <PrimaryButton variant="plain" mode="icon" size="sm" onClick={handleClose}>
-            <Icon name="x-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
-          </PrimaryButton>
-        }
-      >
-        <div className="sg-folder-create">
-          <input
-            className="sg-folder-create__input"
-            placeholder="Folder name..."
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
-            autoFocus
-          />
-          <PrimaryButton size="sm" onClick={handleCreate} disabled={!newName.trim()}>
-            Create
-          </PrimaryButton>
-        </div>
-      </Dialog>
+      <CreateFolderDialog isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
 
-      <Dialog
-        isOpen={!!pickerFolderId}
-        onClose={() => setPickerFolderId(null)}
-        variant="dashed"
-        headerLeft={<span style={{ fontWeight: 600 }}>Add Baani to {folders.find((f) => f.id === pickerFolderId)?.name}</span>}
-        headerRight={
-          <PrimaryButton variant="plain" mode="icon" size="sm" onClick={() => setPickerFolderId(null)}>
-            <Icon name="x-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
-          </PrimaryButton>
-        }
-      >
-        {pickerFolderId && <BaaniPicker folderId={pickerFolderId} />}
-      </Dialog>
-    </div>
-  );
-};
-
-const BaaniPicker: React.FC<{ folderId: string }> = ({ folderId }) => {
-  const { baanies } = useSundarGutka();
-  const { folders, addBaani, removeBaani } = useFolders();
-  const folder = folders.find((f) => f.id === folderId);
-  const [pickerQuery, setPickerQuery] = useState('');
-
-  if (!folder || !baanies) return null;
-
-  const filtered = pickerQuery
-    ? baanies.filter((b) => sanitizeBaani(b.transliteration).toLowerCase().includes(pickerQuery.toLowerCase()))
-    : baanies;
-
-  return (
-    <div className="sg-folder__picker">
-      <input
-        type="search"
-        className="sg-folder__picker-search"
-        placeholder="Search banis..."
-        value={pickerQuery}
-        onChange={(e) => setPickerQuery(e.target.value)}
-      />
-      <ul className="sg-folder__picker-list">
-        {filtered.map((baani) => {
-          const isAdded = folder.baaniIds.includes(baani.ID);
-          return (
-            <li key={baani.ID}>
-              <button
-                className={`sg-folder__picker-item ${isAdded ? 'sg-folder__picker-item--added' : ''}`}
-                onClick={() => isAdded ? removeBaani(folderId, baani.ID) : addBaani(folderId, baani.ID)}
-              >
-                <span className="sg-folder__picker-gurmukhi">{baani.gurmukhiUni}</span>
-                <Icon name={isAdded ? 'check' : 'plus'} className="sui-icon--sm" />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <AddBaaniDialog folderId={pickerFolderId} onClose={() => setPickerFolderId(null)} />
     </div>
   );
 };

@@ -1,55 +1,15 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useSelector, useDispatch } from 'react-redux';
-import { PrimaryButton, Icon, Dialog, ButtonCard, Badge } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, ButtonCard, Badge } from '@sikhi-ui/core';
 import { useFolders } from './use-folders';
 import { useSundarGutka } from './use-sundar-gutka';
 import { sanitizeBaani } from './utils';
 import { ROUTES } from '@/routes';
+import { CreateFolderDialog } from './CreateFolderDialog';
+import { AddBaaniDialog } from './AddBaaniDialog';
 import { SG_BAANIS, SG_MULTIPLE_VERSION_BAANIS } from '@/constants';
 import { setSgBaaniLength } from '@/features/actions';
-
-const BaaniPicker: React.FC<{ folderId: string; onClose: () => void }> = ({ folderId, onClose }) => {
-  const { baanies } = useSundarGutka();
-  const { folders, addBaani, removeBaani } = useFolders();
-  const folder = folders.find((f) => f.id === folderId);
-  const [query, setQuery] = useState('');
-
-  if (!folder || !baanies) return null;
-
-  const filtered = query
-    ? baanies.filter((b) => sanitizeBaani(b.transliteration).toLowerCase().includes(query.toLowerCase()))
-    : baanies;
-
-  return (
-    <div className="sg-folder__picker">
-      <input
-        type="search"
-        className="sg-folder__picker-search"
-        placeholder="Search banis..."
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
-      <ul className="sg-folder__picker-list">
-        {filtered.map((baani) => {
-          const isAdded = folder.baaniIds.includes(baani.ID);
-          return (
-            <li key={baani.ID}>
-              <button
-                className={`sg-folder__picker-item ${isAdded ? 'sg-folder__picker-item--added' : ''}`}
-                onClick={() => isAdded ? removeBaani(folderId, baani.ID) : addBaani(folderId, baani.ID)}
-              >
-                <span className="sg-folder__picker-gurmukhi">{baani.gurmukhiUni}</span>
-                <span className="sg-folder__picker-english">{sanitizeBaani(baani.transliteration)}</span>
-                <Icon name={isAdded ? 'check' : 'plus'} className="sui-icon--sm" />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-};
 
 const FolderSection: React.FC<{ folderId: string }> = ({ folderId }) => {
   const { folders, deleteFolder } = useFolders();
@@ -100,40 +60,14 @@ const FolderSection: React.FC<{ folderId: string }> = ({ folderId }) => {
         </ButtonCard>
       </div>
 
-      <Dialog
-        isOpen={showPicker}
-        onClose={() => setShowPicker(false)}
-        variant="dashed"
-        headerLeft={<span style={{ fontWeight: 600 }}>Add Baani to {folder.name}</span>}
-        headerRight={
-          <PrimaryButton variant="plain" mode="icon" size="sm" onClick={() => setShowPicker(false)}>
-            <Icon name="x-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
-          </PrimaryButton>
-        }
-      >
-        <BaaniPicker folderId={folderId} onClose={() => setShowPicker(false)} />
-      </Dialog>
+      <AddBaaniDialog folderId={showPicker ? folderId : null} onClose={() => setShowPicker(false)} />
     </div>
   );
 };
 
 export const FolderGrid: React.FC = () => {
-  const { folders, createFolder } = useFolders();
+  const { folders } = useFolders();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [newName, setNewName] = useState('');
-
-  const handleCreate = () => {
-    const trimmed = newName.trim();
-    if (!trimmed) return;
-    createFolder(trimmed);
-    setNewName('');
-    setIsCreateOpen(false);
-  };
-
-  const handleClose = () => {
-    setIsCreateOpen(false);
-    setNewName('');
-  };
 
   const dispatch = useDispatch();
   const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
@@ -170,31 +104,7 @@ export const FolderGrid: React.FC = () => {
         New Folder
       </PrimaryButton>
 
-      <Dialog
-        isOpen={isCreateOpen}
-        onClose={handleClose}
-        variant="dashed"
-        headerLeft={<span style={{ fontWeight: 600 }}>New Folder</span>}
-        headerRight={
-          <PrimaryButton variant="plain" mode="icon" size="sm" onClick={handleClose}>
-            <Icon name="x-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
-          </PrimaryButton>
-        }
-      >
-        <div className="sg-folder-create">
-          <input
-            className="sg-folder-create__input"
-            placeholder="Folder name..."
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
-            autoFocus
-          />
-          <PrimaryButton size="sm" onClick={handleCreate} disabled={!newName.trim()}>
-            Create
-          </PrimaryButton>
-        </div>
-      </Dialog>
+      <CreateFolderDialog isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
     </div>
   );
 };
