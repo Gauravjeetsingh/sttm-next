@@ -135,13 +135,24 @@
       flex: 1;
       overflow-y: auto;
       position: relative;
+      display: flex;
+      flex-direction: column;
       @include scrollbar;
 
       .sg-new-folder-btn {
-        position: absolute;
+        position: sticky;
         bottom: 12px;
-        right: 12px;
+        align-self: flex-end;
+        margin-top: auto;
       }
+    }
+  }
+
+  &__folder-arrow {
+    transition: transform 0.25s ease;
+
+    &--expanded {
+      transform: rotate(90deg);
     }
   }
 
@@ -153,10 +164,25 @@
     margin: 0 12px;
   }
 
+  @keyframes sg-folder-bani-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   &__folder-banis {
     display: flex;
     flex-direction: column;
     padding-left: 18px;
+
+    > li {
+      animation: sg-folder-bani-enter 0.25s ease both;
+    }
   }
 
   &__add-bani-item {

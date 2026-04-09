@@ -39,7 +39,8 @@ const FolderList: React.FC = () => {
   const { baanies } = useSundarGutka();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newName, setNewName] = useState('');
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+  const [pickerFolderId, setPickerFolderId] = useState<string | null>(null);
 
   const handleCreate = () => {
     const trimmed = newName.trim();
@@ -63,17 +64,22 @@ const FolderList: React.FC = () => {
       ) : (
         <ul className="sundar-gutka-side-panel__list">
           {folders.map((folder) => {
-            const isExpanded = expandedId === folder.id;
+            const isExpanded = expandedIds.has(folder.id);
             const folderBaanies = baanies?.filter((b) => folder.baaniIds.includes(b.ID)) ?? [];
             return (
               <li key={folder.id}>
                 <div
                   className="sundar-gutka-side-panel__item sundar-gutka-side-panel__folder-item"
-                  onClick={() => setExpandedId(isExpanded ? null : folder.id)}
+                  onClick={() => setExpandedIds((prev) => {
+                    const next = new Set(prev);
+                    if (isExpanded) next.delete(folder.id);
+                    else next.add(folder.id);
+                    return next;
+                  })}
                 >
                   <Icon
                     name="arrow-right-waves-solid"
-                    className={`sui-icon--sm ${isExpanded ? 'granth-index__arrow--expanded' : ''}`}
+                    className={`sui-icon--sm sundar-gutka-side-panel__folder-arrow ${isExpanded ? 'sundar-gutka-side-panel__folder-arrow--expanded' : ''}`}
                   />
                   <span className="sundar-gutka-side-panel__folder-name">{folder.name}</span>
                 </div>
@@ -90,7 +96,10 @@ const FolderList: React.FC = () => {
                       </li>
                     ))}
                     <li>
-                      <div className="sundar-gutka-side-panel__item sundar-gutka-side-panel__add-bani-item">
+                      <div
+                        className="sundar-gutka-side-panel__item sundar-gutka-side-panel__add-bani-item"
+                        onClick={() => setPickerFolderId(folder.id)}
+                      >
                         <Icon name="plus-waves" className="sui-icon--base" />
                         <span>Add Baani</span>
                       </div>
@@ -139,6 +148,61 @@ const FolderList: React.FC = () => {
           </PrimaryButton>
         </div>
       </Dialog>
+
+      <Dialog
+        isOpen={!!pickerFolderId}
+        onClose={() => setPickerFolderId(null)}
+        variant="dashed"
+        headerLeft={<span style={{ fontWeight: 600 }}>Add Baani to {folders.find((f) => f.id === pickerFolderId)?.name}</span>}
+        headerRight={
+          <PrimaryButton variant="plain" mode="icon" size="sm" onClick={() => setPickerFolderId(null)}>
+            <Icon name="x-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
+          </PrimaryButton>
+        }
+      >
+        {pickerFolderId && <BaaniPicker folderId={pickerFolderId} />}
+      </Dialog>
+    </div>
+  );
+};
+
+const BaaniPicker: React.FC<{ folderId: string }> = ({ folderId }) => {
+  const { baanies } = useSundarGutka();
+  const { folders, addBaani, removeBaani } = useFolders();
+  const folder = folders.find((f) => f.id === folderId);
+  const [pickerQuery, setPickerQuery] = useState('');
+
+  if (!folder || !baanies) return null;
+
+  const filtered = pickerQuery
+    ? baanies.filter((b) => sanitizeBaani(b.transliteration).toLowerCase().includes(pickerQuery.toLowerCase()))
+    : baanies;
+
+  return (
+    <div className="sg-folder__picker">
+      <input
+        type="search"
+        className="sg-folder__picker-search"
+        placeholder="Search banis..."
+        value={pickerQuery}
+        onChange={(e) => setPickerQuery(e.target.value)}
+      />
+      <ul className="sg-folder__picker-list">
+        {filtered.map((baani) => {
+          const isAdded = folder.baaniIds.includes(baani.ID);
+          return (
+            <li key={baani.ID}>
+              <button
+                className={`sg-folder__picker-item ${isAdded ? 'sg-folder__picker-item--added' : ''}`}
+                onClick={() => isAdded ? removeBaani(folderId, baani.ID) : addBaani(folderId, baani.ID)}
+              >
+                <span className="sg-folder__picker-gurmukhi">{baani.gurmukhiUni}</span>
+                <Icon name={isAdded ? 'check' : 'plus'} className="sui-icon--sm" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 };
