@@ -1,16 +1,14 @@
 // Sundar Gutka index layout
 .sundar-gutka-layout {
   display: flex;
+  height: calc(100vh - $header-height - $footer-height);
 }
 
 .sundar-gutka-side-panel {
   width: 100%;
   max-width: 456px;
   flex-shrink: 0;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  align-self: flex-start;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
