@@ -99,7 +99,7 @@ export const SundarGutkaSidePanel: React.FC = () => {
       <div className="sundar-gutka-side-panel__inner">
         {isMobile ? (
           <FatehTabs className="sundar-gutka-side-panel__tabs">
-            <FatehTabList>
+            <FatehTabList variant="boxed">
               <FatehTab>All Banis</FatehTab>
               <FatehTab>Folders</FatehTab>
             </FatehTabList>
