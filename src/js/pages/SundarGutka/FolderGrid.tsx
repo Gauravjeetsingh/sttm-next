@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { PrimaryButton, Icon, Dialog } from '@sikhi-ui/core';
+import { useSelector, useDispatch } from 'react-redux';
+import { PrimaryButton, Icon, Dialog, ButtonCard, Badge } from '@sikhi-ui/core';
 import { useFolders } from './use-folders';
 import { useSundarGutka } from './use-sundar-gutka';
 import { sanitizeBaani } from './utils';
 import { ROUTES } from '@/routes';
+import { SG_BAANIS, SG_MULTIPLE_VERSION_BAANIS } from '@/constants';
+import { setSgBaaniLength } from '@/features/actions';
 
 const BaaniPicker: React.FC<{ folderId: string; onClose: () => void }> = ({ folderId, onClose }) => {
   const { baanies } = useSundarGutka();
@@ -51,6 +54,8 @@ const BaaniPicker: React.FC<{ folderId: string; onClose: () => void }> = ({ fold
 const FolderSection: React.FC<{ folderId: string }> = ({ folderId }) => {
   const { folders, deleteFolder } = useFolders();
   const { baanies } = useSundarGutka();
+  const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
+  const lengthLabel = SG_BAANIS.find(({ length }: any) => length === sgBaaniLength)?.name;
   const [showPicker, setShowPicker] = useState(false);
 
   const folder = folders.find((f) => f.id === folderId);
@@ -61,46 +66,39 @@ const FolderSection: React.FC<{ folderId: string }> = ({ folderId }) => {
   return (
     <div className="sg-folder-section">
       <div className="sg-folder-section__header">
-        <h3 className="sg-folder-section__title">{folder.name}</h3>
-        <div className="sg-folder-section__actions">
-          <PrimaryButton
-            variant="outline"
-            size="xs"
-            leftIcon={<Icon name="plus" className="sui-icon--sm" />}
-            onClick={() => setShowPicker(true)}
-          >
-            Add Baani
-          </PrimaryButton>
-          <PrimaryButton
-            variant="muted"
-            mode="icon"
-            size="xs"
-            aria-label="Delete folder"
-            onClick={() => deleteFolder(folderId)}
-          >
-            <Icon name="x" className="sui-icon--sm" />
-          </PrimaryButton>
-        </div>
+        <h3 className="sg-folder-section__title">{folder.name}:</h3>
+        <PrimaryButton
+          variant="muted"
+          mode="icon"
+          size="xs"
+          aria-label="Delete folder"
+          onClick={() => deleteFolder(folderId)}
+        >
+          <Icon name="x" className="sui-icon--sm" />
+        </PrimaryButton>
       </div>
 
-      {folderBaanies.length === 0 ? (
-        <div className="sg-folder-section__empty">
-          No banis yet — click Add Baani to get started
-        </div>
-      ) : (
-        <div className="sg-folder-section__cards">
-          {folderBaanies.map((baani) => (
+      <div className="sg-folder-section__cards">
+        {folderBaanies.map((baani) => {
+          const hasMultipleVersions = SG_MULTIPLE_VERSION_BAANIS.some((id: number) => id === baani.ID);
+          return (
             <Link
               key={baani.ID}
               href={`${ROUTES.SUNDAR_GUTKA}/${sanitizeBaani(baani.transliteration).split(' ').join('-')}`}
-              className="sgCard"
+              style={{ textDecoration: 'none' }}
+              className="sg-folder-section__card-wrapper"
             >
-              <h2 className="sgCardGurmukhi">{baani.gurmukhiUni}</h2>
-              <div className="sgCardEnglish">{sanitizeBaani(baani.transliteration)}</div>
+              <ButtonCard>{baani.gurmukhiUni}</ButtonCard>
+              {hasMultipleVersions && lengthLabel && (
+                <Badge variant="secondary" size="xxs" shape="rounded" className="sg-folder-section__badge">{lengthLabel}</Badge>
+              )}
             </Link>
-          ))}
-        </div>
-      )}
+          );
+        })}
+        <ButtonCard className="sg-folder-section__add-card" onClick={() => setShowPicker(true)}>
+          <Icon name="plus-waves" className="sui-icon--base" />
+        </ButtonCard>
+      </div>
 
       <Dialog
         isOpen={showPicker}
@@ -137,14 +135,35 @@ export const FolderGrid: React.FC = () => {
     setNewName('');
   };
 
+  const dispatch = useDispatch();
+  const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
+
   return (
     <div className="sg-folders">
+      <div className="sg-folders__header">
+        <div className="sg-folders__length-selector">
+          {SG_BAANIS.map(({ name, length }: any) => (
+            <PrimaryButton
+              key={length}
+              variant={sgBaaniLength === length ? 'default' : 'ghost'}
+              size="xs"
+              onClick={() => dispatch(setSgBaaniLength(length))}
+            >
+              {name}
+            </PrimaryButton>
+          ))}
+        </div>
+      </div>
+
       {folders.map((folder) => (
         <FolderSection key={folder.id} folderId={folder.id} />
       ))}
 
       <PrimaryButton
-        variant="outline"
+        className="sg-new-folder-btn"
+        variant="gradient"
+        shape='circle'
+        size="sm"
         leftIcon={<Icon name="plus-circle-solid" className="sui-icon--base" />}
         onClick={() => setIsCreateOpen(true)}
       >

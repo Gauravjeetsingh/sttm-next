@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Badge, Icon, useIsMobile } from '@sikhi-ui/core';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Badge, Icon, Box, useIsMobile } from '@sikhi-ui/core';
 import { useSelector } from 'react-redux';
 import { ROUTES } from '@/routes';
 import { SG_MULTIPLE_VERSION_BAANIS, SG_BAANIS } from '@/constants';
@@ -73,6 +73,10 @@ export const SundarGutkaSidePanel: React.FC = () => {
 
   return (
     <aside className="sundar-gutka-side-panel">
+      <Box variant="solid" className="sundar-gutka-side-panel__header">
+        <span className="sundar-gutka-side-panel__sub-header">॥ ੴ ਸ੍ਰੀ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹਿ ॥</span>
+        <h2 className="sundar-gutka-side-panel__title">ਸੁੰਦਰ ਗੁਟਕਾ</h2>
+      </Box>
       <div className="sundar-gutka-side-panel__inner">
         {isMobile ? (
           <FatehTabs className="sundar-gutka-side-panel__tabs">
