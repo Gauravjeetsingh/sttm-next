@@ -8,6 +8,7 @@ import { AppSidebar } from '@/components/AppSidebar';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
 import { updateSmartAppBannerMetaTags } from '@/util';
+import { SundarGutkaSidePanel } from '@/pages/SundarGutka/SundarGutkaSidePanel';
 
 configure({
   defaultKeyEvent: 'keydown',
@@ -30,7 +31,12 @@ export default function NextSundarGutka() {
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout title="Sundar Gutka - SikhiToTheMax">
-            <SundarGutka />
+            <div className="sundar-gutka-layout">
+              <SundarGutkaSidePanel />
+              <div className="sundar-gutka-content">
+                <SundarGutka />
+              </div>
+            </div>
           </Layout>
           <Notifier />
         </div>

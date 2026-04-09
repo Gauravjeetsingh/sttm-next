@@ -7,6 +7,7 @@ import storage from 'redux-persist/lib/storage';
 import reducer from '../reducers';
 import shortcutsReducer from '../shortcuts/shortcutsSlice';
 import searchReducer from '../search/searchSlice';
+import foldersReducer from '../folders/foldersSlice';
 import {
   LOCAL_STORAGE_KEY_FOR_TRANSLATION_LANGUAGES,
   LOCAL_STORAGE_KEY_FOR_TRANSLITERATION_LANGUAGES,
@@ -222,13 +223,14 @@ function rootReducer(state, action) {
     ...legacyState,
     shortcuts: shortcutsReducer(state?.shortcuts, action),
     search: searchReducer(state?.search, action),
+    folders: foldersReducer(state?.folders, action),
   };
 }
 
 const persistConfig = {
   key: 'sttm',
   storage,
-  whitelist: ['shortcuts', 'search'],
+  whitelist: ['shortcuts', 'search', 'folders'],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

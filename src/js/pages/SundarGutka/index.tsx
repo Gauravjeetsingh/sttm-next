@@ -1,16 +1,15 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import Link from 'next/link';
 import { connect } from 'react-redux';
 import SmartBanner from '@/components/SmartBanner';
 
 import { RenderShabads } from '@/components/RenderShabads';
 import { SundarGutkaHeader } from './SundarGutkaHeader';
-import { TEXTS, SG_BAANIS, SG_MULTIPLE_VERSION_BAANIS } from '@/constants';
+import { FolderGrid } from './FolderGrid';
 import { setSgBaaniLength } from '@/features/actions';
 import { pageView } from '@/util/analytics';
 import { ROUTES } from '@/routes';
-import { sanitizeBaani, baaniNameToIdMapper } from './utils';
+import { baaniNameToIdMapper } from './utils';
 class SundarGutka extends React.PureComponent {
   static propTypes = {
     transliterationLanguages: PropTypes.array.isRequired,
@@ -54,62 +53,7 @@ class SundarGutka extends React.PureComponent {
                   setSgBaaniLength={setSgBaaniLength}
                 />
               </div>
-              <input
-                type="search"
-                name="baani-query"
-                className="search"
-                value={q}
-                autoCorrect="off"
-                autoCapitalize="none"
-                onChange={this.handleSearch}
-                placeholder="Search"
-              />
-              <div className="sgCards">
-                {baanies
-                  .filter(SundarGutka.filter(q))
-                  .map(({ ID, transliteration, gurmukhi }, i) => {
-                    const isMultipleVersionExists =
-                      SG_MULTIPLE_VERSION_BAANIS.some((bId) => bId == ID);
-                    return (
-                      <Link
-                        href={`${ROUTES.SUNDAR_GUTKA}/${sanitizeBaani(transliteration)
-                          .split(' ')
-                          .join('-')}`}
-                        key={ID}
-                      >
-                        <div
-                          className="sgCard"
-                          style={{
-                            animationDelay: i < 15 ? `${20 * i}ms` : 0,
-                          }}
-                        >
-                          <h2 className="sgCardGurmukhi">{gurmukhi} </h2>
-
-                          <div className="sgCardEnglish">
-                            {isMultipleVersionExists && (
-                              <div className="sgBaanisVersions">
-                                {SG_BAANIS.map(({ length }) => {
-                                  if (length == sgBaaniLength)
-                                    return (
-                                      <div
-                                        key={length}
-                                        className="sgBaanisVersion sgBaanisVersionSelected"
-                                      >
-                                        {length}
-                                      </div>
-                                    );
-                                  return null;
-                                })}
-                              </div>
-                            )}
-                            {transliterationLanguages.includes('english') &&
-                              `${sanitizeBaani(transliteration)}`}
-                          </div>
-                        </div>
-                      </Link>
-                    );
-                  })}
-              </div>
+              <FolderGrid />
             </>
           ) : (
             <RenderShabads sundarGutkaBaaniId={baaniId} />

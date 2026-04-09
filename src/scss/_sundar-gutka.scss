@@ -237,3 +237,219 @@ $rhythm: 8px;
 input[type=search] {
   color: $sttm-blue;
 }
+
+// Sundar Gutka index layout
+.sundar-gutka-layout {
+  display: flex;
+  height: 100dvh;
+}
+
+.sundar-gutka-side-panel {
+  width: 320px;
+  flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
+  border-right: 1px solid var(--sui-semantic-border-muted);
+  background: var(--sui-semantic-background-page);
+  @include scrollbar;
+
+  &__inner {
+    padding: 24px;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px;
+    border-radius: var(--sui-radii-sm);
+    text-decoration: none;
+    color: var(--sui-semantic-foreground-default);
+
+    &:hover {
+      background-color: var(--sui-semantic-background-surface);
+    }
+  }
+
+  &__gurmukhi {
+    font-size: var(--sui-typography-font-sizes-base);
+    line-height: var(--sui-typography-line-heights-base);
+  }
+
+  &__transliteration {
+    font-size: var(--sui-typography-font-sizes-xs);
+    color: var(--sui-semantic-foreground-disabled);
+    text-transform: capitalize;
+  }
+
+  &__tabs {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+
+    .sui-fateh-tabs__panel {
+      flex: 1;
+      overflow-y: auto;
+      @include scrollbar;
+    }
+  }
+
+  &__empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--sui-semantic-foreground-disabled);
+    font-size: var(--sui-typography-font-sizes-sm);
+  }
+
+  @include mobile {
+    width: 100%;
+    border-right: none;
+  }
+}
+
+.sundar-gutka-content {
+  flex: 1;
+  overflow-y: auto;
+  @include scrollbar;
+
+  @include mobile {
+    display: none;
+  }
+}
+
+// Folders container
+.sg-folders {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 24px;
+  max-width: 1200px;
+}
+
+// Individual folder section
+.sg-folder-section {
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  &__title {
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-bold);
+    font-size: var(--sui-typography-font-sizes-lg);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  &__empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--sui-semantic-foreground-disabled);
+    font-size: var(--sui-typography-font-sizes-sm);
+    border: 1px dashed var(--sui-semantic-border-muted);
+    border-radius: var(--sui-radii-lg);
+  }
+}
+
+// New folder dialog content
+.sg-folder-create {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+
+  &__input {
+    border: 1px solid var(--sui-semantic-border-muted);
+    border-radius: var(--sui-radii-sm);
+    padding: 10px 12px;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-base);
+    outline: none;
+    width: 100%;
+
+    &:focus {
+      border-color: var(--sui-semantic-accent-default);
+    }
+  }
+}
+
+// Baani picker
+.sg-folder__picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.sg-folder__picker-search {
+  border: 1px solid var(--sui-semantic-border-muted);
+  border-radius: var(--sui-radii-sm);
+  padding: 8px 12px;
+  font-family: var(--sui-typography-fonts-primary);
+  font-size: var(--sui-typography-font-sizes-sm);
+  outline: none;
+
+  &:focus {
+    border-color: var(--sui-semantic-accent-default);
+  }
+}
+
+.sg-folder__picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 400px;
+  overflow-y: auto;
+  @include scrollbar;
+}
+
+.sg-folder__picker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  border-radius: var(--sui-radii-sm);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: var(--sui-typography-fonts-primary);
+
+  &:hover {
+    background-color: var(--sui-semantic-background-surface);
+  }
+
+  &--added {
+    color: var(--sui-semantic-accent-default);
+  }
+}
+
+.sg-folder__picker-gurmukhi {
+  flex: 1;
+}
+
+.sg-folder__picker-english {
+  font-size: var(--sui-typography-font-sizes-xs);
+  color: var(--sui-semantic-foreground-disabled);
+  text-transform: capitalize;
+}
