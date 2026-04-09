@@ -3,8 +3,8 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
 
-const NextSundarGutka = dynamic(
-  () => import('@/pages/SundarGutka/NextSundarGutka'),
+const NextSundarGutkaBaani = dynamic(
+  () => import('@/pages/SundarGutka/NextSundarGutkaBaani'),
   {
     ssr: false,
     loading: () => (
@@ -16,5 +16,5 @@ const NextSundarGutka = dynamic(
 );
 
 export default function SundarGutkaSubRoute() {
-  return <NextSundarGutka />;
+  return <NextSundarGutkaBaani />;
 }

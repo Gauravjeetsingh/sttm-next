@@ -7,7 +7,6 @@ import SundarGutka from '@/pages/SundarGutka';
 import { AppSidebar } from '@/components/AppSidebar';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
-import BaaniPageLayout from '@/components/BaaniPageLayout';
 import { updateSmartAppBannerMetaTags } from '@/util';
 
 configure({
@@ -31,9 +30,7 @@ export default function NextSundarGutka() {
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout title="Sundar Gutka - SikhiToTheMax">
-            <BaaniPageLayout showMeta={false}>
-              <SundarGutka />
-            </BaaniPageLayout>
+            <SundarGutka />
           </Layout>
           <Notifier />
         </div>
