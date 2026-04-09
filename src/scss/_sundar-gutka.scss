@@ -100,6 +100,7 @@
     flex-direction: column;
     padding: 0 12px;
     margin: 0 24px;
+    height: 48px;
     border-radius: var(--sui-radii-sm);
     text-decoration: none;
     color: var(--sui-semantic-accent-default);
@@ -133,8 +134,56 @@
     .sui-fateh-tabs__panel {
       flex: 1;
       overflow-y: auto;
+      position: relative;
       @include scrollbar;
+
+      .sg-new-folder-btn {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+      }
     }
+  }
+
+  &__folder-item {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    margin: 0 12px;
+  }
+
+  &__folder-banis {
+    display: flex;
+    flex-direction: column;
+    padding-left: 18px;
+  }
+
+  &__add-bani-item {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-normal);
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-xl);
+    color: var(--sui-semantic-accent-default);
+
+    svg {
+      opacity: 0.5;
+    }
+
+    span {
+      margin-top: 2px;
+      line-height: var(--sui-typography-line-heights-lg);
+    }
+  }
+
+  &__folder-section {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 
   &__empty {
