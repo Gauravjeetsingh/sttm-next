@@ -35,10 +35,43 @@
     font-size: var(--sui-typography-font-sizes-2xl);
     line-height: var(--sui-typography-line-heights-2xl);
     color: var(--sui-semantic-accent-default);
+    margin-bottom: 12px;
+  }
+
+  &__search-input {
+    position: relative;
+  }
+
+  &__keyboard-icon {
+    opacity: 0.3;
+  }
+
+  &__keyboard {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    margin-top: 4px;
+  }
+
+  &__search-icon {
+    color: var(--sui-semantic-accent-default);
   }
 
   &__inner {
     padding: 24px;
+  }
+
+  &__list-header {
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-normal);
+    font-size: var(--sui-typography-font-sizes-base);
+    line-height: var(--sui-typography-line-heights-xl);
+    letter-spacing: 0.1em;
+    color: var(--sui-semantic-accent-default);
+    text-transform: uppercase;
+    padding: 0 12px;
   }
 
   &__list {
@@ -50,11 +83,14 @@
   &__item {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 8px 12px;
+    padding: 0 12px;
     border-radius: var(--sui-radii-sm);
     text-decoration: none;
-    color: var(--sui-semantic-foreground-default);
+    color: var(--sui-semantic-accent-default);
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    font-size: var(--sui-typography-font-sizes-lg);
+    line-height: var(--sui-typography-line-heights-xl);
 
     &:hover {
       background-color: var(--sui-semantic-background-surface);
