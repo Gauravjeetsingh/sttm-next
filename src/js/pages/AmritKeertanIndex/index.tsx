@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { DataTable, Icon } from '@sikhi-ui/core';
 import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
@@ -88,7 +88,7 @@ const AmritKeertanTable: React.FC<{ headers: IAmritKeertanHeader[] }> = ({ heade
         key: `section-${header.HeaderID}`,
         isSection: true,
         isAccent: true,
-        icon: <Icon name="arrow-right-waves-solid" className="sui-icon--sm" />,
+        icon: <Icon name="arrow-right-waves-solid" className="sui-icon--sm granth-index__arrow--expanded" />,
         name: header.GurmukhiUni,
         author: uniqueAuthors,
         headerId: header.HeaderID,

@@ -36,7 +36,7 @@ function buildRows(
         key: `section-${section.title}`,
         isSection: true,
         isAccent: true,
-        icon: <Icon name="arrow-down-waves-solid" className="sui-icon--sm" />,
+        icon: <Icon name="arrow-right-waves-solid" className="sui-icon--sm granth-index__arrow--expanded" />,
         name: section.title,
         angRange: [lowestAng, highestAng] as [number, number],
         contributors: allContributors,

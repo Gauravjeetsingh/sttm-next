@@ -2,11 +2,44 @@
   max-width: 1000px;
   margin: 0 auto;
   padding: 72px 0 48px;
+}
 
-  .sui-table__row:not(.sui-table__row--section):not(.sui-table__row--spacer) {
-    &:hover {
-      background-color: var(--sui-semantic-background-surface);
-    }
+// Arrow rotation animations
+@keyframes granth-index-arrow-expand {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(90deg); }
+}
+
+@keyframes granth-index-arrow-collapse {
+  from { transform: rotate(90deg); }
+  to { transform: rotate(0deg); }
+}
+
+.granth-index__arrow--expanded {
+  animation: granth-index-arrow-expand 0.25s ease forwards;
+}
+
+.granth-index__collapsed-section svg {
+  animation: granth-index-arrow-collapse 0.25s ease forwards;
+}
+
+// Row entrance animation
+@keyframes granth-index-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.granthIndex .sui-table__row:not(.sui-table__row--section):not(.sui-table__row--spacer) {
+  animation: granth-index-row-enter 0.25s ease both;
+
+  &:hover {
+    background-color: var(--sui-semantic-background-surface);
   }
 }
 
