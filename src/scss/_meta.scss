@@ -121,3 +121,13 @@
     }
   }
 }
+
+.meta__writer-link {
+  color: var(--sui-semantic-accent-default);
+  text-decoration: none;
+  font-weight: var(--sui-typography-font-weights-semibold);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

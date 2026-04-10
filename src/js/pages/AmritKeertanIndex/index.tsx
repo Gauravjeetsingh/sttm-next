@@ -6,11 +6,13 @@ import PageLoader from '@/pages/PageLoader';
 import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
+import { toSearchURL } from '@/util';
 import { IAmritKeertanHeader } from './types';
 
 interface AmritKeertanShabad {
   ShabadID: number;
   GurmukhiUni: string;
+  WriterID?: number;
   WriterEnglish?: string;
 }
 
@@ -31,7 +33,22 @@ const columns: DataTableColumn<DataTableRow>[] = [
   },
   {
     header: 'Author',
-    accessor: 'author',
+    accessor: (row) => {
+      const writers = row.writers as Array<{ id: number; name: string }> | undefined;
+      if (!writers?.length) return row.author as string || '';
+      return writers.map((w, i) => (
+        <span key={w.id}>
+          {i > 0 && ', '}
+          <Link
+            href={toSearchURL({ query: '', type: 0, source: 'all', writer: String(w.id) })}
+            className="granth-index__writer-link"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {w.name}
+          </Link>
+        </span>
+      ));
+    },
     width: '40%',
   },
 ];
@@ -83,14 +100,17 @@ const AmritKeertanTable: React.FC<{ headers: IAmritKeertanHeader[] }> = ({ heade
     const shabads = chapterShabads[header.HeaderID] || [];
 
     if (isExpanded) {
-      const uniqueAuthors = [...new Set(shabads.map((s) => s.WriterEnglish).filter(Boolean))].join(', ');
+      const writerMap = new Map<number, string>();
+      shabads.forEach((s) => { if (s.WriterID && s.WriterEnglish) writerMap.set(s.WriterID, s.WriterEnglish); });
+      const uniqueWriters = [...writerMap.entries()].map(([id, name]) => ({ id, name }));
+
       rows.push({
         key: `section-${header.HeaderID}`,
         isSection: true,
         isAccent: true,
         icon: <Icon name="arrow-right-waves-solid" className="sui-icon--sm granth-index__arrow--expanded" />,
         name: header.GurmukhiUni,
-        author: uniqueAuthors,
+        writers: uniqueWriters,
         headerId: header.HeaderID,
       });
 
@@ -101,7 +121,7 @@ const AmritKeertanTable: React.FC<{ headers: IAmritKeertanHeader[] }> = ({ heade
           rows.push({
             key: `shabad-${header.HeaderID}-${shabad.ShabadID}-${i}`,
             name: shabad.GurmukhiUni,
-            author: shabad.WriterEnglish || '',
+            writers: shabad.WriterID ? [{ id: shabad.WriterID, name: shabad.WriterEnglish || '' }] : undefined,
             shabadLink: `${ROUTES.AMRIT_KEERTAN}/shabads/${shabad.ShabadID}`,
           });
         });

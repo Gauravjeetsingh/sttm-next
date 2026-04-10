@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation';
 import { DataTable, Badge, Icon } from '@sikhi-ui/core';
 import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
-import { pageView, toAngURL } from '@/util';
+import { pageView, toAngURL, toSearchURL } from '@/util';
 import { granthIndices } from '../BaniIndex/constants/raag-indices';
 import type { GranthIndex as GranthIndexType, GranthSection } from '../BaniIndex/constants/raag-indices';
 import { scrollToHash } from '../BaniIndex/util';
@@ -11,6 +11,24 @@ import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
 import { getGranthIndex } from './util/get-granth-index';
+
+const WRITER_NAME_TO_ID: Record<string, number> = {
+  'Guru Nanak Dev Ji': 1,
+  'Guru Angad Dev Ji': 2,
+  'Guru Amar Daas Ji': 3,
+  'Guru Raam Daas Ji': 4,
+  'Guru Arjan Dev Ji': 5,
+  'Guru Tegh Bahaadur Ji': 6,
+  'Bhagat Beni Ji': 8,
+  'Bhagat Dhannaa Ji': 9,
+  'Bhagat Trilochan Ji': 10,
+  'Bhagat Jaidev Ji': 11,
+  'Bhagat Kabeer Ji': 12,
+  'Bhagat Naam Dev Ji': 13,
+  'Bhagat Ravi Daas Ji': 16,
+  'Bhagat Sheikh Fareed Ji': 21,
+  'Bhai Gurdaas Ji': 22,
+};
 
 function buildRows(
   sections: GranthSection[],
@@ -87,11 +105,11 @@ function makeColumns(source: string): DataTableColumn<DataTableRow>[] {
         const src = (row.source as string) || source;
         return (
           <span className="granth-index__ang-range">
-            <Link href={toAngURL({ ang: from, source: src, highlight: row.highlight as number })}>
+            <Link href={toAngURL({ ang: from, source: src, highlight: row.highlight as number })} onClick={(e) => e.stopPropagation()}>
               <Badge variant="secondary" size="xs" shape="rounded" className={`granth-index__ang-range__badge ${row.isSection ? 'granth-index__ang-range__badge--accent' : ''}`}>{from}</Badge>
             </Link>
             <Icon name="right-arrow" className="sui-icon--xs" />
-            <Link href={toAngURL({ ang: to, source: src })}>
+            <Link href={toAngURL({ ang: to, source: src })} onClick={(e) => e.stopPropagation()}>
               <Badge variant="secondary" size="xs" shape="rounded" className={`granth-index__ang-range__badge ${row.isSection ? 'granth-index__ang-range__badge--accent' : ''}`}>{to}</Badge>
             </Link>
           </span>
@@ -102,7 +120,30 @@ function makeColumns(source: string): DataTableColumn<DataTableRow>[] {
   ];
 
   if (hasContributors) {
-    cols.push({ header: 'Author(s)', accessor: 'contributors', width: '50%' });
+    cols.push({
+      header: 'Author(s)',
+      accessor: (row) => {
+        const names = (row.contributors as string || '').split(', ').filter(Boolean);
+        return names.map((name, i) => {
+          const writerId = WRITER_NAME_TO_ID[name];
+          return (
+            <span key={name}>
+              {i > 0 && ', '}
+              {writerId ? (
+                <Link
+                  href={toSearchURL({ query: '', type: 0, source: 'all', writer: String(writerId) })}
+                  className="granth-index__writer-link"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {name}
+                </Link>
+              ) : name}
+            </span>
+          );
+        });
+      },
+      width: '50%',
+    });
   }
 
   return cols;

@@ -66,6 +66,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
 
   const searchBar = (
     <SearchForm
+      key={`${defaultQuery}-${defaultType}-${defaultSource}-${defaultWriter}-${defaultRaag}`}
       defaultQuery={defaultQuery}
       defaultType={defaultType}
       defaultSource={defaultSource}

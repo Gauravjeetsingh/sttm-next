@@ -8,8 +8,10 @@ import { PrimaryButton, Icon } from '@sikhi-ui/core';
 import {
   toAngURL,
   toNavURL,
+  toSearchURL,
   getSourceId,
   getWriter,
+  getWriterId,
   getRaag,
   clickEvent,
   ACTIONS,
@@ -131,7 +133,14 @@ const Meta: React.FC<MetaProps> = ({
             </>
           )}
           {getWriter(info) && getWriter(info)['english'] && (
-            <>{', authored by '}<strong>{getWriter(info)['english']}</strong></>
+            <>{', authored by '}
+              <Link
+                href={toSearchURL({ query: '', type: 0, source: 'all', writer: String(getWriterId(info)) })}
+                className="meta__writer-link"
+              >
+                {getWriter(info)['english']}
+              </Link>
+            </>
           )}
         </p>
       </div>

@@ -5,6 +5,7 @@ import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
 import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
+import { toSearchURL } from '@/util';
 import { chapterIndices } from './constants/chapter-indices';
 
 const columns: DataTableColumn<DataTableRow>[] = [
@@ -19,7 +20,15 @@ const columns: DataTableColumn<DataTableRow>[] = [
   },
   {
     header: 'Author',
-    accessor: 'author',
+    accessor: () => (
+      <Link
+        href={toSearchURL({ query: '', type: 0, source: 'all', writer: '48' })}
+        className="granth-index__writer-link"
+        onClick={(e) => e.stopPropagation()}
+      >
+        Bhai Nand Lal Ji
+      </Link>
+    ),
     width: '40%',
   },
 ];

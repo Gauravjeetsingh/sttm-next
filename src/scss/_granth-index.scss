@@ -6,13 +6,23 @@
 
 // Arrow rotation animations
 @keyframes granth-index-arrow-expand {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(90deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(90deg);
+  }
 }
 
 @keyframes granth-index-arrow-collapse {
-  from { transform: rotate(90deg); }
-  to { transform: rotate(0deg); }
+  from {
+    transform: rotate(90deg);
+  }
+
+  to {
+    transform: rotate(0deg);
+  }
 }
 
 .granth-index__arrow--expanded {
@@ -29,6 +39,7 @@
     opacity: 0;
     transform: translateY(-8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -91,10 +102,18 @@
   &__badge {
     min-width: 48px;
     font-size: var(--sui-typography-font-sizes-sm);
-    background-color: #eeeeee;
+    background-color: var(--sui-semantic-background-surface);
 
     &--accent {
-      background-color: #D7E7FF80;
+      background-color: #D7E7FF80; // TODO: needs a library variable
     }
+  }
+}
+
+.granth-index__writer-link {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
   }
 }
