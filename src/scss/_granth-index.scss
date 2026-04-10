@@ -1,7 +1,17 @@
-.granthIndex {
+.granth-index {
   max-width: 1000px;
   margin: 0 auto;
-  padding: 72px 0 48px;
+  padding: 72px 12px 48px;
+
+  @include mobile {
+    padding: 12px;
+
+    .sui-table__header-cell,
+    .sui-table__cell,
+    .sui-table__spacer-cell {
+      padding: 12px 6px;
+    }
+  }
 }
 
 // Arrow rotation animations
@@ -46,7 +56,7 @@
   }
 }
 
-.granthIndex .sui-table__row:not(.sui-table__row--section):not(.sui-table__row--spacer) {
+.granth-index .sui-table__row:not(.sui-table__row--section):not(.sui-table__row--spacer) {
   animation: granth-index-row-enter 0.25s ease both;
 
   &:hover {
@@ -54,7 +64,7 @@
   }
 }
 
-.granthIndex .sui-table__row--section .sui-table__cell:first-child {
+.granth-index .sui-table__row--section .sui-table__cell:first-child {
   font-family: var(--sui-typography-fonts-primary);
   font-weight: var(--sui-typography-font-weights-bold);
   font-size: var(--sui-typography-font-sizes-lg);
@@ -66,12 +76,12 @@
   }
 }
 
-.granthIndex .sui-table__row--section .sui-table__cell:last-child {
+.granth-index .sui-table__row--section .sui-table__cell:last-child {
   font-weight: var(--sui-typography-font-weights-normal);
 }
 
 // First collapsed spacer after table rows gets top margin
-.granthIndex .sui-table__row:not(.sui-table__row--spacer)+.sui-table__row--spacer .granth-index__collapsed-section {
+.granth-index .sui-table__row:not(.sui-table__row--spacer)+.sui-table__row--spacer .granth-index__collapsed-section {
   margin-top: 12px;
 }
 
@@ -99,10 +109,18 @@
   justify-content: space-between;
   width: 100%;
 
+  @include mobile {
+    gap: 6px;
+  }
+
   &__badge {
     min-width: 48px;
     font-size: var(--sui-typography-font-sizes-sm);
     background-color: var(--sui-semantic-background-surface);
+
+    @include mobile {
+      min-width: 24px;
+    }
 
     &--accent {
       background-color: #D7E7FF80; // TODO: needs a library variable

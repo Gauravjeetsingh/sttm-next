@@ -186,7 +186,7 @@ export default function GranthIndex() {
   const rows = buildRows(granth.sections, granth.source, expandedSections, toggleSection);
 
   return (
-    <div className="granthIndex">
+    <div className="granth-index">
       <BreadCrumb
         links={[{ title: TEXTS.URIS.INDEX, url: ROUTES.BANI_INDEX }, { title: granth.name }]}
         separator={<Icon name="small-arrow-right" className="sui-icon--xs" />}

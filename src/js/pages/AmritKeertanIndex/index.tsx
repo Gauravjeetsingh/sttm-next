@@ -167,7 +167,7 @@ const AmritKeertanIndex: React.FC = () => {
         isLoading ? (
           <div className="spinner" />
         ) : (
-          <div className="granthIndex">
+          <div className="granth-index">
             <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: ROUTES.BANI_INDEX }, { title: 'Amrit Keertan' }]} separator=" → " />
             <AmritKeertanTable headers={data.headers} />
           </div>

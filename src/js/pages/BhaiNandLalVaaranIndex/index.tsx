@@ -42,7 +42,7 @@ const rows: DataTableRow[] = Object.entries(chapterIndices).map(([name, { path }
 
 const BhaiNandLalVaaranIndex: React.FC = () => {
   return (
-    <div className="granthIndex">
+    <div className="granth-index">
       <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: ROUTES.BANI_INDEX }, { title: 'Bhai Nand Lal Ji Vaaran' }]} separator=" → " />
       <DataTable columns={columns} rows={rows} stickyHeader />
     </div>

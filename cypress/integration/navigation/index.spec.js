@@ -26,7 +26,7 @@ describe('Navigation', () => {
     it('should open with indexes of SGGS, SDGS, Amrit Keertan', () => {
 
       // SGGS Granth
-      cy.get('.granthIndex')
+      cy.get('.granth-index')
         .eq(0)
         .find('tbody tr')
         .as('sggsRows')
@@ -36,7 +36,7 @@ describe('Navigation', () => {
       cy.get('@sggsRows').last().find('td').first().should('contain.text', lastSggsRaagName);
 
       // DG Granth
-      cy.get('.granthIndex')
+      cy.get('.granth-index')
         .eq(1)
         .find('tbody tr').as('dgRows')
 
@@ -45,7 +45,7 @@ describe('Navigation', () => {
       cy.get('@dgRows').last().find('td').first().should('contain.text', lastDgRaagName);
 
       // AmritKeertan Granth
-      cy.get('.granthIndex')
+      cy.get('.granth-index')
         .eq(2)
         .find('tbody tr').as('amritKeertanRows')
 
