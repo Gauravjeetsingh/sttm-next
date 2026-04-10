@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation';
-import { DataTable, Badge, Icon } from '@sikhi-ui/core';
+import { DataTable, Badge, Icon, useIsMobile } from '@sikhi-ui/core';
 import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
 import { pageView, toAngURL, toSearchURL } from '@/util';
 import { granthIndices } from '../BaniIndex/constants/raag-indices';
@@ -92,10 +92,10 @@ function buildRows(
   return rows;
 }
 
-function makeColumns(source: string): DataTableColumn<DataTableRow>[] {
+function makeColumns(source: string, isMobile: boolean): DataTableColumn<DataTableRow>[] {
   const hasContributors = source === 'G';
   const cols: DataTableColumn<DataTableRow>[] = [
-    { header: 'Bani or Raga', accessor: 'name', width: hasContributors ? '30%' : '40%' },
+    { header: 'Bani or Raga', accessor: 'name', width: isMobile ? '35%' : (hasContributors ? '30%' : '40%') },
     {
       header: 'Ang(s)',
       accessor: (row) => {
@@ -142,7 +142,7 @@ function makeColumns(source: string): DataTableColumn<DataTableRow>[] {
           );
         });
       },
-      width: '50%',
+      width: isMobile ? '40%' : '50%',
     });
   }
 
@@ -180,9 +180,11 @@ export default function GranthIndex() {
     }
   }, [])
 
+  const isMobile = useIsMobile();
+
   if (!granth) return null;
 
-  const columns = makeColumns(granth.source);
+  const columns = makeColumns(granth.source, isMobile);
   const rows = buildRows(granth.sections, granth.source, expandedSections, toggleSection);
 
   return (

@@ -71,6 +71,10 @@
   line-height: 24px;
   vertical-align: middle;
 
+  @include mobile {
+    font-size: var(--sui-typography-font-sizes-base);
+  }
+
   .sui-table__section-icon {
     vertical-align: middle;
   }
