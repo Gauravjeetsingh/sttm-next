@@ -60,7 +60,7 @@ export default function NextSearch() {
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout
-            defaultQuery={q}
+            defaultQuery={isChatBot ? '' : q}
             title="Search Results - SikhiToTheMax"
           >
             <div className="search-results-page">

@@ -89,7 +89,7 @@ export default function NextShabad() {
     <div id="app-root">
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
-          <Layout defaultQuery={q} title="Shabad - SikhiToTheMax">
+          <Layout defaultQuery={isAISearch ? '' : q} title="Shabad - SikhiToTheMax">
             <BaaniPageLayout
               defaultQuery={q}
               navArrows={{
