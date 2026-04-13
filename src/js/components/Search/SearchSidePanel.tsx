@@ -338,7 +338,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
           </FatehTabList>
           <FatehTabPanel>
             <SearchForm
-              defaultQuery={defaultQuery ? decodeURIComponent(defaultQuery) : ''}
+              defaultQuery={!isAISearch && defaultQuery ? decodeURIComponent(defaultQuery) : ''}
               defaultSource={DEFAULT_SEARCH_SOURCE}
               defaultType={DEFAULT_SEARCH_TYPE}
               defaultWriter={DEFAULT_SEARCH_WRITER}
