@@ -4,6 +4,7 @@ import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
 import { Icon, SideLabeledButton } from '@sikhi-ui/core';
+import { ShabadNavArrowLeft, ShabadNavArrowRight } from '@/components/ShabadNavArrows';
 import SearchSidePanel from '@/components/Search/SearchSidePanel';
 import ShabadToolbar from '@/components/ShabadToolbar';
 import ShabadMeta from '@/components/ShabadMeta';
@@ -15,16 +16,27 @@ import { setSearchPanelOpen } from '@/features/actions';
 import { isShowAutoScrollRoute } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
+interface NavArrowProps {
+  hasPrevious: boolean;
+  hasNext: boolean;
+  onPrevious: () => void;
+  onNext: () => void;
+  previousLabel?: string;
+  nextLabel?: string;
+}
+
 interface BaaniPageLayoutProps {
   children: React.ReactNode;
   defaultQuery?: string;
   showMeta?: boolean;
+  navArrows?: NavArrowProps;
 }
 
 const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   children,
   defaultQuery = '',
   showMeta = true,
+  navArrows,
 }) => {
   const dispatch = useDispatch();
   const pathname = usePathname();
@@ -51,7 +63,21 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
           <ShabadToolbar />
           {showMeta && <ShabadMeta />}
           <div className="shabad-content-viewer">
+            {navArrows && !isSearchPanelOpen && (
+              <ShabadNavArrowLeft
+                hasPrevious={navArrows.hasPrevious}
+                onPrevious={navArrows.onPrevious}
+                previousLabel={navArrows.previousLabel}
+              />
+            )}
             {children}
+            {navArrows && !isSearchPanelOpen && (
+              <ShabadNavArrowRight
+                hasNext={navArrows.hasNext}
+                onNext={navArrows.onNext}
+                nextLabel={navArrows.nextLabel}
+              />
+            )}
           </div>
         </div>
         {isShowAutoScroll && <AutoScrollControl />}

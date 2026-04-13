@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { GlobalHotKeys, configure } from 'react-hotkeys';
 import { buildApiUrl } from '@sttm/banidb';
 import Layout from '@/components/Layout';
@@ -12,7 +12,6 @@ import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
 import { useShabadNavigation } from '@/hooks';
 import BaaniPageLayout from '@/components/BaaniPageLayout';
-import { PrimaryButton, Icon } from '@sikhi-ui/core';
 import { setSearchPanelOpen } from '@/features/actions';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import { ROUTES } from '@/routes';
@@ -56,7 +55,6 @@ export default function NextShabad() {
   const id = searchParams.get('id') || '';
   const { hasPrevious, hasNext, goToPrevious, goToNext } = useShabadNavigation(id);
   const dispatch = useDispatch();
-  const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
 
   const q = searchParams.get('q') || '';
   const type = searchParams.get('type') || '';
@@ -92,20 +90,17 @@ export default function NextShabad() {
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout defaultQuery={q} title="Shabad - SikhiToTheMax">
-            <BaaniPageLayout defaultQuery={q}>
-              {!isSearchPanelOpen && (
-                <PrimaryButton
-                  variant="plain"
-                  mode="icon"
-                  shape="circle"
-                  className="shabad-nav-arrow"
-                  onClick={() => { clickEvent({ action: ACTIONS.SHABAD_NAVIGATION, label: 'previous' }); goToPrevious(); }}
-                  disabled={!hasPrevious}
-                  aria-label="Previous Shabad"
-                >
-                  <Icon name="arrow-left" />
-                </PrimaryButton>
-              )}
+            <BaaniPageLayout
+              defaultQuery={q}
+              navArrows={{
+                hasPrevious,
+                hasNext,
+                onPrevious: () => { clickEvent({ action: ACTIONS.SHABAD_NAVIGATION, label: 'previous' }); goToPrevious(); },
+                onNext: () => { clickEvent({ action: ACTIONS.SHABAD_NAVIGATION, label: 'next' }); goToNext(); },
+                previousLabel: 'Previous Shabad',
+                nextLabel: 'Next Shabad',
+              }}
+            >
               <Shabad
                 random={false}
                 id={id}
@@ -113,19 +108,6 @@ export default function NextShabad() {
                 type={type}
                 highlight={highlight as string | number}
               />
-              {!isSearchPanelOpen && (
-                <PrimaryButton
-                  variant="plain"
-                  mode="icon"
-                  shape="circle"
-                  className="shabad-nav-arrow"
-                  onClick={() => { clickEvent({ action: ACTIONS.SHABAD_NAVIGATION, label: 'next' }); goToNext(); }}
-                  disabled={!hasNext}
-                  aria-label="Next Shabad"
-                >
-                  <Icon name="arrow-right" />
-                </PrimaryButton>
-              )}
             </BaaniPageLayout>
           </Layout>
           <Notifier />

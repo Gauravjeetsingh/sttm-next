@@ -2,6 +2,10 @@
   flex-wrap: wrap;
   margin-left: auto;
   margin-right: auto;
+
+  .sui-toolbar__item {
+    width: 60px;
+  }
 }
 
 @keyframes flip-open {

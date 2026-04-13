@@ -76,9 +76,9 @@ const ShabadToolbar = () => {
   const canShare = typeof window !== 'undefined' && 'share' in window.navigator;
 
   const toolbarItems: { icon: React.ReactNode; label: string; onClick: () => void; visible?: boolean }[] = [
-    { icon: <Icon name="meanings" className="sui-icon--base" />, label: "Translations", onClick: () => dispatch(toggleTranslationOptions()) },
+    { icon: <Icon name="meanings" className="sui-icon--lg" />, label: "Meanings", onClick: () => dispatch(toggleTranslationOptions()) },
     { icon: <Icon name="font-style" className="sui-icon--base" />, label: "Size & Font", onClick: () => dispatch(toggleSettingsPanel()) },
-    { icon: <Icon name="larivaar" className="sui-icon--base" />, label: "Larivaar", onClick: () => dispatch(toggleLarivaarOption()) },
+    { icon: <Icon name="larivaar" className="sui-icon--lg" />, label: "Larivaar", onClick: () => dispatch(toggleLarivaarOption()) },
     { icon: <Icon name="comma" className="sui-icon--base" />, label: "Vishraam", onClick: () => dispatch(toggleVisraams()) },
     { icon: <Icon name="headphones" className="sui-icon--base" />, label: "Audio On", visible: isShabadPlayable, onClick: () => dispatch(toggleShabadAudioPlayer()) },
     { icon: <Icon name="printer" className="sui-icon--base" />, label: "Print", onClick: () => window.print() },
