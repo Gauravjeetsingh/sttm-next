@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
 import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme, PopupMenu } from '@sikhi-ui/core';
 
@@ -126,7 +127,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
   const dispatch = useDispatch();
   const isSidebarOpen = useSelector((state: { isSidebarOpen: boolean }) => state.isSidebarOpen);
   const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
-  const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
+  const pathname = usePathname();
   const isShabadPage = pathname.includes(ROUTES.SHABAD);
   const isSearchPage = pathname.includes(ROUTES.SEARCH);
   const showHeaderSearch = !isHome && !isSearchPage;

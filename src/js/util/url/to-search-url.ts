@@ -28,7 +28,7 @@ export const toSearchURL = ({
   autoDetectGurmukhi,
 }: IToSearchURLArguments) => {
   const params: Record<string, string | number> = {
-    q: encodeURIComponent(q),
+    q,
     type,
     source,
     writer,

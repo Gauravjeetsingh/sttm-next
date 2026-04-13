@@ -66,8 +66,8 @@ export default function NextSearch() {
             <div className="search-results-page">
               <TabbedSearch
                 className="search-results-tabbed"
-                defaultQuery={!isChatBot && q ? decodeURIComponent(q) : ''}
-                defaultAIQuery={isChatBot && q ? decodeURIComponent(q) : ''}
+                defaultQuery={!isChatBot ? q : ''}
+                defaultAIQuery={isChatBot ? q : ''}
                 defaultType={isChatBot ? DEFAULT_SEARCH_TYPE : parseInt(type, 10)}
                 defaultSource={source}
                 defaultWriter={writer}
@@ -81,7 +81,7 @@ export default function NextSearch() {
               {/* Only show results when active tab matches the search type */}
               {((searchTabIndex === 0 && !isChatBot) || (searchTabIndex === 1 && isChatBot)) && (
                 <Search
-                  q={q ? decodeURIComponent(q) : ''}
+                  q={q}
                   type={parseInt(type, 10)}
                   source={source}
                   offset={parseInt(offset, 10)}

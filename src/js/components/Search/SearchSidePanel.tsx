@@ -338,7 +338,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
           </FatehTabList>
           <FatehTabPanel>
             <SearchForm
-              defaultQuery={!isAISearch && defaultQuery ? decodeURIComponent(defaultQuery) : ''}
+              defaultQuery={!isAISearch && defaultQuery ? defaultQuery : ''}
               defaultSource={DEFAULT_SEARCH_SOURCE}
               defaultType={DEFAULT_SEARCH_TYPE}
               defaultWriter={DEFAULT_SEARCH_WRITER}
@@ -351,7 +351,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
           </FatehTabPanel>
           <FatehTabPanel>
             <AskKhalisAI
-              defaultQuery={isAISearch ? decodeURIComponent(urlQuery) : ''}
+              defaultQuery={isAISearch ? urlQuery : ''}
               defaultSource={urlSource}
             />
             <AIAnswerCard query={isAISearch ? urlQuery : undefined} hideUntilReady={aiResultsLoading} />
@@ -359,7 +359,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
               <>
               <AISidePanelResults
                 onLoadingChange={setAiResultsLoading}
-                query={decodeURIComponent(urlQuery)}
+                query={urlQuery}
                 source={urlSource}
                 currentShabadId={currentShabadId}
                 currentHighlight={currentHighlight}
