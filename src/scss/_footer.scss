@@ -8,8 +8,6 @@
   border-top: 1px solid var(--sui-semantic-border-muted);
   border-radius: 0 0 var(--sui-radii-lg) var(--sui-radii-lg);
   margin-top: auto;
-  // position: sticky;
-  // bottom: 0;
   background: var(--sui-semantic-background-page);
   gap: 24px;
 
@@ -30,10 +28,6 @@
   &__links {
     font-size: var(--sui-typography-font-sizes-xs);
     gap: 12px;
-
-    .sui-fateh-link {
-      color: #333333;
-    }
   }
 
   &__right {
@@ -60,4 +54,8 @@
   @include mobile {
     display: none;
   }
+}
+
+.theme-khalis-blue-light .footer__links .sui-fateh-link {
+  color: var(--sui-semantic-foreground-tertiary);
 }
