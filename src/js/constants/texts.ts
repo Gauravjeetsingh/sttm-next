@@ -20,12 +20,14 @@ export const TEXTS = {
   SUNDAR_GUTKA_LENGTHS_TITLE: `Baani Lengths`,
   SYNC: `Remote Sync`,
   CONTROLLER: 'Bani Controller',
-  CONTROLLER_TITLE: 'Take Control of SikhiToTheMax',
-  CONTROLLER_DESC: 'Control SikhiToTheMax on your computer using your mobile device. Sit anywhere in the Darbar Hall with the sangat or Keertani while still being able to control SikhiToTheMax. Bani Controller adds more flexibility and mobility to project Gurbani on to the big screen.',
+  CONTROLLER_TITLE: 'Bani Controller',
+  CONTROLLER_SUBTITLE: '- Take control',
+  CONTROLLER_DESC: 'Whether at Gurudwara, Live Telecast or at home, you can control it remotely.',
   CONTROLLER_ERROR: (type: string = 'code/pin') =>
     `We aren't able to connect to the desktop with the entered ${type}. Make sure it's correct or try again later.`,
-  SYNC_TITLE: 'Sync your phone to SikhiToTheMax',
-  SYNC_DESCRIPTION: `Sangat Sync allows you to view the Shabad and current line displayed, via our Desktop Application, on your mobile device. Just enter the code below displayed on the screen by the desktop application and you will have the ability to choose what you want displayed such as translations, transliterations, larivaar and more.`,
+  SYNC_TITLE: 'Sangat Sync',
+  SYNC_SUBTITLE: '- Follow Along',
+  SYNC_DESCRIPTION: 'Whether at Gurudwara, Live Telecast or at home, you can follow along',
   SYNC_ERROR: `We aren't able to connect to the entered code. Make sure it's correct or try again later.`,
   SYNC_NOTIFICATION: (code: string) =>
     `You're now connected to ${code}. Tap to dismiss.`,

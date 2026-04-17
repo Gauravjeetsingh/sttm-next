@@ -1,13 +1,123 @@
 @import 'colours';
 
-.sync-form {
-  align-items: flex-start;
+.sync-connect-layout {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px;
+
+  &__tabs {
+    margin-top: 12px;
+    margin-bottom: 60px;
+
+    .sui-fateh-tabs__list {
+      justify-content: center;
+    }
+  }
+
+  &__tab-link {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+.sync-form {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
   text-align: center;
+  margin-bottom: 24px;
+  gap: 24px;
 
-  input {
-    text-transform: uppercase;
+  &__otp-box {
+    padding: 24px;
+    border-radius: 25px;
+    min-width: 528px;
+    position: relative;
+  }
+
+  &__back-btn {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    color: var(--sui-semantic-accent-default);
+
+    svg,
+    svg path {
+      fill: currentColor;
+    }
+  }
+
+  &__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 36px;
+  }
+
+  &__title {
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-bold);
+    font-size: var(--sui-typography-font-sizes-2xl);
+    line-height: 100%;
+    text-align: center;
+    color: var(--sui-semantic-accent-default);
+  }
+
+  &__subtitle {
+    font-weight: var(--sui-typography-font-weights-normal);
+  }
+
+  &__description {
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-normal);
+    font-size: var(--sui-typography-font-sizes-base);
+    text-align: center;
+    color: var(--sui-semantic-accent-default);
+  }
+
+  &__connect-btn {
+    padding-left: 12px;
+    padding-right: 12px;
+    font-weight: var(--sui-typography-font-weights-normal);
+  }
+
+
+  &__instructions-link {
+    font-size: var(--sui-typography-font-sizes-base);
+    font-weight: var(--sui-typography-font-weights-bold);
+  }
+
+  &__long-description {
+    max-width: 684px;
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-normal);
+    font-size: var(--sui-typography-font-sizes-base);
+    line-height: var(--sui-typography-line-heights-base);
+    text-align: center;
+    color: var(--sui-semantic-accent-default);
+    margin-top: 24px;
+  }
+
+  &__otp-label-hint {
+    color: color-mix(in srgb, var(--sui-semantic-accent-default) 50%, transparent);
+    font-weight: var(--sui-typography-font-weights-normal);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__otp-label {
+    margin: 0 0 12px;
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-bold);
+    font-size: var(--sui-typography-font-sizes-base);
+    line-height: 100%;
+    text-align: center;
+    color: var(--sui-semantic-accent-default);
   }
 
   &-error {
@@ -47,17 +157,17 @@
   margin: 1rem 2rem 1rem 3rem;
   text-align: center;
 
-  > div {
+  >div {
     flex-grow: 1;
     padding: 10px;
   }
 
-  > .sync-id {
+  >.sync-id {
     background-color: $sttm-blue;
     border-bottom-left-radius: inherit;
     border-top-left-radius: inherit;
 
-    > p {
+    >p {
       font-size: 12px;
       margin: 0;
 
@@ -68,7 +178,7 @@
     }
   }
 
-  > .full-screen {
+  >.full-screen {
     align-items: center;
     display: flex;
     justify-content: center;
@@ -79,8 +189,8 @@
     }
   }
 
-  > .exit-button {
-    > button {
+  >.exit-button {
+    >button {
       background-color: $sttm-orange;
       border-radius: 8px;
       font-size: 32px;
@@ -122,11 +232,11 @@
   visibility: hidden;
   width: 0;
 
-  &:checked + .toggle-label {
+  &:checked+.toggle-label {
     background: $sttm-orange;
   }
 
-  &:checked + .toggle-label::after {
+  &:checked+.toggle-label::after {
     left: 97.5%;
     transform: translateX(-100%);
   }

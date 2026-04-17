@@ -1,104 +1,112 @@
-import React from 'react';
-import PropTypes from 'prop-types';
+import React, { useState, useRef, useEffect } from 'react';
+import { OtpInput, PrimaryButton, Box, Icon } from '@sikhi-ui/core';
 import { TEXTS, LOCAL_STORAGE_KEY_FOR_SYNC_CODE } from '../../constants';
 import Viewer from './Viewer';
-import { saveToLocalStorage, getStringFromLocalStorage } from '@/util'
-import { connect } from 'react-redux';
+import { saveToLocalStorage, getStringFromLocalStorage } from '@/util';
+import { useDispatch, useSelector } from 'react-redux';
 import { setFullScreenMode } from '../../features/actions';
 import BaaniPageLayout from '@/components/BaaniPageLayout';
-/**
- *
- *
- * @export
- * @class Sync
- * @augments {React.PureComponent<SyncProps, SyncState>}
- */
-class Sync extends React.PureComponent {
-  /**
-   * @typedef {object} SyncProps
-   */
-  static propTypes = {
-    fullScreenMode: PropTypes.bool.isRequired,
-    setFullScreenMode: PropTypes.func.isRequired,
-  }
+import { SyncConnectLayout } from '@/components/SyncConnectLayout';
 
-  /**
-   * @typedef {object} SyncState
-   * @property {boolean} connected
-   * @property {string} namespaceString
-   * @property {any} error
-   * @property {any} data
-   *
-   * @memberof Sync
-   */
-  state = {
-    connected: false,
-    namespaceString: '',
-    error: null,
-    data: {},
+interface SyncFormProps {
+  onSubmit: (code: string) => void;
+  error: unknown;
+  getCode: () => string;
+}
+
+const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
+  const [code, setCode] = useState('');
+  const isValid = code.length === 6;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isValid) return;
+    onSubmit(`${code.slice(0, 3)}-${code.slice(3)}`);
   };
 
-  /**
-   * Mount Safe setState
-   *
-   * @memberof Sync
-   */
-  _setState = (...args) => this._mounted && this.setState(...args);
+  return (
+    <SyncConnectLayout
+      activeTab="sync"
+      title={TEXTS.SYNC_TITLE}
+      subtitle={TEXTS.SYNC_SUBTITLE}
+      description={TEXTS.SYNC_DESCRIPTION}
+      error={error ? TEXTS.SYNC_ERROR : null}
+    >
+      <form className="sync-form" onSubmit={handleSubmit}>
+        <Box variant="warm" className="sync-form__otp-box">
+          <p className="sync-form__otp-label">
+            Enter your 6 digit code{' '}
+            <a
+              className="sync-form__otp-label-hint"
+              href="https://support.khalisfoundation.org/support/solutions"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              (Where to find it?)
+            </a>
+          </p>
+          <OtpInput
+            groups={[3, 3]}
+            separator=""
+            type="alphanumeric"
+            value={code}
+            onChange={(v) => setCode(v.toUpperCase())}
+            aria-label="Sync code"
+            autoFocus
+          />
+        </Box>
+        <PrimaryButton
+          className="sync-form__connect-btn"
+          type="submit"
+          shape="rounded-lg"
+          disabled={!isValid}
+          size="lg"
+          leftIcon={<Icon name="cast" className="sui-icon--base" />}
+        >
+          Connect
+        </PrimaryButton>
+      </form>
+      {getCode() ? (
+        <PrimaryButton
+          variant="secondary"
+          className="reconnect-btn"
+          onClick={() => { onSubmit(getCode()); }}
+        >
+          Reconnect to {getCode()}
+        </PrimaryButton>
+      ) : ''}
+      <PrimaryButton
+        variant="link"
+        className="sync-form__instructions-link"
+        onClick={() => window.open('https://support.khalisfoundation.org/support/solutions', '_blank')}
+      >
+        Click here to read step by step Instructions
+      </PrimaryButton>
+    </SyncConnectLayout>
+  );
+};
 
-  _socket = null;
-  _mounted = false;
+const Sync: React.FC = () => {
+  const dispatch = useDispatch();
+  const fullScreenMode = useSelector((state: { fullScreenMode: boolean }) => state.fullScreenMode);
 
-  render() {
-    const { connected, error } = this.state;
-    const { fullScreenMode } = this.props;
-    return (
-      <div className="row" id="content-root">
-        <div className="wrapper">
-          {connected ? (
-            <BaaniPageLayout showMeta={false}>
-              <div className='sync-viewer'>
-                <div className='sync-controls'>
-                  <div className='sync-id'>
-                    <p>Sync Mode</p>
-                    <p className='sync-id'>{this.state.namespaceString}</p>
-                  </div>
-                  {<div className='full-screen'>
-                    <span>Full screen</span>
-                    <input type='checkbox'
-                      id='fullscreen-control'
-                      className="toggle-checkbox"
-                      checked={fullScreenMode}
-                      onChange={this.fullScreenView} />
-                    <label className="toggle-label" htmlFor='fullscreen-control'></label>
-                  </div>}
-                  <div className='exit-button'>
-                    <button onClick={this.stopSync}>Exit</button>
-                  </div>
-                </div>
-                <Viewer showFullScreen={fullScreenMode} {...this.state} />
-              </div>
-            </BaaniPageLayout>
-          ) : (
-              <Sync.Form onSubmit={this.handleSubmit} error={error} getCode={this.getPrevCode} />
-            )}
-        </div>
-      </div>
-    );
-  }
+  const [connected, setConnected] = useState(false);
+  const [namespaceString, setNamespaceString] = useState('');
+  const [error, setError] = useState<unknown>(null);
+  const [data, setData] = useState<Record<string, unknown>>({});
 
-  fullScreenView = (event) => {
-    const {setFullScreenMode} = this.props;
-    setFullScreenMode(event.currentTarget.checked)
-  }
+  const mountedRef = useRef(false);
+  const socketRef = useRef<unknown>(null);
+  const connectedRef = useRef(false);
 
-  stopSync = () => {
-    const {setFullScreenMode} = this.props;
-    this.setState({ connected: false });
-    setFullScreenMode(false)
-  }
+  useEffect(() => { connectedRef.current = connected; }, [connected]);
 
-  componentDidMount() {
-    this._mounted = true;
+  const safeSet = <T,>(setter: (v: T) => void, value: T) => {
+    if (mountedRef.current) setter(value);
+  };
+
+  useEffect(() => {
+    mountedRef.current = true;
     const src = `${process.env.SYNC_API_URL}socket.io/socket.io.js`;
     if (document.querySelector(`script[src="${src}"]`) === null) {
       const script = document.createElement('script');
@@ -106,123 +114,97 @@ class Sync extends React.PureComponent {
       document.body.appendChild(script);
     }
 
-    window.addEventListener('beforeunload', this._alertOnExit);
-  }
+    const alertOnExit = (e: BeforeUnloadEvent) => {
+      if (connectedRef.current) {
+        return (e.returnValue = TEXTS.SYNC_DISCONNECT);
+      }
+      return null;
+    };
+    window.addEventListener('beforeunload', alertOnExit);
 
-  _alertOnExit = e => {
-    if (this.state.connected) {
-      return (e.returnValue = TEXTS.SYNC_DISCONNECT);
-    }
-    return null;
+    return () => {
+      mountedRef.current = false;
+      window.removeEventListener('beforeunload', alertOnExit);
+    };
+  }, []);
+
+  const fullScreenView = (event: React.ChangeEvent<HTMLInputElement>) => {
+    dispatch(setFullScreenMode(event.currentTarget.checked));
   };
 
-  componentWillUnmount() {
-    this._mounted = false;
-    if (this.state.connected && this._socket) {
-      // this._socket.disconnect();
-    }
-    window.removeEventListener('beforeunload', this._alertOnExit);
-  }
+  const stopSync = () => {
+    setConnected(false);
+    dispatch(setFullScreenMode(false));
+  };
 
-  getPrevCode = () => getStringFromLocalStorage(LOCAL_STORAGE_KEY_FOR_SYNC_CODE);
+  const getPrevCode = () => getStringFromLocalStorage(LOCAL_STORAGE_KEY_FOR_SYNC_CODE) || '';
 
-  /**
-   * Functional Form Component
-   *
-   * @static
-   * @memberof Sync
-   */
-  static Form = ({ onSubmit, error, getCode }) => (
-    <React.Fragment>
-      <h1>{TEXTS.SYNC_TITLE}</h1>
-      <p>{TEXTS.SYNC_DESCRIPTION}</p>
-      {error && <h5 className="sync-form-error">{TEXTS.SYNC_ERROR}</h5>}
-      <form
-        className="sync-form"
-        onSubmit={e => {
-          e.preventDefault();
-          onSubmit(e.target.code.value.toUpperCase(), e);
-        }}
-      >
-        <input
-          id="code"
-          className="sync-form--input"
-          name="code"
-          type="text"
-          placeholder="Enter code. Eg. ABC-XYZ"
-          pattern="[A-Z,a-z]{3}-[A-Z,a-z]{3}"
-          onKeyUp={e => {
-            const typedValue = e.currentTarget.value;
-            const typedChar = e.key;
-            const hasHyphen = typedValue.includes('-');
-            const parsedValue = typedValue.match('^[A-Z,a-z]{3}');
-            const d = parsedValue ? parsedValue[0] === typedValue : false;
-            if (d && typedChar !== 'Backspace') {
-              e.currentTarget.value = typedValue + '-';
-            } else if (typedChar === '-' && hasHyphen) {
-              e.currentTarget.value = typedValue.replace(/[-]+/g, '-');
-            }
-          }}
-        />
-        <button className="sync-form--button">Connect</button>
-      </form>
-      {getCode() ? (
-        <button className="reconnect-btn hollow button secondary"
-          onClick={() => { onSubmit(getCode()) }}>Reconnect to {getCode()}</button>
-      ) : ''}
-
-    </React.Fragment>
-  );
-
-  /**
-   * Handle Submit
-   * @param {string} code
-   * @memberof ItemList
-   */
-  handleSubmit = code => {
+  const handleSubmit = (code: string) => {
     fetch(`${process.env.SYNC_API_URL}sync/join/${code}`)
       .then(r => r.json())
-      .then(({ data, error }) => {
-        if (error || data === undefined) {
-          this._setState({ error, data, connected: false });
+      .then(({ data: respData, error: respError }) => {
+        if (respError || respData === undefined) {
+          safeSet(setError, respError);
+          safeSet(setData, respData);
+          safeSet(setConnected, false);
         } else {
-          const { namespaceString } = data;
-          this._setState({ connected: true, namespaceString });
-
-          /*showToast(
-            TEXTS.SYNC_NOTIFICATION(code),
-            Infinity,
-            'toast-notification-green'
-          );*/
+          const { namespaceString: ns } = respData;
+          safeSet(setConnected, true);
+          safeSet(setNamespaceString, ns);
 
           saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_SYNC_CODE, code);
 
-          if (window.io !== undefined) {
-            this._socket = window.io(`${process.env.SYNC_API_URL}${namespaceString}`);
+          const io = (window as unknown as { io?: (url: string) => { on: (event: string, cb: (d: unknown) => void) => void } }).io;
+          if (io !== undefined) {
+            const socket = io(`${process.env.SYNC_API_URL}${ns}`);
+            socketRef.current = socket;
 
-            this._socket.on('data', data => this._setState({ data }));
-
-            this._socket.on('close', () =>
-              this._setState({
-                connected: false,
-                data: {},
-                error: null,
-                namespaceString: '',
-              })
-            );
-          } else {
-            // TODO: idk how to wait for io to come on window, setInterval? eww.
+            socket.on('data', (d: unknown) => safeSet(setData, (d as Record<string, unknown>) || {}));
+            socket.on('close', () => {
+              safeSet(setConnected, false);
+              safeSet(setData, {});
+              safeSet(setError, null);
+              safeSet(setNamespaceString, '');
+            });
           }
         }
       })
-      .catch(error => this._setState({ error, data: null, connected: false }));
+      .catch((err: unknown) => {
+        safeSet(setError, err);
+        safeSet(setData, {});
+        safeSet(setConnected, false);
+      });
   };
-}
 
-const mapStateToProps =({fullScreenMode}) => ({fullScreenMode})
+  return connected ? (
+    <BaaniPageLayout showMeta={false}>
+      <div className="sync-viewer">
+        <div className="sync-controls">
+          <div className="sync-id">
+            <p>Sync Mode</p>
+            <p className="sync-id">{namespaceString}</p>
+          </div>
+          <div className="full-screen">
+            <span>Full screen</span>
+            <input
+              type="checkbox"
+              id="fullscreen-control"
+              className="toggle-checkbox"
+              checked={fullScreenMode}
+              onChange={fullScreenView}
+            />
+            <label className="toggle-label" htmlFor="fullscreen-control"></label>
+          </div>
+          <div className="exit-button">
+            <button onClick={stopSync}>Exit</button>
+          </div>
+        </div>
+        <Viewer showFullScreen={fullScreenMode} namespaceString={namespaceString} data={data} />
+      </div>
+    </BaaniPageLayout>
+  ) : (
+    <SyncForm onSubmit={handleSubmit} error={error} getCode={getPrevCode} />
+  );
+};
 
-const mapDispatchToProps = {
-  setFullScreenMode
-}
-
-export default connect(mapStateToProps, mapDispatchToProps)(Sync);
+export default Sync;

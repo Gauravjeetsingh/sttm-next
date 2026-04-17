@@ -1,10 +1,10 @@
 import React from 'react';
 import cx from 'classnames';
+import { OtpInput, PrimaryButton, Box, Icon } from '@sikhi-ui/core';
 
 import { TEXTS } from '../../constants';
 import { pageView } from '../../util/analytics';
 import { ROUTES } from '@/routes';
-import BreadCrumb from '@/components/Breadcrumb';
 import SearchInput from './search-input';
 import SlideControls from './slide-controls';
 import ControllerSearch from './search';
@@ -12,310 +12,371 @@ import { Stub } from '../Search/Layout';
 import ControllerShabad from '@/pages/WebController/shabad';
 import { versesToGurbani } from '@/util';
 import ShabadControls from '@/components/ShabadControls';
-export default class WebControllerPage extends React.PureComponent {
-  constructor(props) {
-    super(props);
+import { SyncConnectLayout } from '@/components/SyncConnectLayout';
 
-    this.state = {
-      connected: false,
-      namespaceString: props.namespaceString ? props.namespaceString : '',
-      socket: null,
-      controllerPin: 0,
-      searchData: null,
-      shabadData: null,
+interface ControllerConnectFormProps {
+  namespaceString: string;
+  errorMessage?: string;
+  codeError?: boolean;
+  pinError?: boolean;
+  onCodeChange: (code: string) => void;
+  onSubmit: (code: string, pin: string, e?: React.FormEvent) => void;
+}
 
-      error: false,
-      pinError: false,
-      codeError: false,
+const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({ namespaceString, errorMessage, codeError, pinError, onCodeChange, onSubmit }) => {
+  const [code, setCode] = React.useState(namespaceString?.replace('-', '') || '');
+  const [pin, setPin] = React.useState('');
+  const [step, setStep] = React.useState(1);
+  const isCodeValid = code.length === 6;
+  const isPinValid = pin.length === 4;
 
-      loading: false,
-      desktopSettings: {},
-    };
-  }
-
-  _socket = null;
-
-  _alertOnExit = e => {
-    if (this.state.connected) {
-      return (e.returnValue = TEXTS.SYNC_DISCONNECT);
+  React.useEffect(() => {
+    if (namespaceString) {
+      setCode(namespaceString.replace('-', '').toUpperCase());
     }
-    return null;
+  }, [namespaceString]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (step === 1) {
+      if (!isCodeValid) return;
+      setStep(2);
+      return;
+    }
+    if (!isPinValid) return;
+    const formattedCode = `${code.slice(0, 3)}-${code.slice(3)}`;
+    onSubmit(formattedCode, pin, e);
   };
 
-  finishLoading = () => {
-    this.setState({ loading: false });
-  }
+  return (
+    <SyncConnectLayout
+      activeTab="controller"
+      title={TEXTS.CONTROLLER_TITLE}
+      subtitle={step === 2 ? '- Remotely control' : TEXTS.CONTROLLER_SUBTITLE}
+      description={TEXTS.CONTROLLER_DESC}
+      error={errorMessage}
+    >
+      <form className="sync-form" onSubmit={handleSubmit}>
+        <Box variant="warm" className="sync-form__otp-box">
+          {step === 2 && (
+            <PrimaryButton
+              variant="plain"
+              mode="icon"
+              size="sm"
+              className="sync-form__back-btn"
+              aria-label="Back"
+              onClick={() => setStep(1)}
+            >
+              <Icon name="arrow-left" className="sui-icon--base" />
+            </PrimaryButton>
+          )}
+          {step === 1 ? (
+            <>
+              <p className="sync-form__otp-label">
+                Enter your 6 digit code{' '}
+                <a
+                  className="sync-form__otp-label-hint"
+                  href="https://support.khalisfoundation.org/support/solutions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  (Where to find it?)
+                </a>
+              </p>
+              <OtpInput
+                groups={[3, 3]}
+                separator=""
+                type="alphanumeric"
+                value={code}
+                onChange={(v) => { setCode(v.toUpperCase()); onCodeChange(v.toUpperCase()); }}
+                aria-label="Controller code"
+                className={cx({ 'error-input': codeError })}
+                autoFocus
+              />
+            </>
+          ) : (
+            <>
+              <p className="sync-form__otp-label">Enter your 4 digit PIN</p>
+              <OtpInput
+                length={4}
+                type="numeric"
+                value={pin}
+                onChange={setPin}
+                aria-label="Controller PIN"
+                className={cx({ 'error-input': pinError })}
+                autoFocus
+              />
+            </>
+          )}
+        </Box>
+        <PrimaryButton
+          className="sync-form__connect-btn"
+          type="submit"
+          shape="rounded-lg"
+          size="lg"
+          disabled={step === 1 ? !isCodeValid : !isPinValid}
+          leftIcon={step === 2 ? <Icon name="cast" className="sui-icon--base" /> : undefined}
+          rightIcon={step === 1 ? <Icon name="arrow-right-circle-solid" className="sui-icon--base" /> : undefined}
+        >
+          {step === 1 ? 'Next' : 'Connect'}
+        </PrimaryButton>
+      </form>
+      <PrimaryButton
+        variant="link"
+        className="sync-form__instructions-link"
+        onClick={() => window.open('https://support.khalisfoundation.org/support/solutions', '_blank')}
+      >
+        Click here to read step by step Instructions
+      </PrimaryButton>
+      <p className="sync-form__long-description">
+        Control SikhiToTheMax on your computer using your mobile device. Sit anywhere in the Darbar Hall with the sangat or Keertani while still being able to control SikhiToTheMax. Bani Controller adds more flexibility and mobility to project Gurbani on to the big screen.
+      </p>
+    </SyncConnectLayout>
+  );
+};
+interface WebControllerPageProps {
+  namespaceString?: string;
+}
 
-  handleSearch = data => {
-    this.setState({ searchData: data, shabadData: null });
-  }
+interface ShabadData {
+  type?: string;
+  verses?: any[];
+  highlight?: any;
+  homeId?: any;
+  ceremonyInfo?: { ceremonyID?: any };
+  baniInfo?: { baniID?: any };
+}
 
-  handleCeremony = (ceremonyID, highlight) => {
-    const currentCeremony = this.state?.shabadData?.ceremonyInfo?.ceremonyID;
+const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
+  const [connected, setConnected] = React.useState(false);
+  const [namespaceString, setNamespaceString] = React.useState(props.namespaceString || '');
+  const [socket, setSocket] = React.useState<any>(null);
+  const [controllerPin, setControllerPin] = React.useState(0);
+  const [searchData, setSearchData] = React.useState<any>(null);
+  const [shabadData, setShabadData] = React.useState<ShabadData | null>(null);
+  const [error, setError] = React.useState(false);
+  const [pinError, setPinError] = React.useState(false);
+  const [codeError, setCodeError] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
+  const [desktopSettings, setDesktopSettings] = React.useState<any>({});
+
+  const socketRef = React.useRef<any>(null);
+  const connectedRef = React.useRef(false);
+  const shabadDataRef = React.useRef<ShabadData | null>(null);
+
+  React.useEffect(() => { connectedRef.current = connected; }, [connected]);
+  React.useEffect(() => { shabadDataRef.current = shabadData; }, [shabadData]);
+
+  const finishLoading = () => setLoading(false);
+
+  const handleSearch = (data: any) => {
+    setSearchData(data);
+    setShabadData(null);
+  };
+
+  const handleCeremony = (ceremonyID: any, highlight: any) => {
+    const currentCeremony = shabadDataRef.current?.ceremonyInfo?.ceremonyID;
     if (currentCeremony !== ceremonyID) {
-      this.setState({ loading: true, shabadData: null });
+      setLoading(true);
+      setShabadData(null);
     }
     fetch(`${process.env.CEREMONIES_URL}${ceremonyID}`)
       .then(r => r.json())
-      .then((data) => {
+      .then((data: any) => {
         if (data) {
-          this.finishLoading();
+          finishLoading();
           const processedData = data;
-          processedData.verses = versesToGurbani(data.verses, false, 'ceremony');
+          processedData.verses = versesToGurbani(data.verses, false as any, 'ceremony');
           processedData.type = 'ceremony';
           processedData.highlight = highlight || processedData.verses[0].verseId;
           processedData.homeId = processedData.verses[0].verseId;
-          this.setState({ searchData: null, shabadData: processedData, loading: false });
+          setSearchData(null);
+          setShabadData(processedData);
+          setLoading(false);
         }
-      }
-      );
-  }
+      });
+  };
 
-  handleBani = (baniID, highlight, baniLength = 'extralong', mangalPosition = 'above') => {
-    const currentBani = this.state?.shabadData?.baniInfo?.baniID;
+  const handleBani = (baniID: any, highlight: any, baniLength = 'extralong', mangalPosition = 'above') => {
+    const currentBani = shabadDataRef.current?.baniInfo?.baniID;
     if (currentBani !== baniID) {
-      this.setState({ loading: true, shabadData: null });
+      setLoading(true);
+      setShabadData(null);
     }
     fetch(`${process.env.BANIS_API_URL}/${baniID}`)
       .then(r => r.json())
-      .then((data) => {
+      .then((data: any) => {
         if (data) {
           const processedData = data;
-          processedData.verses = versesToGurbani(data.verses, baniLength, mangalPosition);
+          processedData.verses = versesToGurbani(data.verses, baniLength as any, mangalPosition);
           processedData.type = 'bani';
           processedData.highlight = highlight || processedData.verses[0].verseId;
           processedData.homeId = processedData.verses[0].verseId;
-          this.setState({ searchData: null, shabadData: processedData, loading: false });
+          setSearchData(null);
+          setShabadData(processedData);
+          setLoading(false);
         }
-      }
-      );
-  }
+      });
+  };
 
-  updateSettings = (settings) => {
-    this.state.socket.emit('data', {
-      host: "sttm-web",
-      pin: this.state.controllerPin,
-      type: "settings",
+  const updateSettings = (settings: any) => {
+    socket?.emit('data', {
+      host: 'sttm-web',
+      pin: controllerPin,
+      type: 'settings',
       settings,
     });
-  }
+  };
 
-  handleSubmit = (code, pin) => {
-    this.setState({ loading: true });
+  const handleSubmit = (code: string, pin: string) => {
+    setLoading(true);
     fetch(`${process.env.SYNC_API_URL}sync/join/${code}`)
       .then(r => r.json())
-      .then(({ data, error }) => {
-        if (error || data === undefined) {
-          this.setState({ error, codeError: true, pinError: false, data, connected: false },
-            this.finishLoading);
+      .then(({ data, error: err }) => {
+        if (err || data === undefined) {
+          setError(err);
+          setCodeError(true);
+          setPinError(false);
+          setConnected(false);
+          finishLoading();
         } else {
-          const { namespaceString } = data;
+          const { namespaceString: ns } = data;
 
-          if (window.io !== undefined) {
-            this._socket = window.io(`${process.env.SYNC_API_URL}${namespaceString}`);
+          if ((window as any).io !== undefined) {
+            const newSocket = (window as any).io(`${process.env.SYNC_API_URL}${ns}`);
+            socketRef.current = newSocket;
 
-            this._socket.emit('data', {
-              host: "sttm-web",
-              type: "request-control",
+            newSocket.emit('data', {
+              host: 'sttm-web',
+              type: 'request-control',
               pin,
             });
 
-            this._socket.on('close', () =>
-              this.setState({
-                connected: false,
-                error: false,
-                namespaceString: '',
-                socket: null,
-              })
-            );
+            newSocket.on('close', () => {
+              setConnected(false);
+              setError(false);
+              setNamespaceString('');
+              setSocket(null);
+            });
 
-            this._socket.on('data', data => {
-              console.log(data);
-              if (data['type'] === 'response-control') {
-                data['success'] ?
-                  this.setState({
-                    connected: true,
-                    namespaceString,
-                    controllerPin: parseInt(pin),
-                    socket: this._socket,
-                    pinError: false,
-                    codeError: false,
-                    desktopSettings: data.settings || null
-                  }, this.finishLoading) :
-                  this.setState({
-                    connected: false,
-                    error: true,
-                    pinError: true,
-                    codeError: false,
-                  }, this.finishLoading);
-              } else if (!data.verseChange && data['host'] !== 'sttm-web') {
-                data['type'] === 'shabad' &&
-                  this.setState({ searchData: data, shabadData: null });
-                data['type'] === 'ceremony' &&
-                  this.handleCeremony(data.id, data.highlight);
-                data['type'] === 'bani' &&
-                  this.handleBani(data.id, data.highlight, data.baniLength, data.mangalPosition);
-                data['type'] === 'settings' &&
-                  this.setState({ desktopSettings: data.settings });
+            newSocket.on('data', (d: any) => {
+              if (d.type === 'response-control') {
+                if (d.success) {
+                  setConnected(true);
+                  setNamespaceString(ns);
+                  setControllerPin(parseInt(pin, 10));
+                  setSocket(newSocket);
+                  setPinError(false);
+                  setCodeError(false);
+                  setDesktopSettings(d.settings || null);
+                  finishLoading();
+                } else {
+                  setConnected(false);
+                  setError(true);
+                  setPinError(true);
+                  setCodeError(false);
+                  finishLoading();
+                }
+              } else if (!d.verseChange && d.host !== 'sttm-web') {
+                if (d.type === 'shabad') { setSearchData(d); setShabadData(null); }
+                if (d.type === 'ceremony') handleCeremony(d.id, d.highlight);
+                if (d.type === 'bani') handleBani(d.id, d.highlight, d.baniLength, d.mangalPosition);
+                if (d.type === 'settings') setDesktopSettings(d.settings);
               }
             });
           }
         }
       })
-      .catch(error => this.setState({
-        error,
-        pinError: false,
-        codeError: false,
-        data: null,
-        connected: false
-      }), this.finishLoading);
+      .catch((err: any) => {
+        setError(err);
+        setPinError(false);
+        setCodeError(false);
+        setConnected(false);
+        finishLoading();
+      });
   };
 
-  render() {
-    const {
-      socket,
-      controllerPin,
-      connected,
-      desktopSettings,
-      searchData,
-      namespaceString,
-      error,
-      pinError,
-      codeError,
-      shabadData,
-      loading,
-    } = this.state;
-
-    let errorMessage;
-
-    if (error) {
-      errorMessage = pinError && TEXTS.CONTROLLER_ERROR('pin') ||
-        codeError && TEXTS.CONTROLLER_ERROR('code') ||
-        TEXTS.CONTROLLER_ERROR();
-    }
-
-    if (loading && !connected) return (<Stub />);
-
-    return (
-      <div className="row controller-row" id="content-root">
-        <BreadCrumb links={[{
-          title: connected ?
-            `${TEXTS.CONTROLLER} (Connected to ${namespaceString})`
-            : TEXTS.CONTROLLER
-        }]} />
-        <div className="wrapper">
-          {connected ? (
-            <React.Fragment>
-              <SearchInput onSearch={this.handleSearch} />
-
-              <ShabadControls {...this.props}
-                isBaniController={true}
-                updateSettings={this.updateSettings}
-                desktopSettings={desktopSettings}
-              />
-
-              <SlideControls
-                socket={socket}
-                controllerPin={controllerPin}
-                default={(shabadData && shabadData.type === 'ceremony') ? shabadData.ceremonyInfo.ceremonyID : null} />
-
-              {loading && (
-                <Stub />
-              )}
-
-              {shabadData && (
-                <ControllerShabad
-                  data={shabadData}
-                  socket={socket}
-                  controllerPin={controllerPin}
-                  resultType={shabadData.type}
-                  highlight={shabadData.highlight}
-                  homeId={shabadData.homeId}
-                />
-              )}
-
-              {searchData && (
-                <ControllerSearch
-                  searchData={searchData}
-                  socket={socket}
-                  controllerPin={controllerPin}
-                  resultType={'shabad'}
-                />
-              )}
-            </React.Fragment>
-          ) : (
-            <React.Fragment>
-              <h1>{TEXTS.CONTROLLER_TITLE}</h1>
-              <p>{TEXTS.CONTROLLER_DESC}</p>
-              <p className="sync-form-error">
-                {errorMessage}
-              </p>
-              <form
-                className="sync-form"
-                onSubmit={e => {
-                  e.preventDefault();
-                  this.handleSubmit(e.target.code.value.toUpperCase(), e.target.syncPassword.value, e);
-                }}
-              >
-                <input
-                  id="code"
-                  className={cx({
-                    'sync-form--input': true,
-                    'error-input': codeError,
-                  })}
-                  name="code"
-                  type="text"
-                  value={namespaceString}
-                  onChange={e => this.setState({ namespaceString: e.target.value.toUpperCase() })}
-                  placeholder="Enter code. Eg. ABC-XYZ"
-                  pattern="[A-Z,a-z]{3}-[A-Z,a-z]{3}"
-                  onKeyUp={e => {
-                    const typedValue = e.currentTarget.value;
-                    const typedChar = e.key;
-                    const hasHyphen = typedValue.includes('-');
-                    const parsedValue = typedValue.match('^[A-Z,a-z]{3}');
-                    const isParsedValueExist = parsedValue
-                      ? parsedValue[0] === typedValue
-                      : false;
-                    if (isParsedValueExist && typedChar !== 'Backspace') {
-                      e.currentTarget.value = typedValue + '-';
-                    } else if (typedChar === '-' && hasHyphen) {
-                      e.currentTarget.value = typedValue.replace(/[-]+/g, '-');
-                    }
-
-                  }}
-                  required
-                />
-                <input
-                  id="syncPassword"
-                  className={cx({
-                    'sync-form--input': true,
-                    'error-input': pinError,
-                  })}
-                  name="syncPassword"
-                  type="password"
-                  placeholder="Enter PIN EG. 1234"
-                  required
-                />
-                <button className="sync-form--button">Connect to Desktop</button>
-              </form>
-              <hr /><h3>Instructions</h3><ol><li>Make sure both your mobile device and the computer running SikhiToTheMax are connected to the internet. They do <b>not</b> need to be on the same WiFi network meaning you could control SikhiToTheMax from anywhere in the world with just an internet connection.</li><li>Click on the controller icon <img src="/assets/images/sync-icon.png" width="28px" alt="sync icon" /> in SikhiToTheMax destop application. You can find this in SikhiToTheMax near the bottom-left corner.</li><li>Take a note of the code and PIN number displayed.<br /><img src="/assets/images/sync-code.png" width="125px" alt="sync code" /></li><li>Open any browser on your mobile device and go to <a href="http://sttm.co/control" target="_blank" rel="noreferrer">sttm.co/control</a>.</li><li>Enter in the code and PIN number in the fields at the top of this page and click "Connect to Desktop" button.</li><li>Search for any Shabad and control! Click on the individual Panktees (lines) to display it on your projector or external monitor.</li></ol>
-            </React.Fragment>
-          )}
-        </div>
-      </div >
-    )
-  }
-
-  componentDidMount() {
+  React.useEffect(() => {
     pageView(ROUTES.CONTROLLER);
-    this._mounted = true;
     const src = `${process.env.SYNC_API_URL}socket.io/socket.io.js`;
     if (document.querySelector(`script[src="${src}"]`) === null) {
       const script = document.createElement('script');
       script.src = src;
       document.body.appendChild(script);
     }
-    window.addEventListener('beforeunload', this._alertOnExit);
+    const alertOnExit = (e: BeforeUnloadEvent) => {
+      if (connectedRef.current) {
+        return (e.returnValue = TEXTS.SYNC_DISCONNECT);
+      }
+      return null;
+    };
+    window.addEventListener('beforeunload', alertOnExit);
+    return () => window.removeEventListener('beforeunload', alertOnExit);
+  }, []);
+
+  let errorMessage: string | undefined;
+  if (error) {
+    errorMessage = (pinError && TEXTS.CONTROLLER_ERROR('pin')) ||
+      (codeError && TEXTS.CONTROLLER_ERROR('code')) ||
+      TEXTS.CONTROLLER_ERROR();
   }
-}
+
+  if (loading && !connected) return <Stub />;
+
+  return (
+    <div className="row controller-row" id="content-root">
+      <div className="wrapper">
+        {connected ? (
+          <React.Fragment>
+            <SearchInput onSearch={handleSearch} />
+
+            <ShabadControls {...(props as any)}
+              isBaniController={true}
+              updateSettings={updateSettings}
+              desktopSettings={desktopSettings}
+            />
+
+            <SlideControls
+              socket={socket}
+              controllerPin={controllerPin}
+              default={(shabadData && shabadData.type === 'ceremony') ? shabadData.ceremonyInfo?.ceremonyID : null}
+            />
+
+            {loading && <Stub />}
+
+            {shabadData && (
+              <ControllerShabad
+                data={shabadData}
+                socket={socket}
+                controllerPin={controllerPin}
+                resultType={shabadData.type}
+                highlight={shabadData.highlight}
+                homeId={shabadData.homeId}
+              />
+            )}
+
+            {searchData && (
+              <ControllerSearch
+                searchData={searchData}
+                socket={socket}
+                controllerPin={controllerPin}
+                resultType={'shabad'}
+              />
+            )}
+          </React.Fragment>
+        ) : (
+          <ControllerConnectForm
+            namespaceString={namespaceString}
+            errorMessage={errorMessage}
+            codeError={codeError}
+            pinError={pinError}
+            onCodeChange={(code) => setNamespaceString(code)}
+            onSubmit={handleSubmit}
+          />
+        )}
+      </div >
+    </div>
+  );
+};
+
+export default WebControllerPage;
