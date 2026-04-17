@@ -29,7 +29,7 @@ export default function NextWebController() {
     <div id="app-root">
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
-          <Layout title={`${TEXTS.CONTROLLER} - SikhiToTheMax`} isController>
+          <Layout title={`${TEXTS.CONTROLLER} - SikhiToTheMax`}>
             <WebControllerPage namespaceString={namespaceString} />
           </Layout>
           <Notifier />

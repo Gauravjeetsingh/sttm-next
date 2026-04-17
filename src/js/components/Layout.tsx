@@ -47,7 +47,6 @@ interface LayoutProps {
   search?: string;
   defaultQuery?: string;
   isHome?: boolean;
-  isController?: boolean;
   isAng?: boolean;
   multipleShabads?: any[];
   showPinSettings?: boolean;
@@ -115,7 +114,6 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
       children,
       isAng = false,
       isHome = false,
-      isController = false,
       autoScrollMode,
       showPinSettings,
       pathname = '/',
@@ -161,7 +159,6 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
         >
           <Header
             isHome={isHome}
-            isController={isController}
             defaultQuery={this.props.defaultQuery}
             {...props}
           />

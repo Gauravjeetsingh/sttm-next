@@ -14,7 +14,6 @@ import { Adorner, Indicator } from '@sikhi-ui/core';
 
 interface HeaderProps {
   isHome?: boolean;
-  isController?: boolean;
   fullScreenMode?: boolean;
   defaultQuery?: string;
 }
@@ -123,7 +122,7 @@ const HeaderActions: React.FC = () => {
   );
 };
 
-export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = false, fullScreenMode = false, defaultQuery = '' }) => {
+export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode = false, defaultQuery = '' }) => {
   const dispatch = useDispatch();
   const isSidebarOpen = useSelector((state: { isSidebarOpen: boolean }) => state.isSidebarOpen);
   const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
@@ -138,21 +137,6 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, isController = f
   };
   if (fullScreenMode) {
     return null;
-  }
-
-  if (isController) {
-    return (
-      <div className="header no-select" id="controller-bar">
-        <div className="header-wrapper row controller-header">
-          <div className="header-title">
-            <Link id="sync-logo" href="/" aria-label="back to home" />
-            <span className="logo-text">
-              <span className="bolder">Bani</span> Controller
-            </span>
-          </div>
-        </div>
-      </div>
-    );
   }
 
   return (
