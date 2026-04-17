@@ -13,6 +13,10 @@
     .sui-fateh-tabs__list {
       justify-content: center;
     }
+
+    @include mobile {
+      margin-bottom: 24px;
+    }
   }
 
   &__tab-link {
@@ -35,6 +39,11 @@
     border-radius: 25px;
     min-width: 528px;
     position: relative;
+
+    @include mobile {
+      min-width: 0;
+      width: 100%;
+    }
   }
 
   &__back-btn {
@@ -63,6 +72,10 @@
     line-height: 100%;
     text-align: center;
     color: var(--sui-semantic-accent-default);
+
+    @include mobile {
+      font-size: var(--sui-typography-font-sizes-xl);
+    }
   }
 
   &__subtitle {
@@ -81,6 +94,10 @@
     padding-left: 12px;
     padding-right: 12px;
     font-weight: var(--sui-typography-font-weights-normal);
+
+    @include mobile {
+      font-size: var(--sui-typography-font-sizes-sm);
+    }
   }
 
 

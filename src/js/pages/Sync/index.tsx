@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { OtpInput, PrimaryButton, Box, Icon } from '@sikhi-ui/core';
+import { OtpInput, PrimaryButton, Box, Icon, useIsMobile } from '@sikhi-ui/core';
 import { TEXTS, LOCAL_STORAGE_KEY_FOR_SYNC_CODE } from '../../constants';
 import Viewer from './Viewer';
 import { saveToLocalStorage, getStringFromLocalStorage } from '@/util';
@@ -17,6 +17,7 @@ interface SyncFormProps {
 const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
   const [code, setCode] = useState('');
   const isValid = code.length === 6;
+  const isMobile = useIsMobile();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,7 +61,7 @@ const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
           type="submit"
           shape="rounded-lg"
           disabled={!isValid}
-          size="lg"
+          size={isMobile ? "base" : "lg"}
           leftIcon={<Icon name="cast" className="sui-icon--base" />}
         >
           Connect
