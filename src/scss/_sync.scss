@@ -146,27 +146,11 @@
 
   &-error {
     color: $sttm-red;
+    text-align: center;
+    margin: 0 0 12px;
+    font-size: var(--sui-typography-font-sizes-sm);
   }
 
-  &--input {
-    background-color: transparent;
-    border-radius: 5px 0 0 5px;
-    height: 3rem;
-    max-width: 50%;
-
-    &:focus {
-      background-color: transparent;
-    }
-
-  }
-
-  &--button {
-    border: 1px solid $sttm-grey;
-    border-radius: 0 5px 5px 0;
-    height: 3rem;
-    margin-left: -1px;
-    padding: 0 1rem;
-  }
 }
 
 .sync-controls {
@@ -264,11 +248,6 @@
     left: 97.5%;
     transform: translateX(-100%);
   }
-}
-
-.reconnect-btn {
-  display: block;
-  margin: auto;
 }
 
 @media screen and (max-width: 46em) {

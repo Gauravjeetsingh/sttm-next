@@ -55,7 +55,6 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({ namespace
       title={TEXTS.CONTROLLER_TITLE}
       subtitle={step === 2 ? '- Remotely control' : TEXTS.CONTROLLER_SUBTITLE}
       description={TEXTS.CONTROLLER_DESC}
-      error={errorMessage}
     >
       <form className="sync-form" onSubmit={handleSubmit}>
         <Box variant="warm" className="sync-form__otp-box">
@@ -112,6 +111,7 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({ namespace
             </>
           )}
         </Box>
+        {errorMessage && <p className="sync-form-error">{errorMessage}</p>}
         <PrimaryButton
           className="sync-form__connect-btn"
           type="submit"

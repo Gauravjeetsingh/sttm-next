@@ -8,7 +8,6 @@ interface SyncConnectLayoutProps {
   title: string;
   subtitle?: string;
   description: string;
-  error?: string | null;
   children: React.ReactNode;
 }
 
@@ -17,7 +16,6 @@ export const SyncConnectLayout: React.FC<SyncConnectLayoutProps> = ({
   title,
   subtitle,
   description,
-  error,
   children,
 }) => {
   const activeIndex = activeTab === 'sync' ? 0 : 1;
@@ -46,8 +44,6 @@ export const SyncConnectLayout: React.FC<SyncConnectLayoutProps> = ({
         </h1>
         <p className="sync-form__description">{description}</p>
       </div>
-      {error && <p className="sync-form-error">{error}</p>}
-
       {children}
     </div>
   );

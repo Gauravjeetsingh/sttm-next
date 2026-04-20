@@ -31,7 +31,6 @@ const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
       title={TEXTS.SYNC_TITLE}
       subtitle={TEXTS.SYNC_SUBTITLE}
       description={TEXTS.SYNC_DESCRIPTION}
-      error={error ? TEXTS.SYNC_ERROR : null}
     >
       <form className="sync-form" onSubmit={handleSubmit}>
         <Box variant="warm" className="sync-form__otp-box">
@@ -67,6 +66,7 @@ const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
             </PrimaryButton>
           ) : ''}
         </Box>
+        {error && <p className="sync-form-error">{TEXTS.SYNC_ERROR}</p>}
         <PrimaryButton
           className="sync-form__connect-btn"
           type="submit"
