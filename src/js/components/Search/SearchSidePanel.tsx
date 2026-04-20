@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ShabadCard, PrimaryButton, Icon } from '@sikhi-ui/core';
 import { setSearchPanelOpen } from '@/features/actions';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
-import { SEARCH_TYPES } from '@/constants';
+import { SEARCH_TYPES, GURBANIBOT_THRESHOLD } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
 import type { Suggestion } from './SearchAutocomplete';
@@ -189,6 +189,7 @@ const AIAnswerCard: React.FC<{ query?: string; hideUntilReady?: boolean }> = ({ 
  * AI results panel — fetches chatbot results and shows as ShabadCards
  */
 interface ChatbotResult {
+  Score: number;
   Payload: {
     ShabadID: string;
     VerseID: string;
@@ -230,13 +231,14 @@ const AISidePanelResults: React.FC<{
 
     const processedQuery = [...query.matchAll(/[a-zA-Z0-9 ]/g)].join('');
     const semanticApi = encodeURI(
-      `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=100`
+      `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=20`
     );
 
     fetch(semanticApi)
       .then((r) => r.json())
       .then(async (data) => {
         const filtered = (data.results as ChatbotResult[]).filter((r) => {
+          if (r.Score >= GURBANIBOT_THRESHOLD) return false;
           const { SourceID } = r.Payload;
           return source === 'all' || SourceID === source;
         });

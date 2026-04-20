@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { SearchBarWithVoice } from './SearchBarWithVoice';
 import { getWriterList, getRaagList } from '@/util';
-import { SEARCH_TYPES, SOURCES, SOURCE_WRITER_FILTER } from '@/constants';
+import { SEARCH_TYPES, SOURCES, SOURCE_WRITER_FILTER, GURBANIBOT_THRESHOLD } from '@/constants';
 import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
 import { ROUTES } from '@/routes';
 
@@ -102,13 +102,14 @@ export const AskKhalisAI = ({
     try {
       const processedQuery = [...query.matchAll(/[a-zA-Z0-9 ]/g)].join('');
       const semanticApi = encodeURI(
-        `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=100`
+        `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=20`
       );
       const response = await fetch(semanticApi);
       const data = await response.json();
 
-      // Filter results by source/writer/raag
+      // Filter results by score threshold + source/writer/raag
       const filtered = data.results.filter((r: any) => {
+        if (r.Score >= GURBANIBOT_THRESHOLD) return false;
         const { SourceID, WriterID, RaagID } = r.Payload;
         if (source !== 'all' && SourceID !== source) return false;
         if (writer && writer !== 'all' && String(WriterID) !== String(writer)) return false;
