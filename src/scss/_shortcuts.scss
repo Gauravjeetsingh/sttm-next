@@ -2,7 +2,6 @@
 
 .shortcut-tray {
   width: 100%;
-  @include container(shortcut-tray);
 
   .sui-shortcut-tray {
     display: grid;
@@ -10,6 +9,10 @@
     gap: 36px;
     justify-content: space-between;
     padding: 12px 0 6px;
+
+    @include mobile {
+      justify-content: center;
+    }
 
     .sui-labeled-button {
       width: 48px;
