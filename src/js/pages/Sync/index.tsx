@@ -3,6 +3,7 @@ import { OtpInput, PrimaryButton, Box, Icon, useIsMobile } from '@sikhi-ui/core'
 import { TEXTS, LOCAL_STORAGE_KEY_FOR_SYNC_CODE } from '../../constants';
 import Viewer from './Viewer';
 import { saveToLocalStorage, getStringFromLocalStorage } from '@/util';
+import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
 import { useDispatch, useSelector } from 'react-redux';
 import { setFullScreenMode } from '../../features/actions';
 import BaaniPageLayout from '@/components/BaaniPageLayout';
@@ -60,7 +61,7 @@ const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
               variant="link"
               size="sm"
               className="sync-form__reconnect-btn"
-              onClick={() => { onSubmit(getCode()); }}
+              onClick={() => { clickEvent({ action: ACTIONS.SYNC_RECONNECT_CLICKED, label: getCode() }); onSubmit(getCode()); }}
             >
               Reconnect to {getCode()}
             </PrimaryButton>
@@ -81,7 +82,10 @@ const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
       <PrimaryButton
         variant="link"
         className="sync-form__instructions-link"
-        onClick={() => window.open('https://support.khalisfoundation.org/support/solutions', '_blank')}
+        onClick={() => {
+          clickEvent({ action: ACTIONS.SYNC_INSTRUCTIONS_CLICKED });
+          window.open('https://support.khalisfoundation.org/support/solutions', '_blank');
+        }}
       >
         Click here to read step by step Instructions
       </PrimaryButton>
@@ -132,10 +136,12 @@ const Sync: React.FC = () => {
   }, []);
 
   const fullScreenView = (event: React.ChangeEvent<HTMLInputElement>) => {
+    clickEvent({ action: ACTIONS.SYNC_FULLSCREEN_TOGGLED, label: event.currentTarget.checked ? 'on' : 'off' });
     dispatch(setFullScreenMode(event.currentTarget.checked));
   };
 
   const stopSync = () => {
+    clickEvent({ action: ACTIONS.SYNC_EXITED });
     setConnected(false);
     dispatch(setFullScreenMode(false));
   };
@@ -143,15 +149,18 @@ const Sync: React.FC = () => {
   const getPrevCode = () => getStringFromLocalStorage(LOCAL_STORAGE_KEY_FOR_SYNC_CODE) || '';
 
   const handleSubmit = (code: string) => {
+    clickEvent({ action: ACTIONS.SYNC_CONNECT_ATTEMPT, label: code });
     fetch(`${process.env.SYNC_API_URL}sync/join/${code}`)
       .then(r => r.json())
       .then(({ data: respData, error: respError }) => {
         if (respError || respData === undefined) {
+          errorEvent({ action: ACTIONS.SYNC_CONNECT_FAILED, label: code });
           safeSet(setError, respError);
           safeSet(setData, respData);
           safeSet(setConnected, false);
         } else {
           const { namespaceString: ns } = respData;
+          clickEvent({ action: ACTIONS.SYNC_CONNECTED, label: ns });
           safeSet(setConnected, true);
           safeSet(setNamespaceString, ns);
 
@@ -173,6 +182,7 @@ const Sync: React.FC = () => {
         }
       })
       .catch((err: unknown) => {
+        errorEvent({ action: ACTIONS.SYNC_CONNECT_FAILED, label: code });
         safeSet(setError, err);
         safeSet(setData, {});
         safeSet(setConnected, false);

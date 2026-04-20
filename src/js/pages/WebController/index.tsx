@@ -3,7 +3,7 @@ import cx from 'classnames';
 import { OtpInput, PrimaryButton, Box, Icon, useIsMobile } from '@sikhi-ui/core';
 
 import { TEXTS } from '../../constants';
-import { pageView } from '../../util/analytics';
+import { pageView, clickEvent, errorEvent, ACTIONS } from '../../util/analytics';
 import { ROUTES } from '@/routes';
 import SearchInput from './search-input';
 import SlideControls from './slide-controls';
@@ -41,11 +41,13 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({ namespace
     e.preventDefault();
     if (step === 1) {
       if (!isCodeValid) return;
+      clickEvent({ action: ACTIONS.CONTROLLER_CODE_SUBMITTED });
       setStep(2);
       return;
     }
     if (!isPinValid) return;
     const formattedCode = `${code.slice(0, 3)}-${code.slice(3)}`;
+    clickEvent({ action: ACTIONS.CONTROLLER_CONNECT_ATTEMPT, label: formattedCode });
     onSubmit(formattedCode, pin, e);
   };
 
@@ -65,7 +67,7 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({ namespace
               size="sm"
               className="sync-form__back-btn"
               aria-label="Back"
-              onClick={() => setStep(1)}
+              onClick={() => { clickEvent({ action: ACTIONS.CONTROLLER_BACK_CLICKED }); setStep(1); }}
             >
               <Icon name="arrow-left" className="sui-icon--base" />
             </PrimaryButton>
@@ -127,7 +129,10 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({ namespace
       <PrimaryButton
         variant="link"
         className="sync-form__instructions-link"
-        onClick={() => window.open('https://support.khalisfoundation.org/support/solutions', '_blank')}
+        onClick={() => {
+          clickEvent({ action: ACTIONS.CONTROLLER_INSTRUCTIONS_CLICKED });
+          window.open('https://support.khalisfoundation.org/support/solutions', '_blank');
+        }}
       >
         Click here to read step by step Instructions
       </PrimaryButton>
@@ -237,6 +242,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       .then(r => r.json())
       .then(({ data, error: err }) => {
         if (err || data === undefined) {
+          errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'code' });
           setError(err);
           setCodeError(true);
           setPinError(false);
@@ -265,6 +271,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
             newSocket.on('data', (d: any) => {
               if (d.type === 'response-control') {
                 if (d.success) {
+                  clickEvent({ action: ACTIONS.CONTROLLER_CONNECTED, label: ns });
                   setConnected(true);
                   setNamespaceString(ns);
                   setControllerPin(parseInt(pin, 10));
@@ -274,6 +281,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   setDesktopSettings(d.settings || null);
                   finishLoading();
                 } else {
+                  errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'pin' });
                   setConnected(false);
                   setError(true);
                   setPinError(true);
@@ -291,6 +299,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
         }
       })
       .catch((err: any) => {
+        errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'network' });
         setError(err);
         setPinError(false);
         setCodeError(false);

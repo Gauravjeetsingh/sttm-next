@@ -108,4 +108,21 @@ export const ACTIONS = {
   ADD_BANI_SELECTED_SHORTCUT: 'add_bani_selected_shortcut',
   SHORTCUT_SYNC_SUCCEEDED: 'shortcut_sync_succeeded',
   SHORTCUT_SYNC_FAILED: 'shortcut_sync_failed',
+
+  // Sangat Sync
+  SYNC_CONNECT_ATTEMPT: 'sync_connect_attempt',
+  SYNC_CONNECTED: 'sync_connected',
+  SYNC_CONNECT_FAILED: 'sync_connect_failed',
+  SYNC_RECONNECT_CLICKED: 'sync_reconnect_clicked',
+  SYNC_INSTRUCTIONS_CLICKED: 'sync_instructions_clicked',
+  SYNC_EXITED: 'sync_exited',
+  SYNC_FULLSCREEN_TOGGLED: 'sync_fullscreen_toggled',
+
+  // Bani Controller
+  CONTROLLER_CODE_SUBMITTED: 'controller_code_submitted',
+  CONTROLLER_CONNECT_ATTEMPT: 'controller_connect_attempt',
+  CONTROLLER_CONNECTED: 'controller_connected',
+  CONTROLLER_CONNECT_FAILED: 'controller_connect_failed',
+  CONTROLLER_BACK_CLICKED: 'controller_back_clicked',
+  CONTROLLER_INSTRUCTIONS_CLICKED: 'controller_instructions_clicked',
 };
