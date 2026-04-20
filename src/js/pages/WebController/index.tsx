@@ -1,6 +1,6 @@
 import React from 'react';
 import cx from 'classnames';
-import { OtpInput, PrimaryButton, Box, Icon } from '@sikhi-ui/core';
+import { OtpInput, PrimaryButton, Box, Icon, useIsMobile } from '@sikhi-ui/core';
 
 import { TEXTS } from '../../constants';
 import { pageView } from '../../util/analytics';
@@ -27,6 +27,7 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({ namespace
   const [code, setCode] = React.useState(namespaceString?.replace('-', '') || '');
   const [pin, setPin] = React.useState('');
   const [step, setStep] = React.useState(1);
+  const isMobile = useIsMobile();
   const isCodeValid = code.length === 6;
   const isPinValid = pin.length === 4;
 
@@ -87,6 +88,7 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({ namespace
                 groups={[3, 3]}
                 separator=""
                 type="alphanumeric"
+                size={isMobile ? 'sm' : 'lg'}
                 value={code}
                 onChange={(v) => { setCode(v.toUpperCase()); onCodeChange(v.toUpperCase()); }}
                 aria-label="Controller code"
@@ -100,6 +102,7 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({ namespace
               <OtpInput
                 length={4}
                 type="numeric"
+                size={isMobile ? 'sm' : 'lg'}
                 value={pin}
                 onChange={setPin}
                 aria-label="Controller PIN"
@@ -113,10 +116,10 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({ namespace
           className="sync-form__connect-btn"
           type="submit"
           shape="rounded-lg"
-          size="lg"
+          size={isMobile ? 'base' : 'lg'}
           disabled={step === 1 ? !isCodeValid : !isPinValid}
-          leftIcon={step === 2 ? <Icon name="cast" className="sui-icon--base" /> : undefined}
-          rightIcon={step === 1 ? <Icon name="arrow-right-circle-solid" className="sui-icon--base" /> : undefined}
+          leftIcon={step === 2 ? <Icon name="cast" className={isMobile ? 'sui-icon--sm' : 'sui-icon--base'} /> : undefined}
+          rightIcon={step === 1 ? <Icon name="arrow-right-circle-solid" className={isMobile ? 'sui-icon--sm' : 'sui-icon--base'} /> : undefined}
         >
           {step === 1 ? 'Next' : 'Connect'}
         </PrimaryButton>
@@ -324,9 +327,8 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   if (loading && !connected) return <Stub />;
 
   return (
-    <div className="row controller-row" id="content-root">
-      <div className="wrapper">
-        {connected ? (
+    <>
+      {connected ? (
           <React.Fragment>
             <SearchInput onSearch={handleSearch} />
 
@@ -360,7 +362,6 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                 searchData={searchData}
                 socket={socket}
                 controllerPin={controllerPin}
-                resultType={'shabad'}
               />
             )}
           </React.Fragment>
@@ -373,9 +374,8 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
             onCodeChange={(code) => setNamespaceString(code)}
             onSubmit={handleSubmit}
           />
-        )}
-      </div >
-    </div>
+      )}
+    </>
   );
 };
 

@@ -50,11 +50,22 @@ const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
             groups={[3, 3]}
             separator=""
             type="alphanumeric"
+            size={isMobile ? 'sm' : 'lg'}
             value={code}
             onChange={(v) => setCode(v.toUpperCase())}
             aria-label="Sync code"
             autoFocus
           />
+          {getCode() ? (
+            <PrimaryButton
+              variant="link"
+              size="sm"
+              className="sync-form__reconnect-btn"
+              onClick={() => { onSubmit(getCode()); }}
+            >
+              Reconnect to {getCode()}
+            </PrimaryButton>
+          ) : ''}
         </Box>
         <PrimaryButton
           className="sync-form__connect-btn"
@@ -62,20 +73,11 @@ const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
           shape="rounded-lg"
           disabled={!isValid}
           size={isMobile ? "base" : "lg"}
-          leftIcon={<Icon name="cast" className="sui-icon--base" />}
+          leftIcon={<Icon name="cast" className={isMobile ? 'sui-icon--sm' : 'sui-icon--base'} />}
         >
           Connect
         </PrimaryButton>
       </form>
-      {getCode() ? (
-        <PrimaryButton
-          variant="secondary"
-          className="reconnect-btn"
-          onClick={() => { onSubmit(getCode()); }}
-        >
-          Reconnect to {getCode()}
-        </PrimaryButton>
-      ) : ''}
       <PrimaryButton
         variant="link"
         className="sync-form__instructions-link"

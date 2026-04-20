@@ -41,6 +41,7 @@
     position: relative;
 
     @include mobile {
+      padding: 24px 12px;
       min-width: 0;
       width: 100%;
     }
@@ -56,6 +57,12 @@
     svg path {
       fill: currentColor;
     }
+  }
+
+  &__reconnect-btn {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
   }
 
   &__heading {
