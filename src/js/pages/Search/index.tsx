@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { buildApiUrl } from '@sttm/banidb';
-import { SEARCH_TYPES, TEXTS } from '../../constants';
+import { SEARCH_TYPES, TEXTS, GURBANIBOT_THRESHOLD } from '../../constants';
 import { errorEvent, ACTIONS } from '../../util/analytics';
 import PageLoader from '../PageLoader';
 import GenericError, { SachKaur } from '../../components/GenericError';
@@ -51,13 +51,14 @@ const Search: React.FC<SearchProps> = ({
 
     const processedQuery = [...q.matchAll(/[a-zA-Z0-9 ]/g)].join('');
     const semanticApi = encodeURI(
-      `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=100`
+      `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=20`
     );
 
     fetch(semanticApi)
       .then((response) => response.json())
       .then((semanticData: { results: ChatBotResult[] }) => {
         verseIdListRef.current = semanticData.results.flatMap((dataObj) => {
+          if (dataObj.Score >= GURBANIBOT_THRESHOLD) return [];
           const { VerseID, SourceID, WriterID, RaagID } = dataObj.Payload;
 
           if (source !== 'all' && SourceID !== source) return [];
