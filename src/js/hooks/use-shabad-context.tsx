@@ -1,0 +1,109 @@
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+
+import {
+  getShabadId,
+  getSourceId,
+  getAng,
+  showToast,
+  copyToClipboard,
+  clickEvent,
+  ACTIONS,
+  errorEvent,
+} from '@/util';
+import { TEXTS, SHABAD_CONTENT_CLASSNAME } from '@/constants';
+
+type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
+
+interface ShabadData {
+  type: ShabadContentType;
+  info: any;
+  gurbani: any[];
+  highlight?: string | number;
+  hideAddButton?: boolean;
+  nav?: { previous?: number | string; next?: number | string };
+  isMultiPage?: boolean;
+}
+
+interface RephrasedTranslation {
+  question: string;
+  answer: string;
+  verse: any;
+}
+
+interface ShabadContextValue {
+  shabadData: ShabadData | null;
+  setShabadData: (data: ShabadData) => void;
+  handleCopyAll: () => void;
+  handleEmbed: () => void;
+  rephrasedTranslation: RephrasedTranslation | null;
+  setRephrasedTranslation: (data: RephrasedTranslation | null) => void;
+}
+
+const ShabadContext = createContext<ShabadContextValue>({
+  shabadData: null,
+  setShabadData: () => {},
+  handleCopyAll: () => {},
+  handleEmbed: () => {},
+  rephrasedTranslation: null,
+  setRephrasedTranslation: () => {},
+});
+
+export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [shabadData, setShabadData] = useState<ShabadData | null>(null);
+  const [rephrasedTranslation, setRephrasedTranslation] = useState<RephrasedTranslation | null>(null);
+
+  const handleCopyAll = useCallback(() => {
+    Promise.resolve(
+      document.querySelector(`.${SHABAD_CONTENT_CLASSNAME}`)?.children[0]?.textContent
+    )
+      .then(copyToClipboard)
+      .then(() => showToast(TEXTS.GURBAANI_COPIED))
+      .then(() => clickEvent({ action: ACTIONS.SHARE, label: 'copy-all' }))
+      .catch(({ message: label = '' } = {}) =>
+        errorEvent({ action: 'copy-all-failure', label })
+      );
+  }, []);
+
+  const handleEmbed = useCallback(() => {
+    if (!shabadData) return;
+    const { type, info } = shabadData;
+
+    clickEvent({ action: ACTIONS.SHARE, label: 'embed' });
+
+    const attrs = [
+      `data-sttm-height="500"`,
+      `data-sttm-width="500"`,
+      type === 'ang'
+        ? `data-sttm-ang="${getAng(info.source)}" data-sttm-source="${getSourceId(info)}"`
+        : `data-sttm-id="${getShabadId(info)}"`,
+    ].join(' ');
+
+    Promise.resolve(
+      `<div ${attrs}><a href="https://sttm.co/${
+        type === 'ang'
+          ? 'ang?ang=' + getAng(info.source) + '&source=' + getSourceId(info)
+          : 'shabad?id=' + getShabadId(info)
+      }">SikhiToTheMax</a></div><script async src="${window.location.origin}/embed.js"></script>`
+    )
+      .then(copyToClipboard)
+      .then(() => showToast(TEXTS.EMBED_COPIED))
+      .catch(() => showToast(TEXTS.EMBED_FAILURE));
+  }, [shabadData]);
+
+  const value = useMemo(() => ({
+    shabadData,
+    setShabadData,
+    handleCopyAll,
+    handleEmbed,
+    rephrasedTranslation,
+    setRephrasedTranslation,
+  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation]);
+
+  return (
+    <ShabadContext.Provider value={value}>
+      {children}
+    </ShabadContext.Provider>
+  );
+};
+
+export const useShabadContext = () => useContext(ShabadContext);

@@ -13,6 +13,9 @@ module.exports = {
   transform: {
     '^.+\\.js|jsx|ts|tsx$': '<rootDir>/jest/transform.js',
   },
+  moduleNameMapper: {
+    '^next/link$': '<rootDir>/jest/mocks/next-link.js',
+  },
   testPathIgnorePatterns: ['/node_modules/', '<rootDir>/cypress/*'],
   preset: 'ts-jest',
   testEnvironment: 'jsdom',

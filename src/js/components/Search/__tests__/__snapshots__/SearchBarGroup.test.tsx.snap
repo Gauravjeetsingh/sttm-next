@@ -1,0 +1,79 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SearchBarGroup — snapshots snapshot: default state 1`] = `
+<div>
+  <div
+    data-testid="search-bar-voice"
+  >
+    <input
+      data-testid="search-input"
+      placeholder="ਸ਼ੲੳਰਚਹ..."
+      value=""
+    />
+    <button
+      data-testid="mic-btn"
+    >
+      Mic
+    </button>
+    <button
+      data-testid="search-btn"
+    >
+      Search
+    </button>
+  </div>
+</div>
+`;
+
+exports[`SearchBarGroup — snapshots snapshot: voice error cleared after typing 1`] = `
+<div>
+  <div
+    data-testid="search-bar-voice"
+  >
+    <input
+      data-testid="search-input"
+      placeholder="ਸ਼ੲੳਰਚਹ..."
+      value=""
+    />
+    <button
+      data-testid="mic-btn"
+    >
+      Mic
+    </button>
+    <button
+      data-testid="search-btn"
+    >
+      Search
+    </button>
+  </div>
+</div>
+`;
+
+exports[`SearchBarGroup — snapshots snapshot: voice error state messaging 1`] = `
+<div>
+  <div
+    data-testid="search-bar-voice"
+  >
+    <input
+      data-testid="search-input"
+      placeholder="ਸ਼ੲੳਰਚਹ..."
+      value=""
+    />
+    <div
+      data-testid="voice-error"
+      role="alert"
+    >
+      Microphone access denied. Please allow microphone permissions.
+    </div>
+    <button
+      data-testid="mic-btn"
+    >
+      Mic
+    </button>
+    <button
+      data-testid="search-btn"
+    >
+      Search
+    </button>
+  </div>
+</div>
+`;

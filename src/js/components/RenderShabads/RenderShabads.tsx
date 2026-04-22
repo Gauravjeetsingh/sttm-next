@@ -1,30 +1,25 @@
 import React, { useEffect } from 'react';
-import { RouteComponentProps } from 'react-router-dom';
-import { Location } from 'history';
+import { usePathname } from 'next/navigation';
 
 import ShabadContent from '../ShabadContent';
 import Fetch from '../Fetch';
 import { pageView } from '../../util/analytics';
 import { getBaaniUrl, getRouteValue, getPageView, getGurbani } from './utils';
 
-interface MatchParams {
-  shabadId?: string;
-}
-
-interface IRenderShabadsProps extends RouteComponentProps<MatchParams> {
-  location: Location;
+interface IRenderShabadsProps {
   sundarGutkaBaaniId?: number;
 }
 
 export const RenderShabads: React.FC<IRenderShabadsProps> = ({
-  match,
-  location,
   sundarGutkaBaaniId,
 }) => {
-  const {
-    params: { shabadId },
-  } = match;
-  const { pathname } = location;
+  const pathname = usePathname();
+
+  // Extract shabadId from URL (e.g. /amrit-keertan/shabads/123 → 123)
+  const pathParts = pathname.split('/');
+  const shabadIdIndex = pathParts.indexOf('shabads') + 1;
+  const shabadId = shabadIdIndex > 0 ? pathParts[shabadIdIndex] : undefined;
+
   const id = shabadId || sundarGutkaBaaniId;
   const routeValue = getRouteValue(pathname);
   const baaniUrl = getBaaniUrl({ id, routeValue });
@@ -39,7 +34,7 @@ export const RenderShabads: React.FC<IRenderShabadsProps> = ({
   return (
     <div className="baani">
       <Fetch url={`${baaniUrl}`}>
-        {({ data, error, loading }) => {
+        {({ data, loading }) => {
           if (loading) {
             return <div className="spinner" />;
           }
@@ -50,10 +45,6 @@ export const RenderShabads: React.FC<IRenderShabadsProps> = ({
               info={data.baniInfo || data.shabadInfo}
               nav={data.nav}
               gurbani={getGurbani({ data, routeValue })}
-              hideMeta
-              controlProps={{
-                disableSplitView: true,
-              }}
             />
           );
         }}

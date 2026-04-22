@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux'
-import Checkboxes, { Collection as CollectionProps } from '@/components/Checkboxes/Checkboxes';
+import Checkboxes, { Collection as CollectionProps } from '@/components/Checkboxes';
 import ClickableListItem from './ClickableListItem';
 import Times from '../Icons/Times';
 import Accordion from '../Accordion';

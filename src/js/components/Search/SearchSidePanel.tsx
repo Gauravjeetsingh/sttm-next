@@ -1,0 +1,378 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ShabadCard, PrimaryButton, Icon } from '@sikhi-ui/core';
+import { setSearchPanelOpen } from '@/features/actions';
+import { setSearchTabIndex } from '@/features/search/searchSlice';
+import { SEARCH_TYPES, GURBANIBOT_THRESHOLD } from '@/constants';
+import { getShabadList, translationMap, transliterationMap } from '@/util';
+import { AskKhalisAI } from './AskKhalisAI';
+import type { Suggestion } from './SearchAutocomplete';
+import SearchForm from './SearchForm';
+import SearchBarGroup from './SearchBarGroup';
+import { useShabadContext } from '@/hooks';
+import { getSourceColor } from '@/constants/source-colors';
+import { ROUTES } from '@/routes';
+import { clickEvent, ACTIONS } from '@/util/analytics';
+import {
+  DEFAULT_SEARCH_SOURCE,
+  DEFAULT_SEARCH_TYPE,
+  DEFAULT_SEARCH_WRITER,
+  DEFAULT_SEARCH_RAAG,
+} from '@/constants';
+
+interface SearchSidePanelProps {
+  defaultQuery?: string;
+}
+
+/**
+ * Inner component so we can use hooks inside SearchForm's render prop.
+ */
+const SidePanelSearchContent: React.FC<{
+  searchFormProps: any;
+  currentShabadId: string;
+  currentHighlight: string;
+}> = ({ searchFormProps, currentShabadId, currentHighlight }) => {
+  const router = useRouter();
+  const { query, type, source, writer, raag, autoDetectGurmukhi } = searchFormProps;
+
+  const unicode = useSelector((state: any) => state.unicode);
+  const larivaar = useSelector((state: any) => state.larivaar);
+  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
+  const fontSize = useSelector((state: any) => state.fontSize);
+  const fontFamily = useSelector((state: any) => state.fontFamily);
+  const lineHeight = useSelector((state: any) => state.lineHeight);
+  const translationFontSize = useSelector((state: any) => state.translationFontSize);
+  const transliterationFontSize = useSelector((state: any) => state.transliterationFontSize);
+  const translationLanguages = useSelector((state: any) => state.translationLanguages) || [];
+  const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages) || [];
+
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const isQueryValid = useCallback((q: string) => {
+    const t = parseInt(type);
+    if (t === SEARCH_TYPES.ROMANIZED) return q.trim().split(' ').length >= 4;
+    if (t === SEARCH_TYPES.ANG) return q.length >= 1;
+    return q.length >= 2;
+  }, [type]);
+
+  useEffect(() => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
+    if (!query || !isQueryValid(query)) {
+      setSuggestions([]);
+      return;
+    }
+
+    setIsLoading(true);
+    timeoutRef.current = setTimeout(() => {
+      getShabadList(query, {
+        type: parseInt(type),
+        source,
+        writer,
+        raag,
+        isGurmukhi: parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+        livesearch: false,
+      })
+        .then((results: Suggestion[]) => {
+          setSuggestions(results);
+          setIsLoading(false);
+        })
+        .catch(() => {
+          setSuggestions([]);
+          setIsLoading(false);
+        });
+    }, 400);
+
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [query, type, source, writer, raag, autoDetectGurmukhi]);
+
+  return (
+    <>
+      <SearchBarGroup
+        {...searchFormProps}
+        className="search-side-panel__search-bar"
+        plain
+        enableFilters
+        disableDropdown
+      />
+      <div className="search-side-panel__results">
+        {isLoading && <p className="search-side-panel__loading">Searching...</p>}
+        {!isLoading && suggestions.length === 0 && query && isQueryValid(query) && (
+          <p className="search-side-panel__empty">No results found.</p>
+        )}
+        {suggestions.map((s) => (
+          <ShabadCard
+            key={s.verseId}
+            text={{ unicode: s.verse, gurmukhi: s.pankti }}
+            transliterations={transliterationLanguages
+              .map((lang: string) => {
+                try {
+                  const text = transliterationMap[lang]?.(s.raw);
+                  return text ? { language: lang, text } : null;
+                } catch { return null; }
+              })
+              .filter(Boolean)}
+            translations={translationLanguages
+              .map((lang: string) => {
+                try {
+                  const result = translationMap[lang]?.(s.raw);
+                  if (!result) return null;
+                  if (lang === 'punjabi') return { language: lang, text: { unicode: result.unicode, gurmukhi: result.gurmukhi } };
+                  return { language: lang, text: String(result) };
+                } catch { return null; }
+              })
+              .filter(Boolean)}
+            source={s.sourceName || ''}
+            ang={s.ang || ''}
+            writer={s.writerName || ''}
+            isActive={String(s.shabadId) === currentShabadId && String(s.verseId) === currentHighlight}
+            sourceColor={getSourceColor(s.sourceId)}
+            onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_RESULT_CLICKED, label: `shabad:${s.shabadId}` }); router.push(s.url); }}
+            style={{ cursor: 'pointer' }}
+            displayOptions={{
+              unicode,
+              larivaar,
+              larivaarAssist,
+              fontSize,
+              fontFamily,
+              lineHeight,
+              translationFontSize,
+              transliterationFontSize,
+            }}
+          />
+        ))}
+      </div>
+    </>
+  );
+};
+
+/**
+ * AI Answer Card — shows the rephrased translation from Gurbani Assistant
+ */
+const AIAnswerCard: React.FC<{ query?: string; hideUntilReady?: boolean }> = ({ query, hideUntilReady }) => {
+  const { rephrasedTranslation, setRephrasedTranslation } = useShabadContext();
+  const prevQueryRef = useRef(query);
+
+  // Clear stale answer when query changes
+  useEffect(() => {
+    if (query && prevQueryRef.current !== query) {
+      prevQueryRef.current = query;
+      setRephrasedTranslation(null);
+    }
+  }, [query, setRephrasedTranslation]);
+
+  // Show loading while waiting for both AI answer and results
+  if (query && (!rephrasedTranslation || hideUntilReady)) {
+    return <p className="search-side-panel__loading">Generating AI response...</p>;
+  }
+
+  if (!rephrasedTranslation) return null;
+
+  return (
+    <div className="ai-answer-card">
+      {rephrasedTranslation.verse && (
+        <p className="ai-answer-card__verse">
+          {rephrasedTranslation.verse.unicode || rephrasedTranslation.verse.gurmukhi}
+        </p>
+      )}
+      <p className="ai-answer-card__answer">{rephrasedTranslation.answer}</p>
+    </div>
+  );
+};
+
+/**
+ * AI results panel — fetches chatbot results and shows as ShabadCards
+ */
+interface ChatbotResult {
+  Score: number;
+  Payload: {
+    ShabadID: string;
+    VerseID: string;
+    SourceID: string;
+  };
+}
+
+interface VerseDetail {
+  verseId: string;
+  shabadId: string;
+  verse?: { unicode: string; gurmukhi: string };
+  translation?: { en?: { bdb?: string } };
+  source?: { english: string; sourceId: string };
+  pageNo?: string;
+  writer?: { english: string };
+}
+
+const AISidePanelResults: React.FC<{
+  query: string;
+  source: string;
+  currentShabadId: string;
+  currentHighlight: string;
+  onLoadingChange?: (loading: boolean) => void;
+}> = ({ query, source, currentShabadId, currentHighlight, onLoadingChange }) => {
+  const router = useRouter();
+  const [results, setResults] = useState<VerseDetail[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const prevQueryRef = useRef('');
+
+  useEffect(() => {
+    // Skip if same query
+    if (prevQueryRef.current === query) return;
+    prevQueryRef.current = query;
+
+    // Clear old results and show loading
+    setResults([]);
+    setIsLoading(true);
+    onLoadingChange?.(true);
+
+    const processedQuery = [...query.matchAll(/[a-zA-Z0-9 ]/g)].join('');
+    const semanticApi = encodeURI(
+      `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=20`
+    );
+
+    fetch(semanticApi)
+      .then((r) => r.json())
+      .then(async (data) => {
+        const filtered = (data.results as ChatbotResult[]).filter((r) => {
+          if (r.Score >= GURBANIBOT_THRESHOLD) return false;
+          const { SourceID } = r.Payload;
+          return source === 'all' || SourceID === source;
+        });
+
+        if (filtered.length === 0) {
+          setResults([]);
+          setIsLoading(false);
+          onLoadingChange?.(false);
+          return;
+        }
+
+        const verseIds = filtered.map((r) => r.Payload.VerseID).join(',');
+        const detailsUrl = `${process.env.API_URL}search-results/${verseIds}`;
+        const detailsResponse = await fetch(detailsUrl);
+        const detailsData = await detailsResponse.json();
+        setResults(detailsData.verses || []);
+        setIsLoading(false);
+        onLoadingChange?.(false);
+      })
+      .catch(() => {
+        setResults([]);
+        setIsLoading(false);
+        onLoadingChange?.(false);
+      });
+  }, [query, source]);
+
+  if (isLoading || results.length === 0) {
+    return null;
+  }
+
+  const filtered = results.filter((verse) => !(String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight));
+
+  if (filtered.length === 0) return null;
+
+  return (
+    <>
+      <p className="search-side-panel__other-answers">Other Answers:</p>
+      <div className="search-side-panel__results">
+        {filtered.map((verse) => (
+        <ShabadCard
+          key={verse.verseId}
+          text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}
+          translations={[{ language: 'english', text: verse.translation?.en?.bdb || '' }]}
+          source={verse.source?.english || ''}
+          sourceColor={getSourceColor(verse.source?.sourceId)}
+          ang={verse.pageNo || ''}
+          writer={verse.writer?.english || ''}
+          isActive={String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight}
+          onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${verse.shabadId}` }); router.push(`${ROUTES.SHABAD}?id=${verse.shabadId}&highlight=${verse.verseId}&q=${encodeURIComponent(query)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`); }}
+          style={{ cursor: 'pointer' }}
+        />
+      ))}
+      </div>
+    </>
+  );
+};
+
+const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
+  const isOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
+  const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
+  const searchParams = useSearchParams();
+  const currentShabadId = searchParams.get('id') || '';
+  const currentHighlight = searchParams.get('highlight') || '';
+  const urlType = searchParams.get('type') || '';
+  const urlQuery = searchParams.get('q') || '';
+  const urlSource = searchParams.get('source') || 'all';
+  const isAISearch = parseInt(urlType, 10) === SEARCH_TYPES.ASK_A_QUESTION;
+  const [aiResultsLoading, setAiResultsLoading] = useState(true);
+  const dispatch = useDispatch();
+
+  // Auto-switch to AI tab when coming from AI search
+  useEffect(() => {
+    if (isAISearch && urlQuery) {
+      dispatch(setSearchTabIndex(1));
+    }
+  }, [isAISearch, urlQuery, dispatch]);
+
+  return (
+    <aside className={`search-side-panel ${isOpen ? 'search-side-panel--open' : ''}`}>
+      <div className="search-side-panel__inner">
+        <PrimaryButton
+          variant="ghost"
+          size="xs"
+          className="search-side-panel__close"
+          aria-label="Close search panel"
+          onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_CLOSED, label: 'hide_results' }); dispatch(setSearchPanelOpen(false)); }}
+          rightIcon={<Icon name="panel-left-close" className="sui-icon--base" />}
+        >
+          {searchTabIndex === 1 ? 'Hide Answers' : 'Hide Results'}
+        </PrimaryButton>
+        <FatehTabs
+          className="search-side-panel__tabs"
+          index={searchTabIndex}
+          onChange={(i: number) => { clickEvent({ action: ACTIONS.SIDE_PANEL_TAB_CHANGED, label: i === 0 ? 'search_gurbani' : 'ask_khalis_ai' }); dispatch(setSearchTabIndex(i)); }}
+        >
+          <FatehTabList>
+            <FatehTab>Search Gurbani</FatehTab>
+            <FatehTab>Ask Khalis AI</FatehTab>
+          </FatehTabList>
+          <FatehTabPanel>
+            <SearchForm
+              defaultQuery={!isAISearch && defaultQuery ? defaultQuery : ''}
+              defaultSource={DEFAULT_SEARCH_SOURCE}
+              defaultType={DEFAULT_SEARCH_TYPE}
+              defaultWriter={DEFAULT_SEARCH_WRITER}
+              defaultRaag={DEFAULT_SEARCH_RAAG}
+            >
+              {(searchFormProps: any) => (
+                <SidePanelSearchContent searchFormProps={searchFormProps} currentShabadId={currentShabadId} currentHighlight={currentHighlight} />
+              )}
+            </SearchForm>
+          </FatehTabPanel>
+          <FatehTabPanel>
+            <AskKhalisAI
+              defaultQuery={isAISearch ? urlQuery : ''}
+              defaultSource={urlSource}
+            />
+            <AIAnswerCard query={isAISearch ? urlQuery : undefined} hideUntilReady={aiResultsLoading} />
+            {isAISearch && urlQuery && (
+              <>
+              <AISidePanelResults
+                onLoadingChange={setAiResultsLoading}
+                query={urlQuery}
+                source={urlSource}
+                currentShabadId={currentShabadId}
+                currentHighlight={currentHighlight}
+              />
+              </>
+            )}
+          </FatehTabPanel>
+        </FatehTabs>
+      </div>
+    </aside>
+  );
+};
+
+export default SearchSidePanel;

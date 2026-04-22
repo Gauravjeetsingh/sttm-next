@@ -1,4 +1,3 @@
-import { History } from 'history';
 import { SOURCES } from '@/constants';
 import { toAngURL } from '@/util';
 interface IChangeHighlighedPanktiArguments {
@@ -6,7 +5,7 @@ interface IChangeHighlighedPanktiArguments {
   source: keyof typeof SOURCES
   highlight: number
   angData: any
-  history: History
+  history: { push: (url: string) => void }
 }
 
 export const changeHighlightedPankti = ({

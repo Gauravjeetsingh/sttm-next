@@ -1,7 +1,6 @@
-import { History } from 'history';
 import { toAngURL } from '@/util';
 interface IChangeAngArgs {
-  history: History
+  history: { push: (url: string) => void }
   source: string
   ang: number
 }

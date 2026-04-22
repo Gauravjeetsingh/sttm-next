@@ -1,0 +1,169 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Header — snapshots snapshot: logged in with unread badge + online indicator 1`] = `
+<div>
+  <div
+    class="header no-select "
+    id="nav-bar"
+  >
+    <a
+      aria-label="back to home"
+      href="/"
+      style="opacity: 1;"
+    >
+      <div
+        data-testid="doodle-logo"
+        height="48"
+        width="150"
+      />
+    </a>
+    <div
+      class="header-search"
+    >
+      <div>
+        <div
+          data-testid="tabbed-search"
+        />
+      </div>
+    </div>
+    <div
+      class="header-section header-section--right"
+    >
+      <button
+        aria-label="Switch to dark mode"
+        class="header-darkmode-btn"
+      >
+        <span
+          class="sui-icon--sm"
+          data-testid="icon-moon"
+        />
+      </button>
+      <div
+        class="header-notification-adorner"
+        data-testid="adorner"
+      >
+        <button
+          aria-label="Notifications"
+          class="header-notification-btn"
+        >
+          <span
+            class="sui-icon--sm"
+            data-testid="icon-bell"
+          />
+        </button>
+        <div
+          data-testid="adorner-bottom-left"
+        >
+          <span
+            data-testid="indicator-red"
+          />
+        </div>
+      </div>
+      <div
+        data-testid="popup-menu"
+      >
+        <div
+          class="header-profile-adorner"
+          data-testid="adorner"
+        >
+          <button
+            aria-label="Harpreet Singh"
+            class="header-profile-btn"
+          >
+            <span
+              class="sui-icon--sm"
+              data-testid="icon-user"
+            />
+          </button>
+          <div
+            data-testid="adorner-bottom-left"
+          >
+            <span
+              data-testid="indicator-green"
+            />
+          </div>
+        </div>
+      </div>
+      <button
+        class="header-menu-btn"
+      >
+        <span
+          data-testid="icon-hamburger"
+        />
+        Menu
+      </button>
+      <button
+        class="header-menu-btn-mobile"
+      >
+        <span
+          data-testid="icon-hamburger"
+        />
+      </button>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
+<div>
+  <div
+    class="header no-select "
+    id="nav-bar"
+  >
+    <a
+      aria-label="back to home"
+      href="/"
+      style="opacity: 1;"
+    >
+      <div
+        data-testid="doodle-logo"
+        height="48"
+        width="150"
+      />
+    </a>
+    <div
+      class="header-search"
+    >
+      <div>
+        <div
+          data-testid="tabbed-search"
+        />
+      </div>
+    </div>
+    <div
+      class="header-section header-section--right"
+    >
+      <button
+        aria-label="Switch to dark mode"
+        class="header-darkmode-btn"
+      >
+        <span
+          class="sui-icon--sm"
+          data-testid="icon-moon"
+        />
+      </button>
+      <button
+        aria-label="Sign In"
+        class="header-signin-btn"
+      >
+        Sign In
+      </button>
+      <button
+        class="header-menu-btn"
+      >
+        <span
+          data-testid="icon-hamburger"
+        />
+        Menu
+      </button>
+      <button
+        class="header-menu-btn-mobile"
+      >
+        <span
+          data-testid="icon-hamburger"
+        />
+      </button>
+    </div>
+  </div>
+</div>
+`;

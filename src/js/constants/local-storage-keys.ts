@@ -2,6 +2,7 @@ export const LOCAL_STORAGE_KEY_FOR_GDPR_NOTICE = 'gdpr_notice';
 export const LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE = 'searchSource';
 export const LOCAL_STORAGE_KEY_FOR_SEARCH_TYPE = 'searchType';
 export const LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER = 'searchWriter';
+export const LOCAL_STORAGE_KEY_FOR_SEARCH_RAAG = 'searchRaag';
 export const LOCAL_STORAGE_KEY_FOR_TRANSLATION_LANGUAGES =
   'translationLanguages';
 export const LOCAL_STORAGE_KEY_FOR_ENGLISH_TRANSLATION_LANGUAGES =
@@ -43,3 +44,6 @@ export const LOCAL_STORAGE_KEY_FOR_SHABAD_AUDIO_PLAYER = 'shabadAudioPlayer';
 export const LOCAL_STORAGE_KEY_FOR_MULTIPLE_SHABADS = 'multipleShabads';
 export const LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN = '__khalis_auth_token__';
 export const LOCAL_STORAGE_KEY_FOR_AUTO_DETECT_GURMUKHI = 'autoDetectGurmukhi';
+export const LOCAL_STORAGE_KEY_FOR_SHORTCUT_TRAY = 'shortcutTrayEnabledIds';
+export const LOCAL_STORAGE_KEY_FOR_CUSTOM_SHABADS = 'shortcutTrayCustomShabads';
+export const LOCAL_STORAGE_KEY_FOR_CUSTOM_BAANIS = 'shortcutTrayCustomBaanis';

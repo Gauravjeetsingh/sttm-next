@@ -5,6 +5,10 @@ import { render } from '@testing-library/react'
 import '@testing-library/jest-dom';
 import { shabad, mockStore } from '../__mocks__';
 
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
+}));
+
 import MultipleShabadsDisplay from "../MultipleShabadsDisplay";
 
 describe('Multiple Shabads Display', () => {

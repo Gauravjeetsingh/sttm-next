@@ -1,4 +1,5 @@
 import React from 'react';
+import { PrimaryButton } from '@sikhi-ui/core';
 import Fetch from '../Fetch';
 import { TEXTS } from '@/constants';
 import { IStore } from '@/features/types';
@@ -226,11 +227,12 @@ class RelatedShabads extends React.PureComponent<IRelatedShabadsProps, IRelatedS
                 &&
                 (
                   <div className="relatedShabadShowMore">
-                    <button
-                      className="btn btn-primary"
+                    <PrimaryButton
+                      variant="default"
+                      size="sm"
                       onClick={this.handleShowMore(totalShabads)}>
                       More Related Results
-                  </button>
+                    </PrimaryButton>
                   </div>
                 )}
             </div>

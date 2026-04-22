@@ -1,0 +1,114 @@
+@import '../../node_modules/@sikhi-ui/core/src/theme/scss/mixins';
+
+.shortcut-tray {
+  width: 100%;
+
+  .sui-shortcut-tray {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 48px);
+    gap: 36px;
+    justify-content: space-between;
+    padding: 12px 0 6px;
+
+    @include mobile {
+      justify-content: center;
+    }
+
+    .sui-labeled-button {
+      width: 48px;
+      margin: 0 auto;
+    }
+
+    .sui-labeled-button__title {
+      max-width: 80px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+.shortcut-edit-dialog {
+  min-height: 450px;
+  max-height: 90vh;
+
+  @include mobile {
+    max-height: 85vh;
+    min-height: unset;
+  }
+
+  .sui-dialog__header {
+    padding: 12px;
+
+    .sui-dialog__header-left .sui-button {
+      font-weight: var(--sui-typography-font-weights-normal);
+      gap: 12px;
+    }
+  }
+
+  .sui-dialog__body {
+    padding-bottom: 48px;
+  }
+
+  .sui-search-bar {
+    padding: 0;
+    margin-bottom: 18px;
+  }
+
+  .sui-shortcut-tray {
+    padding-left: 0;
+    padding-right: 0;
+
+    .sui-adorner {
+      margin: 0 auto;
+    }
+  }
+
+  .sui-divider {
+    margin-top: 18px;
+    margin-bottom: 18px;
+  }
+
+  .suggestion-list {
+    &__title {
+      margin: 0px 0 12px;
+      text-transform: uppercase;
+      font-family: var(--sui-typography-fonts-primary);
+      font-weight: var(--sui-typography-font-weights-semibold);
+      font-size: var(--sui-typography-font-sizes-xs);
+      line-height: var(--sui-typography-line-heights-sm);
+      letter-spacing: 0.1em;
+      color: var(--sui-atom-shortcut-tray-icon-color);
+    }
+
+    &__list {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    &__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    &__button {
+      padding: 0;
+      font-size: var(--sui-typography-font-sizes-xs);
+      color: var(--sui-atom-fateh-tabs-text);
+      width: fit-content;
+      cursor: pointer;
+      transition: color 0.15s ease;
+
+      &:hover {
+        color: var(--sui-semantic-accent-default);
+      }
+
+      &-english {
+        text-transform: capitalize;
+      }
+    }
+  }
+}

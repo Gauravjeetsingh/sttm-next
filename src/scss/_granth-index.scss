@@ -1,83 +1,141 @@
-.baniIndex {
-  details {
-    cursor: pointer;
+.granth-index {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 72px 12px 48px;
 
-    .heading {
-      &:focus {
-        outline: auto;
-      }
-    }
-  }
+  @include mobile {
+    padding: 12px;
 
-  a {
-    display: block;
-  }
-}
-
-.amritKeertanIndex {
-  &Row {
-    details {
-      cursor: pointer;
-    }
-
-    summary {
-      font-size: 1.2em;
-      padding: 8px;
-
-      &:hover {
-        color: $sttm-orange;
-      }
-    }
-
-    &.loading {
-      display: flex;
-      position: relative;
-    }
-
-    &.loadingShabads {
-      bottom: 0;
-      left: 0;
-      position: absolute;
-      right: 0;
-      text-align: center;
-      top: 0;
-    }
-
-    &Shabads {
-      margin: 0;
-      margin-bottom: 16px;
-      padding: 0;
-    }
-
-    &Shabad {
-      list-style: none;
-      padding-left: 24px;
-
-      & a {
-        border-color: $sttm-orange;
-        border-style: solid;
-        border-width: 0 0 0 3px;
-        padding-left: 5px;
-      }
-
-      :hover {
-        color: $sttm-orange;
-      }
+    .sui-table__header-cell,
+    .sui-table__cell,
+    .sui-table__spacer-cell {
+      padding: 12px 6px;
     }
   }
 }
 
-.GranthRows {
-  & a {
-    color: $sttm-dark-orange !important;
-
-    &:hover {
-      color: $sttm-orange !important;
-    }
+// Arrow rotation animations
+@keyframes granth-index-arrow-expand {
+  from {
+    transform: rotate(0deg);
   }
 
-  &-Heading {
-    background-color: $sttm-dark-blue;
-    color: $sttm-white;
+  to {
+    transform: rotate(90deg);
+  }
+}
+
+@keyframes granth-index-arrow-collapse {
+  from {
+    transform: rotate(90deg);
+  }
+
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.granth-index__arrow--expanded {
+  animation: granth-index-arrow-expand 0.25s ease forwards;
+}
+
+.granth-index__collapsed-section svg {
+  animation: granth-index-arrow-collapse 0.25s ease forwards;
+}
+
+// Row entrance animation
+@keyframes granth-index-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.granth-index .sui-table__row:not(.sui-table__row--section):not(.sui-table__row--spacer) {
+  animation: granth-index-row-enter 0.25s ease both;
+
+  &:hover {
+    background-color: var(--sui-semantic-background-surface);
+  }
+}
+
+.granth-index .sui-table__row--section .sui-table__cell:first-child {
+  font-family: var(--sui-typography-fonts-primary);
+  font-weight: var(--sui-typography-font-weights-bold);
+  font-size: var(--sui-typography-font-sizes-lg);
+  line-height: 24px;
+  vertical-align: middle;
+
+  @include mobile {
+    font-size: var(--sui-typography-font-sizes-base);
+  }
+
+  .sui-table__section-icon {
+    vertical-align: middle;
+  }
+}
+
+.granth-index .sui-table__row--section .sui-table__cell:last-child {
+  font-weight: var(--sui-typography-font-weights-normal);
+}
+
+// First collapsed spacer after table rows gets top margin
+.granth-index .sui-table__row:not(.sui-table__row--spacer)+.sui-table__row--spacer .granth-index__collapsed-section {
+  margin-top: 12px;
+}
+
+.granth-index__collapsed-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--sui-typography-fonts-primary);
+  font-size: var(--sui-typography-font-sizes-lg);
+  font-weight: var(--sui-typography-font-weights-normal);
+  color: var(--sui-semantic-accent-default);
+  padding: 4px 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.granth-index__ang-range {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+
+  @include mobile {
+    gap: 6px;
+  }
+
+  &__badge {
+    min-width: 48px;
+    font-size: var(--sui-typography-font-sizes-sm);
+    background-color: var(--sui-semantic-background-surface);
+
+    @include mobile {
+      min-width: 24px;
+    }
+
+    &--accent {
+      background-color: #D7E7FF80; // TODO: needs a library variable
+    }
+  }
+}
+
+.granth-index__writer-link {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
   }
 }

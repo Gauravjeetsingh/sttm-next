@@ -1,7 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-
-import CrossIcon from '../Icons/Times';
+import { Box, Icon, PrimaryButton } from '@sikhi-ui/core';
 
 export const updateLastSeen = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
   e.currentTarget.parentElement?.remove();
@@ -26,29 +24,30 @@ const Banner = (props: Props) => {
   const handleBannerCrossClick = props.onCrossIconClick ?? updateLastSeen;
   if (props.banner.disabled) return null;
   return (
-    <div className="banner-container">
-      <div className={`notification type-${props.banner.type} ${props.banner.classes?.notification}`}>
-        <div className='banner-text-container'>
-          <div className="banner-text">
-            <span className="banner-title">{props.banner.message}</span>
-          </div>
-          {props.banner.label &&
-            <button className={`banner-link-button type-${props.banner.type}`}>
-              <Link
-                className="banner-link-button-text"
-                to={{ pathname: `https://${props.banner.link}` }}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {props.banner.label}
-              </Link>
-            </button>}
-        </div>
-        <button className="banner-cross-bg" onClick={(e) => handleBannerCrossClick(e)}>
-          <CrossIcon className="banner-cross" />
-        </button>
-      </div>
-    </div>
+    <Box variant="glass" className="banner-glass">
+      <PrimaryButton
+        variant="plain"
+        mode="icon"
+        shape="circle"
+        size="sm"
+        className="banner-glass-close"
+        onClick={handleBannerCrossClick}
+        aria-label="Dismiss"
+      >
+        <Icon name="x" />
+      </PrimaryButton>
+      <span className="banner-glass-message">{props.banner.message}</span>
+      {props.banner.label && (
+        <a
+          className="banner-glass-link"
+          href={`https://${props.banner.link}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {props.banner.label}
+        </a>
+      )}
+    </Box>
   )
 }
 

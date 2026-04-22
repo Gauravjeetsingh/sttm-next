@@ -3,7 +3,7 @@ const getRandomNumber = (max) => Math.floor(Math.random() * Math.floor(max));
 Cypress.Commands.add('checkGranthIndices', ({ granthIndex, indices, source }) => {
   const randomIndex = getRandomNumber(indices.length);
 
-  cy.get('.granthIndex')
+  cy.get('.granth-index')
     .eq(granthIndex)
     .find('tbody tr')
     .as('granthRows')
@@ -26,7 +26,7 @@ Cypress.Commands.add('checkGranthIndices', ({ granthIndex, indices, source }) =>
 
 Cypress.Commands.add('loadAmritKeertanFirstChapter', () => {
   // Amrit Keertan
-  cy.get('.granthIndex')
+  cy.get('.granth-index')
     .eq(2)
     .find('tbody tr')
     .as('amritKeertanRows')

@@ -1,1 +1,1 @@
-export * from './components/FloatingActions';
+export * from './FloatingActions';

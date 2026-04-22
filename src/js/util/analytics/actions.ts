@@ -1,19 +1,128 @@
 export const ACTIONS = {
+  // General
   SHARE: 'share',
   LINE_SHARER: 'line-sharer',
   GENERIC_ERROR: 'generic-error',
   GURMUKHI_KEYBOARD: 'gurmukhi-keyboard',
   COPY_SHORT_URL: 'copy-short-url',
+  SMART_BANNER_INSTALL: 'smart-banner-install',
+  TOP_NAV_CLICKED: 'top_nav_clicked',
+
+  // Search
   SEARCH_QUERY: 'search-query',
   SEARCH_SOURCE: 'search-source',
   SEARCH_WRITER: 'search-writer',
   SEARCH_TYPE: 'search-type',
   NO_RESULTS_FOUND: 'no-results-found',
   ANG_NOT_FOUND: 'ang-not-found',
+  SEARCH_TYPE_LIST_UNAVAILABLE: 'search_type_list_unavailable',
+  FILTER_LIST_UNAVAILABLE: 'filter_list_unavailable',
+  FILTERS_CHANGED: 'filters_changed',
+  FILTERS_CLEARED: 'filters_cleared',
+
+  // Voice input
+  VOICE_INPUT_STARTED: 'voice_input_started',
+  VOICE_INPUT_SUCCEEDED: 'voice_input_succeeded',
+  VOICE_INPUT_FAILED: 'voice_input_failed',
+
+  // Navigation links
   SEHAJ_PAATH_LINK: 'sehaj-paath-link',
   RELATED_SHABAD: 'related-shabad',
   JAPJI_SAHIB_LINK: 'japji-sahib-link',
   REHRAAS_SAHIB_LINK: 'rehraas-sahib-link',
   SOHILAA_SAHIB_LINK: 'sohilaa-sahib-link',
-  SMART_BANNER_INSTALL: 'smart-banner-install',
+
+  // Sidebar
+  SIDEBAR_OPENED: 'sidebar_opened',
+  SIDEBAR_CLOSED: 'sidebar_closed',
+  SIDEBAR_ITEM_CLICKED: 'sidebar_item_clicked',
+
+  // Ask Khalis AI
+  ASK_TAB_SELECTED: 'ask_tab_selected',
+  ASK_SUBMITTED: 'ask_submitted',
+  ASK_VOICE_INPUT_STARTED: 'ask_voice_input_started',
+  ASK_VOICE_INPUT_SUCCEEDED: 'ask_voice_input_succeeded',
+  ASK_VOICE_INPUT_FAILED: 'ask_voice_input_failed',
+  ASK_REQUEST_FAILED: 'ask_request_failed',
+
+  // Footer
+  FOOTER_LINK_CLICKED: 'footer_link_clicked',
+  FOOTER_NEED_HELP: 'footer_need_help',
+
+  // Mobile NavBar
+  MOBILE_NAV_CLICKED: 'mobile_nav_clicked',
+
+  // Baani Page
+  SHOW_RESULTS_CLICKED: 'show_results_clicked',
+  TEXT_SELECTION_COPY: 'text_selection_copy',
+  TEXT_SELECTION_SHARE: 'text_selection_share',
+
+  // Autocomplete
+  AUTOCOMPLETE_SUGGESTION_CLICKED: 'autocomplete_suggestion_clicked',
+  AUTOCOMPLETE_ADD_TO_MULTIVIEW: 'autocomplete_add_to_multiview',
+
+  // Favourites
+  FAVOURITE_ADDED: 'favourite_added',
+  FAVOURITE_REMOVED: 'favourite_removed',
+
+  // Navigation
+  ANG_NAVIGATION: 'ang_navigation',
+  HUKAMNAMA_DATE_CHANGED: 'hukamnama_date_changed',
+
+  // Display
+  FULLSCREEN_TOGGLED: 'fullscreen_toggled',
+  SCROLL_TO_TOP: 'scroll_to_top',
+  MAHANKOSH_OPENED: 'mahankosh_opened',
+  SETTINGS_CHANGED: 'settings_changed',
+
+  // Search Side Panel
+  SIDE_PANEL_RESULT_CLICKED: 'side_panel_result_clicked',
+  SIDE_PANEL_AI_RESULT_CLICKED: 'side_panel_ai_result_clicked',
+  SIDE_PANEL_CLOSED: 'side_panel_closed',
+  SIDE_PANEL_TAB_CHANGED: 'side_panel_tab_changed',
+
+  // Shabad Navigation
+  SHABAD_NAVIGATION: 'shabad_navigation',
+
+  // Favourite Modal
+  FAVOURITE_MODAL_SAVED: 'favourite_modal_saved',
+
+  // Sidebar
+  SIDEBAR_NEED_HELP: 'sidebar_need_help',
+  SIDEBAR_LOGIN: 'sidebar_login',
+  SIDEBAR_LOGOUT: 'sidebar_logout',
+
+  // Header
+  HEADER_SEARCH_PANEL_OPENED: 'header_search_panel_opened',
+
+  // Shortcuts
+  SHORTCUT_TRAY_LOADED: 'shortcut_tray_loaded',
+  SHORTCUT_ADDED: 'shortcut_added',
+  SHORTCUT_REMOVED: 'shortcut_removed',
+  SHORTCUT_CLICKED: 'shortcut_clicked',
+  SHORTCUT_ADD_MODAL_OPENED: 'shortcut_add_modal_opened',
+  SHORTCUT_ADD_MODAL_OPTION_SELECTED: 'shortcut_add_modal_option_selected',
+  ADD_SHABAD_MODAL_OPENED: 'add_shabad_modal_opened',
+  ADD_BANI_MODAL_OPENED: 'add_bani_modal_opened',
+  ADD_SHABAD_SELECTED_SHORTCUT: 'add_shabad_selected_shortcut',
+  ADD_BANI_SELECTED_SHORTCUT: 'add_bani_selected_shortcut',
+  SHORTCUT_SYNC_SUCCEEDED: 'shortcut_sync_succeeded',
+  SHORTCUT_SYNC_FAILED: 'shortcut_sync_failed',
+
+  // Sangat Sync
+  SYNC_CONNECT_ATTEMPT: 'sync_connect_attempt',
+  SYNC_CONNECTED: 'sync_connected',
+  SYNC_CONNECT_FAILED: 'sync_connect_failed',
+  SYNC_RECONNECT_CLICKED: 'sync_reconnect_clicked',
+  SYNC_INSTRUCTIONS_CLICKED: 'sync_instructions_clicked',
+  SYNC_EXITED: 'sync_exited',
+  SYNC_FULLSCREEN_TOGGLED: 'sync_fullscreen_toggled',
+
+  // Bani Controller
+  CONTROLLER_CODE_SUBMITTED: 'controller_code_submitted',
+  CONTROLLER_CONNECT_ATTEMPT: 'controller_connect_attempt',
+  CONTROLLER_CONNECTED: 'controller_connected',
+  CONTROLLER_CONNECT_FAILED: 'controller_connect_failed',
+  CONTROLLER_BACK_CLICKED: 'controller_back_clicked',
+  CONTROLLER_INSTRUCTIONS_CLICKED: 'controller_instructions_clicked',
 };

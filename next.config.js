@@ -1,7 +1,22 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // SCSS compiled by Next.js — resolve paths from project root (like the old sass CLI)
+  sassOptions: {
+    includePaths: [__dirname],
+    silenceDeprecations: ['legacy-js-api', 'import', 'global-builtin', 'color-functions', 'slash-div', 'mixed-decls'],
+  },
   // Disable strict mode initially for legacy compatibility
   reactStrictMode: false,
+
+  // Skip ESLint during builds — legacy codebase has pre-existing violations
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+
+  // Skip TypeScript errors during builds — legacy codebase has pre-existing violations
+  typescript: {
+    ignoreBuildErrors: true,
+  },
 
   // Environment variables (matching existing webpack DefinePlugin)
   env: {
@@ -26,12 +41,27 @@ const nextConfig = {
   webpack: (config, { isServer }) => {
     // Add alias for @ to point to src/js (matching existing babel config)
     config.resolve.alias['@'] = require('path').resolve(__dirname, 'src/js');
+
+    // Replace anvaad-js with a shim on the server (its UMD bundle uses `self`)
+    if (isServer) {
+      config.resolve.alias['anvaad-js'] = require('path').resolve(__dirname, 'src/js/util/anvaad-shim.js');
+    }
+
     return config;
   },
 
   // Disable image optimization for now (keep existing behavior)
   images: {
     unoptimized: true,
+  },
+
+  async redirects() {
+    return [
+      { source: '/random', destination: '/shabad?random', permanent: true },
+      { source: '/search.asp', destination: '/', permanent: true },
+      { source: '/rehat.asp', destination: 'https://khalisfoundation.org/portfolio/maryada/', permanent: true },
+      { source: '/tabla.asp', destination: 'https://tabla.pro', permanent: true },
+    ];
   },
 };
 

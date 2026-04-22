@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react'
 
 import { buildApiUrl } from '@sttm/banidb';
-import { apiClient } from '@/components/FavouriteShabadButton/utils/api-client';
+import { apiClient } from '@/util/api-client';
 import { isKeyExists } from '@/util';
 
-import { useFavouriteShabads } from '@/components/FavouriteShabadButton/hooks';
-import Spinner from '@/components/Spinner/Spinner';
-import SearchResults from '@/components/SearchResults';
+import { useFavourite } from '@/hooks';
+import Spinner from '@/components/Spinner';
+import SearchResults from '@/components/Search/SearchResults';
 import { useGetUser } from '@/hooks';
 
 import { IUser } from '@/types/user'
@@ -18,7 +18,7 @@ import getFormattedShabads from '@/pages/FavouriteShabads/utils/getFormattedFavS
 
 const FavouriteShabads = () => {
   const { isLoading: isUserLoading } = useGetUser<IUser>()
-  const favouriteShabads = useFavouriteShabads();
+  const { favourites: favouriteShabads } = useFavourite();
   const favouriteShabadIds = favouriteShabads.length > 0 && favouriteShabads.map(f => f.shabad_id)
   const [shabadsLoading, setShabadsLoading] = useState(true)
   const [shabadsListing, setShabadsListing] = useState<any[]>([])

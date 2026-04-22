@@ -1,53 +1,38 @@
 import React, { useEffect } from 'react';
-import SmartBanner from '@/components/SmartBanner';
-
+import Link from 'next/link';
+import { LabeledImage } from '@sikhi-ui/core';
 import BreadCrumb from '@/components/Breadcrumb';
-import { raagIndices } from './constants/raag-indices';
 import { pageView } from '../../util/analytics';
-import { sanitizeHash } from './util';
 import { TEXTS } from '../../constants';
+import { ROUTES } from '@/routes';
+
+const baniLinks = [
+  { href: `${ROUTES.BANI_INDEX}/sri-guru-granth-sahib`, src: '/assets/images/sggs-icon.png', title: 'Sri Guru Granth Sahib Ji' },
+  { href: `${ROUTES.BANI_INDEX}/sri-dasam-granth-sahib`, src: '/assets/images/sdgs-icon.png', title: 'Sri Dasam Granth Sahib' },
+  { href: `${ROUTES.BANI_INDEX}/bhai-nand-lal-vaaran`, src: '/assets/images/bnl-icon.png', title: 'Bhai Nand Lal Ji Vaaran' },
+  { href: `${ROUTES.BANI_INDEX}/amrit-keertan`, src: '/assets/images/ak-icon.png', title: 'Amrit Keertan' },
+];
 
 export const BaniIndex: React.FC = () => {
   useEffect(() => {
-    pageView('/index');
+    pageView(ROUTES.BANI_INDEX);
   }, []);
 
   return (
-    <div className="row" id="content-root">
-      <SmartBanner key="amritKeertan" title={'Amrit Keertan'} />
+    <div className="bani-index-links">
       <BreadCrumb links={[{ title: TEXTS.URIS.INDEX }]} />
-      <div id="help">
-        <div id="sidebar">
-          <ul className="baniIndex">
-            {Object.entries(raagIndices).map(
-              ([key, { name: granthName, path, indices }]) => (
-                <li key={key}>
-                  <details>
-                    <summary className="heading">{granthName}</summary>
-                    <ul>
-                      {indices.map(({ name }: { name: string }) => (
-                        <li key={name}>
-                          <a href={`/index/${path}#${sanitizeHash(name)}`}>
-                            {name}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                </li>
-              )
-            )}
-            {/* Bhai Nand Lal Ji Index */}
-            <li>
-              <a href="/index/bhai-nand-lal-vaaran">Bhai Nand Lal Ji Vaaran</a>
-            </li>
-            {/* Amrit keertan Index */}
-            <li>
-              <a href="/index/amrit-keertan">Amrit Keertan</a>
-            </li>
-          </ul>
-        </div>
-      </div>
+      {baniLinks.map((link) => (
+        <LabeledImage
+          key={link.href}
+          as={Link}
+          href={link.href}
+          src={link.src}
+          alt={link.title}
+          title={link.title}
+          shape="rounded-2xl"
+          size={240}
+        />
+      ))}
     </div>
   );
 };

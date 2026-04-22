@@ -2,6 +2,8 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Providers } from './providers';
+import '@sikhi-ui/core/styles.css';
+import '../src/scss/style.scss';
 
 export const metadata: Metadata = {
   title: 'SikhiToTheMax',
@@ -46,17 +48,20 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="//api.banidb.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="//api.banidb.com" />
-        <link
+        {/* <link
           href="/assets/css/vendor/foundation.min.css?v=6.2.4"
           rel="stylesheet"
-        />
-        <link href="/assets/css/bundle.css" rel="stylesheet" />
+        /> */}
         <link
           href="https://fonts.googleapis.com/css?family=Muli:300&display=swap"
           rel="stylesheet"
         />
         <link
           href="https://fonts.googleapis.com/css?family=Lato&display=swap"
+          rel="stylesheet"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Baloo+Paaji+2:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
         <link
@@ -112,6 +117,7 @@ export default function RootLayout({
           {`
             window.fwSettings={ 'widget_id':63000000151 };
             !function(){if("function"!=typeof window.FreshworksWidget){var n=function(){n.q.push(arguments)};n.q=[],window.FreshworksWidget=n}}()
+            window.FreshworksWidget('hide', 'launcher');
           `}
         </Script>
         <Script

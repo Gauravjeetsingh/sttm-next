@@ -8,14 +8,6 @@
     padding: 0.2em 1em 0.2em 1.5em;
     width: 100%;
 
-    .dark-mode & {
-      background-color: $sttm-lighter-black;
-
-      h3 {
-        color: $sttm-white;
-      }
-    }
-
     .title {
       align-items: center;
       display: flex;
@@ -55,14 +47,6 @@
       padding: 0.2em 1em 0.2em 1.5em;
       width: 100%;
 
-      .dark-mode & {
-        background-color: $sttm-lighter-black;
-
-        h3 {
-          color: $sttm-white;
-        }
-      }
-
       .title {
         h3 {
           font-size: clamp(1.5rem, 2vw, 2rem);
@@ -73,20 +57,6 @@
         span {
           color: $sttm-blue;
           font-weight: 700;
-
-          .dark-mode & {
-            color: $sttm-white;
-          }
-        }
-
-        svg {
-          .dark-mode & {
-            fill: $sttm-white;
-
-            &:hover {
-              fill: $sttm-orange;
-            }
-          }
         }
       }
 

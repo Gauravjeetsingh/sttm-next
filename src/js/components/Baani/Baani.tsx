@@ -1,0 +1,436 @@
+import React, { useState, useEffect, useRef, useCallback, useMemo, useImperativeHandle, forwardRef } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { InView } from 'react-intersection-observer';
+import { GurbaniVerseList, useSharedTooltip, Icon } from '@sikhi-ui/core';
+
+import HighlightedSearchResult from '../Search/SearchResults/HighlightedResult';
+import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';
+import { clickEvent, ACTIONS } from '@/util/analytics';
+
+// ---------------------------------------------------------------------------
+// Imperative tooltip manager — lives outside Baani's render cycle
+// ---------------------------------------------------------------------------
+
+interface MahankoshTooltipHandle {
+  open: (element: HTMLElement, word: string) => void;
+  close: () => void;
+}
+
+const MahankoshTooltipManager = forwardRef<MahankoshTooltipHandle, { onOpenChange?: (open: boolean) => void }>(
+  ({ onOpenChange }, ref) => {
+    const { tooltipElement, isOpen, close, open } = useSharedTooltip({
+      position: 'top',
+      maxWidth: 400,
+      showClose: true,
+    });
+
+    const prevIsOpen = useRef(isOpen);
+    useEffect(() => {
+      if (prevIsOpen.current !== isOpen) {
+        prevIsOpen.current = isOpen;
+        onOpenChange?.(isOpen);
+      }
+    }, [isOpen, onOpenChange]);
+
+    useImperativeHandle(ref, () => ({
+      open: (element: HTMLElement, word: string) => {
+        open(element, <MahankoshTooltipContent word={word} />);
+      },
+      close,
+    }), [open, close]);
+
+    return <>{tooltipElement}</>;
+  }
+);
+MahankoshTooltipManager.displayName = 'MahankoshTooltipManager';
+
+import {
+  PUNJABI_LANGUAGE,
+  STEEK_LANGUAGES,
+  SG_BAANIS_LENGTH_TO_EXISTS_MAP,
+} from '@/constants';
+
+import {
+  getVerseId,
+  isShowSehajPaathModeRoute,
+} from '@/util';
+
+import { getLarivaarAssistColor } from '@/features/selectors';
+import { SET_MAHANKOSH_TOOLTIP_ACTIVE } from '@/features/actions';
+import { changeAng, prefetchAng } from './utils';
+import { useVerseActions } from './use-verse-actions';
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function filterGurbaniOnSgBaaniLength(gurbani: any[], sgBaaniLength: any): any[] {
+  const key = SG_BAANIS_LENGTH_TO_EXISTS_MAP[sgBaaniLength];
+  return gurbani.filter((c) => !!c[key]);
+}
+
+function getOrderedSteekLanguages(selected: string[]): string[] {
+  return STEEK_LANGUAGES.filter((l: string) => selected.some((sL) => sL === l));
+}
+
+function getEffectiveTranslationLanguages(translationLanguages: string[], steekLanguages: string[]): string[] {
+  return steekLanguages.length
+    ? translationLanguages.filter((l) => l !== PUNJABI_LANGUAGE)
+    : translationLanguages;
+}
+
+// ---------------------------------------------------------------------------
+// Main Baani Component
+// ---------------------------------------------------------------------------
+
+interface BaaniProps {
+  gurbani: any[];
+  type: string;
+  highlight: any;
+  splitView: boolean;
+  showFullScreen: boolean;
+  isParagraphMode: boolean;
+  isSundarGutkaRoute: boolean;
+  isReadingMode: boolean;
+  sgBaaniLength: any;
+  larivaarAssist: boolean;
+  larivaar: boolean;
+  unicode: boolean;
+  fontSize: any;
+  lineHeight: any;
+  fontFamily: string;
+  translationFontSize: any;
+  transliterationFontSize: any;
+  centerAlignGurbani: boolean;
+  transliterationLanguages: string[];
+  translationLanguages: string[];
+  englishTranslationLanguages: string[];
+  hindiTranslationLanguages: string[];
+  steekLanguages: string[];
+  visraams: boolean;
+  visraamStyle: string;
+  isScroll?: boolean;
+  onBaaniLineClick?: any;
+  source?: string;
+  history?: any;
+  ang?: number;
+}
+
+const Baani: React.FC<BaaniProps> = (props) => {
+  const {
+    gurbani,
+    type,
+    highlight,
+    splitView,
+    showFullScreen,
+    isParagraphMode,
+    isSundarGutkaRoute,
+    isReadingMode,
+    sgBaaniLength,
+    larivaarAssist,
+    larivaar,
+    unicode,
+    fontSize,
+    lineHeight,
+    fontFamily,
+    translationFontSize,
+    transliterationFontSize,
+    centerAlignGurbani,
+    transliterationLanguages,
+    translationLanguages,
+    englishTranslationLanguages,
+    hindiTranslationLanguages,
+    steekLanguages,
+    visraams,
+    visraamStyle,
+    isScroll = true,
+    onBaaniLineClick,
+    source,
+    history,
+    ang,
+  } = props;
+
+  // Redux state
+  const dispatch = useDispatch();
+  const isMahaanKoshTooltipEnabled = useSelector((state: any) => state.mahaanKoshTooltip);
+  const larivaarAssistColor = useSelector(getLarivaarAssistColor);
+  const isDarkMode = useSelector((state: any) => state.darkMode);
+
+  const highlightedShabad = useMemo(() => {
+    if (!gurbani?.length) return null;
+    return highlight
+      ? gurbani.find((v) => v.verseId === highlight) ?? gurbani[0]
+      : gurbani[0];
+  }, [gurbani, highlight]);
+
+  const { actions: verseActions, menuActions: verseMenuActions } = useVerseActions({
+    type,
+    gurbani,
+    highlightedShabad,
+    transliterationLanguages,
+    translationLanguages,
+    steekLanguages,
+  });
+
+  // Mahankosh state — selectedWordIndex/selectedLine use state (hover doesn't open tooltip)
+  // activeWordIndex uses a ref + direct DOM manipulation to avoid re-rendering (which would destroy the tooltip's reference element)
+  const [selectedWordIndex, setSelectedWordIndex] = useState(-1);
+  const [selectedLine, setSelectedLine] = useState(-1);
+  const activeElementRef = useRef<HTMLElement | null>(null);
+
+  // Highlight ref for scroll
+  const highlightRef = useRef<HTMLElement | null>(null);
+
+  const scrollToHighlight = useCallback(() => {
+    if (highlightRef.current) {
+      requestAnimationFrame(() => {
+        const headerOffset = 80;
+        const { top } = highlightRef.current!.getBoundingClientRect();
+        window.scrollTo({ top: window.scrollY + top - headerOffset, behavior: 'smooth' });
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isScroll) scrollToHighlight();
+  }, []);
+
+  useEffect(() => {
+    if (isScroll) scrollToHighlight();
+  }, [highlight]);
+
+  // Determine view mode
+  const isSehajPaathMode = isShowSehajPaathModeRoute(
+    typeof window !== 'undefined' ? window.location.pathname : ''
+  );
+
+  let viewMode = 'mixed';
+  if (showFullScreen) viewMode = 'fullscreen';
+  else if (splitView) viewMode = 'split';
+  else if (isReadingMode && !isSehajPaathMode) viewMode = 'reading';
+
+  // Filter gurbani
+  const filteredGurbani = useMemo(() => {
+    return isSundarGutkaRoute
+      ? filterGurbaniOnSgBaaniLength(gurbani, sgBaaniLength)
+      : gurbani;
+  }, [gurbani, isSundarGutkaRoute, sgBaaniLength]);
+
+  // Language lists
+  const orderedSteekLanguages = useMemo(
+    () => getOrderedSteekLanguages(steekLanguages),
+    [steekLanguages]
+  );
+  const effectiveTranslationLanguages = useMemo(
+    () => getEffectiveTranslationLanguages(translationLanguages, orderedSteekLanguages),
+    [translationLanguages, orderedSteekLanguages]
+  );
+  const sortedEnglishSources = useMemo(
+    () => [...(englishTranslationLanguages || [])].sort(),
+    [englishTranslationLanguages]
+  );
+  const sortedHindiSources = useMemo(
+    () => [...(hindiTranslationLanguages || [])].sort(),
+    [hindiTranslationLanguages]
+  );
+
+  // Mahankosh callbacks
+  const clearMahankoshInformation = useCallback(() => {
+    setSelectedLine(-1);
+    setSelectedWordIndex(-1);
+    // Remove active class from DOM directly
+    activeElementRef.current?.classList.remove('sui-mahankosh-word--active');
+    activeElementRef.current = null;
+  }, []);
+
+  const handleMahankoshWordHover = useCallback(
+    (word: string, wordIndex: number, lineIndex: number) => {
+      // Don't change selection while tooltip is actively open
+      if (activeElementRef.current) return;
+      dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });
+      setSelectedWordIndex(wordIndex);
+      setSelectedLine(lineIndex);
+    },
+    [dispatch]
+  );
+
+  // Imperative tooltip ref — state changes here don't re-render Baani
+  const tooltipRef = useRef<MahankoshTooltipHandle>(null);
+  const clickedElementRef = useRef<HTMLElement | null>(null);
+  const clickedWordRef = useRef<string>('');
+
+  // Clear all mahankosh state when tooltip is closed (close button / outside click)
+  const handleTooltipOpenChange = useCallback((isOpen: boolean) => {
+    if (!isOpen) {
+      activeElementRef.current?.classList.remove('sui-mahankosh-word--active');
+      activeElementRef.current = null;
+      dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });
+      clearMahankoshInformation();
+    }
+  }, [dispatch, clearMahankoshInformation]);
+
+  const handleMahankoshWordClick = useCallback(() => {
+    clickEvent({ action: ACTIONS.MAHANKOSH_OPENED, label: clickedWordRef.current || '' });
+    dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: true });
+    activeElementRef.current?.classList.remove('sui-mahankosh-word--active');
+    if (clickedElementRef.current) {
+      clickedElementRef.current.classList.add('sui-mahankosh-word--active');
+      activeElementRef.current = clickedElementRef.current;
+      tooltipRef.current?.open(clickedElementRef.current, clickedWordRef.current);
+    }
+  }, [dispatch]);
+
+  const handleMahankoshWordLeave = useCallback(() => {
+    // If tooltip is actively open (word was clicked), don't close on mouse leave
+    if (activeElementRef.current) return;
+    dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });
+    clearMahankoshInformation();
+  }, [dispatch, clearMahankoshInformation]);
+
+  // Highlight ref callback — scroll when first set
+  const hasScrolled = useRef(false);
+  const setHighlightRef = useCallback(
+    (node: HTMLElement | null) => {
+      highlightRef.current = node;
+      if (node && isScroll && !hasScrolled.current) {
+        hasScrolled.current = true;
+        scrollToHighlight();
+      }
+    },
+    [isScroll, scrollToHighlight]
+  );
+
+  // Tooltip attrs factory — stores clicked element for tooltip positioning
+  const mahankoshTooltipAttrs = useCallback(
+    (word: string) => ({
+      onClick: (e: React.MouseEvent<HTMLElement>) => {
+        e.stopPropagation();
+        clickedElementRef.current = e.currentTarget;
+        clickedWordRef.current = word;
+      },
+      style: { cursor: 'pointer' },
+    }),
+    []
+  );
+
+  // Render prop for non-larivaar mode
+  const renderPlainText = useCallback(
+    ({ children, highlightIndex, visraams, mahankoshIndex, activeWordIndex: activeIdx, onWordHover, onWordClick, onWordLeave, enableMahankoshTooltip, selectedWordClassName, activeWordClassName }: any) => (
+      <HighlightedSearchResult
+        highlightIndex={highlightIndex}
+        visraams={visraams}
+        mahankoshIndex={mahankoshIndex}
+        activeWordIndex={activeIdx}
+        selectedWordClassName={selectedWordClassName}
+        activeWordClassName={activeWordClassName}
+        isShowMahankoshTooltip={enableMahankoshTooltip}
+        onMouseEnter={onWordHover}
+        onClick={onWordClick}
+        onMouseLeave={onWordLeave}
+        getMahankoshAnchorProps={() => ({
+          onClick: (e: React.MouseEvent) => {
+            e.stopPropagation();
+            clickedElementRef.current = e.currentTarget as HTMLElement;
+            clickedWordRef.current = (e.currentTarget as HTMLElement).textContent?.trim() || '';
+          },
+          style: { cursor: 'pointer' },
+        })}
+      >
+        {children}
+      </HighlightedSearchResult>
+    ),
+    []
+  );
+
+  return (
+    <>
+      <GurbaniVerseList
+        verses={filteredGurbani}
+        highlight={highlight != null ? parseInt(highlight, 10) : undefined}
+        activeVerse={filteredGurbani.length > 0 ? getVerseId(filteredGurbani[0]) : undefined}
+        viewMode={viewMode as any}
+        unicode={unicode}
+        larivaar={larivaar}
+        larivaarAssist={larivaarAssist}
+        larivaarAssistColor={larivaarAssistColor}
+        visraams={visraams}
+        visraamStyle={visraamStyle as any}
+        fontSize={fontSize}
+        lineHeight={lineHeight}
+        fontFamily={fontFamily}
+        translationFontSize={translationFontSize}
+        transliterationFontSize={transliterationFontSize}
+        centerAlign={centerAlignGurbani || showFullScreen}
+        isReadingMode={isReadingMode}
+        isParagraphMode={isParagraphMode}
+        transliterationLanguages={transliterationLanguages}
+        translationLanguages={effectiveTranslationLanguages}
+        englishTranslationSources={sortedEnglishSources}
+        hindiTranslationSources={sortedHindiSources}
+        steekLanguages={steekLanguages}
+        enableMahankoshTooltip={isMahaanKoshTooltipEnabled}
+        mahankosh={{
+          onWordHover: handleMahankoshWordHover,
+          onWordClick: handleMahankoshWordClick,
+          onWordLeave: handleMahankoshWordLeave,
+          tooltipAttrs: mahankoshTooltipAttrs,
+          selectedLine,
+          selectedWordIndex,
+          isDarkMode,
+        }}
+        actions={verseActions}
+        menuActions={verseMenuActions}
+        renderPlainText={renderPlainText}
+        enableTextSelection
+        selectionActions={[
+          {
+            icon: <Icon name="copy" className="sui-icon--sm" />,
+            label: 'Copy',
+            onClick: (text: string) => {
+              clickEvent({ action: ACTIONS.TEXT_SELECTION_COPY, label: `length:${text.length}` });
+              navigator.clipboard.writeText(text).then(() => {
+                import('@/util').then(({ showToast }) => showToast('Copied to clipboard'));
+              });
+            },
+          },
+          {
+            icon: <Icon name="share" className="sui-icon--sm" />,
+            label: 'Share',
+            onClick: (text: string) => {
+              clickEvent({ action: ACTIONS.TEXT_SELECTION_SHARE, label: `length:${text.length}` });
+              if (navigator.share) {
+                navigator.share({ text }).catch(() => { });
+              } else {
+                navigator.clipboard.writeText(text).then(() => {
+                  import('@/util').then(({ showToast }) => showToast('Copied to clipboard'));
+                });
+              }
+            },
+          },
+        ]}
+        onVerseClick={
+          onBaaniLineClick
+            ? (verseId: any) => onBaaniLineClick(verseId)()
+            : undefined
+        }
+        highlightRef={setHighlightRef}
+      />
+      {isSehajPaathMode && source && ang != null && (
+        <>
+          <InView onChange={prefetchAng}>
+            <div data-first-paragraph data-ang={ang} />
+          </InView>
+          <InView onChange={changeAng({ history, source, ang })}>
+            <div data-middle-paragraph data-ang={ang} />
+          </InView>
+          <h4 className="separator">
+            {source === 'G' ? 'Ang' : 'Pannaa'} {ang + 1}
+          </h4>
+        </>
+      )}
+      <MahankoshTooltipManager ref={tooltipRef} onOpenChange={handleTooltipOpenChange} />
+    </>
+  );
+};
+
+export default React.memo(Baani);

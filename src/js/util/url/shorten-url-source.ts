@@ -1,6 +1,7 @@
 import {
   SHORT_DOMAIN,
 } from '../../constants';
+import { ROUTES } from '@/routes';
 
 import { getParameterByName } from './get-parameter-by-name';
 
@@ -19,13 +20,13 @@ export const shortenURL = (url: string = window.location.href) => {
   const URL = `https://${SHORT_DOMAIN}`;
 
   switch (path) {
-    case '/shabad':
+    case ROUTES.SHABAD:
       return `${URL}/s/${getParameterByName('id')}/${getParameterByName(
         'highlight'
       ) || ''}`;
-    case '/ang':
+    case ROUTES.ANG:
       return `${URL}/${shortURLSource(getParameterByName('source'))}/${getParameterByName('ang')}`;
-    case '/hukamnama':
+    case ROUTES.HUKAMNAMA:
       return `${URL}/h`;
     default:
       return url.replace(window.location.hostname, SHORT_DOMAIN);

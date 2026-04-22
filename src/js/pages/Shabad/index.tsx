@@ -8,16 +8,16 @@ import ShabadContent from '../../components/ShabadContent';
 import Banner from '../../components/Banner/Banner';
 import ListOfShabads from '../../components/ShabadContent/ListOfShabads';
 import { toShabadURL, isKeyExists } from '../../util';
-import BreadCrumb from '../../components/Breadcrumb';
-import { TEXTS, SEARCH_TYPES } from '../../constants';
+import { SEARCH_TYPES } from '../../constants';
+import { useShabadContext } from '@/hooks';
 const Spinner = () => <div className="spinner" />;
 
 interface Props {
   random: boolean;
   highlight: string | number;
   id: string;
-  isVisraam: boolean;
-  isLarivaarAssist: boolean;
+  isVisraam?: boolean;
+  isLarivaarAssist?: boolean;
   q?: string;
   type?: string;
 }
@@ -33,6 +33,7 @@ const Shabad = (props: Props) => {
     isLarivaarAssist: state.larivaarAssist,
   }));
 
+  const { setRephrasedTranslation } = useShabadContext();
   const [isHideBanner, setIsHideBanner] = useState<boolean>(false);
 
   useEffect(() => {
@@ -67,8 +68,8 @@ const Shabad = (props: Props) => {
         .then((semanticData: any) => {
           // Get the answer from the first result
           const answer = semanticData.rephrased_translation || '';
-          if (answer && (window as any).setRephrasedTranslation) {
-            (window as any).setRephrasedTranslation({
+          if (answer) {
+            setRephrasedTranslation({
               question: props.q as string,
               answer: answer,
               verse: semanticData.verse,
@@ -94,21 +95,19 @@ const Shabad = (props: Props) => {
         loading ? (
           <Spinner />
         ) : (
-          <div className="row" id="content-root">
+          <>
             {state.isVisraam && state.isLarivaarAssist && !isHideBanner && (
-              <Banner
-                banner={{
-                  classes: {
-                    notification: 'notification-shabad',
-                  },
-                  type: '2',
-                  message: `Larivaar Assist & Vishraams: Larivaar Assist will be displayed using different colors for words and the vishraams will be
-                shown by orange and red flashing icons between words to guide you when to pause.`,
-                }}
-                onCrossIconClick={() => setIsHideBanner(true)}
-              />
+              <div className="banner-floating">
+                <Banner
+                  banner={{
+                    type: '2',
+                    message: `Larivaar Assist & Vishraams: Larivaar Assist will be displayed using different colors for words and the vishraams will be
+                  shown by orange and red flashing icons between words to guide you when to pause.`,
+                  }}
+                  onCrossIconClick={() => setIsHideBanner(true)}
+                />
+              </div>
             )}
-            <BreadCrumb links={[{ title: TEXTS.URIS.SHABAD }]} />
             {isKeyExists(data, 'shabadIds') ? (
               <ListOfShabads
                 type="shabad"
@@ -126,7 +125,7 @@ const Shabad = (props: Props) => {
                 hideAddButton={false}
               />
             )}
-          </div>
+          </>
         )
       }
     </PageLoader>

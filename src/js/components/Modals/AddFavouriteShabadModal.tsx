@@ -1,9 +1,10 @@
 import React, { FormEvent, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Select from 'react-select';
-import { useCreateFavouriteShabad } from '@/components/FavouriteShabadButton/hooks';
+import { useFavourite } from '@/hooks';
 import { setModalOpen } from '@/features/actions';
 import { getShabadId } from '@/util';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import Dialog from './Dialog';
 
 interface Props {
@@ -25,10 +26,11 @@ const AddFavouriteShabadModal = (props: Props) => {
   const shabadId = getShabadId(gurbaniVerses[0]);
   const [pankti, setPankti] = useState<string>(options[0].value);
   const [comment, setComment] = useState<string>('');
-  const create = useCreateFavouriteShabad();
+  const { addFavourite: create } = useFavourite();
 
   const handleShabadSave = (e: FormEvent) => {
     e.preventDefault();
+    clickEvent({ action: ACTIONS.FAVOURITE_MODAL_SAVED, label: `shabad:${shabadId}` });
     create.mutate({ shabadId, comment, verseId: pankti });
     dispatch(setModalOpen(''))
   }

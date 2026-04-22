@@ -1,118 +1,48 @@
-.banner-container {
-  align-items: center;
-  display: flex;
-  flex-flow: column;
-  justify-content: space-between;
-  width: 100%;
+.banner-floating {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  max-width: 400px;
+  animation: banner-slide-in 0.3s ease-out;
+}
 
-  .notification-shabad {
-    margin-bottom: 8px;
-    max-width: 75vw;
-    width: 100% !important;
+@keyframes banner-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 
-  .notification {
-    align-items: center;
-    display: flex;
-    justify-content: space-between;
-    padding: 10px;
-    width: 100vw;
-
-    .banner-text-container {
-      align-items: center;
-      display: flex;
-
-      @media screen and (max-width: 45.999999em) {
-        flex-direction: column;
-      }
-    }
-
-    .banner-text {
-      align-items: center;
-      color: white;
-      font-size: 1.1rem;
-      margin: 5px 10px;
-      text-align: center;
-      width: 100%;
-
-      @media screen and (max-width: 45.999999em) {
-        font-size: 1rem;
-      }
-    }
-
-    .banner-link-button {
-      border-radius: 4px;
-      box-shadow: 0 5px 10px 0 rgba(0, 0, 0, 0.5);
-      font-size: 1rem;
-      margin: 4px;
-      padding: 10px;
-
-      &-text {
-        color: $sttm-white !important;
-        font-weight: bold;
-        text-wrap: nowrap;
-      }
-
-      &.type-1 {
-        background-color: $sttm-lighter-black;
-
-        &:hover {
-          background-color: $sttm-black;
-        }
-      }
-
-      &.type-2 {
-        background-color: $sttm-blue;
-
-        &:hover {
-          background-color: $sttm-dark-blue;
-        }
-      }
-
-      &.type-3 {
-        background-color: $sttm-orange;
-
-        &:hover {
-          background-color: $sttm-dark-orange;
-        }
-      }
-    }
-
-    &.message,
-    &.type-2 {
-      background-color: $sttm-orange;
-    }
-
-    &.warning,
-    &.type-1 {
-      background-color: $sttm-red;
-    }
-
-    &.announcement,
-    &.type-3 {
-      background-color: $sttm-blue;
-    }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.banner-title {
-  font-weight: bold;
+.banner-glass {
+  position: relative;
+  padding: 24px;
 }
 
-.banner-cross-bg {
-  align-items: center;
-  color: $sttm-white;
-  display: flex;
-  height: 30px;
-  justify-content: center;
-  margin: 0.6em;
-  width: 30px;
+.banner-glass-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
 
-  &:hover {
-    color: black;
-  }
+.banner-glass-message {
+  font-family: var(--sui-typography-fonts-primary);
+  font-size: var(--sui-typography-font-sizes-sm);
+  font-weight: var(--sui-typography-font-weights-medium);
+  color: var(--sui-semantic-accent-default);
+  line-height: 1.4;
+}
 
-  .banner-cross {
-    fill: $sttm-white;
-  }
+.banner-glass-link {
+  display: inline-block;
+  margin-top: 12px;
+  font-family: var(--sui-typography-fonts-primary);
+  font-size: var(--sui-typography-font-sizes-xs);
+  font-weight: var(--sui-typography-font-weights-bold);
+  color: var(--sui-semantic-accent-default);
 }

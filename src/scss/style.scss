@@ -1,9 +1,12 @@
 /* stylelint-disable at-rule-no-unknown */
-@import "mixin",
+@import url('https://fonts.googleapis.com/css2?family=Baloo+Paaji+2:wght@400;500;600;700;800&display=swap');
+
+@import "reset",
+"../../node_modules/@sikhi-ui/core/src/theme/scss/mixins",
+"mixin",
 "colours",
-"ask-gurbani-bot-question",
 "auto-scroll-control",
-"display-controls",
+"shabad-toolbar",
 "error-page",
 "floating-actions",
 "footer",
@@ -11,6 +14,7 @@
 "header",
 "helpers",
 "maryada",
+"meta",
 "panktee",
 "printer",
 "results",
@@ -31,10 +35,15 @@
 "accordion",
 "settings",
 "multiple-shabads",
-"preview-shabad",
 "favourite-shabads",
 "modals",
-"waveform";
+"search-side-panel",
+"doodle",
+"mobile-navbar",
+"layout",
+"shortcuts",
+"about",
+"bani-index";
 @import 'smartbanner';
 @import 'node_modules/react-toastify/dist/ReactToastify.css';
 @import 'react-h5-audio-player';
@@ -43,42 +52,30 @@
 @import 'overrides/react-tooltip';
 
 html,
+:root {
+  --app-search-panel-bg: #fcfcfc;
+}
+
+.theme-khalis-blue-dark {
+  --app-search-panel-bg: #1e293b;
+}
+
 body {
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: $sttm-dark-white;
+  background-color: $sttm-pure-white;
+  font-family: 'Baloo Paaji 2', sans-serif;
   font-size: 18px;
   height: auto;
   min-height: 100%;
-  padding-bottom: 100px;
-
-  &.dark-mode {
-    background-color: $sttm-light-black;
-    color: $sttm-white;
-
-    .translation,
-    .steek {
-      color: $sttm-grey;
-    }
-  }
 
   @include vishraamStyles($sttm-vishraam-red, $sttm-vishraam-yellow);
 }
 
 select {
   border-radius: 2px;
-
-  .dark-mode & {
-    background-color: $sttm-lighter-black;
-    border-color: $sttm-light-black;
-    color: $sttm-white;
-
-    &:disabled {
-      background-color: $sttm-dark-grey;
-    }
-  }
 }
 
 /* youtube responsive */
@@ -99,37 +96,13 @@ select {
   width: 100%;
 }
 
-.breadcrumb {
-  font-size: 1rem;
-  margin: 5px 3rem;
-
-  &Last {
-    font-weight: 500;
-  }
-
-  @media screen and (max-width: 950px) {
-    display: none;
-  }
-
-  .fullscreen-view & {
-    display: none;
-  }
-
-  +#controls-menu {
-    margin-top: -27px;
-
-    @media screen and (max-width: 950px) {
-      margin-top: 0;
-    }
-  }
-}
-
 .wrapper {
   padding: 0 1rem;
 }
 
 .error-message {
   align-items: center;
+  color: var(--sui-semantic-foreground-default);
   display: flex;
   justify-content: space-around;
   padding: 10vh 5vw;
@@ -160,28 +133,6 @@ select {
 @media screen and (max-width: 800px) {
   h3 {
     font-weight: bold;
-  }
-}
-
-.dark-mode {
-  thead {
-    background-color: $sttm-dark-grey;
-
-    tr {
-      color: $sttm-light-grey;
-    }
-  }
-
-  tbody {
-    background-color: $sttm-darker-grey;
-
-    tr {
-      background-color: $sttm-lighter-black;
-
-      &:nth-child(even) {
-        background-color: $sttm-light-black;
-      }
-    }
   }
 }
 
@@ -238,21 +189,6 @@ select {
   }
 }
 
-.sehaj-paath-link {
-  background-color: $sttm-orange !important;
-  text-align: center;
-
-  svg {
-    fill: $sttm-white;
-    height: 80px;
-    margin-right: 0.5rem;
-    width: 100%;
-
-    .dark-mode & {
-      fill: $sttm-light-grey;
-    }
-  }
-}
 
 .scroll-to-top:hover svg {
   fill: $sttm-orange;
@@ -405,20 +341,7 @@ select {
 }
 
 .donate-button {
-  background-color: $sttm-dark-orange;
-
-  &-text {
-    color: white !important;
-    font-weight: bold;
-
-    &:hover {
-      color: $sttm-darker-grey !important;
-    }
-  }
-}
-
-body:not(.dark-mode) a {
-  color: #1374b4;
+  font-weight: 700;
 }
 
 .transparent-color {
@@ -430,28 +353,19 @@ body:not(.dark-mode) a {
   flex-wrap: wrap;
   justify-content: center;
   margin: auto;
-  max-width: 45em;
+  width: 100%;
+  padding: 0 12px;
+  max-width: 684px;
+
+  @include mobile {
+    padding: 0 48px;
+  }
 }
 
 .apps-item {
-  background-color: #01669b;
-  border-radius: 45px;
-  color: white;
-  flex-basis: 150px;
   flex-grow: 1;
   margin: 0 25px 10px;
-  max-height: 90px;
-  max-width: 90px;
-  min-height: 90px;
-  min-width: 90px;
-  padding: 10px;
   text-align: center;
-  width: 150px;
-
-  &:hover {
-    background-color: $sttm-dark-blue;
-    transition: 0.3s;
-  }
 }
 
 .fp-buttons {
@@ -479,27 +393,10 @@ body:not(.dark-mode) a {
   max-height: 60px;
 }
 
-.apps-icon-container {
-  margin: auto;
-  width: 40px;
-}
-
-#app-root {
-  overflow: hidden;
-}
-
-.pusher {
-  left: 0;
-  min-height: 85vh;
-  position: relative;
-  top: 0;
-  transition: transform 0.5s;
-
-  &.enable {
-    transform: translate(10%, 0);
-    transform-origin: 0 0;
-  }
-}
+// .apps-icon-container {
+//   margin: auto;
+//   width: 40px;
+// }
 
 .pin-settings {
   min-height: 85vh;
@@ -529,4 +426,27 @@ body:not(.dark-mode) a {
 .settingsTooltipWrapper {
   background-color: $sttm-dark-blue !important;
   max-width: 60%;
+}
+
+.logo-long {
+  margin: 0 auto 36px auto;
+
+  @include mobile {
+    max-width: 200px;
+    margin-bottom: 24px;
+  }
+}
+
+
+// This is for the Freshworks Widget
+#launcher-frame {
+  @include mobile {
+    bottom: 72px !important;
+
+    body:has(.sui-sidebar:not(.sui-sidebar--closed)) & {
+      right: 0 !important;
+      left: unset !important;
+      bottom: 24px !important;
+    }
+  }
 }

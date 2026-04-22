@@ -54,17 +54,10 @@
       font-weight: 600;
       margin-bottom: 1rem;
 
-      .dark-mode & {
-        color: $sttm-dark-white;
-      }
     }
 
     .dropdown {
       font-family: 'gurmukhi_normal', sans-serif;
-
-      .dark-mode & {
-        color: $sttm-dark-white;
-      }
     }
 
     .react-select__ {
@@ -72,20 +65,10 @@
         border-color: $sttm-blue;
         cursor: pointer;
         max-height: 50px;
-
-        .dark-mode & {
-          background: transparent;
-        }
       }
 
       &indicator-separator {
         display: none;
-      }
-
-      &menu {
-        .dark-mode & {
-          background-color: $sttm-light-black;
-        }
       }
 
       &menu-list {
@@ -99,18 +82,6 @@
 
         &:hover {
           background-color: $sttm-lighter-blue;
-        }
-
-        .dark-mode & {
-          &:hover {
-            background-color: $sttm-dark-grey;
-          }
-        }
-      }
-
-      &single-value {
-        .dark-mode & {
-          color: $sttm-white;
         }
       }
 
@@ -131,13 +102,6 @@
       }
     }
 
-    .textarea {
-      .dark-mode & {
-        background-color: $sttm-lighter-black;
-        color: $sttm-dark-white;
-      }
-    }
-
     .save-btn {
       align-items: center;
       display: flex;
@@ -145,8 +109,4 @@
     }
   }
 
-  .dark-mode & {
-    background-color: $sttm-lighter-black;
-    color: $sttm-dark-white;
-  }
 }

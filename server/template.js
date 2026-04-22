@@ -64,13 +64,13 @@ export default ({ url, bodyClass, title, description, language }) => marinate`
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="STTM">
-  <link rel="apple-touch-icon" href="/assets/images/sundar-gutka-flat-icon.png">
+  <link rel="apple-touch-icon" href="/assets/images/logo-192x192.png">
 
   <!-- Windows Tile -->
   <meta name="msapplication-config" content="ieconfig.xml">
   <meta name="application-name" content="STTM">
 
-  <link rel="android-touch-icon" href="/assets/images/sundar-gutka-flat-icon.png">
+  <link rel="android-touch-icon" href="/assets/images/logo-192x192.png">
   ${stylesheetsHTML}
 
   <script type="application/ld+json">
@@ -120,11 +120,10 @@ export default ({ url, bodyClass, title, description, language }) => marinate`
   <!-- ServiceWorker -->
   <script>
     if ("serviceWorker" in navigator) {
-      ${
-        process.env.kill_service_worker
-          ? unregisterServiceWorker
-          : registerServiceWorker
-      }
+      ${process.env.kill_service_worker
+    ? unregisterServiceWorker
+    : registerServiceWorker
+  }
     }
   </script>
   <script>
@@ -169,10 +168,11 @@ const preloadFontsHTML = preloadFonts
   .join('');
 
 const stylesheets = [
-  '/assets/css/vendor/foundation.min.css?v=6.2.4',
+  // '/assets/css/vendor/foundation.min.css?v=6.2.4',
   '/assets/css/bundle.css',
   'https://fonts.googleapis.com/css?family=Muli:300&display=swap',
   'https://fonts.googleapis.com/css?family=Lato&display=swap',
+  'https://fonts.googleapis.com/css2?family=Baloo+Paaji+2:wght@400;500;600;700;800&display=swap',
 ];
 const stylesheetsHTML = stylesheets
   .map((s) => `<link href="${s}" rel="stylesheet" />`)

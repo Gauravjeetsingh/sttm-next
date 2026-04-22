@@ -1,7 +1,9 @@
+import { ROUTES } from '@/routes';
+
 export const isShowAutoScrollRoute = (pathname: string) => {
-  return pathname.includes('shabad')
-    || pathname.includes('hukamnama')
-    || pathname.includes('ang')
-    || pathname.includes('amrit-keertan')
-    || pathname.includes('sundar-gutka')
+  return pathname.includes(ROUTES.SHABAD)
+    || pathname.includes(ROUTES.HUKAMNAMA)
+    || pathname.includes(ROUTES.ANG)
+    || pathname.includes(ROUTES.AMRIT_KEERTAN)
+    || pathname.includes(ROUTES.SUNDAR_GUTKA)
 }

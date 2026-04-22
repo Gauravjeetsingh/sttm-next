@@ -2,7 +2,10 @@
   align-items: center;
   background-color: $sttm-blue;
   border-radius: 40px;
-  bottom: 0;
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
   color: $sttm-white;
   display: flex;
   height: 50px;

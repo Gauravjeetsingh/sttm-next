@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { ThemeProvider } from '@sikhi-ui/core';
 
 // Lazy load all providers to ensure they only run on client
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -14,7 +15,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
       import('react-query'),
       import('react-cookie'),
       import('@/features/store'),
-    ]).then(([{ Provider }, { QueryClient, QueryClientProvider }, { CookiesProvider }, { default: store }]) => {
+      import('redux-persist/integration/react'),
+    ]).then(([{ Provider }, { QueryClient, QueryClientProvider }, { CookiesProvider }, storeModule, { PersistGate }]) => {
+      const store = storeModule.default;
+      const { persistor } = storeModule;
       const queryClient = new QueryClient({
         defaultOptions: {
           queries: {
@@ -27,7 +31,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
       const AllProviders = ({ children }: { children: React.ReactNode }) => (
         <QueryClientProvider client={queryClient}>
           <CookiesProvider>
-            <Provider store={store}>{children}</Provider>
+            <Provider store={store}>
+              <PersistGate loading={null} persistor={persistor}>
+                {children}
+              </PersistGate>
+            </Provider>
           </CookiesProvider>
         </QueryClientProvider>
       );
@@ -37,9 +45,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  if (!mounted || !ProvidersComponent) {
-    return <div id="app-root"><div className="spinner" /></div>;
-  }
-
-  return <ProvidersComponent>{children}</ProvidersComponent>;
+  // ThemeProvider wraps everything including loading state so CSS variables are injected early
+  return (
+    <ThemeProvider defaultTheme="system">
+      {(!mounted || !ProvidersComponent) ? (
+        <div id="app-root"><div className="spinner" /></div>
+      ) : (
+        <ProvidersComponent>{children}</ProvidersComponent>
+      )}
+    </ThemeProvider>
+  );
 }

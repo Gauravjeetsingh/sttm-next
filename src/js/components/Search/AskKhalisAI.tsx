@@ -1,0 +1,164 @@
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { SearchBarWithVoice } from './SearchBarWithVoice';
+import { getWriterList, getRaagList } from '@/util';
+import { SEARCH_TYPES, SOURCES, SOURCE_WRITER_FILTER, GURBANIBOT_THRESHOLD } from '@/constants';
+import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
+import { ROUTES } from '@/routes';
+
+interface Writer {
+  writerID: number | string;
+  writerEnglish: string;
+}
+
+interface Raag {
+  raagID: number | string;
+  raagEnglish: string;
+}
+
+interface AskKhalisAIProps {
+  className?: string;
+  plain?: boolean;
+  defaultQuery?: string;
+  defaultSource?: string;
+  defaultWriter?: string;
+  defaultRaag?: string;
+}
+
+export const AskKhalisAI = ({
+  className,
+  plain,
+  defaultQuery = '',
+  defaultSource = 'all',
+  defaultWriter = 'all',
+  defaultRaag = 'all',
+}: AskKhalisAIProps) => {
+  const router = useRouter();
+  const [query, setQuery] = useState(defaultQuery);
+  const [source, setSource] = useState(defaultSource);
+  const [writer, setWriter] = useState(defaultWriter);
+  const [raag, setRaag] = useState(defaultRaag);
+  const [writers, setWriters] = useState<Writer[]>([]);
+  const [raags, setRaags] = useState<Raag[]>([]);
+
+  useEffect(() => {
+    getWriterList().then((list: Writer[]) => setWriters(list));
+    getRaagList().then((list: Raag[]) => setRaags(list));
+  }, []);
+
+  const sourceFilterKey = source as keyof typeof SOURCE_WRITER_FILTER;
+  const filters = {
+    source: {
+      options: Object.entries(SOURCES).map(([value, label]) => ({ value, label })),
+      position: 'right' as const,
+    },
+    raag: {
+      options: raags.map((r) => ({
+        value: String(r.raagID),
+        label: r.raagEnglish,
+      })),
+      position: 'right' as const,
+    },
+    writer: {
+      options: writers
+        ?.filter((e) =>
+          source === 'G' || source === 'A'
+            ? !(SOURCE_WRITER_FILTER[sourceFilterKey] as (string | number)[]).includes(e.writerID)
+            : source !== 'all' && sourceFilterKey in SOURCE_WRITER_FILTER
+              ? (SOURCE_WRITER_FILTER[sourceFilterKey] as (string | number)[]).includes(e.writerID)
+              : true
+        )
+        .map((w) => ({
+          value: String(w.writerID),
+          label: w.writerEnglish,
+        })) || [],
+      position: 'right' as const,
+    },
+  };
+
+  const handleChange = (values: Record<string, string | undefined>) => {
+    if (values.query !== undefined && values.query !== query) {
+      setQuery(values.query);
+    }
+    if (values.source !== undefined && values.source !== source) {
+      setSource(values.source);
+      setWriter('all');
+    }
+    if (values.raag !== undefined && values.raag !== raag) {
+      setRaag(values.raag);
+    }
+    if (values.writer !== undefined && values.writer !== writer) {
+      setWriter(values.writer);
+    }
+  };
+
+  const [isSearching, setIsSearching] = useState(false);
+
+  const handleSearch = async () => {
+    if (!query.trim() || isSearching) return;
+    setIsSearching(true);
+    clickEvent({ action: ACTIONS.ASK_SUBMITTED, label: `query_length:${query.length},source:${source},writer:${writer},raag:${raag}` });
+
+    try {
+      const processedQuery = [...query.matchAll(/[a-zA-Z0-9 ]/g)].join('');
+      const semanticApi = encodeURI(
+        `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=20`
+      );
+      const response = await fetch(semanticApi);
+      const data = await response.json();
+
+      // Filter results by score threshold + source/writer/raag
+      const filtered = data.results.filter((r: any) => {
+        if (r.Score >= GURBANIBOT_THRESHOLD) return false;
+        const { SourceID, WriterID, RaagID } = r.Payload;
+        if (source !== 'all' && SourceID !== source) return false;
+        if (writer && writer !== 'all' && String(WriterID) !== String(writer)) return false;
+        if (raag && raag !== 'all' && String(RaagID) !== String(raag)) return false;
+        return true;
+      });
+
+      if (filtered.length > 0) {
+        const first = filtered[0].Payload;
+        // Navigate to shabad page with first result, pass query for side panel
+        router.push(
+          `${ROUTES.SHABAD}?id=${first.ShabadID}&highlight=${first.VerseID}&q=${encodeURIComponent(query)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`
+        );
+      } else {
+        // No results — stay and show message
+        errorEvent({ action: ACTIONS.ASK_REQUEST_FAILED, label: 'no_results' });
+      }
+    } catch (err: any) {
+      errorEvent({ action: ACTIONS.ASK_REQUEST_FAILED, label: err?.message || 'fetch_failed' });
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  return (
+    <SearchBarWithVoice
+      className={className}
+      variant="chat"
+      plain={plain}
+      values={{ query, source, raag, writer }}
+      filters={filters}
+      onChange={handleChange}
+      onSearch={handleSearch}
+      onMicClick={() => clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' })}
+      onTranscriptionResult={(result) => {
+        clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_SUCCEEDED, label: result.unicode });
+        setQuery(result.unicode);
+      }}
+      onTranscriptionError={(error) => errorEvent({ action: ACTIONS.ASK_VOICE_INPUT_FAILED, label: error })}
+      placeholder="Ask a question from Gurbani..."
+      enableFilters
+      textareaProps={{
+        'aria-label': 'Ask a question from Gurbani',
+        autoFocus: true,
+        autoCapitalize: 'none',
+        autoComplete: 'off',
+        autoCorrect: 'off',
+        spellCheck: false,
+      }}
+    />
+  );
+};
