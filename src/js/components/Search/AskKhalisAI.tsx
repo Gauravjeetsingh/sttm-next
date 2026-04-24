@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { SearchBarWithVoice } from './SearchBarWithVoice';
+import { SearchBar, useSpeechRecognition } from '@sikhi-ui/core';
 import { getWriterList, getRaagList } from '@/util';
 import { SEARCH_TYPES, SOURCES, SOURCE_WRITER_FILTER, GURBANIBOT_THRESHOLD } from '@/constants';
 import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
@@ -94,13 +94,14 @@ export const AskKhalisAI = ({
 
   const [isSearching, setIsSearching] = useState(false);
 
-  const handleSearch = async () => {
-    if (!query.trim() || isSearching) return;
+  const handleSearch = async (queryOverride?: string) => {
+    const activeQuery = queryOverride ?? query;
+    if (!activeQuery.trim() || isSearching) return;
     setIsSearching(true);
-    clickEvent({ action: ACTIONS.ASK_SUBMITTED, label: `query_length:${query.length},source:${source},writer:${writer},raag:${raag}` });
+    clickEvent({ action: ACTIONS.ASK_SUBMITTED, label: `query_length:${activeQuery.length},source:${source},writer:${writer},raag:${raag}` });
 
     try {
-      const processedQuery = [...query.matchAll(/[a-zA-Z0-9 ]/g)].join('');
+      const processedQuery = [...activeQuery.matchAll(/[a-zA-Z0-9 ]/g)].join('');
       const semanticApi = encodeURI(
         `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=20`
       );
@@ -121,7 +122,7 @@ export const AskKhalisAI = ({
         const first = filtered[0].Payload;
         // Navigate to shabad page with first result, pass query for side panel
         router.push(
-          `${ROUTES.SHABAD}?id=${first.ShabadID}&highlight=${first.VerseID}&q=${encodeURIComponent(query)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`
+          `${ROUTES.SHABAD}?id=${first.ShabadID}&highlight=${first.VerseID}&q=${encodeURIComponent(activeQuery)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`
         );
       } else {
         // No results — stay and show message
@@ -134,21 +135,32 @@ export const AskKhalisAI = ({
     }
   };
 
+  const speech = useSpeechRecognition({
+    lang: 'en-US',
+    onResult: (transcript) => {
+      clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_SUCCEEDED, label: transcript });
+      setQuery(transcript);
+      // Auto-submit after giving React a tick to commit the query state
+      setTimeout(() => handleSearch(transcript), 100);
+    },
+    onError: (error) => errorEvent({ action: ACTIONS.ASK_VOICE_INPUT_FAILED, label: error }),
+  });
+
   return (
-    <SearchBarWithVoice
+    <SearchBar
       className={className}
       variant="chat"
       plain={plain}
       values={{ query, source, raag, writer }}
       filters={filters}
       onChange={handleChange}
-      onSearch={handleSearch}
-      onMicClick={() => clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' })}
-      onTranscriptionResult={(result) => {
-        clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_SUCCEEDED, label: result.unicode });
-        setQuery(result.unicode);
-      }}
-      onTranscriptionError={(error) => errorEvent({ action: ACTIONS.ASK_VOICE_INPUT_FAILED, label: error })}
+      onSearch={() => handleSearch()}
+      onMicClick={speech.isSupported ? () => {
+        clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' });
+        speech.toggle();
+      } : undefined}
+      isRecording={speech.isListening}
+      stream={speech.stream}
       placeholder="Ask a question from Gurbani..."
       enableFilters
       textareaProps={{

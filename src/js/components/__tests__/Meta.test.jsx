@@ -72,6 +72,13 @@ describe('<Meta />', () => {
 
   describe('<Meta type="hukamnama" />', () => {
     let renderedComponent = null;
+    beforeAll(() => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2024-01-15T12:00:00Z'));
+    });
+    afterAll(() => {
+      jest.useRealTimers();
+    });
     beforeEach(() => {
       renderedComponent = render(
         <Provider store={store}>

@@ -7,6 +7,7 @@ import configureStore from 'redux-mock-store';
 // ── Capture props passed to mocked SearchBarWithVoice ──────────────────
 
 let mockCapturedProps: any = {};
+let mockCapturedSpeechOptions: any = {};
 const mockHistoryPush = jest.fn();
 
 // ── Mocks ──────────────────────────────────────────────────────────────
@@ -73,19 +74,7 @@ jest.mock('@sikhi-ui/core', () => {
 
   const IconImpl = ({ name, size }: any) => <span data-testid={`icon-${name}`} data-size={size} />;
 
-  return {
-    FatehTabs: FatehTabsImpl,
-    FatehTabList: FatehTabListImpl,
-    FatehTab: FatehTabImpl,
-    FatehTabPanel: FatehTabPanelImpl,
-    DoodleLogo: DoodleLogoImpl,
-    Icon: IconImpl,
-  };
-});
-
-// SearchBarWithVoice: capture props + render interactive controls with filter detail
-jest.mock('@/components/Search/SearchBarWithVoice', () => ({
-  SearchBarWithVoice: (props: any) => {
+  const SearchBarImpl = (props: any) => {
     mockCapturedProps = props;
     return (
       <div data-testid="ask-search-bar" data-variant={props.variant} className={props.className}>
@@ -113,8 +102,31 @@ jest.mock('@/components/Search/SearchBarWithVoice', () => ({
         <button type="button" data-testid="ask-submit" onClick={props.onSearch}>Search</button>
       </div>
     );
-  },
-}));
+  };
+
+  const useSpeechRecognitionImpl = (options: any) => {
+    mockCapturedSpeechOptions = options;
+    return {
+      isListening: false,
+      isSupported: true,
+      stream: null,
+      start: jest.fn(),
+      stop: jest.fn(),
+      toggle: jest.fn(),
+    };
+  };
+
+  return {
+    FatehTabs: FatehTabsImpl,
+    FatehTabList: FatehTabListImpl,
+    FatehTab: FatehTabImpl,
+    FatehTabPanel: FatehTabPanelImpl,
+    DoodleLogo: DoodleLogoImpl,
+    Icon: IconImpl,
+    SearchBar: SearchBarImpl,
+    useSpeechRecognition: useSpeechRecognitionImpl,
+  };
+});
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockHistoryPush, replace: jest.fn() }),
@@ -380,13 +392,13 @@ describe('Home — voice supported vs unsupported', () => {
     expect(screen.getByTestId('mic-btn')).toBeInTheDocument();
   });
 
-  it('passes onTranscriptionResult callback to SearchBarWithVoice', async () => {
+  it('passes onResult callback to useSpeechRecognition', async () => {
     await act(async () => {
       renderHome(1);
     });
 
-    expect(mockCapturedProps.onTranscriptionResult).toBeDefined();
-    expect(typeof mockCapturedProps.onTranscriptionResult).toBe('function');
+    expect(mockCapturedSpeechOptions.onResult).toBeDefined();
+    expect(typeof mockCapturedSpeechOptions.onResult).toBe('function');
   });
 
   it('transcription result updates the query value', async () => {
@@ -394,23 +406,19 @@ describe('Home — voice supported vs unsupported', () => {
       renderHome(1);
     });
 
-    // Simulate a voice transcription result
     act(() => {
-      mockCapturedProps.onTranscriptionResult({ ascii: 'test', unicode: 'test query' });
+      mockCapturedSpeechOptions.onResult('test query');
     });
 
-    // The query should be updated in the captured props
     expect(mockCapturedProps.values.query).toBe('test query');
   });
 
   it('renders without errors when voice is unsupported', async () => {
-    // SearchBarWithVoice is fully mocked — no real voice API invoked
     await act(async () => {
       renderHome(1);
     });
 
     expect(screen.getByTestId('ask-search-bar')).toBeInTheDocument();
-    // Clicking mic doesn't crash or navigate
     fireEvent.click(screen.getByTestId('mic-btn'));
     expect(screen.getByTestId('ask-search-bar')).toBeInTheDocument();
     expect(mockHistoryPush).not.toHaveBeenCalled();
