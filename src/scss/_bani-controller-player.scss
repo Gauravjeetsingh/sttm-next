@@ -1,0 +1,41 @@
+.bani-controller-player {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 12px;
+  width: fit-content;
+  border-radius: var(--sui-radii-full);
+
+  &__text {
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-normal);
+    font-style: normal;
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-font-sizes-sm);
+    letter-spacing: 0;
+    text-align: center;
+    vertical-align: middle;
+    color: var(--sui-semantic-accent-default);
+    padding: 0 12px;
+  }
+
+  &__title-strong {
+    font-weight: var(--sui-typography-font-weights-bold);
+  }
+
+  &__icon-pause {
+    color: #CA8320;
+  }
+
+  &__icon-stop {
+    color: #B71E1E;
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+}

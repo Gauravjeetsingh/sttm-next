@@ -20,7 +20,7 @@ const ControllerShabad = ({ data, highlight, homeId, socket, controllerPin, resu
   }, [data, socket, controllerPin, resultType]);
 
   return (
-    <div id="shabad" className="controller-shabad shabad display">
+    <div className="controller-shabad shabad display">
       <div className="shabad-container">
         <Pankti
           type="shabad"

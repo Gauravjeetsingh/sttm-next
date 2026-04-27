@@ -8,6 +8,7 @@ import reducer from '../reducers';
 import shortcutsReducer from '../shortcuts/shortcutsSlice';
 import searchReducer from '../search/searchSlice';
 import foldersReducer from '../folders/foldersSlice';
+import controllerReducer from '../controller/controllerSlice';
 import {
   LOCAL_STORAGE_KEY_FOR_TRANSLATION_LANGUAGES,
   LOCAL_STORAGE_KEY_FOR_TRANSLITERATION_LANGUAGES,
@@ -224,6 +225,7 @@ function rootReducer(state, action) {
     shortcuts: shortcutsReducer(state?.shortcuts, action),
     search: searchReducer(state?.search, action),
     folders: foldersReducer(state?.folders, action),
+    controller: controllerReducer(state?.controller, action),
   };
 }
 

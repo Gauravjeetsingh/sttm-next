@@ -1,12 +1,18 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import cx from 'classnames';
-import { OtpInput, PrimaryButton, Box, Icon, useIsMobile } from '@sikhi-ui/core';
+import { useDispatch } from 'react-redux';
+import { OtpInput, PrimaryButton, Box, Icon, useIsMobile, GurbaniVerseList } from '@sikhi-ui/core';
 
 import { TEXTS } from '../../constants';
 import { pageView, clickEvent, errorEvent, ACTIONS } from '../../util/analytics';
 import { ROUTES } from '@/routes';
+import {
+  setControllerNamespace,
+  resetController,
+} from '@/features/controller/controllerSlice';
 import SearchInput from './search-input';
-import SlideControls from './slide-controls';
+import BaniList from './bani-list';
+import ShortcutsList from './shortcuts-list';
 import ControllerSearch from './search';
 import { Stub } from '../Search/Layout';
 import ControllerShabad from '@/pages/WebController/shabad';
@@ -156,8 +162,15 @@ interface ShabadData {
 }
 
 const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
+  const dispatch = useDispatch();
   const [connected, setConnected] = React.useState(false);
   const [namespaceString, setNamespaceString] = React.useState(props.namespaceString || '');
+
+  useEffect(() => {
+    dispatch(connected && namespaceString ? setControllerNamespace(namespaceString) : resetController());
+  }, [connected, namespaceString, dispatch]);
+
+  useEffect(() => () => { dispatch(resetController()); }, [dispatch]);
   const [socket, setSocket] = React.useState<any>(null);
   const [controllerPin, setControllerPin] = React.useState(0);
   const [searchData, setSearchData] = React.useState<any>(null);
@@ -338,51 +351,103 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   return (
     <>
       {connected ? (
-          <React.Fragment>
+        <React.Fragment>
+
+          <div className="controller-box">
+            <PrimaryButton
+              className="controller-box-icon"
+              variant="plain"
+              size="sm"
+              mode="icon"
+            >
+              <Icon name="cog-four-solid" className="sui-icon--lg" />
+            </PrimaryButton>
+
+            <div className="">
+              <GurbaniVerseList
+                verses={[
+                  {
+                    verseId: 1,
+                    shabadId: 1,
+                    verse: { unicode: 'ਹੈਲੋ', gurmukhi: 'hYlo' },
+                    larivaar: { unicode: 'ਹੈਲੋ', gurmukhi: 'hYlo' },
+                    transliteration: { en: 'hello', hi: '', ur: '', ipa: '' },
+                    translation: {
+                      en: { bdb: 'Hello', ms: '', ssk: '', pss: '' },
+                      es: { sn: '' },
+                      pu: {
+                        ss: { gurmukhi: '', unicode: '' },
+                        ft: { gurmukhi: '', unicode: '' },
+                        bdb: { gurmukhi: '', unicode: '' },
+                        ms: { gurmukhi: '', unicode: '' },
+                        pss: { gurmukhi: '', unicode: '' },
+                      },
+                      hi: { ss: '', sts: '' },
+                    },
+                    source: { sourceId: 'G', pageNo: 1 },
+                  },
+                ]}
+                unicode
+                fontSize={2}
+                translationFontSize={0.8}
+                transliterationFontSize={0.8}
+                transliterationLanguages={['english']}
+                translationLanguages={['english']}
+                englishTranslationSources={['BaniDB']}
+              />
+            </div>
+
+            <div className="controller-box-content">
+              <ShortcutsList socket={socket} controllerPin={controllerPin} />
+            </div>
+          </div>
+
+          <div className="controller-box">
             <SearchInput onSearch={handleSearch} />
+          </div>
 
-            <ShabadControls {...(props as any)}
-              isBaniController={true}
-              updateSettings={updateSettings}
-              desktopSettings={desktopSettings}
-            />
+          <div className="controller-box">
+            <BaniList socket={socket} controllerPin={controllerPin} />
+          </div>
 
-            <SlideControls
+
+
+          <ShabadControls {...(props as any)}
+            isBaniController={true}
+            updateSettings={updateSettings}
+            desktopSettings={desktopSettings}
+          />
+
+          {loading && <Stub />}
+
+          {shabadData && (
+            <ControllerShabad
+              data={shabadData}
               socket={socket}
               controllerPin={controllerPin}
-              default={(shabadData && shabadData.type === 'ceremony') ? shabadData.ceremonyInfo?.ceremonyID : null}
+              resultType={shabadData.type}
+              highlight={shabadData.highlight}
+              homeId={shabadData.homeId}
             />
+          )}
 
-            {loading && <Stub />}
-
-            {shabadData && (
-              <ControllerShabad
-                data={shabadData}
-                socket={socket}
-                controllerPin={controllerPin}
-                resultType={shabadData.type}
-                highlight={shabadData.highlight}
-                homeId={shabadData.homeId}
-              />
-            )}
-
-            {searchData && (
-              <ControllerSearch
-                searchData={searchData}
-                socket={socket}
-                controllerPin={controllerPin}
-              />
-            )}
-          </React.Fragment>
-        ) : (
-          <ControllerConnectForm
-            namespaceString={namespaceString}
-            errorMessage={errorMessage}
-            codeError={codeError}
-            pinError={pinError}
-            onCodeChange={(code) => setNamespaceString(code)}
-            onSubmit={handleSubmit}
-          />
+          {searchData && (
+            <ControllerSearch
+              searchData={searchData}
+              socket={socket}
+              controllerPin={controllerPin}
+            />
+          )}
+        </React.Fragment>
+      ) : (
+        <ControllerConnectForm
+          namespaceString={namespaceString}
+          errorMessage={errorMessage}
+          codeError={codeError}
+          pinError={pinError}
+          onCodeChange={(code) => setNamespaceString(code)}
+          onSubmit={handleSubmit}
+        />
       )}
     </>
   );

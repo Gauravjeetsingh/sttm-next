@@ -1,148 +1,20 @@
-#controller-bar {
-  background-color: $sttm-white;
-  border: none;
-  margin-bottom: 15px;
-}
+.controller-box {
+  position: relative;
+  border: 2px solid #1139791A;
+  border-radius: var(--sui-radii-2xl);
+  background: #FAFAFA;
+  box-shadow: 15px 15px 45px 0px #2B3B511A;
+  min-height: 50vh;
 
-.controller-header {
-  align-items: center;
-  max-width: 95%;
-
-  .top-bar-title {
-    align-items: center;
-    display: flex;
+  &-icon {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    color: #113979;
   }
 
-  .responsive-menu {
-    flex-grow: 1;
-  }
-
-  .logo-text {
-    color: $sttm-orange;
-    font-size: 28px;
-    text-indent: 8px;
-    text-transform: uppercase;
-
-    >.bolder {
-      font-weight: bolder;
-    }
-  }
-
-  #sync-logo {
-    background-image: url('/assets/images/sttm_icon.png');
-    height: 32px;
-    margin-top: 0;
-    width: 32px;
-  }
-}
-
-.controller-row {
-  .quick-settings {
-    justify-content: center;
-  }
-
-  .icon-toggle {
-    .fontsize-icon {
-      background-color: $sttm-white;
-      border-radius: 8px;
-      margin: 0 8px;
-      padding: 12px 16px;
-
-      &:hover {
-        background-color: $sttm-blue;
-      }
-
-    }
-  }
-
-  .search-page {
-    padding-top: 20px;
-  }
-
-  .wrapper {
-    ul {
-      margin: auto;
-
-      li {
-        cursor: pointer;
-      }
-    }
-
-    .active-slide {
-      background-color: $sttm-blue;
-      border-radius: 12px;
-      color: $sttm-white;
-    }
-
-    >.sync-form {
-      display: block;
-      margin: auto;
-
-      input {
-        background-color: $sttm-white;
-        color: $sttm-dark-blue;
-        max-width: 100%;
-
-        &::placeholder {
-          color: #999;
-        }
-
-        &.error-input {
-          background-color: $sttm-light-red;
-          border-color: $sttm-red;
-        }
-      }
-
-      button {
-        background-color: $sttm-blue;
-        border: none;
-        border-radius: 5px;
-        color: $sttm-white;
-        font-weight: 900;
-        transition: 0.2s;
-
-        &:hover {
-          background-color: $sttm-orange;
-        }
-      }
-    }
-  }
-}
-
-.control-section {
-  background-color: $sttm-dark-white;
-  position: sticky;
-  text-align: center;
-  top: 0;
-  transition: 0.1s background-color ease;
-  z-index: 1;
-
-  >.slide-type {
-    background-color: $sttm-white;
-    border-radius: 12px;
-    box-shadow:
-      0 2px 2px 0 $sttm-transparent-black,
-      0 0 0 1px $sttm-transparent-light-black;
-    color: $sttm-light-black;
-    cursor: pointer;
-    display: inline-block;
-    margin: 5px;
-    padding: 5px 10px;
-    width: 150px;
-
-    @media screen and (max-width: 730px) {
-      font-size: 0.6em;
-      width: 85px;
-    }
-
-    >p {
-      margin: 0;
-      text-align: center;
-    }
-  }
-
-  &.with-border {
-    box-shadow: 0 8px 6px -10px black;
+  &-content {
+    background: #1139790A;
   }
 }
 
@@ -336,30 +208,6 @@
     right: -312px;
   }
 }
-
-@media screen and (max-width: 55.99em) {
-  .controller-row .search-page {
-    padding-top: 5px;
-  }
-
-  .top-bar-title {
-    margin: 0;
-  }
-}
-
-@media screen and (min-width: 55.99em) {
-  .controller-header {
-    .menu {
-      background-color: transparent;
-
-      li.submenu>.submenu-items {
-        border-color: transparent;
-      }
-    }
-  }
-}
-
-// toggleSwitch
 
 .slider {
   background-color: $sttm-grey;

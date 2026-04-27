@@ -7,6 +7,7 @@ import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme, PopupMenu
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
 import { ROUTES } from '@/routes';
 import TabbedSearch from './Search/TabbedSearch';
+import { BaniControllerPlayer } from './BaniControllerPlayer';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';
@@ -129,7 +130,12 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
   const pathname = usePathname();
   const isShabadPage = pathname.includes(ROUTES.SHABAD);
   const isSearchPage = pathname.includes(ROUTES.SEARCH);
-  const showHeaderSearch = !isHome && !isSearchPage;
+  const isControllerPage = pathname.includes(ROUTES.CONTROLLER);
+  const controllerNamespace = useSelector(
+    (state: { controller?: { namespaceString: string } }) => state.controller?.namespaceString || ''
+  );
+  const showControllerPlayer = isControllerPage && Boolean(controllerNamespace);
+  const showHeaderSearch = !isHome && !isSearchPage && !isControllerPage;
 
   const openSidebar = () => {
     clickEvent({ action: ACTIONS.SIDEBAR_OPENED, label: `page:${window.location.pathname}` });
@@ -148,15 +154,19 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
         <DoodleLogo height={48} width={150} />
       </Link>
       <div className="header-search">
-        {showHeaderSearch && !(isShabadPage && isSearchPanelOpen) && (
-          <div onClick={isShabadPage ? () => { clickEvent({ action: ACTIONS.HEADER_SEARCH_PANEL_OPENED, label: 'header_search' }); dispatch(setSearchPanelOpen(true)); } : undefined}>
-            <TabbedSearch
-              defaultQuery={defaultQuery}
-              compact
-              plain
-              isShowFullResults={!isShabadPage}
-            />
-          </div>
+        {showControllerPlayer ? (
+          <BaniControllerPlayer namespaceString={controllerNamespace} />
+        ) : (
+          showHeaderSearch && !(isShabadPage && isSearchPanelOpen) && (
+            <div onClick={isShabadPage ? () => { clickEvent({ action: ACTIONS.HEADER_SEARCH_PANEL_OPENED, label: 'header_search' }); dispatch(setSearchPanelOpen(true)); } : undefined}>
+              <TabbedSearch
+                defaultQuery={defaultQuery}
+                compact
+                plain
+                isShowFullResults={!isShabadPage}
+              />
+            </div>
+          )
         )}
       </div>
       <div className="header-section header-section--right">
