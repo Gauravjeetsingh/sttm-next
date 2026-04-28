@@ -1,10 +1,78 @@
-.controller-box {
+.controller-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+  height: calc(100vh - 145px);
+  padding: 16px;
+  box-sizing: border-box;
+
+  >.controller {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    height: 100%;
+  }
+
+  &__right {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+
+    >.controller {
+      flex: 1 1 0;
+      min-height: 0;
+    }
+  }
+}
+
+.controller {
   position: relative;
   border: 2px solid #1139791A;
   border-radius: var(--sui-radii-2xl);
   background: #FAFAFA;
   box-shadow: 15px 15px 45px 0px #2B3B511A;
-  min-height: 50vh;
+  overflow: hidden;
+
+  &--split {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+  }
+
+  &--shabad {
+    // first block (split shabad pane + list + shortcuts) — styles handled
+    // by .controller--split and inner --info modifiers
+  }
+
+  &--search {
+    overflow: auto;
+  }
+
+  &--banis {
+    overflow: auto;
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-normal);
+    font-style: normal;
+    font-size: var(--sui-typography-font-sizes-lg);
+    line-height: 36px;
+    letter-spacing: 0;
+    vertical-align: middle;
+    color: #2B3B51;
+  }
+
+  &-shabad-pane {
+    flex: 0 0 auto;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+  }
 
   &-icon {
     position: absolute;
@@ -15,83 +83,68 @@
 
   &-content {
     background: #1139790A;
-  }
-}
+    flex: 1;
+    min-height: 0;
 
-.controller-shabad {
-  .home-button {
-    fill: $sttm-orange;
-    outline: none;
-    right: 90px;
-    z-index: 100;
+    &--info {
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--sui-radii-lg);
+    }
+
+    &--header {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+    }
+
+    &--list {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      font-family: var(--sui-typography-fonts-primary);
+      font-weight: var(--sui-typography-font-weights-normal);
+      font-style: normal;
+      font-size: var(--sui-typography-font-sizes-lg);
+      line-height: 36px;
+      letter-spacing: 0;
+      vertical-align: middle;
+      color: #2B3B51;
+    }
+
+    &--shortcuts {
+      flex: 0 0 auto;
+      margin-top: auto;
+      border-radius: 0 0 var(--sui-radii-lg) var(--sui-radii-lg);
+      padding: 24px;
+    }
   }
 
-  .line {
-    background-color: $sttm-light-blue-30;
-    border-radius: 12px;
-    cursor: pointer;
+  &-shabad {
+    width: fit-content;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  &-loading {
     display: flex;
-    flex-direction: row;
-    margin: 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    color: var(--sui-semantic-accent-default);
 
-    .gurmukhi,
-    .line-count {
-      padding: 12px;
-    }
-
-    .line-count {
-      align-items: center;
-      background-color: $sttm-darker-blue;
-      border-bottom-left-radius: 12px;
-      border-top-left-radius: 12px;
-      color: $sttm-lighter-blue;
-      display: flex;
-      justify-content: center;
-      margin-right: 8px;
-      min-width: 48px;
-
-    }
-
-    .pankti-wrapper {
-      align-items: center;
-      display: flex;
-      flex-grow: 1;
-      justify-content: space-between;
-    }
-
-    &.visited {
-      background-color: $sttm-light-grey;
-      opacity: 0.8;
-
-      .line-count {
-        background-color: $sttm-lighter-black;
-        color: $sttm-lighter-grey;
-      }
-
-    }
-
-    &.active-slide {
-      background-color: $sttm-blue;
-      color: $sttm-white;
-      opacity: 1;
-
-      .line-count {
-        background-color: $sttm-darker-blue;
-        color: $sttm-lighter-blue;
-
-      }
-    }
-
-    .highlight {
-      border: none;
-      display: inline-block;
-      padding-left: 0;
+    &--inline {
+      min-height: 0;
+      padding: 24px 0;
     }
   }
 
-  svg {
-    margin: 16px;
-    opacity: 0.6;
+  &-shabad-list {
+    overflow: auto;
+    height: 100%;
+
+    .sui-mixed-view-baani {
+      gap: 12px;
+    }
   }
 }
 

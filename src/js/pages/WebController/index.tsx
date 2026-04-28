@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
-import cx from 'classnames';
 import { useDispatch } from 'react-redux';
-import { OtpInput, PrimaryButton, Box, Icon, useIsMobile, GurbaniVerseList } from '@sikhi-ui/core';
+import { buildApiUrl } from '@sttm/banidb';
+import { PrimaryButton, Icon, GurbaniVerseList, Tooltip, Spinner } from '@sikhi-ui/core';
 
 import { TEXTS } from '../../constants';
 import { pageView, clickEvent, errorEvent, ACTIONS } from '../../util/analytics';
@@ -14,140 +14,11 @@ import SearchInput from './search-input';
 import BaniList from './bani-list';
 import ShortcutsList from './shortcuts-list';
 import ControllerSearch from './search';
-import { Stub } from '../Search/Layout';
+import ControllerConnectForm from './ControllerConnectForm';
 import ControllerShabad from '@/pages/WebController/shabad';
 import { versesToGurbani } from '@/util';
 import ShabadControls from '@/components/ShabadControls';
-import { SyncConnectLayout } from '@/components/SyncConnectLayout';
 
-interface ControllerConnectFormProps {
-  namespaceString: string;
-  errorMessage?: string;
-  codeError?: boolean;
-  pinError?: boolean;
-  onCodeChange: (code: string) => void;
-  onSubmit: (code: string, pin: string, e?: React.FormEvent) => void;
-}
-
-const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({ namespaceString, errorMessage, codeError, pinError, onCodeChange, onSubmit }) => {
-  const [code, setCode] = React.useState(namespaceString?.replace('-', '') || '');
-  const [pin, setPin] = React.useState('');
-  const [step, setStep] = React.useState(1);
-  const isMobile = useIsMobile();
-  const isCodeValid = code.length === 6;
-  const isPinValid = pin.length === 4;
-
-  React.useEffect(() => {
-    if (namespaceString) {
-      setCode(namespaceString.replace('-', '').toUpperCase());
-    }
-  }, [namespaceString]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (step === 1) {
-      if (!isCodeValid) return;
-      clickEvent({ action: ACTIONS.CONTROLLER_CODE_SUBMITTED });
-      setStep(2);
-      return;
-    }
-    if (!isPinValid) return;
-    const formattedCode = `${code.slice(0, 3)}-${code.slice(3)}`;
-    clickEvent({ action: ACTIONS.CONTROLLER_CONNECT_ATTEMPT, label: formattedCode });
-    onSubmit(formattedCode, pin, e);
-  };
-
-  return (
-    <SyncConnectLayout
-      activeTab="controller"
-      title={TEXTS.CONTROLLER_TITLE}
-      subtitle={step === 2 ? '- Remotely control' : TEXTS.CONTROLLER_SUBTITLE}
-      description={TEXTS.CONTROLLER_DESC}
-    >
-      <form className="sync-form" onSubmit={handleSubmit}>
-        <Box variant="warm" className="sync-form__otp-box">
-          {step === 2 && (
-            <PrimaryButton
-              variant="plain"
-              mode="icon"
-              size="sm"
-              className="sync-form__back-btn"
-              aria-label="Back"
-              onClick={() => { clickEvent({ action: ACTIONS.CONTROLLER_BACK_CLICKED }); setStep(1); }}
-            >
-              <Icon name="arrow-left" className="sui-icon--base" />
-            </PrimaryButton>
-          )}
-          {step === 1 ? (
-            <>
-              <p className="sync-form__otp-label">
-                Enter your 6 digit code{' '}
-                <a
-                  className="sync-form__otp-label-hint"
-                  href="https://support.khalisfoundation.org/support/solutions"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  (Where to find it?)
-                </a>
-              </p>
-              <OtpInput
-                groups={[3, 3]}
-                separator=""
-                type="alphanumeric"
-                size={isMobile ? 'sm' : 'lg'}
-                value={code}
-                onChange={(v) => { setCode(v.toUpperCase()); onCodeChange(v.toUpperCase()); }}
-                aria-label="Controller code"
-                className={cx({ 'error-input': codeError })}
-                autoFocus
-              />
-            </>
-          ) : (
-            <>
-              <p className="sync-form__otp-label">Enter your 4 digit PIN</p>
-              <OtpInput
-                length={4}
-                type="numeric"
-                size={isMobile ? 'sm' : 'lg'}
-                value={pin}
-                onChange={setPin}
-                aria-label="Controller PIN"
-                className={cx({ 'error-input': pinError })}
-                autoFocus
-              />
-            </>
-          )}
-        </Box>
-        {errorMessage && <p className="sync-form-error">{errorMessage}</p>}
-        <PrimaryButton
-          className="sync-form__connect-btn"
-          type="submit"
-          shape="rounded-lg"
-          size={isMobile ? 'base' : 'lg'}
-          disabled={step === 1 ? !isCodeValid : !isPinValid}
-          leftIcon={step === 2 ? <Icon name="cast" className={isMobile ? 'sui-icon--sm' : 'sui-icon--base'} /> : undefined}
-          rightIcon={step === 1 ? <Icon name="arrow-right-circle-solid" className={isMobile ? 'sui-icon--sm' : 'sui-icon--base'} /> : undefined}
-        >
-          {step === 1 ? 'Next' : 'Connect'}
-        </PrimaryButton>
-      </form>
-      <PrimaryButton
-        variant="link"
-        className="sync-form__instructions-link"
-        onClick={() => {
-          clickEvent({ action: ACTIONS.CONTROLLER_INSTRUCTIONS_CLICKED });
-          window.open('https://support.khalisfoundation.org/support/solutions', '_blank');
-        }}
-      >
-        Click here to read step by step Instructions
-      </PrimaryButton>
-      <p className="sync-form__long-description">
-        Control SikhiToTheMax on your computer using your mobile device. Sit anywhere in the Darbar Hall with the sangat or Keertani while still being able to control SikhiToTheMax. Bani Controller adds more flexibility and mobility to project Gurbani on to the big screen.
-      </p>
-    </SyncConnectLayout>
-  );
-};
 interface WebControllerPageProps {
   namespaceString?: string;
 }
@@ -192,7 +63,6 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
 
   const handleSearch = (data: any) => {
     setSearchData(data);
-    setShabadData(null);
   };
 
   const handleCeremony = (ceremonyID: any, highlight: any) => {
@@ -216,6 +86,23 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
           setLoading(false);
         }
       });
+  };
+
+  const handleShabad = (shabadId: number | string, highlight?: number, homeId?: number) => {
+    setLoading(true);
+    const url = encodeURI(buildApiUrl({ id: shabadId, API_URL: process.env.API_URL }));
+    fetch(url)
+      .then((r) => r.json())
+      .then((data: any) => {
+        if (!data) return;
+        const processed = data;
+        processed.type = 'shabad';
+        processed.highlight = highlight ?? processed.verses?.[0]?.verseId;
+        processed.homeId = homeId ?? processed.highlight;
+        setShabadData(processed);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
   };
 
   const handleBani = (baniID: any, highlight: any, baniLength = 'extralong', mangalPosition = 'above') => {
@@ -302,7 +189,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   finishLoading();
                 }
               } else if (!d.verseChange && d.host !== 'sttm-web') {
-                if (d.type === 'shabad') { setSearchData(d); setShabadData(null); }
+                if (d.type === 'shabad') handleShabad(d.id, d.highlight, d.homeId);
                 if (d.type === 'ceremony') handleCeremony(d.id, d.highlight);
                 if (d.type === 'bani') handleBani(d.id, d.highlight, d.baniLength, d.mangalPosition);
                 if (d.type === 'settings') setDesktopSettings(d.settings);
@@ -346,25 +233,44 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       TEXTS.CONTROLLER_ERROR();
   }
 
-  if (loading && !connected) return <Stub />;
+  if (loading && !connected) return (
+    <div className="controller-loading">
+      <Spinner />
+    </div>
+  );
 
   return (
     <>
       {connected ? (
-        <React.Fragment>
-
-          <div className="controller-box">
-            <PrimaryButton
-              className="controller-box-icon"
-              variant="plain"
-              size="sm"
-              mode="icon"
+        <div className="controller-layout">
+          <div className="controller controller--split controller--shabad">
+            <Tooltip
+              trigger="click"
+              position="bottom"
+              showClose={false}
+              maxWidth={420}
+              className="controller-icon"
+              content={
+                <ShabadControls {...(props as any)}
+                  isBaniController={true}
+                  updateSettings={updateSettings}
+                  desktopSettings={desktopSettings}
+                />
+              }
             >
-              <Icon name="cog-four-solid" className="sui-icon--lg" />
-            </PrimaryButton>
+              <PrimaryButton
+                variant="plain"
+                size="sm"
+                mode="icon"
+                aria-label="Open shabad controls"
+              >
+                <Icon name="cog-four-solid" className="sui-icon--lg" />
+              </PrimaryButton>
+            </Tooltip>
 
-            <div className="">
+            <div className="controller-shabad-pane">
               <GurbaniVerseList
+                className="controller-shabad"
                 verses={[
                   {
                     verseId: 1,
@@ -397,48 +303,54 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
               />
             </div>
 
-            <div className="controller-box-content">
-              <ShortcutsList socket={socket} controllerPin={controllerPin} />
+            <div className="controller-content controller-content--info">
+              <div className="controller-content--header">header text</div>
+              <div className="controller-content--list">
+                {loading ? (
+                  <div className="controller-loading controller-loading--inline">
+                    <Spinner />
+                  </div>
+                ) : (
+                  shabadData && (
+                    <ControllerShabad
+                      data={shabadData}
+                      socket={socket}
+                      controllerPin={controllerPin}
+                      resultType={shabadData.type}
+                      highlight={shabadData.highlight}
+                      homeId={shabadData.homeId}
+                    />
+                  )
+                )}
+              </div>
+              <div className="controller-content controller-content--shortcuts">
+                <ShortcutsList socket={socket} controllerPin={controllerPin} />
+              </div>
             </div>
           </div>
 
-          <div className="controller-box">
-            <SearchInput onSearch={handleSearch} />
+          <div className="controller-layout__right">
+            <div className="controller controller--search">
+              <SearchInput onSearch={handleSearch} />
+              {searchData && (
+                <ControllerSearch
+                  searchData={searchData}
+                  socket={socket}
+                  controllerPin={controllerPin}
+                  onShabadOpen={handleShabad}
+                />
+              )}
+            </div>
+
+            <div className="controller controller--banis">
+              <BaniList
+                socket={socket}
+                controllerPin={controllerPin}
+                onBaniSelect={(id) => handleBani(id, undefined)}
+              />
+            </div>
           </div>
-
-          <div className="controller-box">
-            <BaniList socket={socket} controllerPin={controllerPin} />
-          </div>
-
-
-
-          <ShabadControls {...(props as any)}
-            isBaniController={true}
-            updateSettings={updateSettings}
-            desktopSettings={desktopSettings}
-          />
-
-          {loading && <Stub />}
-
-          {shabadData && (
-            <ControllerShabad
-              data={shabadData}
-              socket={socket}
-              controllerPin={controllerPin}
-              resultType={shabadData.type}
-              highlight={shabadData.highlight}
-              homeId={shabadData.homeId}
-            />
-          )}
-
-          {searchData && (
-            <ControllerSearch
-              searchData={searchData}
-              socket={socket}
-              controllerPin={controllerPin}
-            />
-          )}
-        </React.Fragment>
+        </div>
       ) : (
         <ControllerConnectForm
           namespaceString={namespaceString}

@@ -40,7 +40,7 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin }) 
   };
 
   return (
-    <ul className="sidebar shortcut-sidebar">
+    <ul className="shortcut-sidebar">
       <li className="gurbani-font shortcut-slide" id="waheguru-slide" onClick={handleClick}>
         vwihgurU
       </li>

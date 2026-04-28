@@ -14,9 +14,10 @@ interface BaniCategory {
 interface BaniListProps {
   socket: { emit: (event: string, payload: unknown) => void } | null;
   controllerPin: number;
+  onBaniSelect?: (baniId: number) => void;
 }
 
-const BaniList: React.FC<BaniListProps> = ({ socket, controllerPin }) => {
+const BaniList: React.FC<BaniListProps> = ({ socket, controllerPin, onBaniSelect }) => {
   const [baniList, setBaniList] = React.useState<Bani[] | null>(null);
 
   React.useEffect(() => {
@@ -32,6 +33,7 @@ const BaniList: React.FC<BaniListProps> = ({ socket, controllerPin }) => {
       baniId,
       pin: controllerPin,
     });
+    onBaniSelect?.(baniId);
   };
 
   if (!baniList) {
