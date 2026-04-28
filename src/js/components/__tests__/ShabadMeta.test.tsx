@@ -7,6 +7,7 @@ import configureStore from 'redux-mock-store';
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn() }),
   usePathname: () => '/shabad',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 jest.mock('@/components/Meta', () => ({ type, info }: any) => (

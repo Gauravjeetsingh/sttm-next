@@ -33,7 +33,13 @@ const Shabad = (props: Props) => {
     isLarivaarAssist: state.larivaarAssist,
   }));
 
-  const { setRephrasedTranslation } = useShabadContext();
+  const {
+    setRephrasedTranslation,
+    setRephrasedTranslationLoading,
+    isRephrasedTranslationLoading,
+  } = useShabadContext();
+  const isFromAskQuestion =
+    !!props.type && parseInt(props.type as string, 10) === SEARCH_TYPES.ASK_A_QUESTION;
   const [isHideBanner, setIsHideBanner] = useState<boolean>(false);
 
   useEffect(() => {
@@ -55,18 +61,17 @@ const Shabad = (props: Props) => {
   }, [props.random]);
 
   useEffect(() => {
-    const isFromAskQuestion =
-      props.type && parseInt(props.type, 10) === SEARCH_TYPES.ASK_A_QUESTION;
     const hasQuery = props.q && props.q.trim() !== '';
 
     if (isFromAskQuestion && hasQuery) {
       const processedQuery = (props.q as string).replace(/[^a-zA-Z0-9 ]/g, '');
       const semanticApi = `${process.env.GURBANIBOT_URL}rephrase/?query=${processedQuery}&shabad_id=${props.id}&verse_id=${props.highlight}`;
 
+      setRephrasedTranslation(null);
+      setRephrasedTranslationLoading(true);
       fetch(semanticApi)
         .then((response) => response.json())
         .then((semanticData: any) => {
-          // Get the answer from the first result
           const answer = semanticData.rephrased_translation || '';
           if (answer) {
             setRephrasedTranslation({
@@ -77,8 +82,10 @@ const Shabad = (props: Props) => {
           }
         })
         .catch((err) => {
-          // Silently fail - don't show any error, just don't display translation
           console.error('Failed to fetch rephrased translation:', err.message);
+        })
+        .finally(() => {
+          setRephrasedTranslationLoading(false);
         });
     }
   }, [props.type, props.q, props.id]);
@@ -92,7 +99,7 @@ const Shabad = (props: Props) => {
   return (
     <PageLoader url={url}>
       {({ data, loading }: { data: any; loading: boolean }) =>
-        loading ? (
+        loading || (isFromAskQuestion && isRephrasedTranslationLoading) ? (
           <Spinner />
         ) : (
           <>

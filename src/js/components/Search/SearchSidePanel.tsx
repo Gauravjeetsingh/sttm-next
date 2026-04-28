@@ -215,6 +215,7 @@ const AISidePanelResults: React.FC<{
   onLoadingChange?: (loading: boolean) => void;
 }> = ({ query, source, currentShabadId, currentHighlight, onLoadingChange }) => {
   const router = useRouter();
+  const { rephrasedTranslation, isRephrasedTranslationLoading } = useShabadContext();
   const [results, setResults] = useState<VerseDetail[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const prevQueryRef = useRef('');
@@ -266,6 +267,10 @@ const AISidePanelResults: React.FC<{
   }, [query, source]);
 
   if (isLoading || results.length === 0) {
+    return null;
+  }
+
+  if (isRephrasedTranslationLoading || !rephrasedTranslation) {
     return null;
   }
 

@@ -37,6 +37,8 @@ interface ShabadContextValue {
   handleEmbed: () => void;
   rephrasedTranslation: RephrasedTranslation | null;
   setRephrasedTranslation: (data: RephrasedTranslation | null) => void;
+  isRephrasedTranslationLoading: boolean;
+  setRephrasedTranslationLoading: (loading: boolean) => void;
 }
 
 const ShabadContext = createContext<ShabadContextValue>({
@@ -46,11 +48,14 @@ const ShabadContext = createContext<ShabadContextValue>({
   handleEmbed: () => {},
   rephrasedTranslation: null,
   setRephrasedTranslation: () => {},
+  isRephrasedTranslationLoading: false,
+  setRephrasedTranslationLoading: () => {},
 });
 
 export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [shabadData, setShabadData] = useState<ShabadData | null>(null);
   const [rephrasedTranslation, setRephrasedTranslation] = useState<RephrasedTranslation | null>(null);
+  const [isRephrasedTranslationLoading, setRephrasedTranslationLoading] = useState(false);
 
   const handleCopyAll = useCallback(() => {
     Promise.resolve(
@@ -97,7 +102,9 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     handleEmbed,
     rephrasedTranslation,
     setRephrasedTranslation,
-  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation]);
+    isRephrasedTranslationLoading,
+    setRephrasedTranslationLoading,
+  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading]);
 
   return (
     <ShabadContext.Provider value={value}>
