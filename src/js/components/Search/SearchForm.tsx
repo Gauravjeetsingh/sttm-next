@@ -501,16 +501,16 @@ export default class SearchForm extends React.PureComponent {
 
     this.stopPlaceholderAnimation().then(() =>
       this.setState(
-        {
+        (prevState) => ({
           type: newSearchType,
-          source: newSourceType,
-          query: isQueryToBeCleared ? '' : query,
+          source: isSearchTypeToAngSearchType ? newSourceType : prevState.source,
+          query: isQueryToBeCleared ? '' : prevState.query,
           shouldSubmit: isSearchTypeToAngSearchType
             ? false
             : this.props.submitOnChangeOf.includes('type') &&
-              this.state.query !== '',
+              prevState.query !== '',
           displayGurmukhiKeyboard: isShowKeyboard,
-        },
+        }),
         () => {
           this.currentPlaceholderIndex = 0;
 
@@ -521,7 +521,7 @@ export default class SearchForm extends React.PureComponent {
           );
           localStorage.setItem(
             LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE,
-            newSourceType
+            this.state.source
           );
           requestAnimationFrame(this.beginPlaceholderAnimation);
         }
