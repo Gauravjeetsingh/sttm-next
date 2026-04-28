@@ -1,7 +1,17 @@
 import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { buildApiUrl } from '@sttm/banidb';
-import { PrimaryButton, Icon, GurbaniVerseList, Tooltip, Spinner } from '@sikhi-ui/core';
+import {
+  PrimaryButton,
+  Icon,
+  GurbaniVerseList,
+  Tooltip,
+  Spinner,
+  FatehTabs,
+  FatehTabList,
+  FatehTab,
+  FatehTabPanel,
+} from '@sikhi-ui/core';
 
 import { TEXTS } from '../../constants';
 import { pageView, clickEvent, errorEvent, ACTIONS } from '../../util/analytics';
@@ -51,6 +61,8 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   const [codeError, setCodeError] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [desktopSettings, setDesktopSettings] = React.useState<any>({});
+  const [banisTabIndex, setBanisTabIndex] = React.useState(0);
+  const [banisInnerTabIndex, setBanisInnerTabIndex] = React.useState(0);
 
   const socketRef = React.useRef<any>(null);
   const connectedRef = React.useRef(false);
@@ -331,23 +343,53 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
 
           <div className="controller-layout__right">
             <div className="controller controller--search">
-              <SearchInput onSearch={handleSearch} />
-              {searchData && (
-                <ControllerSearch
-                  searchData={searchData}
-                  socket={socket}
-                  controllerPin={controllerPin}
-                  onShabadOpen={handleShabad}
-                />
-              )}
+              <div className="controller-search__input">
+                <SearchInput onSearch={handleSearch} />
+              </div>
+              <div className="controller-search__results">
+                {searchData && (
+                  <ControllerSearch
+                    searchData={searchData}
+                    socket={socket}
+                    controllerPin={controllerPin}
+                    onShabadOpen={handleShabad}
+                  />
+                )}
+              </div>
             </div>
 
             <div className="controller controller--banis">
-              <BaniList
-                socket={socket}
-                controllerPin={controllerPin}
-                onBaniSelect={(id) => handleBani(id, undefined)}
-              />
+              <FatehTabs index={banisTabIndex} onChange={setBanisTabIndex} className="controller-banis-tabs">
+                <FatehTabList>
+                  <FatehTab>Banis</FatehTab>
+                  <FatehTab>Ceremonies</FatehTab>
+                  <FatehTab>My Pothis</FatehTab>
+                  <FatehTab>History</FatehTab>
+                </FatehTabList>
+                <FatehTabPanel>
+                  <FatehTabs
+                    index={banisInnerTabIndex}
+                    onChange={setBanisInnerTabIndex}
+                    className="controller-banis-inner-tabs"
+                  >
+                    <FatehTabList variant="boxed">
+                      <FatehTab>All Banis</FatehTab>
+                      <FatehTab>Folders (Pothis)</FatehTab>
+                    </FatehTabList>
+                    <FatehTabPanel>
+                      <BaniList
+                        socket={socket}
+                        controllerPin={controllerPin}
+                        onBaniSelect={(id) => handleBani(id, undefined)}
+                      />
+                    </FatehTabPanel>
+                    <FatehTabPanel>Folders (Pothis) coming soon</FatehTabPanel>
+                  </FatehTabs>
+                </FatehTabPanel>
+                <FatehTabPanel>Ceremonies coming soon</FatehTabPanel>
+                <FatehTabPanel>My Pothis coming soon</FatehTabPanel>
+                <FatehTabPanel>History coming soon</FatehTabPanel>
+              </FatehTabs>
             </div>
           </div>
         </div>

@@ -49,11 +49,23 @@
   }
 
   &--search {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &-search__input {
+    flex: 0 0 auto;
+  }
+
+  &-search__results {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: auto;
   }
 
   &--banis {
-    overflow: auto;
+    overflow: hidden;
     font-family: var(--sui-typography-fonts-primary);
     font-weight: var(--sui-typography-font-weights-normal);
     font-style: normal;
@@ -62,6 +74,29 @@
     letter-spacing: 0;
     vertical-align: middle;
     color: #2B3B51;
+
+    .controller-banis-tabs,
+    .controller-banis-inner-tabs {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+
+      > .sui-fateh-tabs {
+        flex: 0 0 auto;
+      }
+
+      > .sui-fateh-tabs__panel {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+      }
+    }
+
+    .controller-banis-tabs > .sui-fateh-tabs__panel {
+      // outer panel hosts the inner tabs and should not scroll itself
+      overflow: hidden;
+    }
   }
 
   &-shabad-pane {
