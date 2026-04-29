@@ -1,3 +1,59 @@
+.bani-list {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 12px;
+
+  &__input-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    z-index: 20;
+
+    .sui-input {
+      height: 36px;
+      min-height: 36px;
+    }
+  }
+
+  &__keyboard {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    margin-top: 4px;
+    background: var(--sui-atom-keyboard-background, #fff);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  &__items {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    @include no-scrollbar;
+  }
+
+  &__item {
+    cursor: pointer;
+    padding: 12px;
+    color: #113979;
+    font-weight: 600;
+
+    &:hover {
+      background-color: #1139790A;
+    }
+
+    &.active-slide {
+      background-color: var(--sui-semantic-accent-default);
+      color: #fff;
+    }
+  }
+}
+
 .controller-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -43,11 +99,6 @@
     padding: 12px;
   }
 
-  &--shabad {
-    // first block (split shabad pane + list + shortcuts) — styles handled
-    // by .controller--split and inner --info modifiers
-  }
-
   &--search {
     overflow: hidden;
     display: flex;
@@ -82,18 +133,40 @@
       height: 100%;
       min-height: 0;
 
-      > .sui-fateh-tabs {
+      >.sui-fateh-tabs {
         flex: 0 0 auto;
       }
 
-      > .sui-fateh-tabs__panel {
+      >.sui-fateh-tabs--pilled {
+        background-color: #EAECF1;
+        padding: 12px;
+        width: 100%;
+      }
+
+      >.sui-fateh-tabs--boxed {
+        height: 36px;
+
+        .sui-fateh-link {
+          height: 36px;
+
+          &:first-child {
+            border-left: 0;
+          }
+
+          &:last-child {
+            border-right: 0;
+          }
+        }
+      }
+
+      >.sui-fateh-tabs__panel {
         flex: 1 1 auto;
         min-height: 0;
         overflow: auto;
       }
     }
 
-    .controller-banis-tabs > .sui-fateh-tabs__panel {
+    .controller-banis-tabs>.sui-fateh-tabs__panel {
       // outer panel hosts the inner tabs and should not scroll itself
       overflow: hidden;
     }
@@ -176,6 +249,8 @@
   &-shabad-list {
     overflow: auto;
     height: 100%;
+    padding-left: 24px;
+    padding-right: 24px;
 
     .sui-mixed-view-baani {
       gap: 12px;

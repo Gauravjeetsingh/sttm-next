@@ -1,15 +1,7 @@
-import React from 'react';
-import { getBaniCategories } from '@/util/api/sundar-gutka';
-
-interface Bani {
-  ID: number;
-  gurmukhi: string;
-}
-
-interface BaniCategory {
-  heading: string;
-  banis: Bani[];
-}
+import React, { useState } from 'react';
+import { Icon, PrimaryButton, PrimaryInput, GurmukhiKeyboard } from '@sikhi-ui/core';
+import { useSundarGutka } from '@/pages/SundarGutka/use-sundar-gutka';
+import { sanitizeBaani } from '@/pages/SundarGutka/utils';
 
 interface BaniListProps {
   socket: { emit: (event: string, payload: unknown) => void } | null;
@@ -17,14 +9,10 @@ interface BaniListProps {
   onBaniSelect?: (baniId: number) => void;
 }
 
-const BaniList: React.FC<BaniListProps> = ({ socket, controllerPin, onBaniSelect }) => {
-  const [baniList, setBaniList] = React.useState<Bani[] | null>(null);
-
-  React.useEffect(() => {
-    fetch(process.env.BANIS_API_URL as string)
-      .then((r) => r.json())
-      .then((list) => setBaniList(list));
-  }, []);
+export const BaniList: React.FC<BaniListProps> = ({ socket, controllerPin, onBaniSelect }) => {
+  const { baanies, isLoading } = useSundarGutka();
+  const [query, setQuery] = useState('');
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
   const handleBaniClick = (baniId: number) => {
     socket?.emit('data', {
@@ -36,36 +24,62 @@ const BaniList: React.FC<BaniListProps> = ({ socket, controllerPin, onBaniSelect
     onBaniSelect?.(baniId);
   };
 
-  if (!baniList) {
-    return (
-      <ul className="sidebar sg-sidebar">
-        <div className="spinner" />
-      </ul>
-    );
-  }
-
-  const categories: BaniCategory[] = getBaniCategories(baniList);
+  const filtered = query
+    ? baanies?.filter((b) =>
+      sanitizeBaani(b.transliteration).toLowerCase().includes(query.toLowerCase())
+    )
+    : baanies;
 
   return (
-    <ul className="sidebar sg-sidebar">
-      {categories.map((c) => (
-        <div key={`baniCategory${c.heading}`}>
-          <p className="bani-category">{c.heading}</p>
-          {c.banis.map((bani) => (
+    <div className="bani-list">
+      <div className="bani-list__input-wrap">
+        <PrimaryInput
+          className="bani-list__search-input"
+          placeholder="Search banis..."
+          shape="circle"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          rightActions={
+            <>
+              <PrimaryButton
+                variant="ghost"
+                mode="icon"
+                size="xs"
+                className="sui-gurmukhi-keyboard-toggle"
+                onClick={() => setIsKeyboardOpen((v) => !v)}
+                aria-label="Toggle Gurmukhi keyboard"
+              >
+                <Icon name="keyboard" className="sui-icon--sm" />
+              </PrimaryButton>
+              <Icon name="search" className="sui-icon--sm" />
+            </>
+          }
+        />
+        <GurmukhiKeyboard
+          value={query}
+          active={isKeyboardOpen}
+          onKeyClick={setQuery}
+          onClose={() => setIsKeyboardOpen(false)}
+          className="bani-list__keyboard"
+        />
+      </div>
+
+      {isLoading ? (
+        <div className="spinner" />
+      ) : (
+        <ul className="bani-list__items">
+          {filtered?.map((bani) => (
             <li
               key={`bani${bani.ID}`}
-              className="gurbani-font bani-slide"
+              className="bani-list__item"
               data-bani-id={bani.ID}
               onClick={() => handleBaniClick(bani.ID)}
             >
-              {bani.gurmukhi}
+              {bani.gurmukhiUni}
             </li>
           ))}
-          <hr />
-        </div>
-      ))}
-    </ul>
+        </ul>
+      )}
+    </div>
   );
 };
-
-export default BaniList;

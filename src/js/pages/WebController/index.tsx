@@ -21,7 +21,7 @@ import {
   resetController,
 } from '@/features/controller/controllerSlice';
 import SearchInput from './search-input';
-import BaniList from './bani-list';
+import { BaniList } from './bani-list';
 import ShortcutsList from './shortcuts-list';
 import ControllerSearch from './search';
 import ControllerConnectForm from './ControllerConnectForm';
@@ -360,7 +360,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
 
             <div className="controller controller--banis">
               <FatehTabs index={banisTabIndex} onChange={setBanisTabIndex} className="controller-banis-tabs">
-                <FatehTabList>
+                <FatehTabList variant="pilled">
                   <FatehTab>Banis</FatehTab>
                   <FatehTab>Ceremonies</FatehTab>
                   <FatehTab>My Pothis</FatehTab>
