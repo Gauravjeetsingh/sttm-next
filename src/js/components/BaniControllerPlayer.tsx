@@ -39,7 +39,7 @@ export const BaniControllerPlayer: React.FC<BaniControllerPlayerProps> = ({
   return (
     <Box variant="cool" className="bani-controller-player">
       <div className="bani-controller-player__text">
-        <span className="bani-controller-player__title-strong">Bani Controller:</span> Presenting to{' '}
+        <span className="bani-controller-player__title-strong bani-controller-player__title-label">Bani Controller:</span> Presenting to{' '}
         <span className="bani-controller-player__title-strong">{displayCode}</span>
       </div>
       <div className="bani-controller-player__controls">

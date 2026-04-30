@@ -24,6 +24,12 @@
     font-weight: var(--sui-typography-font-weights-bold);
   }
 
+  &__title-label {
+    @include mobile {
+      display: none;
+    }
+  }
+
   &__icon-pause {
     color: #CA8320;
   }

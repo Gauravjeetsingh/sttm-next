@@ -11,6 +11,7 @@ import {
   FatehTabList,
   FatehTab,
   FatehTabPanel,
+  useIsMobile,
 } from '@sikhi-ui/core';
 
 import { TEXTS } from '../../constants';
@@ -63,6 +64,8 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   const [desktopSettings, setDesktopSettings] = React.useState<any>({});
   const [banisTabIndex, setBanisTabIndex] = React.useState(0);
   const [banisInnerTabIndex, setBanisInnerTabIndex] = React.useState(0);
+  const [mobileTabIndex, setMobileTabIndex] = React.useState(0);
+  const isMobile = useIsMobile();
 
   const socketRef = React.useRef<any>(null);
   const connectedRef = React.useRef(false);
@@ -254,6 +257,120 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   return (
     <>
       {connected ? (
+        isMobile ? (
+        <div className="controller-mobile-layout">
+          <div className="controller-mobile-layout__pane">
+            {(() => {
+              const activeVerse =
+                shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ??
+                shabadData?.verses?.[0];
+              if (!activeVerse) return null;
+              return (
+                <GurbaniVerseList
+                  className="controller-shabad"
+                  verses={[activeVerse]}
+                  unicode
+                  fontSize={1.5}
+                  translationFontSize={0.8}
+                  transliterationFontSize={0.8}
+                  transliterationLanguages={['english']}
+                  translationLanguages={['english']}
+                  englishTranslationSources={['BaniDB']}
+                />
+              );
+            })()}
+          </div>
+
+          <div className="controller-mobile-layout__controls">
+            <PrimaryButton variant="plain" mode="icon" size="sm" aria-label="Previous shabad">
+              <Icon name="skip-back" className="sui-icon--base" />
+            </PrimaryButton>
+            <PrimaryButton
+              variant="plain"
+              mode="icon"
+              size="sm"
+              aria-label="Home verse"
+              onClick={() => {
+                const homeVerseId = shabadData?.homeId ?? shabadData?.verses?.[0]?.verseId;
+                if (!homeVerseId || !shabadData) return;
+                const verse = shabadData.verses?.find((v) => v.verseId === homeVerseId);
+                if (!verse) return;
+                socket?.emit('data', {
+                  host: 'sttm-web',
+                  type: shabadData.type,
+                  pin: controllerPin,
+                  ceremonyId: shabadData.ceremonyInfo?.ceremonyID ?? null,
+                  baniId: shabadData.baniInfo?.baniID ?? null,
+                  shabadId: verse.shabadId,
+                  verseId: homeVerseId,
+                });
+                setShabadData((prev) => (prev ? { ...prev, highlight: homeVerseId } : prev));
+              }}
+            >
+              <Icon name="home" className="sui-icon--base" />
+            </PrimaryButton>
+            <PrimaryButton variant="plain" mode="icon" size="sm" aria-label="Next shabad">
+              <Icon name="skip-forward" className="sui-icon--base" />
+            </PrimaryButton>
+          </div>
+
+          <FatehTabs
+            index={mobileTabIndex}
+            onChange={setMobileTabIndex}
+            className="controller-mobile-layout__tabs"
+          >
+            <FatehTabList variant="boxed">
+              <FatehTab>Current Shabad</FatehTab>
+              <FatehTab>New Shabad</FatehTab>
+            </FatehTabList>
+            <FatehTabPanel>
+              <div className="controller-mobile-layout__current-shabad">
+                <div className="controller-content--header__title">
+                  <Icon name="home" className="sui-icon--sm" />
+                  <span className="controller-content--header__shabad-title">
+                    {(shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ?? shabadData?.verses?.[0])?.verse?.unicode || ''}
+                  </span>
+                </div>
+                <div className="controller-mobile-layout__list">
+                  {loading ? (
+                    <div className="controller-loading controller-loading--inline">
+                      <Spinner />
+                    </div>
+                  ) : (
+                    shabadData && (
+                      <ControllerShabad
+                        data={shabadData}
+                        socket={socket}
+                        controllerPin={controllerPin}
+                        resultType={shabadData.type}
+                        highlight={shabadData.highlight}
+                        homeId={shabadData.homeId}
+                        onActiveVerseChange={(verseId) =>
+                          setShabadData((prev) => (prev ? { ...prev, highlight: verseId } : prev))
+                        }
+                      />
+                    )
+                  )}
+                </div>
+                <ShortcutsList socket={socket} controllerPin={controllerPin} />
+              </div>
+            </FatehTabPanel>
+            <FatehTabPanel>
+              <div className="controller-mobile-layout__new-shabad">
+                <SearchInput onSearch={handleSearch} />
+                {searchData && (
+                  <ControllerSearch
+                    searchData={searchData}
+                    socket={socket}
+                    controllerPin={controllerPin}
+                    onShabadOpen={handleShabad}
+                  />
+                )}
+              </div>
+            </FatehTabPanel>
+          </FatehTabs>
+        </div>
+        ) : (
         <div className="controller-layout">
           <div className="controller controller--split controller--shabad">
             <Tooltip
@@ -432,6 +549,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
             </div>
           </div>
         </div>
+        )
       ) : (
         <ControllerConnectForm
           namespaceString={namespaceString}

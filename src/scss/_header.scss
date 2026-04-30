@@ -29,6 +29,18 @@
 
   &.header--controller {
     grid-template-columns: auto 1fr auto;
+
+    @include mobile {
+      grid-template-columns: 1fr auto;
+
+      >a {
+        display: none;
+      }
+
+      .header-search {
+        display: block;
+      }
+    }
   }
 
   &.header-clean {
