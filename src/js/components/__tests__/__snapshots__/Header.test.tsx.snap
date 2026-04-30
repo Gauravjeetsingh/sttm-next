@@ -3,7 +3,7 @@
 exports[`Header — snapshots snapshot: logged in with unread badge + online indicator 1`] = `
 <div>
   <div
-    class="header no-select "
+    class="header no-select  "
     id="nav-bar"
   >
     <a
@@ -107,7 +107,7 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
 exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
 <div>
   <div
-    class="header no-select "
+    class="header no-select  "
     id="nav-bar"
   >
     <a

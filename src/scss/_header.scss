@@ -27,6 +27,10 @@
     width: fit-content;
   }
 
+  &.header--controller {
+    grid-template-columns: auto 1fr auto;
+  }
+
   &.header-clean {
     justify-content: center;
 

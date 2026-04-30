@@ -148,7 +148,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
   return (
     <div
       id="nav-bar"
-      className={`header no-select ${isHome ? 'header-clean' : ''}`}
+      className={`header no-select ${isHome ? 'header-clean' : ''} ${showControllerPlayer ? 'header--controller' : ''}`}
     >
       <Link href="/" aria-label="back to home" style={{ opacity: isHome ? 0 : 1 }}>
         <DoodleLogo height={48} width={150} />
