@@ -51,7 +51,7 @@ export const BaniList: React.FC<BaniListProps> = ({ socket, controllerPin, onBan
               >
                 <Icon name="keyboard" className="sui-icon--sm" />
               </PrimaryButton>
-              <Icon name="search" className="sui-icon--sm" />
+              <Icon name="search" className="sui-icon--sm bani-list__search-icon" />
             </>
           }
         />

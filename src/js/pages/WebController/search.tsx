@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { buildApiUrl } from '@sttm/banidb';
+import { AutoCompleteList } from '@sikhi-ui/core';
 import { TEXTS, SEARCH_TYPES } from '../../constants';
 
 import GenericError, { SachKaur } from '../../components/GenericError';
-import { Stub } from '../../pages/Search/Layout';
-import Larivaar from '../../components/Larivaar';
-import { getHighlightIndices } from '../../util';
 
 import {
   getUnicodeVerse,
@@ -103,51 +101,38 @@ const ControllerSearch: React.FC<ControllerSearchProps> = ({
     );
   }
 
-  if (loading) return <Stub />;
+  const items = verses.map((shabad: any) => ({
+    id: shabad.verseId,
+    text: getUnicodeVerse(shabad),
+    data: shabad,
+  }));
 
-  const handleShabadClick = (shabadId: number, verseId: number, gurmukhi: string) => {
+  const handleSelect = (item: { id: string | number; text: string; data?: unknown }) => {
+    const shabad = item.data as any;
+    if (!shabad) return;
     document.querySelector('.active-slide')?.classList.remove('active-slide');
+    const shabadId = getShabadId(shabad);
+    const verseId = getVerseId(shabad);
     socket?.emit('data', {
       host: 'sttm-web',
       type: 'shabad',
       pin: controllerPin,
       shabadId,
       verseId,
-      gurmukhi,
+      gurmukhi: getGurmukhiVerse(shabad),
     });
     onShabadOpen?.(shabadId, verseId);
   };
 
   return (
-    <ul>
-      {verses.map((shabad: any) => {
-        const highlightIndex = getHighlightIndices(shabad.verse.gurmukhi, query, type);
-        return (
-          <li
-            className="search-result"
-            key={shabad.verseId}
-            onClick={() =>
-              handleShabadClick(
-                getShabadId(shabad),
-                getVerseId(shabad),
-                getGurmukhiVerse(shabad)
-              )
-            }
-          >
-            <Larivaar
-              key={shabad.id}
-              larivaarAssist={false}
-              enable={false}
-              unicode={false}
-              highlightIndex={highlightIndex}
-              query={query}
-            >
-              {getUnicodeVerse(shabad)}
-            </Larivaar>
-          </li>
-        );
-      })}
-    </ul>
+    <AutoCompleteList
+      items={items}
+      isLoading={loading}
+      loadingMessage="Searching..."
+      emptyMessage="No matched results."
+      onSelect={handleSelect}
+      maxHeight="unset"
+    />
   );
 };
 
