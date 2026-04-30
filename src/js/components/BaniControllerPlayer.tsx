@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
-import { useDispatch } from 'react-redux';
+import React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Box, Icon, PrimaryButton } from '@sikhi-ui/core';
 import { clickEvent, ACTIONS } from '@/util/analytics';
-import { requestControllerDisconnect } from '@/features/controller/controllerSlice';
+import {
+  requestControllerDisconnect,
+  setControllerPaused,
+} from '@/features/controller/controllerSlice';
 
 interface BaniControllerPlayerProps {
   namespaceString?: string;
@@ -14,13 +17,15 @@ export const BaniControllerPlayer: React.FC<BaniControllerPlayerProps> = ({
   onStop,
 }) => {
   const dispatch = useDispatch();
-  const [isPaused, setIsPaused] = useState(false);
+  const isPaused = useSelector(
+    (state: { controller?: { isPaused?: boolean } }) => Boolean(state.controller?.isPaused)
+  );
 
   const displayCode = namespaceString || '—';
 
   const handleTogglePause = () => {
     const next = !isPaused;
-    setIsPaused(next);
+    dispatch(setControllerPaused(next));
     clickEvent({
       action: ACTIONS.TOP_NAV_CLICKED,
       label: `bani_controller_${next ? 'paused' : 'resumed'}:${displayCode}`,

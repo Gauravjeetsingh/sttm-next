@@ -1,0 +1,258 @@
+import { useEffect, useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+
+import { TEXTS } from '../../constants';
+import { ROUTES } from '@/routes';
+import { pageView, clickEvent, errorEvent, ACTIONS } from '../../util/analytics';
+import {
+  setControllerNamespace,
+  resetController,
+  clearControllerDisconnect,
+} from '@/features/controller/controllerSlice';
+
+export interface ControllerSocket {
+  emit: (event: string, payload: unknown) => void;
+  on: (event: string, cb: (data: SocketMessage) => void) => void;
+}
+
+interface SocketWindow {
+  io?: (url: string) => ControllerSocket;
+}
+
+export interface SocketMessage {
+  type?: string;
+  host?: string;
+  success?: boolean;
+  verseChange?: boolean;
+  homeId?: number;
+  highlight?: number;
+  id?: number | string;
+  baniLength?: string;
+  mangalPosition?: string;
+  settings?: Record<string, unknown>;
+}
+
+interface JoinResponse {
+  data?: { namespaceString?: string };
+  error?: unknown;
+}
+
+export interface UseControllerSocketOptions {
+  initialNamespace?: string;
+  onShabad?: (id: number | string, highlight?: number, homeId?: number) => void;
+  onCeremony?: (id: number | string, highlight?: number) => void;
+  onBani?: (
+    id: number | string,
+    highlight?: number,
+    baniLength?: string,
+    mangalPosition?: string
+  ) => void;
+  onSettings?: (settings: Record<string, unknown>) => void;
+  onDisconnect?: () => void;
+}
+
+export interface UseControllerSocketReturn {
+  socket: ControllerSocket | null;
+  connected: boolean;
+  namespaceString: string;
+  setNamespaceString: (ns: string) => void;
+  loading: boolean;
+  setLoading: (loading: boolean) => void;
+  error: unknown;
+  pinError: boolean;
+  codeError: boolean;
+  desktopSettings: Record<string, unknown> | null;
+  controllerPin: number;
+  connect: (code: string, pin: string) => void;
+}
+
+export function useControllerSocket({
+  initialNamespace = '',
+  onShabad,
+  onCeremony,
+  onBani,
+  onSettings,
+  onDisconnect,
+}: UseControllerSocketOptions): UseControllerSocketReturn {
+  const dispatch = useDispatch();
+  const [connected, setConnected] = useState(false);
+  const [namespaceString, setNamespaceString] = useState(initialNamespace);
+  const [socket, setSocket] = useState<ControllerSocket | null>(null);
+  const [controllerPin, setControllerPin] = useState(0);
+  const [error, setError] = useState<unknown>(false);
+  const [pinError, setPinError] = useState(false);
+  const [codeError, setCodeError] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [desktopSettings, setDesktopSettings] = useState<Record<string, unknown> | null>({});
+
+  const socketRef = useRef<ControllerSocket | null>(null);
+  const rawSocketRef = useRef<ControllerSocket | null>(null);
+  const connectedRef = useRef(false);
+  const handlersRef = useRef({ onShabad, onCeremony, onBani, onSettings, onDisconnect });
+
+  const isPaused = useSelector(
+    (state: { controller?: { isPaused?: boolean } }) => Boolean(state.controller?.isPaused)
+  );
+  const isPausedRef = useRef(false);
+  useEffect(() => { isPausedRef.current = isPaused; }, [isPaused]);
+
+  const wrapSocket = (raw: ControllerSocket): ControllerSocket => ({
+    emit: (event, payload) => {
+      if (isPausedRef.current) return;
+      raw.emit(event, payload);
+    },
+    on: (event, cb) => raw.on(event, cb),
+  });
+
+  useEffect(() => {
+    handlersRef.current = { onShabad, onCeremony, onBani, onSettings, onDisconnect };
+  }, [onShabad, onCeremony, onBani, onSettings, onDisconnect]);
+
+  useEffect(() => { connectedRef.current = connected; }, [connected]);
+
+  useEffect(() => {
+    dispatch(connected && namespaceString ? setControllerNamespace(namespaceString) : resetController());
+  }, [connected, namespaceString, dispatch]);
+
+  useEffect(() => () => { dispatch(resetController()); }, [dispatch]);
+
+  // Load socket.io script + page-view + before-unload prompt
+  useEffect(() => {
+    pageView(ROUTES.CONTROLLER);
+    const src = `${process.env.SYNC_API_URL}socket.io/socket.io.js`;
+    if (document.querySelector(`script[src="${src}"]`) === null) {
+      const script = document.createElement('script');
+      script.src = src;
+      document.body.appendChild(script);
+    }
+    const alertOnExit = (e: BeforeUnloadEvent) => {
+      if (connectedRef.current) {
+        return (e.returnValue = TEXTS.SYNC_DISCONNECT);
+      }
+      return null;
+    };
+    window.addEventListener('beforeunload', alertOnExit);
+    return () => window.removeEventListener('beforeunload', alertOnExit);
+  }, []);
+
+  // Listen for redux-driven disconnect requests (e.g. from header pill)
+  const disconnectRequested = useSelector(
+    (state: { controller?: { disconnectRequested?: boolean } }) =>
+      Boolean(state.controller?.disconnectRequested)
+  );
+
+  useEffect(() => {
+    if (!disconnectRequested) return;
+    const sock = rawSocketRef.current as unknown as { close?: () => void; disconnect?: () => void } | null;
+    sock?.disconnect?.();
+    sock?.close?.();
+    rawSocketRef.current = null;
+    socketRef.current = null;
+    setSocket(null);
+    setConnected(false);
+    setNamespaceString('');
+    handlersRef.current.onDisconnect?.();
+    dispatch(resetController());
+    dispatch(clearControllerDisconnect());
+  }, [disconnectRequested, dispatch]);
+
+  const connect = (code: string, pin: string) => {
+    setLoading(true);
+    fetch(`${process.env.SYNC_API_URL}sync/join/${code}`)
+      .then((r) => r.json())
+      .then(({ data, error: err }: JoinResponse) => {
+        if (err || data === undefined) {
+          errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'code' });
+          setError(err);
+          setCodeError(true);
+          setPinError(false);
+          setConnected(false);
+          setLoading(false);
+          return;
+        }
+
+        const ns = data.namespaceString;
+        const ioFactory = (window as unknown as SocketWindow).io;
+        if (!ns || typeof ioFactory !== 'function') return;
+
+        const newSocket = ioFactory(`${process.env.SYNC_API_URL}${ns}`);
+        rawSocketRef.current = newSocket;
+        const wrapped = wrapSocket(newSocket);
+        socketRef.current = wrapped;
+
+        // request-control should always go through (it's the join handshake, not a sync event)
+        newSocket.emit('data', {
+          host: 'sttm-web',
+          type: 'request-control',
+          pin,
+        });
+
+        newSocket.on('close', () => {
+          setConnected(false);
+          setError(false);
+          setNamespaceString('');
+          setSocket(null);
+          handlersRef.current.onDisconnect?.();
+        });
+
+        newSocket.on('data', (d) => {
+          if (d.type === 'response-control') {
+            if (d.success) {
+              clickEvent({ action: ACTIONS.CONTROLLER_CONNECTED, label: ns });
+              setConnected(true);
+              setNamespaceString(ns);
+              setControllerPin(parseInt(pin, 10));
+              setSocket(wrapped);
+              setPinError(false);
+              setCodeError(false);
+              setDesktopSettings(d.settings || null);
+              setLoading(false);
+            } else {
+              errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'pin' });
+              setConnected(false);
+              setError(true);
+              setPinError(true);
+              setCodeError(false);
+              setLoading(false);
+            }
+            return;
+          }
+
+          if (d.verseChange || d.host === 'sttm-web') return;
+
+          const h = handlersRef.current;
+          if (d.type === 'shabad' && d.id !== undefined) h.onShabad?.(d.id, d.highlight, d.homeId);
+          if (d.type === 'ceremony' && d.id !== undefined) h.onCeremony?.(d.id, d.highlight);
+          if (d.type === 'bani' && d.id !== undefined)
+            h.onBani?.(d.id, d.highlight, d.baniLength, d.mangalPosition);
+          if (d.type === 'settings' && d.settings) {
+            setDesktopSettings(d.settings);
+            h.onSettings?.(d.settings);
+          }
+        });
+      })
+      .catch((err: unknown) => {
+        errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'network' });
+        setError(err);
+        setPinError(false);
+        setCodeError(false);
+        setConnected(false);
+        setLoading(false);
+      });
+  };
+
+  return {
+    socket,
+    connected,
+    namespaceString,
+    setNamespaceString,
+    loading,
+    setLoading,
+    error,
+    pinError,
+    codeError,
+    desktopSettings,
+    controllerPin,
+    connect,
+  };
+}

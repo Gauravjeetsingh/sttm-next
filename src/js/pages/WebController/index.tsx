@@ -1,5 +1,4 @@
-import React, { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import React from 'react';
 import { buildApiUrl } from '@sttm/banidb';
 import {
   PrimaryButton,
@@ -14,13 +13,6 @@ import {
 } from '@sikhi-ui/core';
 
 import { TEXTS } from '../../constants';
-import { pageView, clickEvent, errorEvent, ACTIONS } from '../../util/analytics';
-import { ROUTES } from '@/routes';
-import {
-  setControllerNamespace,
-  resetController,
-  clearControllerDisconnect,
-} from '@/features/controller/controllerSlice';
 import SearchInput from './search-input';
 import { BaniList } from './bani-list';
 import ShortcutsList from './shortcuts-list';
@@ -29,6 +21,7 @@ import ControllerConnectForm from './ControllerConnectForm';
 import ControllerShabad from '@/pages/WebController/shabad';
 import { versesToGurbani } from '@/util';
 import ControllerPane from './ControllerPane';
+import { useControllerSocket } from './use-controller-socket';
 
 interface ControllerVerse extends GurbaniVerse {
   mangalPosition?: string | null;
@@ -44,89 +37,20 @@ interface ShabadData {
   baniInfo?: { baniID?: number | string };
 }
 
-interface ControllerSocket {
-  emit: (event: string, payload: unknown) => void;
-  on: (event: string, cb: (data: SocketMessage) => void) => void;
-}
-
-interface SocketWindow {
-  io?: (url: string) => ControllerSocket;
-}
-
-interface SocketMessage {
-  type?: string;
-  host?: string;
-  success?: boolean;
-  verseChange?: boolean;
-  homeId?: number;
-  highlight?: number;
-  id?: number | string;
-  baniLength?: string;
-  mangalPosition?: string;
-  settings?: Record<string, unknown>;
-}
-
-interface JoinResponse {
-  data?: { namespaceString?: string };
-  error?: unknown;
-}
-
 interface WebControllerPageProps {
   namespaceString?: string;
 }
 
 const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
-  const dispatch = useDispatch();
-  const [connected, setConnected] = React.useState(false);
-  const [namespaceString, setNamespaceString] = React.useState(props.namespaceString || '');
-
-  useEffect(() => {
-    dispatch(connected && namespaceString ? setControllerNamespace(namespaceString) : resetController());
-  }, [connected, namespaceString, dispatch]);
-
-  useEffect(() => () => { dispatch(resetController()); }, [dispatch]);
-  const [socket, setSocket] = React.useState<ControllerSocket | null>(null);
-  const [controllerPin, setControllerPin] = React.useState(0);
   const [searchData, setSearchData] = React.useState<SearchPayload | null>(null);
   const [shabadData, setShabadData] = React.useState<ShabadData | null>(null);
-  const [error, setError] = React.useState<unknown>(false);
-  const [pinError, setPinError] = React.useState(false);
-  const [codeError, setCodeError] = React.useState(false);
-  const [loading, setLoading] = React.useState(false);
-  const [desktopSettings, setDesktopSettings] = React.useState<Record<string, unknown> | null>({});
   const [banisTabIndex, setBanisTabIndex] = React.useState(0);
   const [banisInnerTabIndex, setBanisInnerTabIndex] = React.useState(0);
   const [mobileTabIndex, setMobileTabIndex] = React.useState(0);
   const isTablet = !useIsDesktop();
 
-  const socketRef = React.useRef<ControllerSocket | null>(null);
-  const connectedRef = React.useRef(false);
   const shabadDataRef = React.useRef<ShabadData | null>(null);
-
-  React.useEffect(() => { connectedRef.current = connected; }, [connected]);
   React.useEffect(() => { shabadDataRef.current = shabadData; }, [shabadData]);
-
-  const disconnectRequested = useSelector(
-    (state: { controller?: { disconnectRequested?: boolean } }) =>
-      Boolean(state.controller?.disconnectRequested)
-  );
-
-  React.useEffect(() => {
-    if (!disconnectRequested) return;
-    const sock = socketRef.current as unknown as { close?: () => void; disconnect?: () => void } | null;
-    sock?.disconnect?.();
-    sock?.close?.();
-    socketRef.current = null;
-    setSocket(null);
-    setConnected(false);
-    setNamespaceString('');
-    setShabadData(null);
-    setSearchData(null);
-    dispatch(resetController());
-    dispatch(clearControllerDisconnect());
-  }, [disconnectRequested, dispatch]);
-
-  const finishLoading = () => setLoading(false);
 
   const handleSearch = (data: SearchPayload) => {
     setSearchData(data);
@@ -142,7 +66,6 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       .then((r) => r.json())
       .then((data: ShabadData & { verses: unknown[] }) => {
         if (!data) return;
-        finishLoading();
         const processedVerses = versesToGurbani(data.verses, '', 'ceremony') as ControllerVerse[];
         const processed: ShabadData = {
           ...data,
@@ -206,6 +129,30 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       });
   };
 
+  const {
+    socket,
+    connected,
+    namespaceString,
+    setNamespaceString,
+    loading,
+    setLoading,
+    pinError,
+    codeError,
+    error,
+    desktopSettings,
+    controllerPin,
+    connect: handleSubmit,
+  } = useControllerSocket({
+    initialNamespace: props.namespaceString,
+    onShabad: handleShabad,
+    onCeremony: handleCeremony,
+    onBani: handleBani,
+    onDisconnect: () => {
+      setShabadData(null);
+      setSearchData(null);
+    },
+  });
+
   const updateSettings = (settings: Record<string, unknown>) => {
     socket?.emit('data', {
       host: 'sttm-web',
@@ -214,97 +161,6 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       settings,
     });
   };
-
-  const handleSubmit = (code: string, pin: string) => {
-    setLoading(true);
-    fetch(`${process.env.SYNC_API_URL}sync/join/${code}`)
-      .then((r) => r.json())
-      .then(({ data, error: err }: JoinResponse) => {
-        if (err || data === undefined) {
-          errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'code' });
-          setError(err);
-          setCodeError(true);
-          setPinError(false);
-          setConnected(false);
-          finishLoading();
-          return;
-        }
-
-        const ns = data.namespaceString;
-        const ioFactory = (window as unknown as SocketWindow).io;
-        if (!ns || typeof ioFactory !== 'function') return;
-
-        const newSocket = ioFactory(`${process.env.SYNC_API_URL}${ns}`);
-        socketRef.current = newSocket;
-
-        newSocket.emit('data', {
-          host: 'sttm-web',
-          type: 'request-control',
-          pin,
-        });
-
-        newSocket.on('close', () => {
-          setConnected(false);
-          setError(false);
-          setNamespaceString('');
-          setSocket(null);
-        });
-
-        newSocket.on('data', (d) => {
-          if (d.type === 'response-control') {
-            if (d.success) {
-              clickEvent({ action: ACTIONS.CONTROLLER_CONNECTED, label: ns });
-              setConnected(true);
-              setNamespaceString(ns);
-              setControllerPin(parseInt(pin, 10));
-              setSocket(newSocket);
-              setPinError(false);
-              setCodeError(false);
-              setDesktopSettings(d.settings || null);
-              finishLoading();
-            } else {
-              errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'pin' });
-              setConnected(false);
-              setError(true);
-              setPinError(true);
-              setCodeError(false);
-              finishLoading();
-            }
-          } else if (!d.verseChange && d.host !== 'sttm-web') {
-            if (d.type === 'shabad' && d.id !== undefined) handleShabad(d.id, d.highlight, d.homeId);
-            if (d.type === 'ceremony' && d.id !== undefined) handleCeremony(d.id, d.highlight);
-            if (d.type === 'bani' && d.id !== undefined) handleBani(d.id, d.highlight, d.baniLength, d.mangalPosition);
-            if (d.type === 'settings' && d.settings) setDesktopSettings(d.settings);
-          }
-        });
-      })
-      .catch((err: unknown) => {
-        errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'network' });
-        setError(err);
-        setPinError(false);
-        setCodeError(false);
-        setConnected(false);
-        finishLoading();
-      });
-  };
-
-  React.useEffect(() => {
-    pageView(ROUTES.CONTROLLER);
-    const src = `${process.env.SYNC_API_URL}socket.io/socket.io.js`;
-    if (document.querySelector(`script[src="${src}"]`) === null) {
-      const script = document.createElement('script');
-      script.src = src;
-      document.body.appendChild(script);
-    }
-    const alertOnExit = (e: BeforeUnloadEvent) => {
-      if (connectedRef.current) {
-        return (e.returnValue = TEXTS.SYNC_DISCONNECT);
-      }
-      return null;
-    };
-    window.addEventListener('beforeunload', alertOnExit);
-    return () => window.removeEventListener('beforeunload', alertOnExit);
-  }, []);
 
   let errorMessage: string | undefined;
   if (error) {

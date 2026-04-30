@@ -57,8 +57,9 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
 
   const handleVerseClick = useCallback(
     (verseId: number) => {
-      const verse = data.verses?.find((v) => v.verseId === verseId);
-      if (!verse) return;
+      const lineIndex = data.verses?.findIndex((v) => v.verseId === verseId) ?? -1;
+      if (lineIndex < 0) return;
+      const verse = data.verses[lineIndex];
       const isItCeremony = data.ceremonyInfo;
       const isItBani = data.baniInfo;
       socket?.emit('data', {
@@ -69,6 +70,7 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
         baniId: isItBani ? isItBani.baniID : null,
         shabadId: verse.shabadId,
         verseId,
+        lineCount: lineIndex + 1,
       });
       setActiveVerseId(verseId);
       onActiveVerseChange?.(verseId);
