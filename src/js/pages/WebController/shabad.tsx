@@ -12,6 +12,7 @@ interface ControllerShabadProps {
   socket: { emit: (event: string, payload: unknown) => void; on: (event: string, cb: (d: any) => void) => void } | null;
   controllerPin: number;
   resultType: string;
+  onActiveVerseChange?: (verseId: number) => void;
 }
 
 const ControllerShabad: React.FC<ControllerShabadProps> = ({
@@ -20,6 +21,7 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
   socket,
   controllerPin,
   resultType,
+  onActiveVerseChange,
 }) => {
   const [activeVerseId, setActiveVerseId] = React.useState<number | undefined>(highlight);
 
@@ -32,9 +34,10 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
     socket.on('data', (d: any) => {
       if (d.host !== 'sttm-web' && d.verseChange && !d.homeId) {
         setActiveVerseId(d.highlight);
+        onActiveVerseChange?.(d.highlight);
       }
     });
-  }, [socket]);
+  }, [socket, onActiveVerseChange]);
 
   const handleVerseClick = useCallback(
     (verseId: number) => {
@@ -52,8 +55,9 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
         verseId,
       });
       setActiveVerseId(verseId);
+      onActiveVerseChange?.(verseId);
     },
-    [data, socket, controllerPin, resultType]
+    [data, socket, controllerPin, resultType, onActiveVerseChange]
   );
 
   return (

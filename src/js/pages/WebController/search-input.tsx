@@ -77,8 +77,6 @@ const SearchInput: React.FC<SearchInputProps> = ({ onSearch }) => {
           handleReset={handleReset}
           autoDetectGurmukhi={autoDetectGurmukhi}
           handleAutoDetectGurmukhiToggle={handleAutoDetectGurmukhiToggle}
-          plain
-          enableFilters
           disableDropdown
           preventNavigation
           handleSubmit={() => {

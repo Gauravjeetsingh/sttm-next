@@ -57,10 +57,10 @@
 .controller-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 36px;
   align-items: stretch;
   height: calc(100vh - 145px);
-  padding: 16px;
+  padding: 24px;
   box-sizing: border-box;
 
   >.controller {
@@ -103,6 +103,10 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
+
+    .sui-search-bar__filter-btn {
+      display: none;
+    }
   }
 
   &-search__input {
@@ -202,7 +206,43 @@
 
     &--header {
       flex: 0 0 auto;
-      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+
+      &__title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 12px;
+        min-width: 0;
+        height: 24px;
+        background: #F99D1B38;
+        color: #113979;
+        font-family: var(--sui-typography-fonts-primary);
+        font-weight: var(--sui-typography-font-weights-bold);
+        font-style: normal;
+        font-size: 14px;
+        border-radius: var(--sui-radii-full);
+        line-height: 100%;
+        letter-spacing: 0;
+      }
+
+      &__shabad-title {
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      &__actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: 0 0 auto;
+        color: #00000080;
+      }
     }
 
     &--list {
@@ -211,12 +251,12 @@
       overflow: auto;
       font-family: var(--sui-typography-fonts-primary);
       font-weight: var(--sui-typography-font-weights-normal);
-      font-style: normal;
       font-size: var(--sui-typography-font-sizes-lg);
       line-height: 36px;
-      letter-spacing: 0;
-      vertical-align: middle;
-      color: #2B3B51;
+
+      .sui-gurbani-display {
+        color: #333333;
+      }
     }
 
     &--shortcuts {

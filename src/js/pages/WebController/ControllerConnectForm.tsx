@@ -61,6 +61,7 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({
         <Box variant="warm" className="sync-form__otp-box">
           {step === 2 && (
             <PrimaryButton
+              type="button"
               variant="plain"
               mode="icon"
               size="sm"
@@ -88,6 +89,7 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({
                 </a>
               </p>
               <OtpInput
+                key="controller-code"
                 groups={[3, 3]}
                 separator=""
                 type="alphanumeric"
@@ -106,6 +108,7 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({
             <>
               <p className="sync-form__otp-label">Enter your 4 digit PIN</p>
               <OtpInput
+                key="controller-pin"
                 length={4}
                 type="numeric"
                 size={isMobile ? 'sm' : 'lg'}

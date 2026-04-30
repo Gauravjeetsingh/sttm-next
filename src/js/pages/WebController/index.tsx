@@ -281,42 +281,78 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
             </Tooltip>
 
             <div className="controller-shabad-pane">
-              <GurbaniVerseList
-                className="controller-shabad"
-                verses={[
-                  {
-                    verseId: 1,
-                    shabadId: 1,
-                    verse: { unicode: 'ਹੈਲੋ', gurmukhi: 'hYlo' },
-                    larivaar: { unicode: 'ਹੈਲੋ', gurmukhi: 'hYlo' },
-                    transliteration: { en: 'hello', hi: '', ur: '', ipa: '' },
-                    translation: {
-                      en: { bdb: 'Hello', ms: '', ssk: '', pss: '' },
-                      es: { sn: '' },
-                      pu: {
-                        ss: { gurmukhi: '', unicode: '' },
-                        ft: { gurmukhi: '', unicode: '' },
-                        bdb: { gurmukhi: '', unicode: '' },
-                        ms: { gurmukhi: '', unicode: '' },
-                        pss: { gurmukhi: '', unicode: '' },
-                      },
-                      hi: { ss: '', sts: '' },
-                    },
-                    source: { sourceId: 'G', pageNo: 1 },
-                  },
-                ]}
-                unicode
-                fontSize={2}
-                translationFontSize={0.8}
-                transliterationFontSize={0.8}
-                transliterationLanguages={['english']}
-                translationLanguages={['english']}
-                englishTranslationSources={['BaniDB']}
-              />
+              {(() => {
+                const activeVerse =
+                  shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ??
+                  shabadData?.verses?.[0];
+                if (!activeVerse) return null;
+                return (
+                  <GurbaniVerseList
+                    className="controller-shabad"
+                    verses={[activeVerse]}
+                    unicode
+                    fontSize={2}
+                    translationFontSize={0.8}
+                    transliterationFontSize={0.8}
+                    transliterationLanguages={['english']}
+                    translationLanguages={['english']}
+                    englishTranslationSources={['BaniDB']}
+                  />
+                );
+              })()}
             </div>
 
             <div className="controller-content controller-content--info">
-              <div className="controller-content--header">header text</div>
+              <div className="controller-content--header">
+                <div className="controller-content--header__title">
+                  <Icon name="home" className="sui-icon--sm" />
+                  <span className="controller-content--header__shabad-title">
+                    {(shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ?? shabadData?.verses?.[0])?.verse?.unicode || ''}
+                  </span>
+                </div>
+                <div className="controller-content--header__actions">
+                  <PrimaryButton
+                    variant="plain"
+                    mode="icon"
+                    size="xs"
+                    aria-label="Previous shabad"
+                  >
+                    <Icon name="skip-back" className="sui-icon--sm" />
+                  </PrimaryButton>
+                  <PrimaryButton
+                    variant="plain"
+                    mode="icon"
+                    size="xs"
+                    aria-label="Home verse"
+                    onClick={() => {
+                      const homeVerseId = shabadData?.homeId ?? shabadData?.verses?.[0]?.verseId;
+                      if (!homeVerseId || !shabadData) return;
+                      const verse = shabadData.verses?.find((v) => v.verseId === homeVerseId);
+                      if (!verse) return;
+                      socket?.emit('data', {
+                        host: 'sttm-web',
+                        type: shabadData.type,
+                        pin: controllerPin,
+                        ceremonyId: shabadData.ceremonyInfo?.ceremonyID ?? null,
+                        baniId: shabadData.baniInfo?.baniID ?? null,
+                        shabadId: verse.shabadId,
+                        verseId: homeVerseId,
+                      });
+                      setShabadData((prev) => (prev ? { ...prev, highlight: homeVerseId } : prev));
+                    }}
+                  >
+                    <Icon name="home" className="sui-icon--sm" />
+                  </PrimaryButton>
+                  <PrimaryButton
+                    variant="plain"
+                    mode="icon"
+                    size="xs"
+                    aria-label="Next shabad"
+                  >
+                    <Icon name="skip-forward" className="sui-icon--sm" />
+                  </PrimaryButton>
+                </div>
+              </div>
               <div className="controller-content--list">
                 {loading ? (
                   <div className="controller-loading controller-loading--inline">
@@ -331,6 +367,9 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       resultType={shabadData.type}
                       highlight={shabadData.highlight}
                       homeId={shabadData.homeId}
+                      onActiveVerseChange={(verseId) =>
+                        setShabadData((prev) => (prev ? { ...prev, highlight: verseId } : prev))
+                      }
                     />
                   )
                 )}
