@@ -290,6 +290,17 @@
       margin-top: auto;
       border-radius: 0 0 var(--sui-radii-lg) var(--sui-radii-lg);
       padding: 24px;
+
+      .shortcut-sidebar-wrap {
+        max-width: 380px;
+        margin: 0 auto;
+      }
+
+      .shortcut-sidebar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
     }
   }
 
@@ -317,6 +328,7 @@
     height: 100%;
     padding-left: 24px;
     padding-right: 24px;
+    @include no-scrollbar;
 
     .sui-mixed-view-baani {
       gap: 12px;

@@ -1,4 +1,5 @@
 import React from 'react';
+import { PrimaryButton } from '@sikhi-ui/core';
 
 interface ShortcutsListProps {
   socket: { emit: (event: string, payload: unknown) => void } | null;
@@ -11,14 +12,21 @@ const SLIDE_TEXT: Record<string, string> = {
   'blank-slide': '',
 };
 
+const SHORTCUTS = [
+  { id: 'waheguru-slide', label: 'vwihgurU', gurbaniFont: true },
+  { id: 'moolmantra-slide', label: 'Mool Mantra' },
+  { id: 'blank-slide', label: 'Blank Slide' },
+  { id: 'anand-slide', label: 'Anand Sahib' },
+];
+
 const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin }) => {
-  const handleClick = (e: React.MouseEvent<HTMLLIElement>) => {
-    const activeSlide = e.currentTarget;
+  const handleClick = (id: string) => (e: React.MouseEvent<HTMLButtonElement>) => {
+    const button = e.currentTarget;
     const prevSlide = document.querySelector('.active-slide');
     prevSlide?.classList.remove('active-slide');
-    activeSlide.classList.add('active-slide');
+    button.classList.add('active-slide');
 
-    if (activeSlide.id === 'anand-slide') {
+    if (id === 'anand-slide') {
       socket?.emit('data', {
         host: 'sttm-web',
         type: 'ceremony',
@@ -33,27 +41,28 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin }) 
       host: 'sttm-web',
       type: 'text',
       pin: controllerPin,
-      text: SLIDE_TEXT[activeSlide.id],
+      text: SLIDE_TEXT[id],
       isGurmukhi: true,
       isAnnouncement: true,
     });
   };
 
   return (
-    <ul className="shortcut-sidebar">
-      <li className="gurbani-font shortcut-slide" id="waheguru-slide" onClick={handleClick}>
-        vwihgurU
-      </li>
-      <li className="shortcut-slide" id="moolmantra-slide" onClick={handleClick}>
-        Mool Mantra
-      </li>
-      <li className="shortcut-slide" id="blank-slide" onClick={handleClick}>
-        Blank Slide
-      </li>
-      <li className="shortcut-slide" id="anand-slide" onClick={handleClick}>
-        Anand Sahib
-      </li>
-    </ul>
+    <div className="shortcut-sidebar-wrap">
+      <div className="shortcut-sidebar">
+        {SHORTCUTS.map((s) => (
+          <PrimaryButton
+            key={s.id}
+            id={s.id}
+            variant="muted"
+            className={`shortcut-slide${s.gurbaniFont ? ' gurbani-font' : ''}`}
+            onClick={handleClick(s.id)}
+          >
+            {s.label}
+          </PrimaryButton>
+        ))}
+      </div>
+    </div>
   );
 };
 
