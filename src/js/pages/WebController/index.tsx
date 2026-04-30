@@ -4,14 +4,12 @@ import { buildApiUrl } from '@sttm/banidb';
 import {
   PrimaryButton,
   Icon,
-  GurbaniVerseList,
-  Tooltip,
   Spinner,
   FatehTabs,
   FatehTabList,
   FatehTab,
   FatehTabPanel,
-  useIsMobile,
+  useIsDesktop,
 } from '@sikhi-ui/core';
 
 import { TEXTS } from '../../constants';
@@ -29,6 +27,7 @@ import ControllerConnectForm from './ControllerConnectForm';
 import ControllerShabad from '@/pages/WebController/shabad';
 import { versesToGurbani } from '@/util';
 import ShabadControls from '@/components/ShabadControls';
+import ControllerPane from './ControllerPane';
 
 interface WebControllerPageProps {
   namespaceString?: string;
@@ -65,7 +64,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   const [banisTabIndex, setBanisTabIndex] = React.useState(0);
   const [banisInnerTabIndex, setBanisInnerTabIndex] = React.useState(0);
   const [mobileTabIndex, setMobileTabIndex] = React.useState(0);
-  const isMobile = useIsMobile();
+  const isTablet = !useIsDesktop();
 
   const socketRef = React.useRef<any>(null);
   const connectedRef = React.useRef(false);
@@ -257,81 +256,172 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   return (
     <>
       {connected ? (
-        isMobile ? (
-        <div className="controller-mobile-layout">
-          <div className="controller-mobile-layout__pane">
-            {(() => {
-              const activeVerse =
-                shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ??
-                shabadData?.verses?.[0];
-              if (!activeVerse) return null;
-              return (
-                <GurbaniVerseList
-                  className="controller-shabad"
-                  verses={[activeVerse]}
-                  unicode
-                  fontSize={1.5}
-                  translationFontSize={0.8}
-                  transliterationFontSize={0.8}
-                  transliterationLanguages={['english']}
-                  translationLanguages={['english']}
-                  englishTranslationSources={['BaniDB']}
-                />
-              );
-            })()}
-          </div>
+        isTablet ? (
+          <div className="controller-mobile-layout">
+            <ControllerPane
+              shabadData={shabadData}
+              desktopSettings={desktopSettings}
+              updateSettings={updateSettings}
+              shabadControlsProps={props}
+              fontSize={1.5}
+              className="controller-mobile-layout__pane"
+              compactIcon
+            />
 
-          <div className="controller-mobile-layout__controls">
-            <PrimaryButton variant="plain" mode="icon" size="sm" aria-label="Previous shabad">
-              <Icon name="skip-back" className="sui-icon--base" />
-            </PrimaryButton>
-            <PrimaryButton
-              variant="plain"
-              mode="icon"
-              size="sm"
-              aria-label="Home verse"
-              onClick={() => {
-                const homeVerseId = shabadData?.homeId ?? shabadData?.verses?.[0]?.verseId;
-                if (!homeVerseId || !shabadData) return;
-                const verse = shabadData.verses?.find((v) => v.verseId === homeVerseId);
-                if (!verse) return;
-                socket?.emit('data', {
-                  host: 'sttm-web',
-                  type: shabadData.type,
-                  pin: controllerPin,
-                  ceremonyId: shabadData.ceremonyInfo?.ceremonyID ?? null,
-                  baniId: shabadData.baniInfo?.baniID ?? null,
-                  shabadId: verse.shabadId,
-                  verseId: homeVerseId,
-                });
-                setShabadData((prev) => (prev ? { ...prev, highlight: homeVerseId } : prev));
-              }}
+            <div className="controller-mobile-layout__controls">
+              <PrimaryButton variant="muted" mode="icon" size="sm" shape="circle" aria-label="Previous shabad">
+                <Icon name="skip-back" className="sui-icon--sm" />
+              </PrimaryButton>
+              <PrimaryButton
+                variant="muted"
+                mode="icon"
+                size="sm"
+                shape="circle"
+                aria-label="Home verse"
+                onClick={() => {
+                  const homeVerseId = shabadData?.homeId ?? shabadData?.verses?.[0]?.verseId;
+                  if (!homeVerseId || !shabadData) return;
+                  const verse = shabadData.verses?.find((v) => v.verseId === homeVerseId);
+                  if (!verse) return;
+                  socket?.emit('data', {
+                    host: 'sttm-web',
+                    type: shabadData.type,
+                    pin: controllerPin,
+                    ceremonyId: shabadData.ceremonyInfo?.ceremonyID ?? null,
+                    baniId: shabadData.baniInfo?.baniID ?? null,
+                    shabadId: verse.shabadId,
+                    verseId: homeVerseId,
+                  });
+                  setShabadData((prev) => (prev ? { ...prev, highlight: homeVerseId } : prev));
+                }}
+              >
+                <Icon name="home" className="sui-icon--sm" />
+              </PrimaryButton>
+              <PrimaryButton variant="muted" mode="icon" size="sm" shape="circle" aria-label="Next shabad">
+                <Icon name="skip-forward" className="sui-icon--sm" />
+              </PrimaryButton>
+            </div>
+
+            <FatehTabs
+              index={mobileTabIndex}
+              onChange={setMobileTabIndex}
+              className="controller-mobile-layout__tabs"
             >
-              <Icon name="home" className="sui-icon--base" />
-            </PrimaryButton>
-            <PrimaryButton variant="plain" mode="icon" size="sm" aria-label="Next shabad">
-              <Icon name="skip-forward" className="sui-icon--base" />
-            </PrimaryButton>
-          </div>
-
-          <FatehTabs
-            index={mobileTabIndex}
-            onChange={setMobileTabIndex}
-            className="controller-mobile-layout__tabs"
-          >
-            <FatehTabList variant="boxed">
-              <FatehTab>Current Shabad</FatehTab>
-              <FatehTab>New Shabad</FatehTab>
-            </FatehTabList>
-            <FatehTabPanel>
-              <div className="controller-mobile-layout__current-shabad">
-                <div className="controller-content--header__title">
-                  <Icon name="home" className="sui-icon--sm" />
-                  <span className="controller-content--header__shabad-title">
-                    {(shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ?? shabadData?.verses?.[0])?.verse?.unicode || ''}
-                  </span>
+              <FatehTabList variant="boxed">
+                <FatehTab>Current Shabad</FatehTab>
+                <FatehTab>New Shabad</FatehTab>
+              </FatehTabList>
+              <FatehTabPanel>
+                <div className="controller-mobile-layout__current-shabad">
+                  <div className="controller-content--header__title">
+                    <Icon name="home" className="sui-icon--sm" />
+                    <span className="controller-content--header__shabad-title">
+                      {(shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ?? shabadData?.verses?.[0])?.verse?.unicode || ''}
+                    </span>
+                  </div>
+                  <div className="controller-mobile-layout__list">
+                    {loading ? (
+                      <div className="controller-loading controller-loading--inline">
+                        <Spinner />
+                      </div>
+                    ) : (
+                      shabadData && (
+                        <ControllerShabad
+                          data={shabadData}
+                          socket={socket}
+                          controllerPin={controllerPin}
+                          resultType={shabadData.type}
+                          highlight={shabadData.highlight}
+                          homeId={shabadData.homeId}
+                          onActiveVerseChange={(verseId) =>
+                            setShabadData((prev) => (prev ? { ...prev, highlight: verseId } : prev))
+                          }
+                        />
+                      )
+                    )}
+                  </div>
+                  <ShortcutsList socket={socket} controllerPin={controllerPin} />
                 </div>
-                <div className="controller-mobile-layout__list">
+              </FatehTabPanel>
+              <FatehTabPanel>
+                <div className="controller-mobile-layout__new-shabad">
+                  <SearchInput onSearch={handleSearch} plain />
+                  {searchData && (
+                    <ControllerSearch
+                      searchData={searchData}
+                      socket={socket}
+                      controllerPin={controllerPin}
+                      onShabadOpen={handleShabad}
+                    />
+                  )}
+                </div>
+              </FatehTabPanel>
+            </FatehTabs>
+          </div>
+        ) : (
+          <div className="controller-layout">
+            <div className="controller controller--split controller--shabad">
+              <ControllerPane
+                shabadData={shabadData}
+                desktopSettings={desktopSettings}
+                updateSettings={updateSettings}
+                shabadControlsProps={props}
+                fontSize={2}
+                className="controller-shabad-pane"
+              />
+
+              <div className="controller-content controller-content--info">
+                <div className="controller-content--header">
+                  <div className="controller-content--header__title">
+                    <Icon name="home" className="sui-icon--sm" />
+                    <span className="controller-content--header__shabad-title">
+                      {(shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ?? shabadData?.verses?.[0])?.verse?.unicode || ''}
+                    </span>
+                  </div>
+                  <div className="controller-content--header__actions">
+                    <PrimaryButton
+                      variant="plain"
+                      mode="icon"
+                      size="xs"
+                      aria-label="Previous shabad"
+                    >
+                      <Icon name="skip-back" className="sui-icon--sm" />
+                    </PrimaryButton>
+                    <PrimaryButton
+                      variant="plain"
+                      mode="icon"
+                      size="xs"
+                      aria-label="Home verse"
+                      onClick={() => {
+                        const homeVerseId = shabadData?.homeId ?? shabadData?.verses?.[0]?.verseId;
+                        if (!homeVerseId || !shabadData) return;
+                        const verse = shabadData.verses?.find((v) => v.verseId === homeVerseId);
+                        if (!verse) return;
+                        socket?.emit('data', {
+                          host: 'sttm-web',
+                          type: shabadData.type,
+                          pin: controllerPin,
+                          ceremonyId: shabadData.ceremonyInfo?.ceremonyID ?? null,
+                          baniId: shabadData.baniInfo?.baniID ?? null,
+                          shabadId: verse.shabadId,
+                          verseId: homeVerseId,
+                        });
+                        setShabadData((prev) => (prev ? { ...prev, highlight: homeVerseId } : prev));
+                      }}
+                    >
+                      <Icon name="home" className="sui-icon--sm" />
+                    </PrimaryButton>
+                    <PrimaryButton
+                      variant="plain"
+                      mode="icon"
+                      size="xs"
+                      aria-label="Next shabad"
+                    >
+                      <Icon name="skip-forward" className="sui-icon--sm" />
+                    </PrimaryButton>
+                  </div>
+                </div>
+                <div className="controller-content--list">
                   {loading ? (
                     <div className="controller-loading controller-loading--inline">
                       <Spinner />
@@ -352,203 +442,64 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                     )
                   )}
                 </div>
-                <ShortcutsList socket={socket} controllerPin={controllerPin} />
+                <div className="controller-content controller-content--shortcuts">
+                  <ShortcutsList socket={socket} controllerPin={controllerPin} />
+                </div>
               </div>
-            </FatehTabPanel>
-            <FatehTabPanel>
-              <div className="controller-mobile-layout__new-shabad">
-                <SearchInput onSearch={handleSearch} />
-                {searchData && (
-                  <ControllerSearch
-                    searchData={searchData}
-                    socket={socket}
-                    controllerPin={controllerPin}
-                    onShabadOpen={handleShabad}
-                  />
-                )}
-              </div>
-            </FatehTabPanel>
-          </FatehTabs>
-        </div>
-        ) : (
-        <div className="controller-layout">
-          <div className="controller controller--split controller--shabad">
-            <Tooltip
-              trigger="click"
-              position="bottom"
-              showClose={false}
-              maxWidth={420}
-              className="controller-icon"
-              content={
-                <ShabadControls {...(props as any)}
-                  isBaniController={true}
-                  updateSettings={updateSettings}
-                  desktopSettings={desktopSettings}
-                />
-              }
-            >
-              <PrimaryButton
-                variant="plain"
-                size="sm"
-                mode="icon"
-                aria-label="Open shabad controls"
-              >
-                <Icon name="cog-four-solid" className="sui-icon--lg" />
-              </PrimaryButton>
-            </Tooltip>
-
-            <div className="controller-shabad-pane">
-              {(() => {
-                const activeVerse =
-                  shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ??
-                  shabadData?.verses?.[0];
-                if (!activeVerse) return null;
-                return (
-                  <GurbaniVerseList
-                    className="controller-shabad"
-                    verses={[activeVerse]}
-                    unicode
-                    fontSize={2}
-                    translationFontSize={0.8}
-                    transliterationFontSize={0.8}
-                    transliterationLanguages={['english']}
-                    translationLanguages={['english']}
-                    englishTranslationSources={['BaniDB']}
-                  />
-                );
-              })()}
             </div>
 
-            <div className="controller-content controller-content--info">
-              <div className="controller-content--header">
-                <div className="controller-content--header__title">
-                  <Icon name="home" className="sui-icon--sm" />
-                  <span className="controller-content--header__shabad-title">
-                    {(shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ?? shabadData?.verses?.[0])?.verse?.unicode || ''}
-                  </span>
+            <div className="controller-layout__right">
+              <div className="controller controller--search">
+                <div className="controller-search__input">
+                  <SearchInput onSearch={handleSearch} />
                 </div>
-                <div className="controller-content--header__actions">
-                  <PrimaryButton
-                    variant="plain"
-                    mode="icon"
-                    size="xs"
-                    aria-label="Previous shabad"
-                  >
-                    <Icon name="skip-back" className="sui-icon--sm" />
-                  </PrimaryButton>
-                  <PrimaryButton
-                    variant="plain"
-                    mode="icon"
-                    size="xs"
-                    aria-label="Home verse"
-                    onClick={() => {
-                      const homeVerseId = shabadData?.homeId ?? shabadData?.verses?.[0]?.verseId;
-                      if (!homeVerseId || !shabadData) return;
-                      const verse = shabadData.verses?.find((v) => v.verseId === homeVerseId);
-                      if (!verse) return;
-                      socket?.emit('data', {
-                        host: 'sttm-web',
-                        type: shabadData.type,
-                        pin: controllerPin,
-                        ceremonyId: shabadData.ceremonyInfo?.ceremonyID ?? null,
-                        baniId: shabadData.baniInfo?.baniID ?? null,
-                        shabadId: verse.shabadId,
-                        verseId: homeVerseId,
-                      });
-                      setShabadData((prev) => (prev ? { ...prev, highlight: homeVerseId } : prev));
-                    }}
-                  >
-                    <Icon name="home" className="sui-icon--sm" />
-                  </PrimaryButton>
-                  <PrimaryButton
-                    variant="plain"
-                    mode="icon"
-                    size="xs"
-                    aria-label="Next shabad"
-                  >
-                    <Icon name="skip-forward" className="sui-icon--sm" />
-                  </PrimaryButton>
-                </div>
-              </div>
-              <div className="controller-content--list">
-                {loading ? (
-                  <div className="controller-loading controller-loading--inline">
-                    <Spinner />
-                  </div>
-                ) : (
-                  shabadData && (
-                    <ControllerShabad
-                      data={shabadData}
+                <div className="controller-search__results">
+                  {searchData && (
+                    <ControllerSearch
+                      searchData={searchData}
                       socket={socket}
                       controllerPin={controllerPin}
-                      resultType={shabadData.type}
-                      highlight={shabadData.highlight}
-                      homeId={shabadData.homeId}
-                      onActiveVerseChange={(verseId) =>
-                        setShabadData((prev) => (prev ? { ...prev, highlight: verseId } : prev))
-                      }
+                      onShabadOpen={handleShabad}
                     />
-                  )
-                )}
+                  )}
+                </div>
               </div>
-              <div className="controller-content controller-content--shortcuts">
-                <ShortcutsList socket={socket} controllerPin={controllerPin} />
+
+              <div className="controller controller--banis">
+                <FatehTabs index={banisTabIndex} onChange={setBanisTabIndex} className="controller-banis-tabs">
+                  <FatehTabList variant="pilled">
+                    <FatehTab>Banis</FatehTab>
+                    <FatehTab>Ceremonies</FatehTab>
+                    <FatehTab>My Pothis</FatehTab>
+                    <FatehTab>History</FatehTab>
+                  </FatehTabList>
+                  <FatehTabPanel>
+                    <FatehTabs
+                      index={banisInnerTabIndex}
+                      onChange={setBanisInnerTabIndex}
+                      className="controller-banis-inner-tabs"
+                    >
+                      <FatehTabList variant="boxed">
+                        <FatehTab>All Banis</FatehTab>
+                        <FatehTab>Folders (Pothis)</FatehTab>
+                      </FatehTabList>
+                      <FatehTabPanel>
+                        <BaniList
+                          socket={socket}
+                          controllerPin={controllerPin}
+                          onBaniSelect={(id) => handleBani(id, undefined)}
+                        />
+                      </FatehTabPanel>
+                      <FatehTabPanel>Folders (Pothis) coming soon</FatehTabPanel>
+                    </FatehTabs>
+                  </FatehTabPanel>
+                  <FatehTabPanel>Ceremonies coming soon</FatehTabPanel>
+                  <FatehTabPanel>My Pothis coming soon</FatehTabPanel>
+                  <FatehTabPanel>History coming soon</FatehTabPanel>
+                </FatehTabs>
               </div>
             </div>
           </div>
-
-          <div className="controller-layout__right">
-            <div className="controller controller--search">
-              <div className="controller-search__input">
-                <SearchInput onSearch={handleSearch} />
-              </div>
-              <div className="controller-search__results">
-                {searchData && (
-                  <ControllerSearch
-                    searchData={searchData}
-                    socket={socket}
-                    controllerPin={controllerPin}
-                    onShabadOpen={handleShabad}
-                  />
-                )}
-              </div>
-            </div>
-
-            <div className="controller controller--banis">
-              <FatehTabs index={banisTabIndex} onChange={setBanisTabIndex} className="controller-banis-tabs">
-                <FatehTabList variant="pilled">
-                  <FatehTab>Banis</FatehTab>
-                  <FatehTab>Ceremonies</FatehTab>
-                  <FatehTab>My Pothis</FatehTab>
-                  <FatehTab>History</FatehTab>
-                </FatehTabList>
-                <FatehTabPanel>
-                  <FatehTabs
-                    index={banisInnerTabIndex}
-                    onChange={setBanisInnerTabIndex}
-                    className="controller-banis-inner-tabs"
-                  >
-                    <FatehTabList variant="boxed">
-                      <FatehTab>All Banis</FatehTab>
-                      <FatehTab>Folders (Pothis)</FatehTab>
-                    </FatehTabList>
-                    <FatehTabPanel>
-                      <BaniList
-                        socket={socket}
-                        controllerPin={controllerPin}
-                        onBaniSelect={(id) => handleBani(id, undefined)}
-                      />
-                    </FatehTabPanel>
-                    <FatehTabPanel>Folders (Pothis) coming soon</FatehTabPanel>
-                  </FatehTabs>
-                </FatehTabPanel>
-                <FatehTabPanel>Ceremonies coming soon</FatehTabPanel>
-                <FatehTabPanel>My Pothis coming soon</FatehTabPanel>
-                <FatehTabPanel>History coming soon</FatehTabPanel>
-              </FatehTabs>
-            </div>
-          </div>
-        </div>
         )
       ) : (
         <ControllerConnectForm

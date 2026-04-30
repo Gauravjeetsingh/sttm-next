@@ -15,6 +15,7 @@ interface SearchData {
 
 interface SearchInputProps {
   onSearch: (data: SearchData) => void;
+  plain?: boolean;
 }
 
 interface SearchFormRenderProps {
@@ -37,7 +38,7 @@ interface SearchFormRenderProps {
   handleAutoDetectGurmukhiToggle: () => void;
 }
 
-const SearchInput: React.FC<SearchInputProps> = ({ onSearch }) => {
+const SearchInput: React.FC<SearchInputProps> = ({ onSearch, plain }) => {
   return (
     <SearchForm>
       {({
@@ -77,6 +78,7 @@ const SearchInput: React.FC<SearchInputProps> = ({ onSearch }) => {
           handleReset={handleReset}
           autoDetectGurmukhi={autoDetectGurmukhi}
           handleAutoDetectGurmukhiToggle={handleAutoDetectGurmukhiToggle}
+          plain={plain}
           disableDropdown
           preventNavigation
           handleSubmit={() => {
