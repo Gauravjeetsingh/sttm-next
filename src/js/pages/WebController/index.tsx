@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { buildApiUrl } from '@sttm/banidb';
 import {
   PrimaryButton,
@@ -19,6 +19,7 @@ import { ROUTES } from '@/routes';
 import {
   setControllerNamespace,
   resetController,
+  clearControllerDisconnect,
 } from '@/features/controller/controllerSlice';
 import SearchInput from './search-input';
 import { BaniList } from './bani-list';
@@ -104,6 +105,26 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
 
   React.useEffect(() => { connectedRef.current = connected; }, [connected]);
   React.useEffect(() => { shabadDataRef.current = shabadData; }, [shabadData]);
+
+  const disconnectRequested = useSelector(
+    (state: { controller?: { disconnectRequested?: boolean } }) =>
+      Boolean(state.controller?.disconnectRequested)
+  );
+
+  React.useEffect(() => {
+    if (!disconnectRequested) return;
+    const sock = socketRef.current as unknown as { close?: () => void; disconnect?: () => void } | null;
+    sock?.disconnect?.();
+    sock?.close?.();
+    socketRef.current = null;
+    setSocket(null);
+    setConnected(false);
+    setNamespaceString('');
+    setShabadData(null);
+    setSearchData(null);
+    dispatch(resetController());
+    dispatch(clearControllerDisconnect());
+  }, [disconnectRequested, dispatch]);
 
   const finishLoading = () => setLoading(false);
 
@@ -395,7 +416,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       )
                     )}
                   </div>
-                  <ShortcutsList socket={socket} controllerPin={controllerPin} />
+                  <ShortcutsList socket={socket} controllerPin={controllerPin} compact />
                 </div>
               </FatehTabPanel>
               <FatehTabPanel>
@@ -409,6 +430,18 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       onShabadOpen={handleShabad}
                     />
                   )}
+                  <FatehTabs
+                    index={banisTabIndex}
+                    onChange={setBanisTabIndex}
+                    className="controller-banis-tabs controller-mobile-layout__bottom-tabs"
+                  >
+                    <FatehTabList variant="pilled">
+                      <FatehTab>Banis</FatehTab>
+                      <FatehTab>Ceremonies</FatehTab>
+                      <FatehTab>My Pothis</FatehTab>
+                      <FatehTab>History</FatehTab>
+                    </FatehTabList>
+                  </FatehTabs>
                 </div>
               </FatehTabPanel>
             </FatehTabs>

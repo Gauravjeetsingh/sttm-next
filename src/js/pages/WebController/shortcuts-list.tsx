@@ -4,6 +4,7 @@ import { PrimaryButton } from '@sikhi-ui/core';
 interface ShortcutsListProps {
   socket: { emit: (event: string, payload: unknown) => void } | null;
   controllerPin: number;
+  compact?: boolean;
 }
 
 const SLIDE_TEXT: Record<string, string> = {
@@ -19,7 +20,7 @@ const SHORTCUTS = [
   { id: 'anand-slide', label: 'Anand Sahib' },
 ];
 
-const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin }) => {
+const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, compact }) => {
   const handleClick = (id: string) => (e: React.MouseEvent<HTMLButtonElement>) => {
     const button = e.currentTarget;
     const prevSlide = document.querySelector('.active-slide');
@@ -55,6 +56,8 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin }) 
             key={s.id}
             id={s.id}
             variant="muted"
+            size={compact ? 'sm' : undefined}
+            shape={compact ? 'circle' : undefined}
             className={`shortcut-slide${s.gurbaniFont ? ' gurbani-font' : ''}`}
             onClick={handleClick(s.id)}
           >

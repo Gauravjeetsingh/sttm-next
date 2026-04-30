@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { Box, Icon, PrimaryButton } from '@sikhi-ui/core';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { requestControllerDisconnect } from '@/features/controller/controllerSlice';
 
 interface BaniControllerPlayerProps {
   namespaceString?: string;
@@ -11,10 +13,8 @@ export const BaniControllerPlayer: React.FC<BaniControllerPlayerProps> = ({
   namespaceString,
   onStop,
 }) => {
+  const dispatch = useDispatch();
   const [isPaused, setIsPaused] = useState(false);
-  const [stopped, setStopped] = useState(false);
-
-  if (stopped) return null;
 
   const displayCode = namespaceString || '—';
 
@@ -28,11 +28,11 @@ export const BaniControllerPlayer: React.FC<BaniControllerPlayerProps> = ({
   };
 
   const handleStop = () => {
-    setStopped(true);
     clickEvent({
       action: ACTIONS.TOP_NAV_CLICKED,
       label: `bani_controller_stopped:${displayCode}`,
     });
+    dispatch(requestControllerDisconnect());
     onStop?.();
   };
 

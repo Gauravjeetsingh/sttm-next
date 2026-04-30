@@ -62,11 +62,50 @@
   position: relative;
 }
 
+.controller-banis-tabs,
+.controller-banis-inner-tabs {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+
+  >.sui-fateh-tabs {
+    flex: 0 0 auto;
+  }
+
+  >.sui-fateh-tabs--pilled {
+    background-color: #EAECF1;
+    padding: 12px;
+    width: 100%;
+  }
+
+  >.sui-fateh-tabs--boxed {
+    height: 36px;
+
+    .sui-fateh-link {
+      height: 36px;
+
+      &:first-child {
+        border-left: 0;
+      }
+
+      &:last-child {
+        border-right: 0;
+      }
+    }
+  }
+
+  >.sui-fateh-tabs__panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
 .controller-mobile-layout {
   display: flex;
   flex-direction: column;
   height: calc(100vh - 145px);
-  gap: 12px;
   box-sizing: border-box;
 
   &__pane {
@@ -105,7 +144,8 @@
     }
 
     >.sui-fateh-tabs--boxed .sui-fateh-link {
-      border: 0;
+      border-left: 0;
+      border-right: 0;
     }
 
     >.sui-fateh-tabs__panel {
@@ -141,14 +181,24 @@
       }
     }
 
-    > :first-child {
+    >.sui-search-bar {
       flex: 0 0 auto;
     }
 
-    > :last-child:not(:first-child) {
+    >.sui-autocomplete-list {
       flex: 1 1 auto;
       min-height: 0;
       overflow: auto;
+    }
+
+    >.controller-mobile-layout__bottom-tabs {
+      flex: 0 0 auto;
+      height: unset;
+      min-height: unset;
+      margin-top: auto;
+      margin-left: -12px;
+      margin-right: -12px;
+      margin-bottom: -12px;
     }
   }
 
@@ -158,11 +208,29 @@
     height: 100%;
     min-height: 0;
     gap: 12px;
-    padding: 12px 24px;
+    padding: 12px 24px 0;
 
     .controller-content--header__title {
       flex: 0 0 auto;
       align-self: flex-start;
+    }
+
+    .shortcut-sidebar-wrap {
+      flex: 0 0 auto;
+      max-width: none;
+      margin: 0 -24px;
+      padding: 12px;
+      background-color: #fafafa;
+      border-top: 1px solid var(--sui-semantic-border-muted);
+      overflow-x: auto;
+      @include no-scrollbar;
+    }
+
+    .shortcut-sidebar {
+      display: flex;
+      flex-wrap: nowrap;
+      width: max-content;
+      gap: 12px;
     }
   }
 
@@ -270,46 +338,6 @@
     }
 
     color: #2B3B51;
-
-    .controller-banis-tabs,
-    .controller-banis-inner-tabs {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      min-height: 0;
-
-      >.sui-fateh-tabs {
-        flex: 0 0 auto;
-      }
-
-      >.sui-fateh-tabs--pilled {
-        background-color: #EAECF1;
-        padding: 12px;
-        width: 100%;
-      }
-
-      >.sui-fateh-tabs--boxed {
-        height: 36px;
-
-        .sui-fateh-link {
-          height: 36px;
-
-          &:first-child {
-            border-left: 0;
-          }
-
-          &:last-child {
-            border-right: 0;
-          }
-        }
-      }
-
-      >.sui-fateh-tabs__panel {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow: auto;
-      }
-    }
 
     .controller-banis-tabs>.sui-fateh-tabs__panel {
       // outer panel hosts the inner tabs and should not scroll itself
