@@ -10,6 +10,7 @@ import {
   FatehTab,
   FatehTabPanel,
   useIsDesktop,
+  type GurbaniVerse,
 } from '@sikhi-ui/core';
 
 import { TEXTS } from '../../constants';
@@ -22,24 +23,55 @@ import {
 import SearchInput from './search-input';
 import { BaniList } from './bani-list';
 import ShortcutsList from './shortcuts-list';
-import ControllerSearch from './search';
+import ControllerSearch, { type SearchPayload } from './search';
 import ControllerConnectForm from './ControllerConnectForm';
 import ControllerShabad from '@/pages/WebController/shabad';
 import { versesToGurbani } from '@/util';
-import ShabadControls from '@/components/ShabadControls';
 import ControllerPane from './ControllerPane';
 
-interface WebControllerPageProps {
-  namespaceString?: string;
+interface ControllerVerse extends GurbaniVerse {
+  mangalPosition?: string | null;
+  [key: string]: unknown;
 }
 
 interface ShabadData {
   type?: string;
-  verses?: any[];
-  highlight?: any;
-  homeId?: any;
-  ceremonyInfo?: { ceremonyID?: any };
-  baniInfo?: { baniID?: any };
+  verses?: ControllerVerse[];
+  highlight?: number;
+  homeId?: number;
+  ceremonyInfo?: { ceremonyID?: number | string };
+  baniInfo?: { baniID?: number | string };
+}
+
+interface ControllerSocket {
+  emit: (event: string, payload: unknown) => void;
+  on: (event: string, cb: (data: SocketMessage) => void) => void;
+}
+
+interface SocketWindow {
+  io?: (url: string) => ControllerSocket;
+}
+
+interface SocketMessage {
+  type?: string;
+  host?: string;
+  success?: boolean;
+  verseChange?: boolean;
+  homeId?: number;
+  highlight?: number;
+  id?: number | string;
+  baniLength?: string;
+  mangalPosition?: string;
+  settings?: Record<string, unknown>;
+}
+
+interface JoinResponse {
+  data?: { namespaceString?: string };
+  error?: unknown;
+}
+
+interface WebControllerPageProps {
+  namespaceString?: string;
 }
 
 const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
@@ -52,21 +84,21 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   }, [connected, namespaceString, dispatch]);
 
   useEffect(() => () => { dispatch(resetController()); }, [dispatch]);
-  const [socket, setSocket] = React.useState<any>(null);
+  const [socket, setSocket] = React.useState<ControllerSocket | null>(null);
   const [controllerPin, setControllerPin] = React.useState(0);
-  const [searchData, setSearchData] = React.useState<any>(null);
+  const [searchData, setSearchData] = React.useState<SearchPayload | null>(null);
   const [shabadData, setShabadData] = React.useState<ShabadData | null>(null);
-  const [error, setError] = React.useState(false);
+  const [error, setError] = React.useState<unknown>(false);
   const [pinError, setPinError] = React.useState(false);
   const [codeError, setCodeError] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
-  const [desktopSettings, setDesktopSettings] = React.useState<any>({});
+  const [desktopSettings, setDesktopSettings] = React.useState<Record<string, unknown> | null>({});
   const [banisTabIndex, setBanisTabIndex] = React.useState(0);
   const [banisInnerTabIndex, setBanisInnerTabIndex] = React.useState(0);
   const [mobileTabIndex, setMobileTabIndex] = React.useState(0);
   const isTablet = !useIsDesktop();
 
-  const socketRef = React.useRef<any>(null);
+  const socketRef = React.useRef<ControllerSocket | null>(null);
   const connectedRef = React.useRef(false);
   const shabadDataRef = React.useRef<ShabadData | null>(null);
 
@@ -75,73 +107,85 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
 
   const finishLoading = () => setLoading(false);
 
-  const handleSearch = (data: any) => {
+  const handleSearch = (data: SearchPayload) => {
     setSearchData(data);
   };
 
-  const handleCeremony = (ceremonyID: any, highlight: any) => {
+  const handleCeremony = (ceremonyID: number | string, highlight?: number) => {
     const currentCeremony = shabadDataRef.current?.ceremonyInfo?.ceremonyID;
     if (currentCeremony !== ceremonyID) {
       setLoading(true);
       setShabadData(null);
     }
     fetch(`${process.env.CEREMONIES_URL}${ceremonyID}`)
-      .then(r => r.json())
-      .then((data: any) => {
-        if (data) {
-          finishLoading();
-          const processedData = data;
-          processedData.verses = versesToGurbani(data.verses, false as any, 'ceremony');
-          processedData.type = 'ceremony';
-          processedData.highlight = highlight || processedData.verses[0].verseId;
-          processedData.homeId = processedData.verses[0].verseId;
-          setSearchData(null);
-          setShabadData(processedData);
-          setLoading(false);
-        }
+      .then((r) => r.json())
+      .then((data: ShabadData & { verses: unknown[] }) => {
+        if (!data) return;
+        finishLoading();
+        const processedVerses = versesToGurbani(data.verses, '', 'ceremony') as ControllerVerse[];
+        const processed: ShabadData = {
+          ...data,
+          type: 'ceremony',
+          verses: processedVerses,
+          highlight: highlight ?? processedVerses[0]?.verseId,
+          homeId: processedVerses[0]?.verseId,
+        };
+        setSearchData(null);
+        setShabadData(processed);
+        setLoading(false);
       });
   };
 
   const handleShabad = (shabadId: number | string, highlight?: number, homeId?: number) => {
     setLoading(true);
-    const url = encodeURI(buildApiUrl({ id: shabadId, API_URL: process.env.API_URL }));
+    const url = encodeURI(buildApiUrl({ id: Number(shabadId), API_URL: process.env.API_URL }));
     fetch(url)
       .then((r) => r.json())
-      .then((data: any) => {
+      .then((data: ShabadData) => {
         if (!data) return;
-        const processed = data;
-        processed.type = 'shabad';
-        processed.highlight = highlight ?? processed.verses?.[0]?.verseId;
-        processed.homeId = homeId ?? processed.highlight;
+        const firstVerseId = data.verses?.[0]?.verseId;
+        const processed: ShabadData = {
+          ...data,
+          type: 'shabad',
+          highlight: highlight ?? firstVerseId,
+          homeId: homeId ?? highlight ?? firstVerseId,
+        };
         setShabadData(processed);
         setLoading(false);
       })
       .catch(() => setLoading(false));
   };
 
-  const handleBani = (baniID: any, highlight: any, baniLength = 'extralong', mangalPosition = 'above') => {
+  const handleBani = (
+    baniID: number | string,
+    highlight?: number,
+    baniLength = 'extralong',
+    mangalPosition = 'above'
+  ) => {
     const currentBani = shabadDataRef.current?.baniInfo?.baniID;
     if (currentBani !== baniID) {
       setLoading(true);
       setShabadData(null);
     }
     fetch(`${process.env.BANIS_API_URL}/${baniID}`)
-      .then(r => r.json())
-      .then((data: any) => {
-        if (data) {
-          const processedData = data;
-          processedData.verses = versesToGurbani(data.verses, baniLength as any, mangalPosition);
-          processedData.type = 'bani';
-          processedData.highlight = highlight || processedData.verses[0].verseId;
-          processedData.homeId = processedData.verses[0].verseId;
-          setSearchData(null);
-          setShabadData(processedData);
-          setLoading(false);
-        }
+      .then((r) => r.json())
+      .then((data: ShabadData & { verses: unknown[] }) => {
+        if (!data) return;
+        const processedVerses = versesToGurbani(data.verses, baniLength, mangalPosition) as ControllerVerse[];
+        const processed: ShabadData = {
+          ...data,
+          type: 'bani',
+          verses: processedVerses,
+          highlight: highlight ?? processedVerses[0]?.verseId,
+          homeId: processedVerses[0]?.verseId,
+        };
+        setSearchData(null);
+        setShabadData(processed);
+        setLoading(false);
       });
   };
 
-  const updateSettings = (settings: any) => {
+  const updateSettings = (settings: Record<string, unknown>) => {
     socket?.emit('data', {
       host: 'sttm-web',
       pin: controllerPin,
@@ -153,8 +197,8 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   const handleSubmit = (code: string, pin: string) => {
     setLoading(true);
     fetch(`${process.env.SYNC_API_URL}sync/join/${code}`)
-      .then(r => r.json())
-      .then(({ data, error: err }) => {
+      .then((r) => r.json())
+      .then(({ data, error: err }: JoinResponse) => {
         if (err || data === undefined) {
           errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'code' });
           setError(err);
@@ -162,57 +206,58 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
           setPinError(false);
           setConnected(false);
           finishLoading();
-        } else {
-          const { namespaceString: ns } = data;
-
-          if ((window as any).io !== undefined) {
-            const newSocket = (window as any).io(`${process.env.SYNC_API_URL}${ns}`);
-            socketRef.current = newSocket;
-
-            newSocket.emit('data', {
-              host: 'sttm-web',
-              type: 'request-control',
-              pin,
-            });
-
-            newSocket.on('close', () => {
-              setConnected(false);
-              setError(false);
-              setNamespaceString('');
-              setSocket(null);
-            });
-
-            newSocket.on('data', (d: any) => {
-              if (d.type === 'response-control') {
-                if (d.success) {
-                  clickEvent({ action: ACTIONS.CONTROLLER_CONNECTED, label: ns });
-                  setConnected(true);
-                  setNamespaceString(ns);
-                  setControllerPin(parseInt(pin, 10));
-                  setSocket(newSocket);
-                  setPinError(false);
-                  setCodeError(false);
-                  setDesktopSettings(d.settings || null);
-                  finishLoading();
-                } else {
-                  errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'pin' });
-                  setConnected(false);
-                  setError(true);
-                  setPinError(true);
-                  setCodeError(false);
-                  finishLoading();
-                }
-              } else if (!d.verseChange && d.host !== 'sttm-web') {
-                if (d.type === 'shabad') handleShabad(d.id, d.highlight, d.homeId);
-                if (d.type === 'ceremony') handleCeremony(d.id, d.highlight);
-                if (d.type === 'bani') handleBani(d.id, d.highlight, d.baniLength, d.mangalPosition);
-                if (d.type === 'settings') setDesktopSettings(d.settings);
-              }
-            });
-          }
+          return;
         }
+
+        const ns = data.namespaceString;
+        const ioFactory = (window as unknown as SocketWindow).io;
+        if (!ns || typeof ioFactory !== 'function') return;
+
+        const newSocket = ioFactory(`${process.env.SYNC_API_URL}${ns}`);
+        socketRef.current = newSocket;
+
+        newSocket.emit('data', {
+          host: 'sttm-web',
+          type: 'request-control',
+          pin,
+        });
+
+        newSocket.on('close', () => {
+          setConnected(false);
+          setError(false);
+          setNamespaceString('');
+          setSocket(null);
+        });
+
+        newSocket.on('data', (d) => {
+          if (d.type === 'response-control') {
+            if (d.success) {
+              clickEvent({ action: ACTIONS.CONTROLLER_CONNECTED, label: ns });
+              setConnected(true);
+              setNamespaceString(ns);
+              setControllerPin(parseInt(pin, 10));
+              setSocket(newSocket);
+              setPinError(false);
+              setCodeError(false);
+              setDesktopSettings(d.settings || null);
+              finishLoading();
+            } else {
+              errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'pin' });
+              setConnected(false);
+              setError(true);
+              setPinError(true);
+              setCodeError(false);
+              finishLoading();
+            }
+          } else if (!d.verseChange && d.host !== 'sttm-web') {
+            if (d.type === 'shabad' && d.id !== undefined) handleShabad(d.id, d.highlight, d.homeId);
+            if (d.type === 'ceremony' && d.id !== undefined) handleCeremony(d.id, d.highlight);
+            if (d.type === 'bani' && d.id !== undefined) handleBani(d.id, d.highlight, d.baniLength, d.mangalPosition);
+            if (d.type === 'settings' && d.settings) setDesktopSettings(d.settings);
+          }
+        });
       })
-      .catch((err: any) => {
+      .catch((err: unknown) => {
         errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'network' });
         setError(err);
         setPinError(false);
@@ -253,6 +298,27 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     </div>
   );
 
+  const activeVerse =
+    shabadData?.verses?.find((v) => v.verseId === shabadData?.highlight) ??
+    shabadData?.verses?.[0];
+
+  const goHome = () => {
+    const homeVerseId = shabadData?.homeId ?? shabadData?.verses?.[0]?.verseId;
+    if (homeVerseId === undefined || !shabadData) return;
+    const verse = shabadData.verses?.find((v) => v.verseId === homeVerseId);
+    if (!verse) return;
+    socket?.emit('data', {
+      host: 'sttm-web',
+      type: shabadData.type,
+      pin: controllerPin,
+      ceremonyId: shabadData.ceremonyInfo?.ceremonyID ?? null,
+      baniId: shabadData.baniInfo?.baniID ?? null,
+      shabadId: verse.shabadId,
+      verseId: homeVerseId,
+    });
+    setShabadData((prev) => (prev ? { ...prev, highlight: homeVerseId } : prev));
+  };
+
   return (
     <>
       {connected ? (
@@ -262,7 +328,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
               shabadData={shabadData}
               desktopSettings={desktopSettings}
               updateSettings={updateSettings}
-              shabadControlsProps={props}
+              shabadControlsProps={props as unknown as Record<string, unknown>}
               fontSize={1.5}
               className="controller-mobile-layout__pane"
               compactIcon
@@ -278,22 +344,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                 size="sm"
                 shape="circle"
                 aria-label="Home verse"
-                onClick={() => {
-                  const homeVerseId = shabadData?.homeId ?? shabadData?.verses?.[0]?.verseId;
-                  if (!homeVerseId || !shabadData) return;
-                  const verse = shabadData.verses?.find((v) => v.verseId === homeVerseId);
-                  if (!verse) return;
-                  socket?.emit('data', {
-                    host: 'sttm-web',
-                    type: shabadData.type,
-                    pin: controllerPin,
-                    ceremonyId: shabadData.ceremonyInfo?.ceremonyID ?? null,
-                    baniId: shabadData.baniInfo?.baniID ?? null,
-                    shabadId: verse.shabadId,
-                    verseId: homeVerseId,
-                  });
-                  setShabadData((prev) => (prev ? { ...prev, highlight: homeVerseId } : prev));
-                }}
+                onClick={goHome}
               >
                 <Icon name="home" className="sui-icon--sm" />
               </PrimaryButton>
@@ -316,7 +367,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   <div className="controller-content--header__title">
                     <Icon name="home" className="sui-icon--sm" />
                     <span className="controller-content--header__shabad-title">
-                      {(shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ?? shabadData?.verses?.[0])?.verse?.unicode || ''}
+                      {activeVerse?.verse?.unicode || ''}
                     </span>
                   </div>
                   <div className="controller-mobile-layout__list">
@@ -325,12 +376,16 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                         <Spinner />
                       </div>
                     ) : (
-                      shabadData && (
+                      shabadData && shabadData.verses && (
                         <ControllerShabad
-                          data={shabadData}
+                          data={{
+                            verses: shabadData.verses,
+                            ceremonyInfo: shabadData.ceremonyInfo,
+                            baniInfo: shabadData.baniInfo,
+                          }}
                           socket={socket}
                           controllerPin={controllerPin}
-                          resultType={shabadData.type}
+                          resultType={shabadData.type ?? 'shabad'}
                           highlight={shabadData.highlight}
                           homeId={shabadData.homeId}
                           onActiveVerseChange={(verseId) =>
@@ -365,7 +420,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                 shabadData={shabadData}
                 desktopSettings={desktopSettings}
                 updateSettings={updateSettings}
-                shabadControlsProps={props}
+                shabadControlsProps={props as unknown as Record<string, unknown>}
                 fontSize={2}
                 className="controller-shabad-pane"
               />
@@ -375,7 +430,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   <div className="controller-content--header__title">
                     <Icon name="home" className="sui-icon--sm" />
                     <span className="controller-content--header__shabad-title">
-                      {(shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ?? shabadData?.verses?.[0])?.verse?.unicode || ''}
+                      {activeVerse?.verse?.unicode || ''}
                     </span>
                   </div>
                   <div className="controller-content--header__actions">
@@ -392,22 +447,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       mode="icon"
                       size="xs"
                       aria-label="Home verse"
-                      onClick={() => {
-                        const homeVerseId = shabadData?.homeId ?? shabadData?.verses?.[0]?.verseId;
-                        if (!homeVerseId || !shabadData) return;
-                        const verse = shabadData.verses?.find((v) => v.verseId === homeVerseId);
-                        if (!verse) return;
-                        socket?.emit('data', {
-                          host: 'sttm-web',
-                          type: shabadData.type,
-                          pin: controllerPin,
-                          ceremonyId: shabadData.ceremonyInfo?.ceremonyID ?? null,
-                          baniId: shabadData.baniInfo?.baniID ?? null,
-                          shabadId: verse.shabadId,
-                          verseId: homeVerseId,
-                        });
-                        setShabadData((prev) => (prev ? { ...prev, highlight: homeVerseId } : prev));
-                      }}
+                      onClick={goHome}
                     >
                       <Icon name="home" className="sui-icon--sm" />
                     </PrimaryButton>
@@ -427,12 +467,16 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       <Spinner />
                     </div>
                   ) : (
-                    shabadData && (
+                    shabadData && shabadData.verses && (
                       <ControllerShabad
-                        data={shabadData}
+                        data={{
+                          verses: shabadData.verses,
+                          ceremonyInfo: shabadData.ceremonyInfo,
+                          baniInfo: shabadData.baniInfo,
+                        }}
                         socket={socket}
                         controllerPin={controllerPin}
-                        resultType={shabadData.type}
+                        resultType={shabadData.type ?? 'shabad'}
                         highlight={shabadData.highlight}
                         homeId={shabadData.homeId}
                         onActiveVerseChange={(verseId) =>

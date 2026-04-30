@@ -1,19 +1,23 @@
 import React from 'react';
-import { GurbaniVerseList, Icon, PrimaryButton, Tooltip } from '@sikhi-ui/core';
+import { GurbaniVerseList, Icon, PrimaryButton, Tooltip, type GurbaniVerse } from '@sikhi-ui/core';
 import ShabadControls from '@/components/ShabadControls';
 
+interface ControllerPaneShabadData {
+  verses?: GurbaniVerse[];
+  highlight?: number | string;
+}
+
 interface ControllerPaneProps {
-  shabadData: {
-    verses?: any[];
-    highlight?: number | string;
-  } | null;
-  desktopSettings: any;
-  updateSettings: (settings: any) => void;
-  shabadControlsProps: any;
+  shabadData: ControllerPaneShabadData | null;
+  desktopSettings: Record<string, unknown> | null;
+  updateSettings: (settings: Record<string, unknown>) => void;
+  shabadControlsProps: Record<string, unknown>;
   fontSize?: number;
   className?: string;
   compactIcon?: boolean;
 }
+
+const TypedShabadControls = ShabadControls as unknown as React.ComponentType<Record<string, unknown>>;
 
 const ControllerPane: React.FC<ControllerPaneProps> = ({
   shabadData,
@@ -25,7 +29,7 @@ const ControllerPane: React.FC<ControllerPaneProps> = ({
   compactIcon = false,
 }) => {
   const activeVerse =
-    shabadData?.verses?.find((v: any) => v.verseId === shabadData?.highlight) ??
+    shabadData?.verses?.find((v) => v.verseId === shabadData?.highlight) ??
     shabadData?.verses?.[0];
 
   return (
@@ -37,7 +41,7 @@ const ControllerPane: React.FC<ControllerPaneProps> = ({
         maxWidth={420}
         className="controller-icon"
         content={
-          <ShabadControls
+          <TypedShabadControls
             {...shabadControlsProps}
             isBaniController={true}
             updateSettings={updateSettings}

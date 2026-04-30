@@ -1,15 +1,31 @@
 import React, { useCallback, useEffect } from 'react';
-import { GurbaniVerseList } from '@sikhi-ui/core';
+import { GurbaniVerseList, type GurbaniVerse } from '@sikhi-ui/core';
+
+interface ControllerVerse extends GurbaniVerse {
+  [key: string]: unknown;
+}
+
+interface ShabadSocketMessage {
+  host?: string;
+  verseChange?: boolean;
+  homeId?: number;
+  highlight?: number;
+}
+
+interface ControllerShabadSocket {
+  emit: (event: string, payload: unknown) => void;
+  on: (event: string, cb: (data: ShabadSocketMessage) => void) => void;
+}
 
 interface ControllerShabadProps {
   data: {
-    verses: any[];
-    ceremonyInfo?: { ceremonyID?: any };
-    baniInfo?: { baniID?: any };
+    verses: ControllerVerse[];
+    ceremonyInfo?: { ceremonyID?: number | string };
+    baniInfo?: { baniID?: number | string };
   };
   highlight?: number;
   homeId?: number;
-  socket: { emit: (event: string, payload: unknown) => void; on: (event: string, cb: (d: any) => void) => void } | null;
+  socket: ControllerShabadSocket | null;
   controllerPin: number;
   resultType: string;
   onActiveVerseChange?: (verseId: number) => void;
@@ -31,8 +47,8 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
 
   useEffect(() => {
     if (!socket) return;
-    socket.on('data', (d: any) => {
-      if (d.host !== 'sttm-web' && d.verseChange && !d.homeId) {
+    socket.on('data', (d) => {
+      if (d.host !== 'sttm-web' && d.verseChange && !d.homeId && d.highlight !== undefined) {
         setActiveVerseId(d.highlight);
         onActiveVerseChange?.(d.highlight);
       }

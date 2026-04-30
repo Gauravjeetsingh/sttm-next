@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { usePathname } from 'next/navigation';
-import { GlobalHotKeys, configure } from 'react-hotkeys';
+import { GlobalHotKeys, configure, type KeyMap } from 'react-hotkeys';
 import Layout from '@/components/Layout';
 import WebControllerPage from '@/pages/WebController';
 import { AppSidebar } from '@/components/AppSidebar';
@@ -27,7 +27,7 @@ export default function NextWebController() {
 
   return (
     <div id="app-root">
-      <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
+      <GlobalHotKeys keyMap={GlobalShortcuts as unknown as KeyMap} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout title={`${TEXTS.CONTROLLER} - SikhiToTheMax`}>
             <WebControllerPage namespaceString={namespaceString} />

@@ -1,32 +1,51 @@
 import React, { useEffect, useState } from 'react';
 import { buildApiUrl } from '@sttm/banidb';
-import { AutoCompleteList } from '@sikhi-ui/core';
-import { TEXTS, SEARCH_TYPES } from '../../constants';
-
-import GenericError, { SachKaur } from '../../components/GenericError';
-
 import {
+  AutoCompleteList,
+  type AutoCompleteItem,
+  type GurbaniVerse,
   getUnicodeVerse,
-  getShabadId,
   getVerseId,
   getGurmukhiVerse,
-} from '@/util/api/shabad';
+} from '@sikhi-ui/core';
+import { getShabadId } from '@/util/api/shabad';
+import type { IShabad } from '@/types/shabad';
+import { TEXTS, SEARCH_TYPES } from '../../constants';
+import _GenericError, { SachKaur } from '../../components/GenericError';
 
-interface SearchData {
+const GenericError = _GenericError as unknown as React.ComponentType<{
+  title: string;
+  description: string;
+  image: string;
+}>;
+
+export interface SearchPayload {
   query: string;
   type: number;
   source: string;
+  writer?: string;
+  raag?: string;
+  offset?: number;
   isGurmukhi?: boolean;
 }
 
+interface SearchResultsResponse {
+  resultsInfo?: { pages: { totalPages: string | number } };
+  verses?: GurbaniVerse[];
+}
+
+interface ControllerSearchSocket {
+  emit: (event: string, payload: unknown) => void;
+}
+
 interface ControllerSearchProps {
-  searchData: SearchData;
-  socket: { emit: (event: string, payload: unknown) => void } | null;
+  searchData: SearchPayload;
+  socket: ControllerSearchSocket | null;
   controllerPin: number;
   onShabadOpen?: (shabadId: number, verseId: number) => void;
 }
 
-const buildSearchUrl = (params: SearchData & { offset?: number }) => {
+const buildSearchUrl = (params: SearchPayload & { offset?: number }) => {
   const apiParams: Record<string, unknown> = {
     q: params.query,
     type: params.type,
@@ -47,7 +66,7 @@ const ControllerSearch: React.FC<ControllerSearchProps> = ({
   onShabadOpen,
 }) => {
   const { query, type } = searchData;
-  const [verses, setVerses] = useState<any[]>([]);
+  const [verses, setVerses] = useState<GurbaniVerse[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -58,26 +77,30 @@ const ControllerSearch: React.FC<ControllerSearchProps> = ({
 
     fetch(buildSearchUrl(searchData))
       .then((r) => r.json())
-      .then(async (firstPage) => {
+      .then(async (firstPage: SearchResultsResponse) => {
         if (cancelled || !firstPage?.resultsInfo) return;
-        const totalPages = parseInt(firstPage.resultsInfo.pages.totalPages, 10) || 1;
+        const totalPages = parseInt(String(firstPage.resultsInfo.pages.totalPages), 10) || 1;
         if (totalPages <= 1) {
-          setVerses(firstPage.verses || []);
+          setVerses(firstPage.verses ?? []);
           setLoading(false);
           return;
         }
 
-        const restUrls = [];
+        const restUrls: string[] = [];
         for (let p = 2; p <= totalPages; p++) {
           restUrls.push(buildSearchUrl({ ...searchData, offset: p }));
         }
         const restResults = await Promise.all(
-          restUrls.map((u) => fetch(u).then((r) => r.json()).catch(() => null))
+          restUrls.map((u) =>
+            fetch(u)
+              .then((r) => r.json() as Promise<SearchResultsResponse>)
+              .catch(() => null)
+          )
         );
         if (cancelled) return;
-        const allVerses = [
-          ...(firstPage.verses || []),
-          ...restResults.flatMap((r) => r?.verses || []),
+        const allVerses: GurbaniVerse[] = [
+          ...(firstPage.verses ?? []),
+          ...restResults.flatMap((r) => r?.verses ?? []),
         ];
         setVerses(allVerses);
         setLoading(false);
@@ -101,17 +124,17 @@ const ControllerSearch: React.FC<ControllerSearchProps> = ({
     );
   }
 
-  const items = verses.map((shabad: any) => ({
+  const items: AutoCompleteItem[] = verses.map((shabad) => ({
     id: shabad.verseId,
     text: getUnicodeVerse(shabad),
     data: shabad,
   }));
 
-  const handleSelect = (item: { id: string | number; text: string; data?: unknown }) => {
-    const shabad = item.data as any;
+  const handleSelect = (item: AutoCompleteItem) => {
+    const shabad = item.data as GurbaniVerse | undefined;
     if (!shabad) return;
     document.querySelector('.active-slide')?.classList.remove('active-slide');
-    const shabadId = getShabadId(shabad);
+    const shabadId = getShabadId(shabad as unknown as IShabad);
     const verseId = getVerseId(shabad);
     socket?.emit('data', {
       host: 'sttm-web',
