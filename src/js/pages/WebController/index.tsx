@@ -2,12 +2,14 @@ import React from 'react';
 import { buildApiUrl } from '@sttm/banidb';
 import {
   PrimaryButton,
+  PrimaryInput,
   Icon,
   Spinner,
   FatehTabs,
   FatehTabList,
   FatehTab,
   FatehTabPanel,
+  Drawer,
   useIsDesktop,
   type GurbaniVerse,
 } from '@sikhi-ui/core';
@@ -47,6 +49,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   const [banisTabIndex, setBanisTabIndex] = React.useState(0);
   const [banisInnerTabIndex, setBanisInnerTabIndex] = React.useState(0);
   const [mobileTabIndex, setMobileTabIndex] = React.useState(0);
+  const [mobileDrawer, setMobileDrawer] = React.useState<
+    'banis' | 'ceremonies' | 'pothis' | 'history' | null
+  >(null);
+  const [drawerBaniQuery, setDrawerBaniQuery] = React.useState('');
+  const MOBILE_DRAWERS = ['banis', 'ceremonies', 'pothis', 'history'] as const;
   const isTablet = !useIsDesktop();
 
   const shabadDataRef = React.useRef<ShabadData | null>(null);
@@ -287,8 +294,8 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                     />
                   )}
                   <FatehTabs
-                    index={banisTabIndex}
-                    onChange={setBanisTabIndex}
+                    index={-1}
+                    onChange={(i: number) => setMobileDrawer(MOBILE_DRAWERS[i] ?? null)}
                     className="controller-banis-tabs controller-mobile-layout__bottom-tabs"
                   >
                     <FatehTabList variant="pilled">
@@ -301,6 +308,68 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                 </div>
               </FatehTabPanel>
             </FatehTabs>
+
+            <Drawer
+              isOpen={mobileDrawer !== null}
+              onClose={() => setMobileDrawer(null)}
+              side="bottom"
+              size="full"
+              variant="frost"
+              backdrop={false}
+              className="controller-mobile-drawer"
+              headerLeft={
+                <PrimaryButton
+                  variant="muted"
+                  size="sm"
+                  shape="circle"
+                  leftIcon={<Icon name="left-arrow" className="sui-icon--sm" />}
+                  onClick={() => setMobileDrawer(null)}
+                >
+                  Back to Shabad Player
+                </PrimaryButton>
+              }
+            >
+              {mobileDrawer === 'banis' && (
+                <>
+                  <PrimaryInput
+                    className="controller-mobile-drawer__search"
+                    placeholder="Search banis..."
+                    shape="circle"
+                    value={drawerBaniQuery}
+                    onChange={(e) => setDrawerBaniQuery(e.target.value)}
+                    rightActions={
+                      <Icon name="search" className="sui-icon--sm" />
+                    }
+                  />
+                  <FatehTabs
+                    index={banisInnerTabIndex}
+                    onChange={setBanisInnerTabIndex}
+                    className="controller-banis-inner-tabs"
+                  >
+                    <FatehTabList variant="boxed">
+                      <FatehTab>All Banis</FatehTab>
+                      <FatehTab>Folders (Pothis)</FatehTab>
+                    </FatehTabList>
+                    <FatehTabPanel>
+                      <BaniList
+                        socket={socket}
+                        controllerPin={controllerPin}
+                        query={drawerBaniQuery}
+                        hideSearch
+                        onBaniSelect={(id) => {
+                          handleBani(id, undefined);
+                          setMobileDrawer(null);
+                        }}
+                      />
+                    </FatehTabPanel>
+                    <FatehTabPanel>Folders (Pothis) coming soon</FatehTabPanel>
+                  </FatehTabs>
+                </>
+              )}
+              {mobileDrawer === 'ceremonies' && <div>Ceremonies coming soon</div>}
+              {mobileDrawer === 'pothis' && <div>My Pothis coming soon</div>}
+              {mobileDrawer === 'history' && <div>History coming soon</div>}
+            </Drawer>
           </div>
         ) : (
           <div className="controller-layout">

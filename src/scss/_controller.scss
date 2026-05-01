@@ -62,6 +62,69 @@
   position: relative;
 }
 
+.controller-mobile-drawer.controller-mobile-drawer {
+  --controller-header-height: #{$header-height};
+  --controller-bottom-tabs-height: 60px;
+  --controller-footer-height: #{$footer-height};
+
+  top: calc(var(--controller-header-height) + 12px);
+  bottom: calc(var(--controller-bottom-tabs-height) + var(--controller-footer-height));
+  height: calc(100vh - var(--controller-header-height) - 12px - var(--controller-bottom-tabs-height) - var(--controller-footer-height));
+  border-top-left-radius: var(--sui-radii-2xl);
+  border-top-right-radius: var(--sui-radii-2xl);
+  overflow: hidden;
+
+  .sui-drawer__header {
+    padding: 12px;
+  }
+
+  .sui-drawer__body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+    gap: 12px;
+  }
+
+  &__search {
+    flex: 0 0 auto;
+  }
+
+  .controller-banis-inner-tabs {
+    flex: 1 1 auto;
+    min-height: 0;
+
+    >.sui-fateh-tabs__panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+
+      >.bani-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+        padding: 0;
+
+        >.bani-list__items {
+          overflow-y: auto;
+          flex: 1 1 0;
+          min-height: 0;
+        }
+      }
+    }
+  }
+
+  .controller-banis-inner-tabs .sui-fateh-tabs--boxed {
+    height: 48px;
+
+    .sui-fateh-link {
+      height: 48px;
+      border: 1px solid var(--sui-semantic-border-muted) !important;
+    }
+  }
+}
+
 .controller-banis-tabs,
 .controller-banis-inner-tabs {
   display: flex;

@@ -7,12 +7,22 @@ interface BaniListProps {
   socket: { emit: (event: string, payload: unknown) => void } | null;
   controllerPin: number;
   onBaniSelect?: (baniId: number) => void;
+  query?: string;
+  hideSearch?: boolean;
 }
 
-export const BaniList: React.FC<BaniListProps> = ({ socket, controllerPin, onBaniSelect }) => {
+export const BaniList: React.FC<BaniListProps> = ({
+  socket,
+  controllerPin,
+  onBaniSelect,
+  query: queryProp,
+  hideSearch = false,
+}) => {
   const { baanies, isLoading } = useSundarGutka();
-  const [query, setQuery] = useState('');
+  const [internalQuery, setInternalQuery] = useState('');
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const query = queryProp ?? internalQuery;
+  const setQuery = setInternalQuery;
 
   const handleBaniClick = (baniId: number) => {
     socket?.emit('data', {
@@ -32,37 +42,39 @@ export const BaniList: React.FC<BaniListProps> = ({ socket, controllerPin, onBan
 
   return (
     <div className="bani-list">
-      <div className="bani-list__input-wrap">
-        <PrimaryInput
-          className="bani-list__search-input"
-          placeholder="Search banis..."
-          shape="circle"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          rightActions={
-            <>
-              <PrimaryButton
-                variant="ghost"
-                mode="icon"
-                size="xs"
-                className="sui-gurmukhi-keyboard-toggle"
-                onClick={() => setIsKeyboardOpen((v) => !v)}
-                aria-label="Toggle Gurmukhi keyboard"
-              >
-                <Icon name="keyboard" className="sui-icon--sm" />
-              </PrimaryButton>
-              <Icon name="search" className="sui-icon--sm bani-list__search-icon" />
-            </>
-          }
-        />
-        <GurmukhiKeyboard
-          value={query}
-          active={isKeyboardOpen}
-          onKeyClick={setQuery}
-          onClose={() => setIsKeyboardOpen(false)}
-          className="bani-list__keyboard"
-        />
-      </div>
+      {!hideSearch && (
+        <div className="bani-list__input-wrap">
+          <PrimaryInput
+            className="bani-list__search-input"
+            placeholder="Search banis..."
+            shape="circle"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            rightActions={
+              <>
+                <PrimaryButton
+                  variant="ghost"
+                  mode="icon"
+                  size="xs"
+                  className="sui-gurmukhi-keyboard-toggle"
+                  onClick={() => setIsKeyboardOpen((v) => !v)}
+                  aria-label="Toggle Gurmukhi keyboard"
+                >
+                  <Icon name="keyboard" className="sui-icon--sm" />
+                </PrimaryButton>
+                <Icon name="search" className="sui-icon--sm bani-list__search-icon" />
+              </>
+            }
+          />
+          <GurmukhiKeyboard
+            value={query}
+            active={isKeyboardOpen}
+            onKeyClick={setQuery}
+            onClose={() => setIsKeyboardOpen(false)}
+            className="bani-list__keyboard"
+          />
+        </div>
+      )}
 
       {isLoading ? (
         <div className="spinner" />
