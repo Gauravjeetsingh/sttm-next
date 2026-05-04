@@ -44,6 +44,7 @@
   &__item {
     cursor: pointer;
     padding: 12px;
+    border-radius: var(--sui-radii-md);
     color: var(--sui-semantic-accent-default);
     font-weight: var(--sui-typography-font-weights-semibold);
 
