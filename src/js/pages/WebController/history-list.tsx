@@ -1,0 +1,75 @@
+import React from 'react';
+import { Badge } from '@sikhi-ui/core';
+
+export type HistoryType = 'shabad' | 'bani' | 'ceremony';
+
+export interface HistoryEntry {
+  id: number;
+  type: HistoryType;
+  label: string;
+  addedAt: number;
+}
+
+interface HistoryListProps {
+  items: HistoryEntry[];
+  onShabadOpen?: (shabadId: number) => void;
+  onBaniSelect?: (baniId: number) => void;
+  onCeremonySelect?: (ceremonyId: number) => void;
+  onClose?: () => void;
+}
+
+const TYPE_LABEL: Record<HistoryType, string> = {
+  shabad: 'Shabad',
+  bani: 'Bani',
+  ceremony: 'Ceremony',
+};
+
+const TYPE_VARIANT: Record<HistoryType, 'default' | 'secondary' | 'warning'> = {
+  shabad: 'default',
+  bani: 'secondary',
+  ceremony: 'warning',
+};
+
+export const HistoryList: React.FC<HistoryListProps> = ({
+  items,
+  onShabadOpen,
+  onBaniSelect,
+  onCeremonySelect,
+  onClose,
+}) => {
+  const handleOpen = (entry: HistoryEntry) => {
+    if (entry.type === 'shabad') onShabadOpen?.(entry.id);
+    else if (entry.type === 'bani') onBaniSelect?.(entry.id);
+    else if (entry.type === 'ceremony') onCeremonySelect?.(entry.id);
+    onClose?.();
+  };
+
+  if (items.length === 0) {
+    return (
+      <div className="bani-list">
+        <p className="history-list__empty">No recent shabads or banis yet.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bani-list">
+      <ul className="bani-list__items">
+        {items.map((entry) => (
+          <li
+            key={`${entry.type}-${entry.id}`}
+            className="bani-list__item history-list__item"
+            onClick={() => handleOpen(entry)}
+          >
+            <Badge variant={TYPE_VARIANT[entry.type]} size="xs" shape="pill">
+              {TYPE_LABEL[entry.type]}
+            </Badge>
+            <span className="gurbani-font">{entry.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+export default HistoryList;

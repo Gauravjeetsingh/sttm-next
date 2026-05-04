@@ -17,6 +17,8 @@ import {
 import { TEXTS } from '../../constants';
 import SearchInput from './search-input';
 import { BaniList } from './bani-list';
+import { CeremonyPicker } from './ceremony-picker';
+import { HistoryList, type HistoryEntry, type HistoryType } from './history-list';
 import ShortcutsList from './shortcuts-list';
 import ControllerSearch, { type SearchPayload } from './search';
 import ControllerConnectForm from './ControllerConnectForm';
@@ -24,6 +26,8 @@ import ControllerShabad from '@/pages/WebController/shabad';
 import { versesToGurbani } from '@/util';
 import ControllerPane from './ControllerPane';
 import { useControllerSocket } from './use-controller-socket';
+
+const MAX_HISTORY = 50;
 
 interface ControllerVerse extends GurbaniVerse {
   mangalPosition?: string | null;
@@ -59,6 +63,62 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   const shabadDataRef = React.useRef<ShabadData | null>(null);
   React.useEffect(() => { shabadDataRef.current = shabadData; }, [shabadData]);
 
+  const [historyItems, setHistoryItems] = React.useState<HistoryEntry[]>([]);
+
+  const addHistoryEntry = React.useCallback(
+    (id: number, type: HistoryType, label: string) => {
+      setHistoryItems((prev) => {
+        const filtered = prev.filter((it) => !(it.id === id && it.type === type));
+        const next = [{ id, type, label, addedAt: Date.now() }, ...filtered];
+        return next.length > MAX_HISTORY ? next.slice(0, MAX_HISTORY) : next;
+      });
+    },
+    []
+  );
+
+  const clearHistory = React.useCallback(() => setHistoryItems([]), []);
+
+  const pickHistoryLabel = (
+    data: unknown,
+    type: 'shabad' | 'bani' | 'ceremony',
+    fallback: string | number,
+    preferVerseId?: number
+  ): string => {
+    if (!data || typeof data !== 'object') return String(fallback);
+    const obj = data as Record<string, unknown>;
+    const verses = (obj.verses as Array<Record<string, unknown>> | undefined) ?? [];
+    const targetVerse =
+      (preferVerseId !== undefined &&
+        verses.find((v) => Number(v.verseId) === preferVerseId)) ||
+      verses[0];
+    const nestedVerse =
+      (targetVerse?.verse as Record<string, unknown> | undefined) ?? undefined;
+    const verseCandidates: unknown[] = [
+      nestedVerse?.gurmukhi,
+      nestedVerse?.gurmukhiUni,
+      targetVerse?.gurmukhi,
+      targetVerse?.Gurmukhi,
+    ];
+    const verseLabel = verseCandidates.find(
+      (v) => typeof v === 'string' && (v as string).trim().length > 0
+    );
+    if (verseLabel) return verseLabel as string;
+    const infoKey = type === 'bani' ? 'baniInfo' : type === 'ceremony' ? 'ceremonyInfo' : 'shabadInfo';
+    const info = (obj[infoKey] as Record<string, unknown> | undefined) ?? {};
+    const infoCandidates: unknown[] = [
+      info.shabadName,
+      info.gurmukhiUni,
+      info.gurmukhi,
+      info.title,
+      info.baniName,
+      info.ceremonyName,
+    ];
+    const infoLabel = infoCandidates.find(
+      (v) => typeof v === 'string' && (v as string).trim().length > 0
+    );
+    return (infoLabel as string) ?? String(fallback);
+  };
+
   const handleSearch = (data: SearchPayload) => {
     setSearchData(data);
   };
@@ -84,6 +144,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
         setSearchData(null);
         setShabadData(processed);
         setLoading(false);
+        addHistoryEntry(
+          Number(ceremonyID),
+          'ceremony',
+          pickHistoryLabel(data, 'ceremony', ceremonyID)
+        );
       });
   };
 
@@ -103,6 +168,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
         };
         setShabadData(processed);
         setLoading(false);
+        addHistoryEntry(
+          Number(shabadId),
+          'shabad',
+          pickHistoryLabel(data, 'shabad', shabadId, highlight)
+        );
       })
       .catch(() => setLoading(false));
   };
@@ -133,6 +203,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
         setSearchData(null);
         setShabadData(processed);
         setLoading(false);
+        addHistoryEntry(
+          Number(baniID),
+          'bani',
+          pickHistoryLabel(data, 'bani', baniID)
+        );
       });
   };
 
@@ -157,6 +232,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     onDisconnect: () => {
       setShabadData(null);
       setSearchData(null);
+      clearHistory();
     },
   });
 
@@ -366,9 +442,26 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   </FatehTabs>
                 </>
               )}
-              {mobileDrawer === 'ceremonies' && <div>Ceremonies coming soon</div>}
+              {mobileDrawer === 'ceremonies' && (
+                <CeremonyPicker
+                  socket={socket}
+                  controllerPin={controllerPin}
+                  onCeremonySelect={(id) => {
+                    handleCeremony(id, undefined);
+                    setMobileDrawer(null);
+                  }}
+                />
+              )}
               {mobileDrawer === 'pothis' && <div>My Pothis coming soon</div>}
-              {mobileDrawer === 'history' && <div>History coming soon</div>}
+              {mobileDrawer === 'history' && (
+                <HistoryList
+                  items={historyItems}
+                  onShabadOpen={(id) => handleShabad(id)}
+                  onBaniSelect={(id) => handleBani(id, undefined)}
+                  onCeremonySelect={(id) => handleCeremony(id, undefined)}
+                  onClose={() => setMobileDrawer(null)}
+                />
+              )}
             </Drawer>
           </div>
         ) : (
@@ -495,9 +588,22 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       <FatehTabPanel>Folders (Pothis) coming soon</FatehTabPanel>
                     </FatehTabs>
                   </FatehTabPanel>
-                  <FatehTabPanel>Ceremonies coming soon</FatehTabPanel>
+                  <FatehTabPanel>
+                    <CeremonyPicker
+                      socket={socket}
+                      controllerPin={controllerPin}
+                      onCeremonySelect={(id) => handleCeremony(id, undefined)}
+                    />
+                  </FatehTabPanel>
                   <FatehTabPanel>My Pothis coming soon</FatehTabPanel>
-                  <FatehTabPanel>History coming soon</FatehTabPanel>
+                  <FatehTabPanel>
+                    <HistoryList
+                      items={historyItems}
+                      onShabadOpen={(id) => handleShabad(id)}
+                      onBaniSelect={(id) => handleBani(id, undefined)}
+                      onCeremonySelect={(id) => handleCeremony(id, undefined)}
+                    />
+                  </FatehTabPanel>
                 </FatehTabs>
               </div>
             </div>
