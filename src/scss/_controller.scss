@@ -1,3 +1,65 @@
+.bani-controller-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 240px;
+  padding: 4px;
+
+  .quick-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .controller-option {
+    margin: 0;
+    min-height: unset;
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    align-items: center;
+    column-gap: 8px;
+    border-radius: var(--sui-radii-md);
+    background: color-mix(in srgb, var(--sui-semantic-accent-default) 4%, transparent);
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: color-mix(in srgb, var(--sui-semantic-accent-default) 8%, transparent);
+    }
+
+    &.qs-option {
+      margin: 0;
+      width: 100%;
+    }
+
+    .toggle-text {
+      grid-column: 1;
+      margin: 0;
+      text-align: left;
+      font-size: var(--sui-typography-font-sizes-sm);
+      font-weight: var(--sui-typography-font-weights-semibold);
+      color: var(--sui-semantic-accent-default);
+    }
+
+    .controller-minus-glyph {
+      font-size: 18px;
+      line-height: 1;
+      font-weight: var(--sui-typography-font-weights-bold);
+    }
+
+    > span:not(.toggle-text):not(.custom-fa) {
+      min-width: 28px;
+      text-align: center;
+      font-size: var(--sui-typography-font-sizes-sm);
+      font-weight: var(--sui-typography-font-weights-semibold);
+      color: var(--sui-semantic-accent-default);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
 .bani-list {
   display: flex;
   flex-direction: column;

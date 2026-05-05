@@ -1,8 +1,6 @@
-import {
-  PlusIcon,
-  MinusIcon,
-  IconLabel,
-} from '@/components/Icons/CustomIcons';
+import React from 'react';
+import { PrimaryButton, Icon } from '@sikhi-ui/core';
+import { IconLabel } from '@/components/Icons/CustomIcons';
 
 interface IGetControlsList {
   controlAction: (obj: any) => {},
@@ -10,12 +8,38 @@ interface IGetControlsList {
   value: string,
 }
 
+const PlusButton: React.FC<{ onClick?: () => void }> = ({ onClick }) => (
+  <PrimaryButton
+    variant="muted"
+    mode="icon"
+    size="xs"
+    shape="circle"
+    aria-label="Increase"
+    onClick={onClick}
+  >
+    <Icon name="plus" className="sui-icon--sm" />
+  </PrimaryButton>
+);
+
+const MinusButton: React.FC<{ onClick?: () => void }> = ({ onClick }) => (
+  <PrimaryButton
+    variant="muted"
+    mode="icon"
+    size="xs"
+    shape="circle"
+    aria-label="Decrease"
+    onClick={onClick}
+  >
+    <span aria-hidden="true" className="controller-minus-glyph">−</span>
+  </PrimaryButton>
+);
+
 const getControlList = (
   { controlAction, value, target }: IGetControlsList
 ) => {
   return [
     {
-      icon: MinusIcon,
+      icon: MinusButton,
       action: () => controlAction({
         action: 'changeFontSize',
         target,
@@ -27,7 +51,7 @@ const getControlList = (
       value,
     },
     {
-      icon: PlusIcon,
+      icon: PlusButton,
       action: () => controlAction({
         action: 'changeFontSize',
         target,
