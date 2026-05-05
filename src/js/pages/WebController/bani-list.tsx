@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Icon, PrimaryButton, PrimaryInput, GurmukhiKeyboard } from '@sikhi-ui/core';
 import { useSundarGutka } from '@/pages/SundarGutka/use-sundar-gutka';
 import { sanitizeBaani } from '@/pages/SundarGutka/utils';
+import GurmukhiSearchInput from './gurmukhi-search-input';
 
 interface BaniListProps {
   socket: { emit: (event: string, payload: unknown) => void } | null;
@@ -20,7 +20,6 @@ export const BaniList: React.FC<BaniListProps> = ({
 }) => {
   const { baanies, isLoading } = useSundarGutka();
   const [internalQuery, setInternalQuery] = useState('');
-  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   const query = queryProp ?? internalQuery;
   const setQuery = setInternalQuery;
 
@@ -43,37 +42,14 @@ export const BaniList: React.FC<BaniListProps> = ({
   return (
     <div className="bani-list">
       {!hideSearch && (
-        <div className="bani-list__input-wrap">
-          <PrimaryInput
-            className="bani-list__search-input"
-            placeholder="Search banis..."
-            shape="circle"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            rightActions={
-              <>
-                <PrimaryButton
-                  variant="ghost"
-                  mode="icon"
-                  size="xs"
-                  className="sui-gurmukhi-keyboard-toggle"
-                  onClick={() => setIsKeyboardOpen((v) => !v)}
-                  aria-label="Toggle Gurmukhi keyboard"
-                >
-                  <Icon name="keyboard" className="sui-icon--sm" />
-                </PrimaryButton>
-                <Icon name="search" className="sui-icon--sm bani-list__search-icon" />
-              </>
-            }
-          />
-          <GurmukhiKeyboard
-            value={query}
-            active={isKeyboardOpen}
-            onKeyClick={setQuery}
-            onClose={() => setIsKeyboardOpen(false)}
-            className="bani-list__keyboard"
-          />
-        </div>
+        <GurmukhiSearchInput
+          className="bani-list__input-wrap"
+          inputClassName="bani-list__search-input"
+          placeholder="Search banis..."
+          shape="circle"
+          value={query}
+          onChange={setQuery}
+        />
       )}
 
       {isLoading ? (

@@ -2,7 +2,6 @@ import React from 'react';
 import { buildApiUrl } from '@sttm/banidb';
 import {
   PrimaryButton,
-  PrimaryInput,
   Icon,
   Spinner,
   FatehTabs,
@@ -13,6 +12,7 @@ import {
   useIsDesktop,
   type GurbaniVerse,
 } from '@sikhi-ui/core';
+import GurmukhiSearchInput from './gurmukhi-search-input';
 
 import { TEXTS } from '../../constants';
 import SearchInput from './search-input';
@@ -407,15 +407,13 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
             >
               {mobileDrawer === 'banis' && (
                 <>
-                  <PrimaryInput
-                    className="controller-mobile-drawer__search"
+                  <GurmukhiSearchInput
+                    className="controller-mobile-drawer__search-wrap"
+                    inputClassName="controller-mobile-drawer__search"
                     placeholder="Search banis..."
-                    shape="circle"
+                    shape="rounded-lg"
                     value={drawerBaniQuery}
-                    onChange={(e) => setDrawerBaniQuery(e.target.value)}
-                    rightActions={
-                      <Icon name="search" className="sui-icon--sm" />
-                    }
+                    onChange={setDrawerBaniQuery}
                   />
                   <FatehTabs
                     index={banisInnerTabIndex}
