@@ -254,9 +254,11 @@
     .sui-search-bar {
       padding: 0;
 
-      .sui-search-bar__input-wrapper {
-        border-width: 2px;
-        background: #1139790F;
+      @include mobile {
+        .sui-search-bar__input-wrapper {
+          border-width: 2px;
+          background: #1139790F;
+        }
       }
     }
 

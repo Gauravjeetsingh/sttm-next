@@ -1,4 +1,5 @@
 import React from 'react';
+import type { SearchBarProps } from '@sikhi-ui/core';
 import SearchForm from '../../components/Search/SearchForm';
 import SearchBarGroup from '../../components/Search/SearchBarGroup';
 import { SEARCH_TYPES } from '../../constants';
@@ -16,6 +17,7 @@ interface SearchData {
 interface SearchInputProps {
   onSearch: (data: SearchData) => void;
   plain?: boolean;
+  density?: SearchBarProps['density'];
 }
 
 interface SearchFormRenderProps {
@@ -38,7 +40,7 @@ interface SearchFormRenderProps {
   handleAutoDetectGurmukhiToggle: () => void;
 }
 
-const SearchInput: React.FC<SearchInputProps> = ({ onSearch, plain }) => {
+const SearchInput: React.FC<SearchInputProps> = ({ onSearch, plain, density }) => {
   return (
     <SearchForm>
       {({
@@ -79,6 +81,7 @@ const SearchInput: React.FC<SearchInputProps> = ({ onSearch, plain }) => {
           autoDetectGurmukhi={autoDetectGurmukhi}
           handleAutoDetectGurmukhiToggle={handleAutoDetectGurmukhiToggle}
           plain={plain}
+          density={density}
           disableDropdown
           preventNavigation
           handleSubmit={() => {

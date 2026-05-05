@@ -360,7 +360,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
               </FatehTabPanel>
               <FatehTabPanel>
                 <div className="controller-mobile-layout__new-shabad">
-                  <SearchInput onSearch={handleSearch} plain />
+                  <SearchInput onSearch={handleSearch} plain density="compact" />
                   {searchData && (
                     <ControllerSearch
                       searchData={searchData}
@@ -544,7 +544,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
             <div className="controller-layout__right">
               <div className="controller controller--search">
                 <div className="controller-search__input">
-                  <SearchInput onSearch={handleSearch} />
+                  <SearchInput onSearch={handleSearch} density="compact" />
                 </div>
                 <div className="controller-search__results">
                   {searchData && (

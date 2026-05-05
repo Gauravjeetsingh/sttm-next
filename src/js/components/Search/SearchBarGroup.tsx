@@ -11,6 +11,7 @@ import {
 } from '../../constants';
 
 import { unicode } from 'anvaad-js';
+import type { SearchBarProps } from '@sikhi-ui/core';
 import { SearchBarWithVoice } from './SearchBarWithVoice';
 import { SearchAutocomplete, SearchAutocompleteHandle } from './SearchAutocomplete';
 import { toSearchURL, reformatSearchTypes, clickEvent, errorEvent, ACTIONS } from '@/util';
@@ -57,6 +58,7 @@ interface SearchBarGroupProps {
   onSuggestionSelect?: (suggestion: ShabadListItem) => void;
   disableDropdown?: boolean;
   preventNavigation?: boolean;
+  density?: SearchBarProps['density'];
 }
 
 const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
@@ -85,6 +87,7 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
   onSuggestionSelect,
   disableDropdown,
   preventNavigation,
+  density,
 }) => {
   const router = useRouter();
   const autocompleteRef = useRef<SearchAutocompleteHandle>(null);
@@ -210,6 +213,7 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
       className={className}
       plain={plain}
       enableFilters={enableFilters}
+      density={density}
       values={{
         query,
         type: String(type),
