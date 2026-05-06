@@ -903,6 +903,117 @@ describe('WebControllerPage', () => {
     expect(screen.getByTestId('history-item-shabad-202')).toHaveTextContent('202');
   });
 
+  it('Next verse button advances the highlight and emits the new verse', async () => {
+    const emit = jest.fn();
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit };
+    mockSocketState.controllerPin = 1;
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      json: () =>
+        Promise.resolve({
+          shabadInfo: { shabadName: 'X' },
+          verses: [
+            { verseId: 10, shabadId: 5, verse: { gurmukhi: 'A' } },
+            { verseId: 11, shabadId: 5, verse: { gurmukhi: 'B' } },
+            { verseId: 12, shabadId: 5, verse: { gurmukhi: 'C' } },
+          ],
+        }),
+    });
+    renderWithStore(WebControllerPage);
+    await act(async () => {
+      mockSocketState.capturedOptions.onShabad(5, 10);
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId('history-item-shabad-5')).toBeInTheDocument()
+    );
+    emit.mockClear();
+    const nextBtn = screen
+      .getAllByTestId('primary-btn')
+      .find((b) => b.getAttribute('aria-label') === 'Next verse')!;
+    act(() => nextBtn.click());
+    expect(emit).toHaveBeenCalledWith(
+      'data',
+      expect.objectContaining({
+        type: 'shabad',
+        shabadId: 5,
+        verseId: 11,
+        lineCount: 2,
+      })
+    );
+  });
+
+  it('Previous verse button moves the highlight back and emits the prior verse', async () => {
+    const emit = jest.fn();
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit };
+    mockSocketState.controllerPin = 1;
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      json: () =>
+        Promise.resolve({
+          verses: [
+            { verseId: 10, shabadId: 5, verse: { gurmukhi: 'A' } },
+            { verseId: 11, shabadId: 5, verse: { gurmukhi: 'B' } },
+          ],
+        }),
+    });
+    renderWithStore(WebControllerPage);
+    await act(async () => {
+      mockSocketState.capturedOptions.onShabad(5, 11);
+    });
+    await waitFor(() =>
+      expect(screen.queryAllByTestId('controller-shabad').length).toBeGreaterThan(0)
+    );
+    emit.mockClear();
+    const prevBtn = screen
+      .getAllByTestId('primary-btn')
+      .find((b) => b.getAttribute('aria-label') === 'Previous verse')!;
+    act(() => prevBtn.click());
+    expect(emit).toHaveBeenCalledWith(
+      'data',
+      expect.objectContaining({ type: 'shabad', verseId: 10, lineCount: 1 })
+    );
+  });
+
+  it('Next verse is a no-op when already at the last verse', async () => {
+    const emit = jest.fn();
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit };
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      json: () =>
+        Promise.resolve({
+          verses: [
+            { verseId: 10, shabadId: 5, verse: { gurmukhi: 'A' } },
+            { verseId: 11, shabadId: 5, verse: { gurmukhi: 'B' } },
+          ],
+        }),
+    });
+    renderWithStore(WebControllerPage);
+    await act(async () => {
+      mockSocketState.capturedOptions.onShabad(5, 11);
+    });
+    await waitFor(() =>
+      expect(screen.queryAllByTestId('controller-shabad').length).toBeGreaterThan(0)
+    );
+    emit.mockClear();
+    const nextBtn = screen
+      .getAllByTestId('primary-btn')
+      .find((b) => b.getAttribute('aria-label') === 'Next verse')!;
+    act(() => nextBtn.click());
+    expect(emit).not.toHaveBeenCalled();
+  });
+
+  it('Previous verse is a no-op when shabadData is null', () => {
+    const emit = jest.fn();
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit };
+    renderWithStore(WebControllerPage);
+    const prevBtn = screen
+      .getAllByTestId('primary-btn')
+      .find((b) => b.getAttribute('aria-label') === 'Previous verse')!;
+    act(() => prevBtn.click());
+    expect(emit).not.toHaveBeenCalled();
+  });
+
   it('goHome is a no-op when shabadData has no verses (homeVerseId undefined)', async () => {
     const emit = jest.fn();
     mockSocketState.connected = true;

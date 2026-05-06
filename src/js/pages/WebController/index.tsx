@@ -279,6 +279,34 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     setShabadData((prev) => (prev ? { ...prev, highlight: homeVerseId } : prev));
   };
 
+  const goToVerseAtOffset = (offset: number) => {
+    if (!shabadData?.verses?.length) return;
+    const verses = shabadData.verses;
+    const currentIdx = Math.max(
+      verses.findIndex((v) => v.verseId === shabadData.highlight),
+      0
+    );
+    const nextIdx = Math.min(Math.max(currentIdx + offset, 0), verses.length - 1);
+    if (nextIdx === currentIdx) return;
+    const verse = verses[nextIdx];
+    socket?.emit('data', {
+      host: 'sttm-web',
+      type: shabadData.type,
+      pin: controllerPin,
+      ceremonyId: shabadData.ceremonyInfo?.ceremonyID ?? null,
+      baniId: shabadData.baniInfo?.baniID ?? null,
+      shabadId: verse.shabadId,
+      verseId: verse.verseId,
+      lineCount: nextIdx + 1,
+    });
+    setShabadData((prev) =>
+      prev ? { ...prev, highlight: verse.verseId } : prev
+    );
+  };
+
+  const goPrev = () => goToVerseAtOffset(-1);
+  const goNext = () => goToVerseAtOffset(1);
+
   return (
     <>
       {connected ? (
@@ -295,7 +323,14 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
             />
 
             <div className="controller-mobile-layout__controls">
-              <PrimaryButton variant="muted" mode="icon" size="sm" shape="circle" aria-label="Previous shabad">
+              <PrimaryButton
+                variant="muted"
+                mode="icon"
+                size="sm"
+                shape="circle"
+                aria-label="Previous verse"
+                onClick={goPrev}
+              >
                 <Icon name="skip-back" className="sui-icon--sm" />
               </PrimaryButton>
               <PrimaryButton
@@ -308,7 +343,14 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
               >
                 <Icon name="home" className="sui-icon--sm" />
               </PrimaryButton>
-              <PrimaryButton variant="muted" mode="icon" size="sm" shape="circle" aria-label="Next shabad">
+              <PrimaryButton
+                variant="muted"
+                mode="icon"
+                size="sm"
+                shape="circle"
+                aria-label="Next verse"
+                onClick={goNext}
+              >
                 <Icon name="skip-forward" className="sui-icon--sm" />
               </PrimaryButton>
             </div>
@@ -487,7 +529,8 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       variant="plain"
                       mode="icon"
                       size="xs"
-                      aria-label="Previous shabad"
+                      aria-label="Previous verse"
+                      onClick={goPrev}
                     >
                       <Icon name="skip-back" className="sui-icon--sm" />
                     </PrimaryButton>
@@ -504,7 +547,8 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       variant="plain"
                       mode="icon"
                       size="xs"
-                      aria-label="Next shabad"
+                      aria-label="Next verse"
+                      onClick={goNext}
                     >
                       <Icon name="skip-forward" className="sui-icon--sm" />
                     </PrimaryButton>
