@@ -1,0 +1,175 @@
+import { mergeFolders, isSameFoldersState } from '../use-sync-folders';
+import type { FoldersState } from '@/features/folders/foldersSlice';
+
+const folder = (id: string, name: string, baaniIds: number[] = []) => ({
+  id,
+  name,
+  baaniIds,
+});
+
+describe('mergeFolders', () => {
+  it('returns server state unchanged when local is empty', () => {
+    const server: FoldersState = {
+      folders: [folder('a', 'Daily', [9, 23])],
+    };
+    const local: FoldersState = { folders: [] };
+    expect(mergeFolders(server, local)).toEqual(server);
+  });
+
+  it('returns local state when server is empty', () => {
+    const server: FoldersState = { folders: [] };
+    const local: FoldersState = {
+      folders: [folder('a', 'Daily', [9])],
+    };
+    expect(mergeFolders(server, local)).toEqual(local);
+  });
+
+  it('appends a local-only folder to the end of the server list', () => {
+    const server: FoldersState = {
+      folders: [folder('s1', 'Morning', [9])],
+    };
+    const local: FoldersState = {
+      folders: [folder('l1', 'Evening', [23])],
+    };
+    const merged = mergeFolders(server, local);
+    expect(merged.folders).toHaveLength(2);
+    expect(merged.folders[0].id).toBe('s1');
+    expect(merged.folders[1].id).toBe('l1');
+  });
+
+  it('matches folders by id and unions their baaniIds (server order first)', () => {
+    const server: FoldersState = {
+      folders: [folder('a', 'Daily', [9, 23])],
+    };
+    const local: FoldersState = {
+      folders: [folder('a', 'Renamed Locally', [4, 23, 7])],
+    };
+    const merged = mergeFolders(server, local);
+    expect(merged.folders).toHaveLength(1);
+    expect(merged.folders[0].name).toBe('Daily'); // server name wins
+    expect(merged.folders[0].baaniIds).toEqual([9, 23, 4, 7]);
+  });
+
+  it('falls back to a case-insensitive name match when the id differs', () => {
+    const server: FoldersState = {
+      folders: [folder('server-id', 'Daily', [9])],
+    };
+    const local: FoldersState = {
+      folders: [folder('local-id', 'daily', [23])],
+    };
+    const merged = mergeFolders(server, local);
+    expect(merged.folders).toHaveLength(1);
+    expect(merged.folders[0].id).toBe('server-id');
+    expect(merged.folders[0].baaniIds).toEqual([9, 23]);
+  });
+
+  it('preserves order across matched + appended folders', () => {
+    const server: FoldersState = {
+      folders: [folder('s1', 'Morning', []), folder('s2', 'Evening', [])],
+    };
+    const local: FoldersState = {
+      folders: [
+        folder('s2', 'Evening', [11]),
+        folder('l1', 'Custom', [99]),
+        folder('s1', 'Morning', [22]),
+      ],
+    };
+    const merged = mergeFolders(server, local);
+    expect(merged.folders.map((f) => f.id)).toEqual(['s1', 's2', 'l1']);
+    expect(merged.folders[0].baaniIds).toEqual([22]);
+    expect(merged.folders[1].baaniIds).toEqual([11]);
+    expect(merged.folders[2].baaniIds).toEqual([99]);
+  });
+
+  it('does not mutate the input states', () => {
+    const server: FoldersState = {
+      folders: [folder('a', 'Daily', [9])],
+    };
+    const local: FoldersState = {
+      folders: [folder('a', 'Daily', [23])],
+    };
+    const serverSnapshot = JSON.parse(JSON.stringify(server));
+    const localSnapshot = JSON.parse(JSON.stringify(local));
+    mergeFolders(server, local);
+    expect(server).toEqual(serverSnapshot);
+    expect(local).toEqual(localSnapshot);
+  });
+
+  it('handles missing baaniIds arrays defensively', () => {
+    const server: FoldersState = {
+      folders: [{ id: 'a', name: 'Daily' } as any],
+    };
+    const local: FoldersState = {
+      folders: [{ id: 'a', name: 'Daily', baaniIds: [9] }],
+    };
+    const merged = mergeFolders(server, local);
+    expect(merged.folders[0].baaniIds).toEqual([9]);
+  });
+});
+
+describe('isSameFoldersState', () => {
+  it('returns true for two empty states', () => {
+    expect(isSameFoldersState({ folders: [] }, { folders: [] })).toBe(true);
+  });
+
+  it('returns true for identical content and order', () => {
+    const a: FoldersState = {
+      folders: [
+        folder('a', 'Daily', [9, 23]),
+        folder('b', 'Evening', [7]),
+      ],
+    };
+    const b: FoldersState = {
+      folders: [
+        folder('a', 'Daily', [9, 23]),
+        folder('b', 'Evening', [7]),
+      ],
+    };
+    expect(isSameFoldersState(a, b)).toBe(true);
+  });
+
+  it('returns false when folder count differs', () => {
+    expect(
+      isSameFoldersState(
+        { folders: [folder('a', 'Daily')] },
+        { folders: [folder('a', 'Daily'), folder('b', 'Evening')] }
+      )
+    ).toBe(false);
+  });
+
+  it('returns false when folder order differs', () => {
+    expect(
+      isSameFoldersState(
+        { folders: [folder('a', 'Daily'), folder('b', 'Evening')] },
+        { folders: [folder('b', 'Evening'), folder('a', 'Daily')] }
+      )
+    ).toBe(false);
+  });
+
+  it('returns false when a folder name differs', () => {
+    expect(
+      isSameFoldersState(
+        { folders: [folder('a', 'Daily')] },
+        { folders: [folder('a', 'Renamed')] }
+      )
+    ).toBe(false);
+  });
+
+  it('returns false when baaniIds differ', () => {
+    expect(
+      isSameFoldersState(
+        { folders: [folder('a', 'Daily', [9])] },
+        { folders: [folder('a', 'Daily', [9, 23])] }
+      )
+    ).toBe(false);
+  });
+
+  it('returns false when baaniIds order differs', () => {
+    expect(
+      isSameFoldersState(
+        { folders: [folder('a', 'Daily', [9, 23])] },
+        { folders: [folder('a', 'Daily', [23, 9])] }
+      )
+    ).toBe(false);
+  });
+});

@@ -5,6 +5,7 @@ import reducer, {
   addBaaniToFolder,
   removeBaaniFromFolder,
   reorderFolders,
+  hydrateFolders,
   FoldersState,
 } from '../foldersSlice';
 
@@ -91,6 +92,29 @@ describe('foldersSlice', () => {
       };
       const reordered = reducer(state, reorderFolders(['c', 'a', 'b']));
       expect(reordered.folders.map((f) => f.id)).toEqual(['c', 'a', 'b']);
+    });
+  });
+
+  describe('hydrateFolders', () => {
+    it('replaces the whole state with the action payload', () => {
+      const next: FoldersState = {
+        folders: [
+          { id: 'srv-1', name: 'Synced', baaniIds: [9, 23] },
+          { id: 'srv-2', name: 'Other', baaniIds: [] },
+        ],
+      };
+      expect(reducer(stateWithFolder, hydrateFolders(next))).toEqual(next);
+    });
+
+    it('hydrates an empty state from a populated payload', () => {
+      const next: FoldersState = {
+        folders: [{ id: 'srv-1', name: 'Synced', baaniIds: [9] }],
+      };
+      expect(reducer(emptyState, hydrateFolders(next))).toEqual(next);
+    });
+
+    it('clears state when payload has no folders', () => {
+      expect(reducer(stateWithFolder, hydrateFolders(emptyState))).toEqual(emptyState);
     });
   });
 });

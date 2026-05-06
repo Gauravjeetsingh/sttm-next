@@ -109,6 +109,11 @@ export const ACTIONS = {
   SHORTCUT_SYNC_SUCCEEDED: 'shortcut_sync_succeeded',
   SHORTCUT_SYNC_FAILED: 'shortcut_sync_failed',
 
+  // Sundar Gutka Folders
+  FOLDERS_SYNC_SUCCEEDED: 'folders_sync_succeeded',
+  FOLDERS_SYNC_FAILED: 'folders_sync_failed',
+  FOLDERS_SYNC_MERGED_LOCAL_ONLY: 'folders_sync_merged_local_only',
+
   // Sangat Sync
   SYNC_CONNECT_ATTEMPT: 'sync_connect_attempt',
   SYNC_CONNECTED: 'sync_connected',

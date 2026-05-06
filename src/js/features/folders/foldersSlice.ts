@@ -50,6 +50,9 @@ const foldersSlice = createSlice({
         .filter(Boolean) as Folder[];
       state.folders = ordered;
     },
+    hydrateFolders(_state, action: PayloadAction<FoldersState>) {
+      return action.payload;
+    },
   },
 });
 
@@ -60,6 +63,7 @@ export const {
   addBaaniToFolder,
   removeBaaniFromFolder,
   reorderFolders,
+  hydrateFolders,
 } = foldersSlice.actions;
 
 export default foldersSlice.reducer;
