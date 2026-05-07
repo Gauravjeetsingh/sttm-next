@@ -39,7 +39,7 @@ export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
   };
 
   return (
-    <>
+    <div className="shortcut-search-panel">
       <p className="suggestion-list__title">
         Add Shabads
       </p>
@@ -111,6 +111,6 @@ export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
           ))}
         </div>
       </div>
-    </>
+    </div>
   );
 };

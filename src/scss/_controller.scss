@@ -108,6 +108,12 @@
   position: relative;
 }
 
+// FolderGrid embedded inside the bani-controller tabs / drawer.
+// 12px padding so it doesn't crowd the tab panel edges.
+.controller-folder-grid {
+  padding: 12px;
+}
+
 .history-list {
   &__item {
     display: flex;

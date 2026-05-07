@@ -336,98 +336,102 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
         />
       </button>
     </div>
-    <p
-      class="suggestion-list__title"
-    >
-      Add Banis
-    </p>
     <div
-      data-placeholder="Search for a Bani..."
-      data-testid="search-bar"
-    />
-    <div
-      class="suggestion-list"
+      class="shortcut-search-panel"
     >
       <p
         class="suggestion-list__title"
       >
-        Popular Banis
+        Add Banis
       </p>
       <div
-        class="suggestion-list__grid"
+        data-placeholder="Search for a Bani..."
+        data-testid="search-bar"
+      />
+      <div
+        class="suggestion-list"
       >
-        <button
-          class="suggestion-list__button suggestion-list__button-english"
-          data-testid="primary-btn"
+        <p
+          class="suggestion-list__title"
         >
-          Japujee Saahib
-        </button>
-        <button
-          class="suggestion-list__button suggestion-list__button-english"
-          data-testid="primary-btn"
+          Popular Banis
+        </p>
+        <div
+          class="suggestion-list__grid"
         >
-          Jaap Saahib
-        </button>
-        <button
-          class="suggestion-list__button suggestion-list__button-english"
-          data-testid="primary-btn"
-        >
-          Kirtan Sohilaa
-        </button>
-        <button
-          class="suggestion-list__button suggestion-list__button-english"
-          data-testid="primary-btn"
-        >
-          Anandh Saahib
-        </button>
-        <button
-          class="suggestion-list__button suggestion-list__button-english"
-          data-testid="primary-btn"
-        >
-          Raharaas Saahib
-        </button>
-        <button
-          class="suggestion-list__button suggestion-list__button-english"
-          data-testid="primary-btn"
-        >
-          Sohilaa Saahib
-        </button>
-        <button
-          class="suggestion-list__button suggestion-list__button-english"
-          data-testid="primary-btn"
-        >
-          Sukhamanee Saahib
-        </button>
-        <button
-          class="suggestion-list__button suggestion-list__button-english"
-          data-testid="primary-btn"
-        >
-          Dhukh Bhanjanee Saahib
-        </button>
-        <button
-          class="suggestion-list__button suggestion-list__button-english"
-          data-testid="primary-btn"
-        >
-          Aaratee
-        </button>
-        <button
-          class="suggestion-list__button suggestion-list__button-english"
-          data-testid="primary-btn"
-        >
-          Aradhaas
-        </button>
-        <button
-          class="suggestion-list__button suggestion-list__button-english"
-          data-testid="primary-btn"
-        >
-          Salok Mahalaa Nauvaa
-        </button>
-        <button
-          class="suggestion-list__button suggestion-list__button-english"
-          data-testid="primary-btn"
-        >
-          Sidh Gosat
-        </button>
+          <button
+            class="suggestion-list__button suggestion-list__button-english"
+            data-testid="primary-btn"
+          >
+            Japujee Saahib
+          </button>
+          <button
+            class="suggestion-list__button suggestion-list__button-english"
+            data-testid="primary-btn"
+          >
+            Jaap Saahib
+          </button>
+          <button
+            class="suggestion-list__button suggestion-list__button-english"
+            data-testid="primary-btn"
+          >
+            Kirtan Sohilaa
+          </button>
+          <button
+            class="suggestion-list__button suggestion-list__button-english"
+            data-testid="primary-btn"
+          >
+            Anandh Saahib
+          </button>
+          <button
+            class="suggestion-list__button suggestion-list__button-english"
+            data-testid="primary-btn"
+          >
+            Raharaas Saahib
+          </button>
+          <button
+            class="suggestion-list__button suggestion-list__button-english"
+            data-testid="primary-btn"
+          >
+            Sohilaa Saahib
+          </button>
+          <button
+            class="suggestion-list__button suggestion-list__button-english"
+            data-testid="primary-btn"
+          >
+            Sukhamanee Saahib
+          </button>
+          <button
+            class="suggestion-list__button suggestion-list__button-english"
+            data-testid="primary-btn"
+          >
+            Dhukh Bhanjanee Saahib
+          </button>
+          <button
+            class="suggestion-list__button suggestion-list__button-english"
+            data-testid="primary-btn"
+          >
+            Aaratee
+          </button>
+          <button
+            class="suggestion-list__button suggestion-list__button-english"
+            data-testid="primary-btn"
+          >
+            Aradhaas
+          </button>
+          <button
+            class="suggestion-list__button suggestion-list__button-english"
+            data-testid="primary-btn"
+          >
+            Salok Mahalaa Nauvaa
+          </button>
+          <button
+            class="suggestion-list__button suggestion-list__button-english"
+            data-testid="primary-btn"
+          >
+            Sidh Gosat
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -581,54 +585,58 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
         />
       </button>
     </div>
-    <p
-      class="suggestion-list__title"
-    >
-      Add Shabads
-    </p>
     <div
-      data-testid="search-form"
-    >
-      <div
-        data-query=""
-        data-testid="search-bar-group"
-      />
-    </div>
-    <div
-      class="suggestion-list"
+      class="shortcut-search-panel"
     >
       <p
         class="suggestion-list__title"
       >
-        Popular Shabads
+        Add Shabads
       </p>
       <div
-        class="suggestion-list__list"
+        data-testid="search-form"
       >
-        <button
-          class="suggestion-list__button"
-          data-testid="primary-btn"
+        <div
+          data-query=""
+          data-testid="search-bar-group"
+        />
+      </div>
+      <div
+        class="suggestion-list"
+      >
+        <p
+          class="suggestion-list__title"
         >
-          ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ
-        </button>
-        <button
-          class="suggestion-list__button"
-          data-testid="primary-btn"
+          Popular Shabads
+        </p>
+        <div
+          class="suggestion-list__list"
         >
-          ਸੋ ਦਰੁ ਰਾਗੁ ਆਸਾ ਮਹਲਾ ੧
-        </button>
-        <button
-          class="suggestion-list__button"
-          data-testid="primary-btn"
-        >
-          ਸਲੋਕੁ ਮਹਲਾ ੯
-        </button>
-        <button
-          class="suggestion-list__button"
-          data-testid="primary-btn"
-        >
-          ਗਉੜੀ ਕੀ ਵਾਰ ਮਹਲਾ ੪
-        </button>
+          <button
+            class="suggestion-list__button"
+            data-testid="primary-btn"
+          >
+            ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ
+          </button>
+          <button
+            class="suggestion-list__button"
+            data-testid="primary-btn"
+          >
+            ਸੋ ਦਰੁ ਰਾਗੁ ਆਸਾ ਮਹਲਾ ੧
+          </button>
+          <button
+            class="suggestion-list__button"
+            data-testid="primary-btn"
+          >
+            ਸਲੋਕੁ ਮਹਲਾ ੯
+          </button>
+          <button
+            class="suggestion-list__button"
+            data-testid="primary-btn"
+          >
+            ਗਉੜੀ ਕੀ ਵਾਰ ਮਹਲਾ ੪
+          </button>
+        </div>
       </div>
     </div>
   </div>

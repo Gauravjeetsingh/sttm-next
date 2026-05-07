@@ -1,0 +1,23 @@
+// Bani Controller "Add new" dialog. The dialog element wears two classes:
+//   - `shortcut-edit-dialog` (from _shortcuts.scss) for the base look
+//   - `controller-shortcut-add-dialog` for controller-specific overrides
+// only. Component styles for the embedded ShabadSearchPanel /
+// BaaniSearchPanel (`.suggestion-list*`) live alongside the panels in
+// _shortcuts.scss as top-level rules so they apply equally on both surfaces.
+
+.controller-shortcut-add-dialog {
+  // Wider left padding in the header so the FatehTabs tab bar (which lives
+  // in headerLeft on this surface) sits clear of the dialog edge.
+  .sui-dialog__header {
+    padding-left: 24px;
+  }
+
+  // 12px gap between the in-header FatehTabs and the active panel below.
+  .sui-fateh-tabs__panel {
+    margin-top: 12px;
+  }
+
+  &__tabs {
+    flex: 1 1 auto;
+  }
+}

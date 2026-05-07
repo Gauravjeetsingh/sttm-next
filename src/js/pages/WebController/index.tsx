@@ -19,6 +19,7 @@ import SearchInput from './search-input';
 import { BaniList } from './bani-list';
 import { CeremonyPicker } from './ceremony-picker';
 import { HistoryList, type HistoryEntry, type HistoryType } from './history-list';
+import { FolderGrid } from '@/pages/SundarGutka/FolderGrid';
 import ShortcutsList from './shortcuts-list';
 import ControllerSearch, { type SearchPayload } from './search';
 import ControllerConnectForm from './ControllerConnectForm';
@@ -478,7 +479,9 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                         }}
                       />
                     </FatehTabPanel>
-                    <FatehTabPanel>Folders (Pothis) coming soon</FatehTabPanel>
+                    <FatehTabPanel>
+                      <FolderGrid className="controller-folder-grid" />
+                    </FatehTabPanel>
                   </FatehTabs>
                 </>
               )}
@@ -627,7 +630,9 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                           onBaniSelect={(id) => handleBani(id, undefined)}
                         />
                       </FatehTabPanel>
-                      <FatehTabPanel>Folders (Pothis) coming soon</FatehTabPanel>
+                      <FatehTabPanel>
+                      <FolderGrid className="controller-folder-grid" />
+                    </FatehTabPanel>
                     </FatehTabs>
                   </FatehTabPanel>
                   <FatehTabPanel>

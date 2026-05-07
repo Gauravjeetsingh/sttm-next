@@ -119,6 +119,9 @@ jest.mock('../bani-list', () => ({
     />
   ),
 }));
+jest.mock('@/pages/SundarGutka/FolderGrid', () => ({
+  FolderGrid: () => <div data-testid="folder-grid" />,
+}));
 jest.mock('../ceremony-picker', () => ({
   CeremonyPicker: ({ onCeremonySelect }: any) => (
     <button

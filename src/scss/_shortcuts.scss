@@ -28,6 +28,9 @@
   }
 }
 
+// Base dialog used by the Home shortcut-edit flow. The Bani Controller's
+// add-new dialog wears this same class as its parent so it inherits these
+// styles, then overlays its own overrides via `.controller-shortcut-add-dialog`.
 .shortcut-edit-dialog {
   min-height: 450px;
   max-height: 90vh;
@@ -68,10 +71,17 @@
     margin-top: 18px;
     margin-bottom: 18px;
   }
+}
 
+// Component-owned styles for ShabadSearchPanel + BaaniSearchPanel. Wrapped
+// in `.shortcut-search-panel` (the panels' own root class) so they apply
+// wherever those panels are mounted — currently the home shortcut dialog
+// and the Bani Controller "Add new" dialog — and don't leak to anything
+// that happens to use `.suggestion-list` for unrelated reasons.
+.shortcut-search-panel {
   .suggestion-list {
     &__title {
-      margin: 0px 0 12px;
+      margin: 0 0 12px;
       text-transform: uppercase;
       font-family: var(--sui-typography-fonts-primary);
       font-weight: var(--sui-typography-font-weights-semibold);
@@ -110,5 +120,19 @@
         text-transform: capitalize;
       }
     }
+  }
+
+  // Standalone `.suggestion-list__title` paragraphs that the panels render
+  // outside the `.suggestion-list` div (e.g. the section heading at the top
+  // of each panel).
+  > .suggestion-list__title {
+    margin: 0 0 12px;
+    text-transform: uppercase;
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    font-size: var(--sui-typography-font-sizes-xs);
+    line-height: var(--sui-typography-line-heights-sm);
+    letter-spacing: 0.1em;
+    color: var(--sui-atom-shortcut-tray-icon-color);
   }
 }

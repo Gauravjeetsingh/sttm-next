@@ -91,7 +91,7 @@ export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
   };
 
   return (
-    <>
+    <div className="shortcut-search-panel">
       <p className="suggestion-list__title">
         Add Banis
       </p>
@@ -140,6 +140,6 @@ export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
           ))}
         </div>
       </div>
-    </>
+    </div>
   );
 };

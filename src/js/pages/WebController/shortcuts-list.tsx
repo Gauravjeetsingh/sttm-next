@@ -1,5 +1,16 @@
-import React from 'react';
-import { PrimaryButton } from '@sikhi-ui/core';
+import React, { useState } from 'react';
+import {
+  PrimaryButton,
+  Icon,
+  Dialog,
+  FatehTabs,
+  FatehTabList,
+  FatehTab,
+  FatehTabPanel,
+} from '@sikhi-ui/core';
+import { ShabadSearchPanel } from '@/pages/Home/ShabadSearchPanel';
+import { BaaniSearchPanel } from '@/pages/Home/BaaniSearchPanel';
+import type { CustomShabadData, CustomBaaniData } from '@/pages/Home/shortcut-types';
 
 interface ShortcutsListProps {
   socket: { emit: (event: string, payload: unknown) => void } | null;
@@ -21,6 +32,9 @@ const SHORTCUTS = [
 ];
 
 const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, compact }) => {
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [tabIndex, setTabIndex] = useState(0);
+
   const handleClick = (id: string) => (e: React.MouseEvent<HTMLButtonElement>) => {
     const button = e.currentTarget;
     const prevSlide = document.querySelector('.active-slide');
@@ -48,24 +62,94 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, co
     });
   };
 
+  const handleAddShabad = (data: CustomShabadData) => {
+    socket?.emit('data', {
+      host: 'sttm-web',
+      type: 'shabad',
+      pin: controllerPin,
+      shabadId: data.shabadId,
+      verseId: data.verseId,
+    });
+    setIsAddOpen(false);
+  };
+
+  const handleAddBani = (data: CustomBaaniData) => {
+    socket?.emit('data', {
+      host: 'sttm-web',
+      type: 'bani',
+      pin: controllerPin,
+      baniId: data.baaniId,
+    });
+    setIsAddOpen(false);
+  };
+
   return (
-    <div className="shortcut-sidebar-wrap">
-      <div className="shortcut-sidebar">
-        {SHORTCUTS.map((s) => (
+    <>
+      <div className="shortcut-sidebar-wrap">
+        <div className="shortcut-sidebar">
+          {SHORTCUTS.map((s) => (
+            <PrimaryButton
+              key={s.id}
+              id={s.id}
+              variant="muted"
+              size={compact ? 'sm' : undefined}
+              shape={compact ? 'circle' : undefined}
+              className={`shortcut-slide${s.gurbaniFont ? ' gurbani-font' : ''}`}
+              onClick={handleClick(s.id)}
+            >
+              {s.label}
+            </PrimaryButton>
+          ))}
           <PrimaryButton
-            key={s.id}
-            id={s.id}
+            id="add-new-shortcut"
             variant="muted"
             size={compact ? 'sm' : undefined}
             shape={compact ? 'circle' : undefined}
-            className={`shortcut-slide${s.gurbaniFont ? ' gurbani-font' : ''}`}
-            onClick={handleClick(s.id)}
+            className="shortcut-slide"
+            onClick={() => setIsAddOpen(true)}
           >
-            {s.label}
+            Add new
           </PrimaryButton>
-        ))}
+        </div>
       </div>
-    </div>
+
+      <Dialog
+        className="shortcut-edit-dialog controller-shortcut-add-dialog"
+        isOpen={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+        variant="dashed"
+        headerLeft={
+          <FatehTabs
+            index={tabIndex}
+            onChange={setTabIndex}
+            className="controller-shortcut-add-dialog__tabs"
+          >
+            <FatehTabList>
+              <FatehTab>Shabad</FatehTab>
+              <FatehTab>Bani</FatehTab>
+            </FatehTabList>
+          </FatehTabs>
+        }
+        headerRight={
+          <PrimaryButton
+            variant="plain"
+            mode="icon"
+            size="sm"
+            aria-label="Close"
+            onClick={() => setIsAddOpen(false)}
+          >
+            <Icon
+              name="x-circle-solid"
+              className="sui-icon--base"
+              fill="var(--sui-semantic-accent-default)"
+            />
+          </PrimaryButton>
+        }
+      >
+        {tabIndex === 0 && <ShabadSearchPanel onAddShabad={handleAddShabad} />}
+        {tabIndex === 1 && <BaaniSearchPanel onAddBaani={handleAddBani} />}
+      </Dialog>
+    </>
   );
 };
 

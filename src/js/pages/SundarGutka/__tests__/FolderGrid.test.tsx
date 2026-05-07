@@ -12,6 +12,7 @@ jest.mock('@sikhi-ui/core', () => ({
   ButtonCard: ({ children, onClick, className }: any) => <div data-testid="button-card" onClick={onClick} className={className}>{children}</div>,
   Badge: ({ children }: any) => <span data-testid="badge">{children}</span>,
   useIsMobile: () => false,
+  cn: (...inputs: unknown[]) => inputs.filter(Boolean).join(' '),
 }));
 
 jest.mock('next/link', () => ({ children, href }: any) => <a href={href}>{children}</a>);

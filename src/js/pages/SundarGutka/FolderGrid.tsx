@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useSelector, useDispatch } from 'react-redux';
-import { PrimaryButton, Icon, ButtonCard, Badge } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, ButtonCard, Badge, cn } from '@sikhi-ui/core';
 import { useFolders } from './use-folders';
 import { useSundarGutka } from './use-sundar-gutka';
 import { sanitizeBaani } from './utils';
@@ -65,7 +65,11 @@ const FolderSection: React.FC<{ folderId: string }> = ({ folderId }) => {
   );
 };
 
-export const FolderGrid: React.FC = () => {
+interface FolderGridProps {
+  className?: string;
+}
+
+export const FolderGrid: React.FC<FolderGridProps> = ({ className }) => {
   const { folders } = useFolders();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
@@ -73,7 +77,7 @@ export const FolderGrid: React.FC = () => {
   const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
 
   return (
-    <div className="sg-folders">
+    <div className={cn('sg-folders', className)}>
       <div className="sg-folders__header">
         <div className="sg-folders__length-selector">
           {SG_BAANIS.map(({ name, length }: any) => (
