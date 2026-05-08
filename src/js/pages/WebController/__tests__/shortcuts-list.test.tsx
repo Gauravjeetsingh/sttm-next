@@ -1,11 +1,35 @@
 import React from 'react';
-import { render, fireEvent, screen } from '@testing-library/react';
+import { render as rtlRender, fireEvent, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import { Provider } from 'react-redux';
+import configureStore from 'redux-mock-store';
 import ShortcutsList from '../shortcuts-list';
 
+const mockStore = configureStore([]);
+
+const render = (
+  ui: React.ReactElement,
+  state: { controllerShortcuts?: { customShabads?: any[]; customBaanis?: any[] } } = {}
+) => {
+  const store = mockStore({
+    controllerShortcuts: {
+      customShabads: state.controllerShortcuts?.customShabads ?? [],
+      customBaanis: state.controllerShortcuts?.customBaanis ?? [],
+    },
+  });
+  const utils = rtlRender(<Provider store={store}>{ui}</Provider>);
+  return { ...utils, store };
+};
+
 jest.mock('@sikhi-ui/core', () => ({
-  PrimaryButton: ({ children, onClick, id, className, variant: _v, size: _s, shape: _sh, leftIcon, mode: _m }: any) => (
-    <button data-testid="shortcut-btn" id={id} className={className} onClick={onClick}>
+  PrimaryButton: ({ children, onClick, id, className, variant: _v, size: _s, shape: _sh, leftIcon, mode: _m, 'aria-label': ariaLabel }: any) => (
+    <button
+      data-testid="shortcut-btn"
+      id={id}
+      className={className}
+      aria-label={ariaLabel}
+      onClick={onClick}
+    >
       {leftIcon}
       {children}
     </button>
@@ -29,6 +53,13 @@ jest.mock('@sikhi-ui/core', () => ({
   FatehTabList: ({ children }: any) => <div data-testid="tab-list">{children}</div>,
   FatehTab: ({ children }: any) => <button data-testid="tab">{children}</button>,
   FatehTabPanel: ({ children }: any) => <div data-testid="tab-panel">{children}</div>,
+  Adorner: ({ children, topRight, revealOn: _r }: any) => (
+    <div data-testid="adorner">
+      {topRight && <div data-testid="adorner-action">{topRight}</div>}
+      {children}
+    </div>
+  ),
+  useInteractionMode: () => 'pointer',
 }));
 
 jest.mock('@/pages/Home/ShabadSearchPanel', () => ({
@@ -113,7 +144,7 @@ describe('ShortcutsList', () => {
   it('clicking Anand Sahib emits a ceremony payload (id 3, verse 26106), not text', () => {
     const emit = jest.fn();
     render(<ShortcutsList socket={{ emit }} controllerPin={2222} />);
-    fireEvent.click(screen.getByText('Anand Sahib'));
+    fireEvent.click(screen.getByText(/Anand Sahib/));
     expect(emit).toHaveBeenCalledTimes(1);
     expect(emit).toHaveBeenCalledWith('data', {
       host: 'sttm-web',
@@ -193,9 +224,134 @@ describe('ShortcutsList', () => {
     expect(screen.queryByTestId('add-dialog')).not.toBeInTheDocument();
   });
 
+  it('renders persisted custom shabads and banis as inline buttons', () => {
+    render(<ShortcutsList socket={null} controllerPin={1} />, {
+      controllerShortcuts: {
+        customShabads: [{ shabadId: 42, verseId: 100, title: 'Japji Sahib' }],
+        customBaanis: [{ baaniId: 9, title: 'Asa Di Vaar', slug: 'asa' }],
+      },
+    });
+    expect(screen.getByText('Japji Sahib')).toBeInTheDocument();
+    expect(screen.getByText('Asa Di Vaar')).toBeInTheDocument();
+    // 4 built-in slides + Add new
+    const idBtns = screen
+      .getAllByTestId('shortcut-btn')
+      .filter((b) => (b as HTMLButtonElement).id !== '');
+    expect(idBtns).toHaveLength(5);
+  });
+
+  it('clicking a persisted custom shabad emits a shabad payload', () => {
+    const emit = jest.fn();
+    render(
+      <ShortcutsList socket={{ emit }} controllerPin={4321} />,
+      {
+        controllerShortcuts: {
+          customShabads: [{ shabadId: 42, verseId: 100, title: 'Japji Sahib' }],
+        },
+      }
+    );
+    fireEvent.click(screen.getByText('Japji Sahib'));
+    expect(emit).toHaveBeenCalledWith('data', {
+      host: 'sttm-web',
+      type: 'shabad',
+      pin: 4321,
+      shabadId: 42,
+      verseId: 100,
+    });
+  });
+
+  it('clicking a persisted custom bani emits a bani payload', () => {
+    const emit = jest.fn();
+    render(
+      <ShortcutsList socket={{ emit }} controllerPin={4321} />,
+      {
+        controllerShortcuts: {
+          customBaanis: [{ baaniId: 9, title: 'Asa Di Vaar', slug: 'asa' }],
+        },
+      }
+    );
+    fireEvent.click(screen.getByText('Asa Di Vaar'));
+    expect(emit).toHaveBeenCalledWith('data', {
+      host: 'sttm-web',
+      type: 'bani',
+      pin: 4321,
+      baniId: 9,
+    });
+  });
+
+  it('selecting a shabad in the dialog dispatches addControllerCustomShabad', () => {
+    const emit = jest.fn();
+    const { store } = render(<ShortcutsList socket={{ emit }} controllerPin={4321} />);
+    fireEvent.click(screen.getByText('Add new'));
+    fireEvent.click(screen.getByTestId('shabad-panel-add'));
+    const actions = store.getActions();
+    expect(actions).toContainEqual({
+      type: 'controllerShortcuts/addControllerCustomShabad',
+      payload: { shabadId: 42, verseId: 100, title: 'A' },
+    });
+  });
+
+  it('selecting a bani in the dialog dispatches addControllerCustomBaani', () => {
+    const emit = jest.fn();
+    const { store } = render(<ShortcutsList socket={{ emit }} controllerPin={4321} />);
+    fireEvent.click(screen.getByText('Add new'));
+    fireEvent.click(screen.getByTestId('tab-trigger-bani'));
+    fireEvent.click(screen.getByTestId('baani-panel-add'));
+    const actions = store.getActions();
+    expect(actions).toContainEqual({
+      type: 'controllerShortcuts/addControllerCustomBaani',
+      payload: { baaniId: 9, title: 'B', slug: 'b' },
+    });
+  });
+
+  it('renders an Adorner with a remove button for each persisted custom shortcut', () => {
+    render(<ShortcutsList socket={null} controllerPin={1} />, {
+      controllerShortcuts: {
+        customShabads: [{ shabadId: 42, verseId: 100, title: 'Japji Sahib' }],
+        customBaanis: [{ baaniId: 9, title: 'Asa Di Vaar', slug: 'asa' }],
+      },
+    });
+    expect(screen.getAllByTestId('adorner')).toHaveLength(2);
+    expect(screen.getAllByTestId('adorner-action')).toHaveLength(2);
+    expect(
+      screen.getByRole('button', { name: 'Remove Japji Sahib' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Remove Asa Di Vaar' })
+    ).toBeInTheDocument();
+  });
+
+  it('clicking the remove button on a custom shabad dispatches removeControllerCustomShabad', () => {
+    const { store } = render(<ShortcutsList socket={null} controllerPin={1} />, {
+      controllerShortcuts: {
+        customShabads: [{ shabadId: 42, verseId: 100, title: 'Japji Sahib' }],
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Japji Sahib' }));
+    const actions = store.getActions();
+    expect(actions).toContainEqual({
+      type: 'controllerShortcuts/removeControllerCustomShabad',
+      payload: 42,
+    });
+  });
+
+  it('clicking the remove button on a custom bani dispatches removeControllerCustomBaani', () => {
+    const { store } = render(<ShortcutsList socket={null} controllerPin={1} />, {
+      controllerShortcuts: {
+        customBaanis: [{ baaniId: 9, title: 'Asa Di Vaar', slug: 'asa' }],
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Asa Di Vaar' }));
+    const actions = store.getActions();
+    expect(actions).toContainEqual({
+      type: 'controllerShortcuts/removeControllerCustomBaani',
+      payload: 9,
+    });
+  });
+
   it('does not throw when the socket is null', () => {
     render(<ShortcutsList socket={null} controllerPin={1} />);
     expect(() => fireEvent.click(screen.getByText('vwihgurU'))).not.toThrow();
-    expect(() => fireEvent.click(screen.getByText('Anand Sahib'))).not.toThrow();
+    expect(() => fireEvent.click(screen.getByText(/Anand Sahib/))).not.toThrow();
   });
 });

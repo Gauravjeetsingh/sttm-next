@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   PrimaryButton,
   Icon,
@@ -7,10 +8,19 @@ import {
   FatehTabList,
   FatehTab,
   FatehTabPanel,
+  Adorner,
+  useInteractionMode,
 } from '@sikhi-ui/core';
 import { ShabadSearchPanel } from '@/pages/Home/ShabadSearchPanel';
 import { BaaniSearchPanel } from '@/pages/Home/BaaniSearchPanel';
 import type { CustomShabadData, CustomBaaniData } from '@/pages/Home/shortcut-types';
+import {
+  addControllerCustomShabad,
+  addControllerCustomBaani,
+  removeControllerCustomShabad,
+  removeControllerCustomBaani,
+  type ControllerShortcutsState,
+} from '@/features/controller/controllerShortcutsSlice';
 
 interface ShortcutsListProps {
   socket: { emit: (event: string, payload: unknown) => void } | null;
@@ -28,12 +38,23 @@ const SHORTCUTS = [
   { id: 'waheguru-slide', label: 'vwihgurU', gurbaniFont: true },
   { id: 'moolmantra-slide', label: 'Mool Mantra' },
   { id: 'blank-slide', label: 'Blank Slide' },
-  { id: 'anand-slide', label: 'Anand Sahib' },
+  { id: 'anand-slide', label: 'Anand Sahib (6 Pauris)' },
 ];
 
 const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, compact }) => {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
+  const dispatch = useDispatch();
+  const customShabads = useSelector(
+    (state: { controllerShortcuts?: ControllerShortcutsState }) =>
+      state.controllerShortcuts?.customShabads ?? []
+  );
+  const customBaanis = useSelector(
+    (state: { controllerShortcuts?: ControllerShortcutsState }) =>
+      state.controllerShortcuts?.customBaanis ?? []
+  );
+  const interactionMode = useInteractionMode();
+  const adornerReveal = interactionMode === 'touch' ? 'always' : 'hover';
 
   const handleClick = (id: string) => (e: React.MouseEvent<HTMLButtonElement>) => {
     const button = e.currentTarget;
@@ -62,7 +83,7 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, co
     });
   };
 
-  const handleAddShabad = (data: CustomShabadData) => {
+  const projectShabad = (data: CustomShabadData) => {
     socket?.emit('data', {
       host: 'sttm-web',
       type: 'shabad',
@@ -70,16 +91,26 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, co
       shabadId: data.shabadId,
       verseId: data.verseId,
     });
-    setIsAddOpen(false);
   };
 
-  const handleAddBani = (data: CustomBaaniData) => {
+  const projectBani = (data: CustomBaaniData) => {
     socket?.emit('data', {
       host: 'sttm-web',
       type: 'bani',
       pin: controllerPin,
       baniId: data.baaniId,
     });
+  };
+
+  const handleAddShabad = (data: CustomShabadData) => {
+    dispatch(addControllerCustomShabad(data));
+    projectShabad(data);
+    setIsAddOpen(false);
+  };
+
+  const handleAddBani = (data: CustomBaaniData) => {
+    dispatch(addControllerCustomBaani(data));
+    projectBani(data);
     setIsAddOpen(false);
   };
 
@@ -99,6 +130,70 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, co
             >
               {s.label}
             </PrimaryButton>
+          ))}
+          {customShabads.map((data) => (
+            <Adorner
+              key={`custom-shabad-${data.shabadId}`}
+              revealOn={adornerReveal}
+              topRight={
+                <PrimaryButton
+                  variant="plain"
+                  mode="icon"
+                  size="xs"
+                  shape="circle"
+                  aria-label={`Remove ${data.title}`}
+                  onClick={() => dispatch(removeControllerCustomShabad(data.shabadId))}
+                >
+                  <Icon
+                    name="x-circle-solid"
+                    className="sui-icon--base"
+                    fill="var(--sui-semantic-accent-default)"
+                  />
+                </PrimaryButton>
+              }
+            >
+              <PrimaryButton
+                variant="muted"
+                size="sm"
+                shape={compact ? 'circle' : undefined}
+                className="shortcut-slide"
+                onClick={() => projectShabad(data)}
+              >
+                {data.title}
+              </PrimaryButton>
+            </Adorner>
+          ))}
+          {customBaanis.map((data) => (
+            <Adorner
+              key={`custom-baani-${data.baaniId}`}
+              revealOn={adornerReveal}
+              topRight={
+                <PrimaryButton
+                  variant="plain"
+                  mode="icon"
+                  size="xs"
+                  shape="circle"
+                  aria-label={`Remove ${data.title}`}
+                  onClick={() => dispatch(removeControllerCustomBaani(data.baaniId))}
+                >
+                  <Icon
+                    name="x-circle-solid"
+                    className="sui-icon--base"
+                    fill="var(--sui-semantic-accent-default)"
+                  />
+                </PrimaryButton>
+              }
+            >
+              <PrimaryButton
+                variant="muted"
+                size="sm"
+                shape={compact ? 'circle' : undefined}
+                className="shortcut-slide"
+                onClick={() => projectBani(data)}
+              >
+                {data.title}
+              </PrimaryButton>
+            </Adorner>
           ))}
           <PrimaryButton
             id="add-new-shortcut"
