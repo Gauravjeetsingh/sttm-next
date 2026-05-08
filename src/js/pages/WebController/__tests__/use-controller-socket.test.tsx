@@ -197,6 +197,75 @@ describe('useControllerSocket', () => {
     expect(result.current.desktopSettings).toEqual({ foo: 'bar' });
   });
 
+  it('routes incoming history events with action through onHistory', async () => {
+    (global as any).fetch = jest
+      .fn()
+      .mockResolvedValue({
+        json: () => Promise.resolve({ data: { namespaceString: 'abc-123' } }),
+      });
+    const onHistory = jest.fn();
+    const { result } = mountHook({ onHistory });
+    await act(async () => {
+      result.current.connect('ABC-123', '4321');
+    });
+    await waitFor(() => expect((window as any).io).toHaveBeenCalled());
+    act(() => {
+      fakeSocket.fire('data', { type: 'response-control', success: true });
+    });
+
+    act(() => {
+      fakeSocket.fire('data', {
+        type: 'history',
+        host: 'sttm-desktop',
+        action: 'sync',
+        entries: [{ shabadId: 1, label: 'X', kind: 'shabad' }],
+      });
+      fakeSocket.fire('data', {
+        type: 'history',
+        host: 'sttm-desktop',
+        action: 'add',
+        entry: { shabadId: 2, label: 'Y', kind: 'bani' },
+      });
+      fakeSocket.fire('data', {
+        type: 'history',
+        host: 'sttm-desktop',
+        action: 'remove',
+        entry: { shabadId: 2, kind: 'bani' },
+      });
+      fakeSocket.fire('data', { type: 'history', host: 'sttm-desktop', action: 'clear' });
+    });
+
+    expect(onHistory).toHaveBeenCalledTimes(4);
+    expect(onHistory.mock.calls[0][0].action).toBe('sync');
+    expect(onHistory.mock.calls[0][0].entries).toEqual([
+      { shabadId: 1, label: 'X', kind: 'shabad' },
+    ]);
+    expect(onHistory.mock.calls[1][0].action).toBe('add');
+    expect(onHistory.mock.calls[2][0].action).toBe('remove');
+    expect(onHistory.mock.calls[3][0].action).toBe('clear');
+  });
+
+  it('does not call onHistory when action is missing from the payload', async () => {
+    (global as any).fetch = jest
+      .fn()
+      .mockResolvedValue({
+        json: () => Promise.resolve({ data: { namespaceString: 'abc-123' } }),
+      });
+    const onHistory = jest.fn();
+    const { result } = mountHook({ onHistory });
+    await act(async () => {
+      result.current.connect('ABC-123', '4321');
+    });
+    await waitFor(() => expect((window as any).io).toHaveBeenCalled());
+    act(() => {
+      fakeSocket.fire('data', { type: 'response-control', success: true });
+    });
+    act(() => {
+      fakeSocket.fire('data', { type: 'history', host: 'sttm-desktop' });
+    });
+    expect(onHistory).not.toHaveBeenCalled();
+  });
+
   it('ignores echo events from sttm-web and verseChange-only payloads', async () => {
     (global as any).fetch = jest
       .fn()

@@ -49,7 +49,7 @@
       font-weight: var(--sui-typography-font-weights-bold);
     }
 
-    > span:not(.toggle-text):not(.custom-fa) {
+    >span:not(.toggle-text):not(.custom-fa) {
       min-width: 28px;
       text-align: center;
       font-size: var(--sui-typography-font-sizes-sm);
@@ -545,25 +545,17 @@
       padding: 12px;
       margin-bottom: 12px;
 
+      // Layout overrides on top of the lib's amber Badge — gap between icon
+      // and label, and an inner-min-width safety so the ellipsis below works.
       &__title {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 0 12px;
+        gap: 8px;
         min-width: 0;
-        height: 24px;
-        background: rgba(249, 157, 27, 0.22);
-        color: var(--sui-semantic-accent-default);
-        font-family: var(--sui-typography-fonts-primary);
         font-weight: var(--sui-typography-font-weights-bold);
-        font-style: normal;
         font-size: var(--sui-typography-font-sizes-sm);
-        border-radius: var(--sui-radii-full);
-        line-height: 100%;
-        letter-spacing: 0;
       }
 
       &__shabad-title {
+        overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }

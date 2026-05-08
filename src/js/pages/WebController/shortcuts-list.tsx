@@ -92,7 +92,7 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, co
               key={s.id}
               id={s.id}
               variant="muted"
-              size={compact ? 'sm' : undefined}
+              size="sm"
               shape={compact ? 'circle' : undefined}
               className={`shortcut-slide${s.gurbaniFont ? ' gurbani-font' : ''}`}
               onClick={handleClick(s.id)}
@@ -102,10 +102,11 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, co
           ))}
           <PrimaryButton
             id="add-new-shortcut"
-            variant="muted"
-            size={compact ? 'sm' : undefined}
+            variant="amber"
+            size="sm"
             shape={compact ? 'circle' : undefined}
             className="shortcut-slide"
+            leftIcon={<Icon name="plus" className="sui-icon--sm" />}
             onClick={() => setIsAddOpen(true)}
           >
             Add new

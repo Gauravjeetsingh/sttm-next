@@ -19,6 +19,22 @@ interface SocketWindow {
   io?: (url: string) => ControllerSocket;
 }
 
+export type HistoryWireKind = 'shabad' | 'bani' | 'ceremony';
+export type HistoryWireAction = 'sync' | 'add' | 'remove' | 'clear';
+
+export interface HistoryWireEntry {
+  shabadId: number;
+  verseId?: number;
+  label: string;
+  kind: HistoryWireKind;
+}
+
+export interface HistoryWireMessage {
+  action: HistoryWireAction;
+  entries?: HistoryWireEntry[];
+  entry?: HistoryWireEntry;
+}
+
 export interface SocketMessage {
   type?: string;
   host?: string;
@@ -30,6 +46,10 @@ export interface SocketMessage {
   baniLength?: string;
   mangalPosition?: string;
   settings?: Record<string, unknown>;
+  // history sync envelope
+  action?: HistoryWireAction;
+  entries?: HistoryWireEntry[];
+  entry?: HistoryWireEntry;
 }
 
 interface JoinResponse {
@@ -48,6 +68,7 @@ export interface UseControllerSocketOptions {
     mangalPosition?: string
   ) => void;
   onSettings?: (settings: Record<string, unknown>) => void;
+  onHistory?: (message: HistoryWireMessage) => void;
   onDisconnect?: () => void;
 }
 
@@ -72,6 +93,7 @@ export function useControllerSocket({
   onCeremony,
   onBani,
   onSettings,
+  onHistory,
   onDisconnect,
 }: UseControllerSocketOptions): UseControllerSocketReturn {
   const dispatch = useDispatch();
@@ -88,7 +110,7 @@ export function useControllerSocket({
   const socketRef = useRef<ControllerSocket | null>(null);
   const rawSocketRef = useRef<ControllerSocket | null>(null);
   const connectedRef = useRef(false);
-  const handlersRef = useRef({ onShabad, onCeremony, onBani, onSettings, onDisconnect });
+  const handlersRef = useRef({ onShabad, onCeremony, onBani, onSettings, onHistory, onDisconnect });
 
   const isPaused = useSelector(
     (state: { controller?: { isPaused?: boolean } }) => Boolean(state.controller?.isPaused)
@@ -105,8 +127,8 @@ export function useControllerSocket({
   });
 
   useEffect(() => {
-    handlersRef.current = { onShabad, onCeremony, onBani, onSettings, onDisconnect };
-  }, [onShabad, onCeremony, onBani, onSettings, onDisconnect]);
+    handlersRef.current = { onShabad, onCeremony, onBani, onSettings, onHistory, onDisconnect };
+  }, [onShabad, onCeremony, onBani, onSettings, onHistory, onDisconnect]);
 
   useEffect(() => { connectedRef.current = connected; }, [connected]);
 
@@ -225,6 +247,13 @@ export function useControllerSocket({
           if (d.type === 'ceremony' && d.id !== undefined) h.onCeremony?.(d.id, d.highlight);
           if (d.type === 'bani' && d.id !== undefined)
             h.onBani?.(d.id, d.highlight, d.baniLength, d.mangalPosition);
+          if (d.type === 'history' && d.action) {
+            h.onHistory?.({
+              action: d.action,
+              entries: d.entries,
+              entry: d.entry,
+            });
+          }
           if (d.type === 'settings' && d.settings) {
             setDesktopSettings(d.settings);
             h.onSettings?.(d.settings);

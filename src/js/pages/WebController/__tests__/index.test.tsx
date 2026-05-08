@@ -72,6 +72,9 @@ jest.mock('@sikhi-ui/core', () => {
     ),
     Icon: ({ name }: any) => <span data-testid="icon" data-name={name} />,
     Spinner: () => <div data-testid="spinner" />,
+    Badge: ({ children, className, variant: _v, shape: _sh, size: _s }: any) => (
+      <span data-testid="badge" className={className}>{children}</span>
+    ),
     FatehTabs: ({ children, onChange, className }: any) => {
       const items = React.Children.toArray(children);
       return (
@@ -1077,6 +1080,124 @@ describe('WebControllerPage', () => {
     // The first item pushed (id 2000) should have been trimmed off the tail.
     expect(screen.queryByTestId('history-item-shabad-2000')).not.toBeInTheDocument();
     expect(screen.getByTestId('history-item-shabad-2050')).toBeInTheDocument();
+  });
+
+  it('hydrates the History list when the desktop emits history:sync', async () => {
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit: jest.fn() };
+    renderWithStore(WebControllerPage);
+    act(() => {
+      mockSocketState.capturedOptions.onHistory({
+        action: 'sync',
+        entries: [
+          { shabadId: 11, label: 'Synced one', kind: 'shabad' },
+          { shabadId: 22, label: 'Synced two', kind: 'bani' },
+        ],
+      });
+    });
+    expect(screen.getByTestId('history-item-shabad-11')).toBeInTheDocument();
+    expect(screen.getByTestId('history-item-bani-22')).toBeInTheDocument();
+  });
+
+  it('appends to the History list when the desktop emits history:add', async () => {
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit: jest.fn() };
+    renderWithStore(WebControllerPage);
+    act(() => {
+      mockSocketState.capturedOptions.onHistory({
+        action: 'add',
+        entry: { shabadId: 33, label: 'Added', kind: 'ceremony' },
+      });
+    });
+    expect(screen.getByTestId('history-item-ceremony-33')).toBeInTheDocument();
+  });
+
+  it('does not duplicate when history:add arrives for an existing entry', async () => {
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit: jest.fn() };
+    renderWithStore(WebControllerPage);
+    act(() => {
+      mockSocketState.capturedOptions.onHistory({
+        action: 'add',
+        entry: { shabadId: 1, label: 'first', kind: 'shabad' },
+      });
+      mockSocketState.capturedOptions.onHistory({
+        action: 'add',
+        entry: { shabadId: 1, label: 'first-again', kind: 'shabad' },
+      });
+    });
+    expect(screen.getAllByTestId('history-item-shabad-1')).toHaveLength(1);
+  });
+
+  it('removes from the History list when the desktop emits history:remove', async () => {
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit: jest.fn() };
+    renderWithStore(WebControllerPage);
+    act(() => {
+      mockSocketState.capturedOptions.onHistory({
+        action: 'sync',
+        entries: [{ shabadId: 9, label: 'X', kind: 'shabad' }],
+      });
+    });
+    expect(screen.getByTestId('history-item-shabad-9')).toBeInTheDocument();
+    act(() => {
+      mockSocketState.capturedOptions.onHistory({
+        action: 'remove',
+        entry: { shabadId: 9, kind: 'shabad', label: '' },
+      });
+    });
+    expect(screen.queryByTestId('history-item-shabad-9')).not.toBeInTheDocument();
+  });
+
+  it('empties the History list when the desktop emits history:clear', async () => {
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit: jest.fn() };
+    renderWithStore(WebControllerPage);
+    act(() => {
+      mockSocketState.capturedOptions.onHistory({
+        action: 'sync',
+        entries: [
+          { shabadId: 1, label: 'a', kind: 'shabad' },
+          { shabadId: 2, label: 'b', kind: 'bani' },
+        ],
+      });
+    });
+    act(() => {
+      mockSocketState.capturedOptions.onHistory({ action: 'clear' });
+    });
+    expect(screen.queryByTestId('history-item-shabad-1')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('history-item-bani-2')).not.toBeInTheDocument();
+  });
+
+  it('emits history:add to the socket when handleShabad records a new entry', async () => {
+    const emit = jest.fn();
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit };
+    mockSocketState.controllerPin = 4321;
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      json: () =>
+        Promise.resolve({
+          shabadInfo: { shabadName: 'Test' },
+          verses: [{ verseId: 1, verse: { gurmukhi: 'A' } }],
+        }),
+    });
+    renderWithStore(WebControllerPage);
+    await act(async () => {
+      mockSocketState.capturedOptions.onShabad(77);
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId('history-item-shabad-77')).toBeInTheDocument()
+    );
+    expect(emit).toHaveBeenCalledWith(
+      'data',
+      expect.objectContaining({
+        host: 'sttm-web',
+        type: 'history',
+        pin: 4321,
+        action: 'add',
+        entry: expect.objectContaining({ shabadId: 77, kind: 'shabad' }),
+      })
+    );
   });
 
   it('clears the history list when onDisconnect fires', async () => {

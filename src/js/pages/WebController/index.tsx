@@ -9,6 +9,7 @@ import {
   FatehTab,
   FatehTabPanel,
   Drawer,
+  Badge,
   useIsDesktop,
   type GurbaniVerse,
 } from '@sikhi-ui/core';
@@ -66,6 +67,15 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
 
   const [historyItems, setHistoryItems] = React.useState<HistoryEntry[]>([]);
 
+  // Refs let the history callbacks emit to the controller socket without
+  // depending on socket/controllerPin in their closures (those are set up by
+  // useControllerSocket below this block). The refs are populated by effects
+  // further down once the hook returns its values.
+  const historyEmitRef = React.useRef<
+    ((event: string, payload: unknown) => void) | null
+  >(null);
+  const controllerPinRef = React.useRef(0);
+
   const addHistoryEntry = React.useCallback(
     (id: number, type: HistoryType, label: string) => {
       setHistoryItems((prev) => {
@@ -73,11 +83,65 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
         const next = [{ id, type, label, addedAt: Date.now() }, ...filtered];
         return next.length > MAX_HISTORY ? next.slice(0, MAX_HISTORY) : next;
       });
+      historyEmitRef.current?.('data', {
+        host: 'sttm-web',
+        type: 'history',
+        pin: controllerPinRef.current,
+        action: 'add',
+        entry: { shabadId: id, label, kind: type },
+      });
     },
     []
   );
 
-  const clearHistory = React.useCallback(() => setHistoryItems([]), []);
+  const clearHistory = React.useCallback(() => {
+    setHistoryItems([]);
+    historyEmitRef.current?.('data', {
+      host: 'sttm-web',
+      type: 'history',
+      pin: controllerPinRef.current,
+      action: 'clear',
+    });
+  }, []);
+
+  const handleIncomingHistory = React.useCallback((message: {
+    action: 'sync' | 'add' | 'remove' | 'clear';
+    entries?: { shabadId: number; verseId?: number; label: string; kind: HistoryType }[];
+    entry?: { shabadId: number; verseId?: number; label: string; kind: HistoryType };
+  }) => {
+    if (message.action === 'sync' && Array.isArray(message.entries)) {
+      const mapped: HistoryEntry[] = message.entries.map((e) => ({
+        id: e.shabadId,
+        type: e.kind,
+        label: e.label,
+        addedAt: Date.now(),
+      }));
+      setHistoryItems(mapped);
+      return;
+    }
+    if (message.action === 'add' && message.entry) {
+      const e = message.entry;
+      setHistoryItems((prev) => {
+        if (prev.some((it) => it.id === e.shabadId && it.type === e.kind)) return prev;
+        const next = [
+          { id: e.shabadId, type: e.kind, label: e.label, addedAt: Date.now() },
+          ...prev,
+        ];
+        return next.length > MAX_HISTORY ? next.slice(0, MAX_HISTORY) : next;
+      });
+      return;
+    }
+    if (message.action === 'remove' && message.entry) {
+      const e = message.entry;
+      setHistoryItems((prev) =>
+        prev.filter((it) => !(it.id === e.shabadId && it.type === e.kind))
+      );
+      return;
+    }
+    if (message.action === 'clear') {
+      setHistoryItems([]);
+    }
+  }, []);
 
   const pickHistoryLabel = (
     data: unknown,
@@ -230,12 +294,24 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     onShabad: handleShabad,
     onCeremony: handleCeremony,
     onBani: handleBani,
+    onHistory: handleIncomingHistory,
     onDisconnect: () => {
       setShabadData(null);
       setSearchData(null);
-      clearHistory();
+      // Reset local history without emitting — we don't want disconnecting from
+      // the controller to wipe the operator's desktop history. Skip the
+      // public clearHistory to bypass its emit side-effect.
+      setHistoryItems([]);
     },
   });
+
+  React.useEffect(() => {
+    historyEmitRef.current = socket ? socket.emit.bind(socket) : null;
+  }, [socket]);
+
+  React.useEffect(() => {
+    controllerPinRef.current = controllerPin;
+  }, [controllerPin]);
 
   const updateSettings = (settings: Record<string, unknown>) => {
     socket?.emit('data', {
@@ -367,12 +443,16 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
               </FatehTabList>
               <FatehTabPanel>
                 <div className="controller-mobile-layout__current-shabad">
-                  <div className="controller-content--header__title">
+                  <Badge
+                    variant="amber"
+                    shape="pill"
+                    className="controller-content--header__title"
+                  >
                     <Icon name="home" className="sui-icon--sm" />
                     <span className="controller-content--header__shabad-title">
                       {activeVerse?.verse?.unicode || ''}
                     </span>
-                  </div>
+                  </Badge>
                   <div className="controller-mobile-layout__list">
                     {loading ? (
                       <div className="controller-loading controller-loading--inline">
@@ -521,12 +601,16 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
 
               <div className="controller-content controller-content--info">
                 <div className="controller-content--header">
-                  <div className="controller-content--header__title">
+                  <Badge
+                    variant="amber"
+                    shape="pill"
+                    className="controller-content--header__title"
+                  >
                     <Icon name="home" className="sui-icon--sm" />
                     <span className="controller-content--header__shabad-title">
                       {activeVerse?.verse?.unicode || ''}
                     </span>
-                  </div>
+                  </Badge>
                   <div className="controller-content--header__actions">
                     <PrimaryButton
                       variant="plain"
