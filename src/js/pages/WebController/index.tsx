@@ -560,7 +560,13 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       />
                     </FatehTabPanel>
                     <FatehTabPanel>
-                      <FolderGrid className="controller-folder-grid" />
+                      <FolderGrid
+                        className="controller-folder-grid"
+                        onBaniClick={(id) => {
+                          handleBani(id, undefined);
+                          setMobileDrawer(null);
+                        }}
+                      />
                     </FatehTabPanel>
                   </FatehTabs>
                 </>
@@ -715,8 +721,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                         />
                       </FatehTabPanel>
                       <FatehTabPanel>
-                      <FolderGrid className="controller-folder-grid" />
-                    </FatehTabPanel>
+                        <FolderGrid
+                          className="controller-folder-grid"
+                          onBaniClick={(id) => handleBani(id, undefined)}
+                        />
+                      </FatehTabPanel>
                     </FatehTabs>
                   </FatehTabPanel>
                   <FatehTabPanel>

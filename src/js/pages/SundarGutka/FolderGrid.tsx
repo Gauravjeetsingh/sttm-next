@@ -11,7 +11,12 @@ import { AddBaaniDialog } from './AddBaaniDialog';
 import { SG_BAANIS, SG_MULTIPLE_VERSION_BAANIS } from '@/constants';
 import { setSgBaaniLength } from '@/features/actions';
 
-const FolderSection: React.FC<{ folderId: string }> = ({ folderId }) => {
+interface FolderSectionProps {
+  folderId: string;
+  onBaniClick?: (baniId: number) => void;
+}
+
+const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) => {
   const { folders, deleteFolder } = useFolders();
   const { baanies } = useSundarGutka();
   const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
@@ -41,6 +46,17 @@ const FolderSection: React.FC<{ folderId: string }> = ({ folderId }) => {
       <div className="sg-folder-section__cards">
         {folderBaanies.map((baani) => {
           const hasMultipleVersions = SG_MULTIPLE_VERSION_BAANIS.some((id: number) => id === baani.ID);
+          const badge = hasMultipleVersions && lengthLabel && (
+            <Badge variant="secondary" size="xxs" shape="rounded" className="sg-folder-section__badge">{lengthLabel}</Badge>
+          );
+          if (onBaniClick) {
+            return (
+              <div key={baani.ID} className="sg-folder-section__card-wrapper">
+                <ButtonCard onClick={() => onBaniClick(baani.ID)}>{baani.gurmukhiUni}</ButtonCard>
+                {badge}
+              </div>
+            );
+          }
           return (
             <Link
               key={baani.ID}
@@ -49,9 +65,7 @@ const FolderSection: React.FC<{ folderId: string }> = ({ folderId }) => {
               className="sg-folder-section__card-wrapper"
             >
               <ButtonCard>{baani.gurmukhiUni}</ButtonCard>
-              {hasMultipleVersions && lengthLabel && (
-                <Badge variant="secondary" size="xxs" shape="rounded" className="sg-folder-section__badge">{lengthLabel}</Badge>
-              )}
+              {badge}
             </Link>
           );
         })}
@@ -67,9 +81,10 @@ const FolderSection: React.FC<{ folderId: string }> = ({ folderId }) => {
 
 interface FolderGridProps {
   className?: string;
+  onBaniClick?: (baniId: number) => void;
 }
 
-export const FolderGrid: React.FC<FolderGridProps> = ({ className }) => {
+export const FolderGrid: React.FC<FolderGridProps> = ({ className, onBaniClick }) => {
   const { folders } = useFolders();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
@@ -94,7 +109,7 @@ export const FolderGrid: React.FC<FolderGridProps> = ({ className }) => {
       </div>
 
       {folders.map((folder) => (
-        <FolderSection key={folder.id} folderId={folder.id} />
+        <FolderSection key={folder.id} folderId={folder.id} onBaniClick={onBaniClick} />
       ))}
 
       <PrimaryButton

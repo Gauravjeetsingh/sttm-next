@@ -113,4 +113,20 @@ describe('FolderGrid', () => {
     render(<FolderGrid />);
     expect(screen.getAllByTestId('badge').length).toBeGreaterThan(0);
   });
+
+  it('uses Link navigation by default', () => {
+    const { container } = render(<FolderGrid />);
+    expect(container.querySelectorAll('a').length).toBeGreaterThan(0);
+  });
+
+  it('invokes onBaniClick instead of navigating when handler is provided', () => {
+    const onBaniClick = jest.fn();
+    const { container } = render(<FolderGrid onBaniClick={onBaniClick} />);
+    expect(container.querySelectorAll('a')).toHaveLength(0);
+    const baniCards = screen
+      .getAllByTestId('button-card')
+      .filter((el) => !el.className.includes('add-card'));
+    fireEvent.click(baniCards[0]);
+    expect(onBaniClick).toHaveBeenCalledWith(1);
+  });
 });
