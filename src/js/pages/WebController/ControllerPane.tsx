@@ -15,6 +15,9 @@ interface ControllerPaneProps {
   fontSize?: number;
   className?: string;
   compactIcon?: boolean;
+  /** Currently-announced text. When set, replaces the verse preview with a
+   *  large centered announcement display (mirrors the desktop projection). */
+  activeAnnouncement?: string | null;
 }
 
 const TypedShabadControls = ShabadControls as unknown as React.ComponentType<Record<string, unknown>>;
@@ -27,6 +30,7 @@ const ControllerPane: React.FC<ControllerPaneProps> = ({
   fontSize = 2,
   className,
   compactIcon = false,
+  activeAnnouncement,
 }) => {
   const activeVerse =
     shabadData?.verses?.find((v) => v.verseId === shabadData?.highlight) ??
@@ -59,18 +63,24 @@ const ControllerPane: React.FC<ControllerPaneProps> = ({
         </PrimaryButton>
       </Tooltip>
 
-      {activeVerse && (
-        <GurbaniVerseList
-          className="controller-shabad"
-          verses={[activeVerse]}
-          unicode
-          fontSize={fontSize}
-          translationFontSize={0.8}
-          transliterationFontSize={0.8}
-          transliterationLanguages={['english']}
-          translationLanguages={['english']}
-          englishTranslationSources={['BaniDB']}
-        />
+      {activeAnnouncement ? (
+        <div className="announcement-display">
+          <p className="announcement-display__text">{activeAnnouncement}</p>
+        </div>
+      ) : (
+        activeVerse && (
+          <GurbaniVerseList
+            className="controller-shabad"
+            verses={[activeVerse]}
+            unicode
+            fontSize={fontSize}
+            translationFontSize={0.8}
+            transliterationFontSize={0.8}
+            transliterationLanguages={['english']}
+            translationLanguages={['english']}
+            englishTranslationSources={['BaniDB']}
+          />
+        )
       )}
     </div>
   );

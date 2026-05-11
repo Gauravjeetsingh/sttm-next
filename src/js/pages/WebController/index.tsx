@@ -61,6 +61,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   >(null);
   const [drawerBaniQuery, setDrawerBaniQuery] = React.useState('');
   const [isAnnouncementMode, setIsAnnouncementMode] = React.useState(false);
+  const [activeAnnouncement, setActiveAnnouncement] = React.useState<string | null>(null);
   const MOBILE_DRAWERS = ['banis', 'ceremonies', 'pothis', 'history'] as const;
   const isTablet = !useIsDesktop();
 
@@ -115,6 +116,8 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       isGurmukhi: false,
       isAnnouncement: true,
     });
+    setActiveAnnouncement(text);
+    setIsAnnouncementMode(false);
   }, []);
 
   const handleIncomingHistory = React.useCallback((message: {
@@ -203,6 +206,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
 
   const handleCeremony = (ceremonyID: number | string, highlight?: number) => {
     setIsAnnouncementMode(false);
+    setActiveAnnouncement(null);
     const currentCeremony = shabadDataRef.current?.ceremonyInfo?.ceremonyID;
     if (currentCeremony !== ceremonyID) {
       setLoading(true);
@@ -212,7 +216,92 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       .then((r) => r.json())
       .then((data: ShabadData & { verses: unknown[] }) => {
         if (!data) return;
-        const processedVerses = versesToGurbani(data.verses, '', 'ceremony') as ControllerVerse[];
+        // Some ceremonies (e.g. Anand Karaj id 1) interleave description-only
+        // rows that have no gurmukhi/unicode content — the title and body
+        // live as raw HTML inside translation.en.bdb (e.g. "<h1>Why
+        // Laavan?</h1><div>…</div>"). Desktop's Realm-backed loader skips
+        // these; the HTTP API surfaces them. Promote the <h1> title into
+        // gurmukhi/unicode so the row renders as a section label in the
+        // verse list instead of escaped HTML markup.
+        const ceremonyInfo = (data as {
+          ceremonyInfo?: {
+            unicode?: string;
+            gurmukhi?: string;
+            english?: string;
+            en?: string;
+            hindi?: string;
+            hi?: string;
+            ipa?: string;
+            ur?: string;
+          };
+        }).ceremonyInfo;
+        const ceremonyTitleUnicode = ceremonyInfo?.unicode;
+        const ceremonyTitleGurmukhi = ceremonyInfo?.gurmukhi;
+        const ceremonyTitleTransliteration = {
+          english: ceremonyInfo?.english ?? ceremonyInfo?.en,
+          en: ceremonyInfo?.en ?? ceremonyInfo?.english,
+          hindi: ceremonyInfo?.hindi ?? ceremonyInfo?.hi,
+          hi: ceremonyInfo?.hi ?? ceremonyInfo?.hindi,
+          ipa: ceremonyInfo?.ipa,
+          ur: ceremonyInfo?.ur,
+        };
+        const normalizedApiRows = (data.verses ?? []).map((row: unknown, idx: number) => {
+          const r = row as {
+            verse?: {
+              verse?: { gurmukhi?: unknown; unicode?: unknown };
+              translation?: { en?: { bdb?: unknown } };
+            };
+          };
+          const v = r?.verse?.verse;
+          if (!v) return row;
+          // First row of the ceremony is the title — the verses API returns
+          // its gurmukhi but leaves unicode null. Fall back to
+          // ceremonyInfo.unicode so the row actually renders under the
+          // `unicode={true}` GurbaniVerseList flag.
+          if (idx === 0 && v.unicode == null && (ceremonyTitleUnicode || ceremonyTitleGurmukhi)) {
+            const rTL = r as {
+              verse?: { transliteration?: Record<string, unknown> };
+            };
+            const currentTransliteration = rTL.verse?.transliteration ?? {};
+            return {
+              ...r,
+              verse: {
+                ...r.verse,
+                verse: {
+                  ...v,
+                  unicode: ceremonyTitleUnicode ?? v.gurmukhi ?? '',
+                  gurmukhi: v.gurmukhi ?? ceremonyTitleGurmukhi ?? '',
+                },
+                transliteration: {
+                  ...ceremonyTitleTransliteration,
+                  ...currentTransliteration,
+                },
+              },
+            };
+          }
+          if (v.gurmukhi != null || v.unicode != null) return row;
+          const html = String(r?.verse?.translation?.en?.bdb ?? '');
+          const titleMatch = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+          const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : '';
+          if (!title) return row;
+          const body = html
+            .replace(/<h1[^>]*>[\s\S]*?<\/h1>/i, '')
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          return {
+            ...r,
+            verse: {
+              ...r.verse,
+              verse: { gurmukhi: title, unicode: title },
+              translation: {
+                ...r.verse?.translation,
+                en: { ...r.verse?.translation?.en, bdb: body },
+              },
+            },
+          };
+        });
+        const processedVerses = versesToGurbani(normalizedApiRows, '', 'ceremony') as ControllerVerse[];
         const processed: ShabadData = {
           ...data,
           type: 'ceremony',
@@ -233,6 +322,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
 
   const handleShabad = (shabadId: number | string, highlight?: number, homeId?: number) => {
     setIsAnnouncementMode(false);
+    setActiveAnnouncement(null);
     setLoading(true);
     const url = encodeURI(buildApiUrl({ id: Number(shabadId), API_URL: process.env.API_URL }));
     fetch(url)
@@ -264,6 +354,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     mangalPosition = 'above'
   ) => {
     setIsAnnouncementMode(false);
+    setActiveAnnouncement(null);
     const currentBani = shabadDataRef.current?.baniInfo?.baniID;
     if (currentBani !== baniID) {
       setLoading(true);
@@ -412,6 +503,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
               shabadControlsProps={props as unknown as Record<string, unknown>}
               fontSize={1.5}
               className="controller-mobile-layout__pane"
+              activeAnnouncement={activeAnnouncement}
               compactIcon
             />
 
@@ -500,8 +592,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                     socket={socket}
                     controllerPin={controllerPin}
                     compact
-                    isAnnouncementMode={isAnnouncementMode}
-                    onAnnouncementToggle={() => setIsAnnouncementMode((v) => !v)}
+                    isAnnouncementMode={isAnnouncementMode || Boolean(activeAnnouncement)}
+                    onAnnouncementToggle={() => {
+                      setActiveAnnouncement(null);
+                      setIsAnnouncementMode((v) => !v);
+                    }}
                   />
                 </div>
               </FatehTabPanel>
@@ -629,6 +724,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                 shabadControlsProps={props as unknown as Record<string, unknown>}
                 fontSize={2}
                 className="controller-shabad-pane"
+                activeAnnouncement={activeAnnouncement}
               />
 
               <div className="controller-content controller-content--info">
@@ -719,8 +815,12 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   <ShortcutsList
                     socket={socket}
                     controllerPin={controllerPin}
-                    isAnnouncementMode={isAnnouncementMode}
-                    onAnnouncementToggle={() => setIsAnnouncementMode((v) => !v)}
+                    isAnnouncementMode={isAnnouncementMode || Boolean(activeAnnouncement)}
+                    onAnnouncementToggle={() => {
+                      // Open composer (clears any displayed announcement) if not already in it; else close.
+                      setActiveAnnouncement(null);
+                      setIsAnnouncementMode((v) => !v);
+                    }}
                   />
                 </div>
               </div>
