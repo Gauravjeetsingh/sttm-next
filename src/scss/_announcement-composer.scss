@@ -1,0 +1,40 @@
+// Custom announcement composer — replaces the verses list inside
+// `.controller-content--list` (and `.controller-mobile-layout__list`) when
+// the operator clicks the Announcement shortcut button.
+
+.announcement-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  height: 100%;
+
+  &__title {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-base);
+    font-weight: var(--sui-typography-font-weights-bold);
+    color: var(--sui-semantic-foreground-tertiary);
+    text-align: center;
+  }
+
+  &__textarea {
+    flex: 1 1 auto;
+    min-height: 120px;
+    padding: 12px;
+    border: 1px solid var(--sui-semantic-border-muted, #e6e6e6);
+    border-radius: 12px;
+    background: var(--sui-semantic-surface-default, #fff);
+    color: var(--sui-semantic-text-default, #1a1a1a);
+    font: inherit;
+    resize: vertical;
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--sui-semantic-accent-default, #113979);
+    }
+  }
+
+  &__present-btn {
+    align-self: center;
+  }
+}

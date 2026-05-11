@@ -22,6 +22,7 @@ import { CeremonyPicker } from './ceremony-picker';
 import { HistoryList, type HistoryEntry, type HistoryType } from './history-list';
 import { FolderGrid } from '@/pages/SundarGutka/FolderGrid';
 import ShortcutsList from './shortcuts-list';
+import { AnnouncementComposer } from './announcement-composer';
 import ControllerSearch, { type SearchPayload } from './search';
 import ControllerConnectForm from './ControllerConnectForm';
 import ControllerShabad from '@/pages/WebController/shabad';
@@ -59,6 +60,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     'banis' | 'ceremonies' | 'pothis' | 'history' | null
   >(null);
   const [drawerBaniQuery, setDrawerBaniQuery] = React.useState('');
+  const [isAnnouncementMode, setIsAnnouncementMode] = React.useState(false);
   const MOBILE_DRAWERS = ['banis', 'ceremonies', 'pothis', 'history'] as const;
   const isTablet = !useIsDesktop();
 
@@ -101,6 +103,17 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       type: 'history',
       pin: controllerPinRef.current,
       action: 'clear',
+    });
+  }, []);
+
+  const presentAnnouncement = React.useCallback((text: string) => {
+    historyEmitRef.current?.('data', {
+      host: 'sttm-web',
+      type: 'text',
+      pin: controllerPinRef.current,
+      text,
+      isGurmukhi: false,
+      isAnnouncement: true,
     });
   }, []);
 
@@ -189,6 +202,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   };
 
   const handleCeremony = (ceremonyID: number | string, highlight?: number) => {
+    setIsAnnouncementMode(false);
     const currentCeremony = shabadDataRef.current?.ceremonyInfo?.ceremonyID;
     if (currentCeremony !== ceremonyID) {
       setLoading(true);
@@ -218,6 +232,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   };
 
   const handleShabad = (shabadId: number | string, highlight?: number, homeId?: number) => {
+    setIsAnnouncementMode(false);
     setLoading(true);
     const url = encodeURI(buildApiUrl({ id: Number(shabadId), API_URL: process.env.API_URL }));
     fetch(url)
@@ -248,6 +263,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     baniLength = 'extralong',
     mangalPosition = 'above'
   ) => {
+    setIsAnnouncementMode(false);
     const currentBani = shabadDataRef.current?.baniInfo?.baniID;
     if (currentBani !== baniID) {
       setLoading(true);
@@ -454,7 +470,9 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                     </span>
                   </Badge>
                   <div className="controller-mobile-layout__list">
-                    {loading ? (
+                    {isAnnouncementMode ? (
+                      <AnnouncementComposer onPresent={presentAnnouncement} />
+                    ) : loading ? (
                       <div className="controller-loading controller-loading--inline">
                         <Spinner />
                       </div>
@@ -478,7 +496,13 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       )
                     )}
                   </div>
-                  <ShortcutsList socket={socket} controllerPin={controllerPin} compact />
+                  <ShortcutsList
+                    socket={socket}
+                    controllerPin={controllerPin}
+                    compact
+                    isAnnouncementMode={isAnnouncementMode}
+                    onAnnouncementToggle={() => setIsAnnouncementMode((v) => !v)}
+                  />
                 </div>
               </FatehTabPanel>
               <FatehTabPanel>
@@ -609,48 +633,65 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
 
               <div className="controller-content controller-content--info">
                 <div className="controller-content--header">
-                  <Badge
-                    variant="amber"
-                    shape="pill"
-                    className="controller-content--header__title"
-                  >
-                    <Icon name="home" className="sui-icon--sm" />
-                    <span className="controller-content--header__shabad-title">
-                      {activeVerse?.verse?.unicode || ''}
-                    </span>
-                  </Badge>
-                  <div className="controller-content--header__actions">
+                  {isAnnouncementMode ? (
                     <PrimaryButton
-                      variant="plain"
-                      mode="icon"
-                      size="xs"
-                      aria-label="Previous verse"
-                      onClick={goPrev}
+                      variant="ghost"
+                      size="sm"
+                      shape="rounded-lg"
+                      className="controller-content--header__back-btn"
+                      leftIcon={<Icon name="left-arrow" className="sui-icon--sm" />}
+                      onClick={() => setIsAnnouncementMode(false)}
                     >
-                      <Icon name="skip-back" className="sui-icon--sm" />
+                      Back to shabad
                     </PrimaryButton>
-                    <PrimaryButton
-                      variant="plain"
-                      mode="icon"
-                      size="xs"
-                      aria-label="Home verse"
-                      onClick={goHome}
-                    >
-                      <Icon name="home" className="sui-icon--sm" />
-                    </PrimaryButton>
-                    <PrimaryButton
-                      variant="plain"
-                      mode="icon"
-                      size="xs"
-                      aria-label="Next verse"
-                      onClick={goNext}
-                    >
-                      <Icon name="skip-forward" className="sui-icon--sm" />
-                    </PrimaryButton>
-                  </div>
+                  ) : (
+                    <>
+                      <Badge
+                        variant="amber"
+                        shape="pill"
+                        className="controller-content--header__title"
+                      >
+                        <Icon name="home" className="sui-icon--sm" />
+                        <span className="controller-content--header__shabad-title">
+                          {activeVerse?.verse?.unicode || ''}
+                        </span>
+                      </Badge>
+                      <div className="controller-content--header__actions">
+                        <PrimaryButton
+                          variant="plain"
+                          mode="icon"
+                          size="xs"
+                          aria-label="Previous verse"
+                          onClick={goPrev}
+                        >
+                          <Icon name="skip-back" className="sui-icon--sm" />
+                        </PrimaryButton>
+                        <PrimaryButton
+                          variant="plain"
+                          mode="icon"
+                          size="xs"
+                          aria-label="Home verse"
+                          onClick={goHome}
+                        >
+                          <Icon name="home" className="sui-icon--sm" />
+                        </PrimaryButton>
+                        <PrimaryButton
+                          variant="plain"
+                          mode="icon"
+                          size="xs"
+                          aria-label="Next verse"
+                          onClick={goNext}
+                        >
+                          <Icon name="skip-forward" className="sui-icon--sm" />
+                        </PrimaryButton>
+                      </div>
+                    </>
+                  )}
                 </div>
                 <div className="controller-content--list">
-                  {loading ? (
+                  {isAnnouncementMode ? (
+                    <AnnouncementComposer onPresent={presentAnnouncement} />
+                  ) : loading ? (
                     <div className="controller-loading controller-loading--inline">
                       <Spinner />
                     </div>
@@ -675,7 +716,12 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   )}
                 </div>
                 <div className="controller-content controller-content--shortcuts">
-                  <ShortcutsList socket={socket} controllerPin={controllerPin} />
+                  <ShortcutsList
+                    socket={socket}
+                    controllerPin={controllerPin}
+                    isAnnouncementMode={isAnnouncementMode}
+                    onAnnouncementToggle={() => setIsAnnouncementMode((v) => !v)}
+                  />
                 </div>
               </div>
             </div>

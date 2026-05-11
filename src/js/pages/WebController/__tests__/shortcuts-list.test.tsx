@@ -84,18 +84,20 @@ jest.mock('@/pages/Home/BaaniSearchPanel', () => ({
 }));
 
 describe('ShortcutsList', () => {
-  it('renders the four built-in shortcuts plus Guru Names and Add new buttons (Add new last)', () => {
+  it('renders the four built-in shortcuts plus Announcement, Guru Names, and Add new (Add new last)', () => {
     render(<ShortcutsList socket={null} controllerPin={1} />);
     const buttons = screen.getAllByTestId('shortcut-btn');
-    expect(buttons).toHaveLength(6);
+    expect(buttons).toHaveLength(7);
     expect(buttons[0]).toHaveAttribute('id', 'waheguru-slide');
     expect(buttons[1]).toHaveAttribute('id', 'moolmantra-slide');
     expect(buttons[2]).toHaveAttribute('id', 'blank-slide');
     expect(buttons[3]).toHaveAttribute('id', 'anand-slide');
-    expect(buttons[4]).toHaveAttribute('id', 'guru-names-shortcut');
-    expect(buttons[4]).toHaveTextContent('Guru Names');
-    expect(buttons[5]).toHaveAttribute('id', 'add-new-shortcut');
-    expect(buttons[5]).toHaveTextContent('Add new');
+    expect(buttons[4]).toHaveAttribute('id', 'announcement-shortcut');
+    expect(buttons[4]).toHaveTextContent('Announcement');
+    expect(buttons[5]).toHaveAttribute('id', 'guru-names-shortcut');
+    expect(buttons[5]).toHaveTextContent('Guru Names');
+    expect(buttons[6]).toHaveAttribute('id', 'add-new-shortcut');
+    expect(buttons[6]).toHaveTextContent('Add new');
   });
 
   it('marks gurmukhi-font on the Waheguru button only', () => {
@@ -175,7 +177,7 @@ describe('ShortcutsList', () => {
     const buttons = screen.getAllByTestId('shortcut-btn');
     // The mocked PrimaryButton drops shape/size props, but React still resolves the ternary —
     // covering the truthy branch is enough for line coverage.
-    expect(buttons).toHaveLength(6);
+    expect(buttons).toHaveLength(7);
   });
 
   it('opens the Add new dialog defaulting to the Shabad tab', () => {
@@ -242,7 +244,7 @@ describe('ShortcutsList', () => {
     const idBtns = screen
       .getAllByTestId('shortcut-btn')
       .filter((b) => (b as HTMLButtonElement).id !== '');
-    expect(idBtns).toHaveLength(6);
+    expect(idBtns).toHaveLength(7);
   });
 
   it('clicking a persisted custom shabad emits a shabad payload', () => {
@@ -383,6 +385,29 @@ describe('ShortcutsList', () => {
       isGurmukhi: false,
       isAnnouncement: true,
     });
+  });
+
+  it('clicking the Announcement button fires onAnnouncementToggle', () => {
+    const onAnnouncementToggle = jest.fn();
+    render(
+      <ShortcutsList
+        socket={null}
+        controllerPin={1}
+        onAnnouncementToggle={onAnnouncementToggle}
+      />,
+    );
+    fireEvent.click(screen.getByText('Announcement'));
+    expect(onAnnouncementToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks the Announcement button as active when isAnnouncementMode is true', () => {
+    render(
+      <ShortcutsList socket={null} controllerPin={1} isAnnouncementMode />,
+    );
+    const announcementBtn = screen
+      .getAllByTestId('shortcut-btn')
+      .find((b) => (b as HTMLButtonElement).id === 'announcement-shortcut')!;
+    expect(announcementBtn.className).toMatch(/active-slide/);
   });
 
   it('switching to Gurmukhi tab renders unicode labels and emits the AnmolLipi gurmukhi string on the wire', () => {

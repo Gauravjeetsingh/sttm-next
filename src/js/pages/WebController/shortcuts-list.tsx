@@ -27,6 +27,8 @@ interface ShortcutsListProps {
   socket: { emit: (event: string, payload: unknown) => void } | null;
   controllerPin: number;
   compact?: boolean;
+  isAnnouncementMode?: boolean;
+  onAnnouncementToggle?: () => void;
 }
 
 const SLIDE_TEXT: Record<string, string> = {
@@ -42,7 +44,13 @@ const SHORTCUTS = [
   { id: 'anand-slide', label: 'Anand Sahib (6 Pauris)' },
 ];
 
-const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, compact }) => {
+const ShortcutsList: React.FC<ShortcutsListProps> = ({
+  socket,
+  controllerPin,
+  compact,
+  isAnnouncementMode,
+  onAnnouncementToggle,
+}) => {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
   const [isGuruOpen, setIsGuruOpen] = useState(false);
@@ -215,6 +223,16 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, co
               </PrimaryButton>
             </Adorner>
           ))}
+          <PrimaryButton
+            id="announcement-shortcut"
+            variant="muted"
+            size="sm"
+            shape={compact ? 'circle' : undefined}
+            className={`shortcut-slide${isAnnouncementMode ? ' active-slide' : ''}`}
+            onClick={() => onAnnouncementToggle?.()}
+          >
+            Announcement
+          </PrimaryButton>
           <PrimaryButton
             id="guru-names-shortcut"
             variant="muted"
