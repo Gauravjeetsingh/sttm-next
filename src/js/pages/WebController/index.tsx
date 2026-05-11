@@ -585,6 +585,8 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
               {mobileDrawer === 'history' && (
                 <HistoryList
                   items={historyItems}
+                  socket={socket}
+                  controllerPin={controllerPin}
                   onShabadOpen={(id) => handleShabad(id)}
                   onBaniSelect={(id) => handleBani(id, undefined)}
                   onCeremonySelect={(id) => handleCeremony(id, undefined)}
@@ -739,6 +741,8 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   <FatehTabPanel>
                     <HistoryList
                       items={historyItems}
+                      socket={socket}
+                      controllerPin={controllerPin}
                       onShabadOpen={(id) => handleShabad(id)}
                       onBaniSelect={(id) => handleBani(id, undefined)}
                       onCeremonySelect={(id) => handleCeremony(id, undefined)}

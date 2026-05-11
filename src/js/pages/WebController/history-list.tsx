@@ -12,6 +12,8 @@ export interface HistoryEntry {
 
 interface HistoryListProps {
   items: HistoryEntry[];
+  socket?: { emit: (event: string, payload: unknown) => void } | null;
+  controllerPin?: number;
   onShabadOpen?: (shabadId: number) => void;
   onBaniSelect?: (baniId: number) => void;
   onCeremonySelect?: (ceremonyId: number) => void;
@@ -32,15 +34,39 @@ const TYPE_VARIANT: Record<HistoryType, 'default' | 'secondary' | 'warning'> = {
 
 export const HistoryList: React.FC<HistoryListProps> = ({
   items,
+  socket,
+  controllerPin,
   onShabadOpen,
   onBaniSelect,
   onCeremonySelect,
   onClose,
 }) => {
   const handleOpen = (entry: HistoryEntry) => {
-    if (entry.type === 'shabad') onShabadOpen?.(entry.id);
-    else if (entry.type === 'bani') onBaniSelect?.(entry.id);
-    else if (entry.type === 'ceremony') onCeremonySelect?.(entry.id);
+    if (entry.type === 'shabad') {
+      socket?.emit('data', {
+        host: 'sttm-web',
+        type: 'shabad',
+        pin: controllerPin,
+        shabadId: entry.id,
+      });
+      onShabadOpen?.(entry.id);
+    } else if (entry.type === 'bani') {
+      socket?.emit('data', {
+        host: 'sttm-web',
+        type: 'bani',
+        pin: controllerPin,
+        baniId: entry.id,
+      });
+      onBaniSelect?.(entry.id);
+    } else if (entry.type === 'ceremony') {
+      socket?.emit('data', {
+        host: 'sttm-web',
+        type: 'ceremony',
+        pin: controllerPin,
+        ceremonyId: entry.id,
+      });
+      onCeremonySelect?.(entry.id);
+    }
     onClose?.();
   };
 

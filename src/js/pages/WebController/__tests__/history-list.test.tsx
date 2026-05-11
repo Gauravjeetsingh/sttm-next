@@ -114,4 +114,60 @@ describe('HistoryList', () => {
     expect(() => fireEvent.click(screen.getByText('jpu jI swihbu'))).not.toThrow();
     expect(() => fireEvent.click(screen.getByText('AnMd kwrj'))).not.toThrow();
   });
+
+  it('emits a shabad payload to the socket when a shabad row is clicked', () => {
+    const emit = jest.fn();
+    render(
+      <HistoryList items={buildItems()} socket={{ emit }} controllerPin={4321} />,
+    );
+    fireEvent.click(screen.getByText('jpu jI swihbu'));
+    expect(emit).toHaveBeenCalledWith('data', {
+      host: 'sttm-web',
+      type: 'shabad',
+      pin: 4321,
+      shabadId: 1,
+    });
+  });
+
+  it('emits a bani payload to the socket when a bani row is clicked', () => {
+    const emit = jest.fn();
+    render(
+      <HistoryList items={buildItems()} socket={{ emit }} controllerPin={4321} />,
+    );
+    fireEvent.click(screen.getByText('jpu'));
+    expect(emit).toHaveBeenCalledWith('data', {
+      host: 'sttm-web',
+      type: 'bani',
+      pin: 4321,
+      baniId: 2,
+    });
+  });
+
+  it('emits a ceremony payload to the socket when a ceremony row is clicked', () => {
+    const emit = jest.fn();
+    render(
+      <HistoryList items={buildItems()} socket={{ emit }} controllerPin={4321} />,
+    );
+    fireEvent.click(screen.getByText('AnMd kwrj'));
+    expect(emit).toHaveBeenCalledWith('data', {
+      host: 'sttm-web',
+      type: 'ceremony',
+      pin: 4321,
+      ceremonyId: 3,
+    });
+  });
+
+  it('does not emit anything when socket is null', () => {
+    const onShabadOpen = jest.fn();
+    render(
+      <HistoryList
+        items={buildItems()}
+        socket={null}
+        controllerPin={1}
+        onShabadOpen={onShabadOpen}
+      />,
+    );
+    expect(() => fireEvent.click(screen.getByText('jpu jI swihbu'))).not.toThrow();
+    expect(onShabadOpen).toHaveBeenCalledWith(1);
+  });
 });
