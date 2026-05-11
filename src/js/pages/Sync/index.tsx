@@ -6,6 +6,11 @@ import { saveToLocalStorage, getStringFromLocalStorage } from '@/util';
 import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
 import { useDispatch, useSelector } from 'react-redux';
 import { setFullScreenMode } from '../../features/actions';
+import {
+  setSyncNamespace,
+  resetSync,
+  clearSyncDisconnect,
+} from '@/features/sync/syncSlice';
 import BaaniPageLayout from '@/components/BaaniPageLayout';
 import { SyncConnectLayout } from '@/components/SyncConnectLayout';
 
@@ -96,6 +101,13 @@ const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
 const Sync: React.FC = () => {
   const dispatch = useDispatch();
   const fullScreenMode = useSelector((state: { fullScreenMode: boolean }) => state.fullScreenMode);
+  const syncDisconnectRequested = useSelector(
+    (state: { sync?: { disconnectRequested?: boolean } }) =>
+      Boolean(state.sync?.disconnectRequested),
+  );
+  const syncPaused = useSelector(
+    (state: { sync?: { isPaused?: boolean } }) => Boolean(state.sync?.isPaused),
+  );
 
   const [connected, setConnected] = useState(false);
   const [namespaceString, setNamespaceString] = useState('');
@@ -105,8 +117,24 @@ const Sync: React.FC = () => {
   const mountedRef = useRef(false);
   const socketRef = useRef<unknown>(null);
   const connectedRef = useRef(false);
+  // Mirrors `syncPaused` so the socket callback can read it without
+  // re-subscribing every time the user toggles pause.
+  const pausedRef = useRef(false);
+  // Holds the most-recent socket payload that arrived while paused so we can
+  // flush it to the viewer the moment the user resumes.
+  const pendingDataRef = useRef<Record<string, unknown> | null>(null);
 
   useEffect(() => { connectedRef.current = connected; }, [connected]);
+  useEffect(() => {
+    pausedRef.current = syncPaused;
+    // On resume, flush any data that arrived while paused so the viewer
+    // catches up to the latest payload immediately.
+    if (!syncPaused && pendingDataRef.current) {
+      safeSet(setData, pendingDataRef.current);
+      pendingDataRef.current = null;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [syncPaused]);
 
   const safeSet = <T,>(setter: (v: T) => void, value: T) => {
     if (mountedRef.current) setter(value);
@@ -143,8 +171,38 @@ const Sync: React.FC = () => {
   const stopSync = () => {
     clickEvent({ action: ACTIONS.SYNC_EXITED });
     setConnected(false);
+    setNamespaceString('');
+    pendingDataRef.current = null;
     dispatch(setFullScreenMode(false));
+    dispatch(resetSync());
   };
+
+  // Honor stop requests fired from the global SyncPlayer in the header.
+  useEffect(() => {
+    if (syncDisconnectRequested) {
+      stopSync();
+      dispatch(clearSyncDisconnect());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [syncDisconnectRequested]);
+
+  // Keep the global sync state in sync with the local page state so the
+  // header chip shows the current namespace whenever a session is active.
+  useEffect(() => {
+    if (connected && namespaceString) {
+      dispatch(setSyncNamespace(namespaceString));
+    } else {
+      dispatch(resetSync());
+    }
+  }, [connected, namespaceString, dispatch]);
+
+  // Always clear the global sync state on unmount so we never leave a stale
+  // chip in the header after navigating away.
+  useEffect(() => {
+    return () => {
+      dispatch(resetSync());
+    };
+  }, [dispatch]);
 
   const getPrevCode = () => getStringFromLocalStorage(LOCAL_STORAGE_KEY_FOR_SYNC_CODE) || '';
 
@@ -171,7 +229,15 @@ const Sync: React.FC = () => {
             const socket = io(`${process.env.SYNC_API_URL}${ns}`);
             socketRef.current = socket;
 
-            socket.on('data', (d: unknown) => safeSet(setData, (d as Record<string, unknown>) || {}));
+            socket.on('data', (d: unknown) => {
+              const payload = (d as Record<string, unknown>) || {};
+              if (pausedRef.current) {
+                // Hold the latest payload until the user resumes.
+                pendingDataRef.current = payload;
+                return;
+              }
+              safeSet(setData, payload);
+            });
             socket.on('close', () => {
               safeSet(setConnected, false);
               safeSet(setData, {});
@@ -192,25 +258,16 @@ const Sync: React.FC = () => {
   return connected ? (
     <BaaniPageLayout showMeta={false}>
       <div className="sync-viewer">
-        <div className="sync-controls">
-          <div className="sync-id">
-            <p>Sync Mode</p>
-            <p className="sync-id">{namespaceString}</p>
-          </div>
-          <div className="full-screen">
-            <span>Full screen</span>
-            <input
-              type="checkbox"
-              id="fullscreen-control"
-              className="toggle-checkbox"
-              checked={fullScreenMode}
-              onChange={fullScreenView}
-            />
-            <label className="toggle-label" htmlFor="fullscreen-control"></label>
-          </div>
-          <div className="exit-button">
-            <button onClick={stopSync}>Exit</button>
-          </div>
+        <div className="sync-fullscreen-toggle">
+          <span>Full screen</span>
+          <input
+            type="checkbox"
+            id="fullscreen-control"
+            className="toggle-checkbox"
+            checked={fullScreenMode}
+            onChange={fullScreenView}
+          />
+          <label className="toggle-label" htmlFor="fullscreen-control"></label>
         </div>
         <Viewer showFullScreen={fullScreenMode} namespaceString={namespaceString} data={data} />
       </div>

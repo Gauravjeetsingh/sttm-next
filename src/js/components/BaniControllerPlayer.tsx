@@ -1,11 +1,11 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Box, Icon, PrimaryButton } from '@sikhi-ui/core';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
   requestControllerDisconnect,
   setControllerPaused,
 } from '@/features/controller/controllerSlice';
+import { PresentingChip } from './PresentingChip';
 
 interface BaniControllerPlayerProps {
   namespaceString?: string;
@@ -42,36 +42,14 @@ export const BaniControllerPlayer: React.FC<BaniControllerPlayerProps> = ({
   };
 
   return (
-    <Box variant="cool" className="bani-controller-player">
-      <div className="bani-controller-player__text">
-        <span className="bani-controller-player__title-strong bani-controller-player__title-label">Bani Controller:</span> Presenting to{' '}
-        <span className="bani-controller-player__title-strong">{displayCode}</span>
-      </div>
-      <div className="bani-controller-player__controls">
-        <PrimaryButton
-          variant="link"
-          shape="circle"
-          mode="icon"
-          size="xs"
-          aria-label={isPaused ? 'Resume' : 'Pause'}
-          className="bani-controller-player__icon-pause"
-          onClick={handleTogglePause}
-        >
-          <Icon name={isPaused ? 'play-solid' : 'pause-solid'} className="sui-icon--base" />
-        </PrimaryButton>
-        <PrimaryButton
-          variant="link"
-          shape="circle"
-          mode="icon"
-          size="xs"
-          aria-label="Stop"
-          className="bani-controller-player__icon-stop"
-          onClick={handleStop}
-        >
-          <Icon name="stop-solid" className="sui-icon--base" />
-        </PrimaryButton>
-      </div>
-    </Box>
+    <PresentingChip
+      label="Bani Controller"
+      preposition="Presenting to"
+      namespaceString={namespaceString}
+      isPaused={isPaused}
+      onTogglePause={handleTogglePause}
+      onStop={handleStop}
+    />
   );
 };
 

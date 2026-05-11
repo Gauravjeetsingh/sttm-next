@@ -8,6 +8,7 @@ import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
 import { ROUTES } from '@/routes';
 import TabbedSearch from './Search/TabbedSearch';
 import { BaniControllerPlayer } from './BaniControllerPlayer';
+import { SyncPlayer } from './SyncPlayer';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';
@@ -131,11 +132,16 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
   const isShabadPage = pathname.includes(ROUTES.SHABAD);
   const isSearchPage = pathname.includes(ROUTES.SEARCH);
   const isControllerPage = pathname.includes(ROUTES.CONTROLLER);
+  const isSyncPage = pathname.includes(ROUTES.SYNC);
   const controllerNamespace = useSelector(
     (state: { controller?: { namespaceString: string } }) => state.controller?.namespaceString || ''
   );
+  const syncNamespace = useSelector(
+    (state: { sync?: { namespaceString: string } }) => state.sync?.namespaceString || ''
+  );
   const showControllerPlayer = isControllerPage && Boolean(controllerNamespace);
-  const showHeaderSearch = !isHome && !isSearchPage && !isControllerPage;
+  const showSyncPlayer = isSyncPage && Boolean(syncNamespace);
+  const showHeaderSearch = !isHome && !isSearchPage && !isControllerPage && !isSyncPage;
 
   const openSidebar = () => {
     clickEvent({ action: ACTIONS.SIDEBAR_OPENED, label: `page:${window.location.pathname}` });
@@ -148,7 +154,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
   return (
     <div
       id="nav-bar"
-      className={`header no-select ${isHome ? 'header-clean' : ''} ${showControllerPlayer ? 'header--controller' : ''}`}
+      className={`header no-select ${isHome ? 'header-clean' : ''} ${showControllerPlayer || showSyncPlayer ? 'header--controller' : ''}`}
     >
       <Link href="/" aria-label="back to home" style={{ opacity: isHome ? 0 : 1 }}>
         <DoodleLogo height={48} width={150} />
@@ -156,6 +162,8 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
       <div className="header-search">
         {showControllerPlayer ? (
           <BaniControllerPlayer namespaceString={controllerNamespace} />
+        ) : showSyncPlayer ? (
+          <SyncPlayer namespaceString={syncNamespace} />
         ) : (
           showHeaderSearch && !(isShabadPage && isSearchPanelOpen) && (
             <div onClick={isShabadPage ? () => { clickEvent({ action: ACTIONS.HEADER_SEARCH_PANEL_OPENED, label: 'header_search' }); dispatch(setSearchPanelOpen(true)); } : undefined}>
