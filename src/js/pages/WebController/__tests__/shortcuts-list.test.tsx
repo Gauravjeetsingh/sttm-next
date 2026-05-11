@@ -59,6 +59,9 @@ jest.mock('@sikhi-ui/core', () => ({
       {children}
     </div>
   ),
+  Badge: ({ children, variant: _v, size: _s, shape: _sh }: any) => (
+    <span data-testid="badge">{children}</span>
+  ),
   useInteractionMode: () => 'pointer',
 }));
 
@@ -81,16 +84,18 @@ jest.mock('@/pages/Home/BaaniSearchPanel', () => ({
 }));
 
 describe('ShortcutsList', () => {
-  it('renders the four built-in shortcuts plus an Add new button', () => {
+  it('renders the four built-in shortcuts plus Add new and Guru Names buttons', () => {
     render(<ShortcutsList socket={null} controllerPin={1} />);
     const buttons = screen.getAllByTestId('shortcut-btn');
-    expect(buttons).toHaveLength(5);
+    expect(buttons).toHaveLength(6);
     expect(buttons[0]).toHaveAttribute('id', 'waheguru-slide');
     expect(buttons[1]).toHaveAttribute('id', 'moolmantra-slide');
     expect(buttons[2]).toHaveAttribute('id', 'blank-slide');
     expect(buttons[3]).toHaveAttribute('id', 'anand-slide');
     expect(buttons[4]).toHaveAttribute('id', 'add-new-shortcut');
     expect(buttons[4]).toHaveTextContent('Add new');
+    expect(buttons[5]).toHaveAttribute('id', 'guru-names-shortcut');
+    expect(buttons[5]).toHaveTextContent('Guru Names');
   });
 
   it('marks gurmukhi-font on the Waheguru button only', () => {
@@ -170,7 +175,7 @@ describe('ShortcutsList', () => {
     const buttons = screen.getAllByTestId('shortcut-btn');
     // The mocked PrimaryButton drops shape/size props, but React still resolves the ternary —
     // covering the truthy branch is enough for line coverage.
-    expect(buttons).toHaveLength(5);
+    expect(buttons).toHaveLength(6);
   });
 
   it('opens the Add new dialog defaulting to the Shabad tab', () => {
@@ -237,7 +242,7 @@ describe('ShortcutsList', () => {
     const idBtns = screen
       .getAllByTestId('shortcut-btn')
       .filter((b) => (b as HTMLButtonElement).id !== '');
-    expect(idBtns).toHaveLength(5);
+    expect(idBtns).toHaveLength(6);
   });
 
   it('clicking a persisted custom shabad emits a shabad payload', () => {
@@ -353,5 +358,51 @@ describe('ShortcutsList', () => {
     render(<ShortcutsList socket={null} controllerPin={1} />);
     expect(() => fireEvent.click(screen.getByText('vwihgurU'))).not.toThrow();
     expect(() => fireEvent.click(screen.getByText(/Anand Sahib/))).not.toThrow();
+  });
+
+  it('opens the Guru Names dialog defaulting to the English tab', () => {
+    render(<ShortcutsList socket={null} controllerPin={1} />);
+    fireEvent.click(screen.getByText('Guru Names'));
+    expect(screen.getByText('English')).toBeInTheDocument();
+    expect(screen.getByText('Gurmukhi')).toBeInTheDocument();
+    // English labels render by default
+    expect(screen.getByText('Dhan Guru Nanak Dev Jee')).toBeInTheDocument();
+    expect(screen.getByText('Dhan Guru Granth Sahib Jee')).toBeInTheDocument();
+  });
+
+  it('clicking a guru in English emits a text announcement with isGurmukhi=false', () => {
+    const emit = jest.fn();
+    render(<ShortcutsList socket={{ emit }} controllerPin={2222} />);
+    fireEvent.click(screen.getByText('Guru Names'));
+    fireEvent.click(screen.getByText('Dhan Guru Nanak Dev Jee'));
+    expect(emit).toHaveBeenCalledWith('data', {
+      host: 'sttm-web',
+      type: 'text',
+      pin: 2222,
+      text: 'Dhan Guru Nanak Dev Jee',
+      isGurmukhi: false,
+      isAnnouncement: true,
+    });
+  });
+
+  it('switching to Gurmukhi tab renders unicode labels and emits the AnmolLipi gurmukhi string on the wire', () => {
+    const emit = jest.fn();
+    render(<ShortcutsList socket={{ emit }} controllerPin={2222} />);
+    fireEvent.click(screen.getByText('Guru Names'));
+    // Switch to Gurmukhi via the mocked tab trigger
+    fireEvent.click(screen.getByTestId('tab-trigger-bani'));
+    // Display is unicode; AnmolLipi label should NOT be in the DOM.
+    expect(screen.getByText('ਧੰਨ ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ')).toBeInTheDocument();
+    expect(screen.queryByText('DMn gurU nwnk dyv jI')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('ਧੰਨ ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ'));
+    // Wire still carries AnmolLipi for desktop's announcement overlay font.
+    expect(emit).toHaveBeenCalledWith('data', {
+      host: 'sttm-web',
+      type: 'text',
+      pin: 2222,
+      text: 'DMn gurU nwnk dyv jI',
+      isGurmukhi: true,
+      isAnnouncement: true,
+    });
   });
 });

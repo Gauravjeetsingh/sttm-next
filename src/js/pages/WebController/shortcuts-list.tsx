@@ -7,8 +7,8 @@ import {
   FatehTabs,
   FatehTabList,
   FatehTab,
-  FatehTabPanel,
   Adorner,
+  Badge,
   useInteractionMode,
 } from '@sikhi-ui/core';
 import { ShabadSearchPanel } from '@/pages/Home/ShabadSearchPanel';
@@ -21,6 +21,7 @@ import {
   removeControllerCustomBaani,
   type ControllerShortcutsState,
 } from '@/features/controller/controllerShortcutsSlice';
+import { GURU_NAMES } from './guru-names';
 
 interface ShortcutsListProps {
   socket: { emit: (event: string, payload: unknown) => void } | null;
@@ -44,6 +45,8 @@ const SHORTCUTS = [
 const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, compact }) => {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
+  const [isGuruOpen, setIsGuruOpen] = useState(false);
+  const [guruLangTab, setGuruLangTab] = useState(0); // 0 = English, 1 = Gurmukhi
   const dispatch = useDispatch();
   const customShabads = useSelector(
     (state: { controllerShortcuts?: ControllerShortcutsState }) =>
@@ -82,6 +85,23 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, co
       isAnnouncement: true,
     });
   };
+
+  const announceGuru = (index: number) => {
+    const guru = GURU_NAMES[index];
+    if (!guru) return;
+    const isGurmukhi = guruLangTab === 1;
+    socket?.emit('data', {
+      host: 'sttm-web',
+      type: 'text',
+      pin: controllerPin,
+      text: isGurmukhi ? guru.gurmukhi : guru.english,
+      isGurmukhi,
+      isAnnouncement: true,
+    });
+    setIsGuruOpen(false);
+  };
+
+  const guruIndexLabel = (index: number) => (index < 9 ? `0${index + 1}` : `${index + 1}`);
 
   const projectShabad = (data: CustomShabadData) => {
     socket?.emit('data', {
@@ -206,6 +226,16 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, co
           >
             Add new
           </PrimaryButton>
+          <PrimaryButton
+            id="guru-names-shortcut"
+            variant="muted"
+            size="sm"
+            shape={compact ? 'circle' : undefined}
+            className="shortcut-slide"
+            onClick={() => setIsGuruOpen(true)}
+          >
+            Guru Names
+          </PrimaryButton>
         </div>
       </div>
 
@@ -244,6 +274,57 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, co
       >
         {tabIndex === 0 && <ShabadSearchPanel onAddShabad={handleAddShabad} />}
         {tabIndex === 1 && <BaaniSearchPanel onAddBaani={handleAddBani} />}
+      </Dialog>
+
+      <Dialog
+        className="shortcut-edit-dialog controller-guru-names-dialog"
+        isOpen={isGuruOpen}
+        onClose={() => setIsGuruOpen(false)}
+        variant="dashed"
+        headerLeft={
+          <FatehTabs
+            index={guruLangTab}
+            onChange={setGuruLangTab}
+            className="controller-guru-names-dialog__tabs"
+          >
+            <FatehTabList>
+              <FatehTab>English</FatehTab>
+              <FatehTab>Gurmukhi</FatehTab>
+            </FatehTabList>
+          </FatehTabs>
+        }
+        headerRight={
+          <PrimaryButton
+            variant="plain"
+            mode="icon"
+            size="sm"
+            aria-label="Close"
+            onClick={() => setIsGuruOpen(false)}
+          >
+            <Icon
+              name="x-circle-solid"
+              className="sui-icon--base"
+              fill="var(--sui-semantic-accent-default)"
+            />
+          </PrimaryButton>
+        }
+      >
+        <div className="bani-list">
+          <ul className="bani-list__items">
+            {GURU_NAMES.map((guru, index) => (
+              <li
+                key={guru.english}
+                className="bani-list__item controller-guru-names-dialog__item"
+                onClick={() => announceGuru(index)}
+              >
+                <Badge variant="secondary" size="xs" shape="pill">
+                  {guruIndexLabel(index)}
+                </Badge>
+                <span>{guruLangTab === 1 ? guru.gurmukhiUni : guru.english}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </Dialog>
     </>
   );

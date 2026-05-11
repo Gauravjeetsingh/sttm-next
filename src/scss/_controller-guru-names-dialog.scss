@@ -1,0 +1,28 @@
+// Bani Controller "Guru Names" announcement picker dialog. Reuses the
+// `bani-list` row styling (same as HistoryList) — this file only contains
+// dialog-shell overrides plus a tiny row tweak to align the prefix Badge
+// next to the name.
+
+.controller-guru-names-dialog {
+  .sui-dialog__header {
+    padding-left: 24px;
+  }
+
+  .sui-dialog__body {
+    padding: 0;
+  }
+
+  .sui-fateh-tabs__panel {
+    margin-top: 12px;
+  }
+
+  &__tabs {
+    flex: 1 1 auto;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+}
