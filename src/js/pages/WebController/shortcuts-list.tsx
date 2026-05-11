@@ -216,6 +216,16 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, co
             </Adorner>
           ))}
           <PrimaryButton
+            id="guru-names-shortcut"
+            variant="muted"
+            size="sm"
+            shape={compact ? 'circle' : undefined}
+            className="shortcut-slide"
+            onClick={() => setIsGuruOpen(true)}
+          >
+            Guru Names
+          </PrimaryButton>
+          <PrimaryButton
             id="add-new-shortcut"
             variant="amber"
             size="sm"
@@ -225,16 +235,6 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({ socket, controllerPin, co
             onClick={() => setIsAddOpen(true)}
           >
             Add new
-          </PrimaryButton>
-          <PrimaryButton
-            id="guru-names-shortcut"
-            variant="muted"
-            size="sm"
-            shape={compact ? 'circle' : undefined}
-            className="shortcut-slide"
-            onClick={() => setIsGuruOpen(true)}
-          >
-            Guru Names
           </PrimaryButton>
         </div>
       </div>

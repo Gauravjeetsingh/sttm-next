@@ -84,7 +84,7 @@ jest.mock('@/pages/Home/BaaniSearchPanel', () => ({
 }));
 
 describe('ShortcutsList', () => {
-  it('renders the four built-in shortcuts plus Add new and Guru Names buttons', () => {
+  it('renders the four built-in shortcuts plus Guru Names and Add new buttons (Add new last)', () => {
     render(<ShortcutsList socket={null} controllerPin={1} />);
     const buttons = screen.getAllByTestId('shortcut-btn');
     expect(buttons).toHaveLength(6);
@@ -92,10 +92,10 @@ describe('ShortcutsList', () => {
     expect(buttons[1]).toHaveAttribute('id', 'moolmantra-slide');
     expect(buttons[2]).toHaveAttribute('id', 'blank-slide');
     expect(buttons[3]).toHaveAttribute('id', 'anand-slide');
-    expect(buttons[4]).toHaveAttribute('id', 'add-new-shortcut');
-    expect(buttons[4]).toHaveTextContent('Add new');
-    expect(buttons[5]).toHaveAttribute('id', 'guru-names-shortcut');
-    expect(buttons[5]).toHaveTextContent('Guru Names');
+    expect(buttons[4]).toHaveAttribute('id', 'guru-names-shortcut');
+    expect(buttons[4]).toHaveTextContent('Guru Names');
+    expect(buttons[5]).toHaveAttribute('id', 'add-new-shortcut');
+    expect(buttons[5]).toHaveTextContent('Add new');
   });
 
   it('marks gurmukhi-font on the Waheguru button only', () => {
