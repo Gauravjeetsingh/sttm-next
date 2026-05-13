@@ -63,7 +63,7 @@ const ControllerPane: React.FC<ControllerPaneProps> = ({
         </PrimaryButton>
       </Tooltip>
 
-      {activeAnnouncement ? (
+      {activeAnnouncement !== null && activeAnnouncement !== undefined ? (
         <div className="announcement-display">
           <p className="announcement-display__text">{activeAnnouncement}</p>
         </div>

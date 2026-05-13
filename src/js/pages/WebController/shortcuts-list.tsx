@@ -29,11 +29,34 @@ interface ShortcutsListProps {
   compact?: boolean;
   isAnnouncementMode?: boolean;
   onAnnouncementToggle?: () => void;
+  /**
+   * Called with the text to render on the web controller pane when the
+   * operator picks any built-in announcement (Waheguru / Mool Mantra /
+   * Blank) or a Guru name. The wire payload still uses AnmolLipi-encoded
+   * text for the desktop overlay; this callback receives the unicode
+   * form (or plain english) so Baloo Paaji can render it on web.
+   */
+  onShowAnnouncement?: (displayText: string) => void;
+  /** Asks the parent to load a shabad on the web pane (parallel to the
+   *  socket emit that drives the desktop). Used by custom shabad shortcuts. */
+  onProjectShabad?: (shabadId: number, verseId?: number) => void;
+  /** Asks the parent to load a bani on the web pane. Used by custom bani
+   *  shortcuts. */
+  onProjectBani?: (baniId: number) => void;
+  /** Asks the parent to load a ceremony on the web pane. Used by the
+   *  Anand Sahib (6 Pauris) shortcut. */
+  onProjectCeremony?: (ceremonyId: number, verseId?: number) => void;
 }
 
 const SLIDE_TEXT: Record<string, string> = {
   'waheguru-slide': 'vwihgurU',
   'moolmantra-slide': '<> siq nwmu krqw purKu inrBau inrvYru Akwl mUriq AjUnI sYBM gur pRswid ]',
+  'blank-slide': '',
+};
+
+const SLIDE_DISPLAY_TEXT: Record<string, string> = {
+  'waheguru-slide': 'ਵਾਹਿਗੁਰੂ',
+  'moolmantra-slide': 'ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ ਨਿਰਭਉ ਨਿਰਵੈਰੁ ਅਕਾਲ ਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ ਗੁਰ ਪ੍ਰਸਾਦਿ ॥',
   'blank-slide': '',
 };
 
@@ -50,6 +73,10 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
   compact,
   isAnnouncementMode,
   onAnnouncementToggle,
+  onShowAnnouncement,
+  onProjectShabad,
+  onProjectBani,
+  onProjectCeremony,
 }) => {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
@@ -81,6 +108,7 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
         verseId: 26106,
         pin: controllerPin,
       });
+      onProjectCeremony?.(3, 26106);
       return;
     }
 
@@ -92,6 +120,10 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
       isGurmukhi: true,
       isAnnouncement: true,
     });
+    // Mirror the announcement on the web pane. Blank slide intentionally
+    // resolves to empty string so the pane shows a blank announcement
+    // surface instead of the previous shabad.
+    onShowAnnouncement?.(SLIDE_DISPLAY_TEXT[id] ?? '');
   };
 
   const announceGuru = (index: number) => {
@@ -106,6 +138,9 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
       isGurmukhi,
       isAnnouncement: true,
     });
+    // Mirror on web pane using the renderable form: unicode for Gurmukhi,
+    // english otherwise (the AnmolLipi wire payload would garble in Baloo Paaji).
+    onShowAnnouncement?.(isGurmukhi ? guru.gurmukhiUni : guru.english);
     setIsGuruOpen(false);
   };
 
@@ -119,6 +154,7 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
       shabadId: data.shabadId,
       verseId: data.verseId,
     });
+    onProjectShabad?.(data.shabadId, data.verseId);
   };
 
   const projectBani = (data: CustomBaaniData) => {
@@ -128,6 +164,7 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
       pin: controllerPin,
       baniId: data.baaniId,
     });
+    onProjectBani?.(data.baaniId);
   };
 
   const handleAddShabad = (data: CustomShabadData) => {

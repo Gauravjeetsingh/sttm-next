@@ -592,11 +592,18 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                     socket={socket}
                     controllerPin={controllerPin}
                     compact
-                    isAnnouncementMode={isAnnouncementMode || Boolean(activeAnnouncement)}
+                    isAnnouncementMode={isAnnouncementMode || activeAnnouncement !== null}
                     onAnnouncementToggle={() => {
                       setActiveAnnouncement(null);
                       setIsAnnouncementMode((v) => !v);
                     }}
+                    onShowAnnouncement={(text) => {
+                      setIsAnnouncementMode(false);
+                      setActiveAnnouncement(text);
+                    }}
+                    onProjectShabad={(shabadId, verseId) => handleShabad(shabadId, verseId)}
+                    onProjectBani={(baniId) => handleBani(baniId, undefined)}
+                    onProjectCeremony={(ceremonyId, verseId) => handleCeremony(ceremonyId, verseId)}
                   />
                 </div>
               </FatehTabPanel>
@@ -815,12 +822,19 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   <ShortcutsList
                     socket={socket}
                     controllerPin={controllerPin}
-                    isAnnouncementMode={isAnnouncementMode || Boolean(activeAnnouncement)}
+                    isAnnouncementMode={isAnnouncementMode || activeAnnouncement !== null}
                     onAnnouncementToggle={() => {
                       // Open composer (clears any displayed announcement) if not already in it; else close.
                       setActiveAnnouncement(null);
                       setIsAnnouncementMode((v) => !v);
                     }}
+                    onShowAnnouncement={(text) => {
+                      setIsAnnouncementMode(false);
+                      setActiveAnnouncement(text);
+                    }}
+                    onProjectShabad={(shabadId, verseId) => handleShabad(shabadId, verseId)}
+                    onProjectBani={(baniId) => handleBani(baniId, undefined)}
+                    onProjectCeremony={(ceremonyId, verseId) => handleCeremony(ceremonyId, verseId)}
                   />
                 </div>
               </div>
