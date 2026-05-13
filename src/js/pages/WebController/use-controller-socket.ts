@@ -255,7 +255,26 @@ export function useControllerSocket({
             });
           }
           if (d.type === 'settings' && d.settings) {
-            setDesktopSettings(d.settings);
+            // Merge instead of replace so a partial payload (or one where the
+            // desktop emits NaN for fields it can't resolve) doesn't blow away
+            // the rest of the settings we already had from response-control.
+            setDesktopSettings((prev) => {
+              const incoming = d.settings as Record<string, unknown>;
+              const merged: Record<string, unknown> = { ...(prev ?? {}), ...incoming };
+              const incomingFontSizes = incoming.fontSizes as Record<string, unknown> | undefined;
+              if (incomingFontSizes && typeof incomingFontSizes === 'object') {
+                const prevFontSizes = (prev?.fontSizes as Record<string, unknown>) ?? {};
+                const mergedFontSizes: Record<string, unknown> = { ...prevFontSizes };
+                Object.entries(incomingFontSizes).forEach(([key, value]) => {
+                  // Drop NaN — desktop occasionally emits NaN when its
+                  // saved-settings lookup uses a key not in the schema.
+                  if (typeof value === 'number' && Number.isNaN(value)) return;
+                  mergedFontSizes[key] = value;
+                });
+                merged.fontSizes = mergedFontSizes;
+              }
+              return merged;
+            });
             h.onSettings?.(d.settings);
           }
         });
