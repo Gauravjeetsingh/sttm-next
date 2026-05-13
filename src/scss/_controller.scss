@@ -135,7 +135,7 @@
   z-index: 20;
 
   &__icon {
-    color: #113979;
+    color: var(--sui-semantic-accent-default);
   }
 
   &__keyboard-toggle {
@@ -272,7 +272,7 @@
     align-items: center;
     justify-content: center;
     border: 0;
-    background: #fff;
+    background: var(--sui-semantic-background-page);
     overflow: hidden;
   }
 
@@ -383,7 +383,7 @@
       max-width: none;
       margin: 0 -24px;
       padding: 12px;
-      background-color: #fafafa;
+      background-color: var(--sui-semantic-background-surface-alt);
       border-top: 1px solid var(--sui-semantic-border-muted);
       overflow-x: auto;
       @include no-scrollbar;
@@ -516,6 +516,10 @@
     align-items: center;
     justify-content: center;
     overflow: auto;
+
+    @include xl-tall {
+      aspect-ratio: 16 / 7;
+    }
   }
 
   &-icon {
@@ -590,7 +594,6 @@
       padding: 24px;
 
       .shortcut-sidebar-wrap {
-        max-width: 380px;
         margin: 0 auto;
       }
 
