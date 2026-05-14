@@ -208,14 +208,35 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     setIsAnnouncementMode(false);
     setActiveAnnouncement(null);
     const currentCeremony = shabadDataRef.current?.ceremonyInfo?.ceremonyID;
-    if (currentCeremony !== ceremonyID) {
-      setLoading(true);
-      setShabadData(null);
+    // If the same ceremony is already loaded, the call is a verse-change
+    // echo from desktop (or a duplicate click). Just nudge the highlight
+    // instead of refetching the whole ceremony — refetching races with
+    // an in-flight fetch and can blow away the normalized rows.
+    if (
+      currentCeremony === ceremonyID &&
+      (shabadDataRef.current?.verses?.length ?? 0) > 0
+    ) {
+      if (highlight !== undefined) {
+        setShabadData((prev) => (prev ? { ...prev, highlight } : prev));
+      }
+      return;
     }
+    setLoading(true);
+    setShabadData(null);
     fetch(`${process.env.CEREMONIES_URL}${ceremonyID}`)
       .then((r) => r.json())
       .then((data: ShabadData & { verses: unknown[] }) => {
-        if (!data) return;
+        if (!data) {
+          setLoading(false);
+          return;
+        }
+        // Normalize a missing/empty verses array so downstream code that
+        // reads processedVerses[0] doesn't crash on ceremony id 4 (empty
+        // endpoint). The empty list still flows into shabadData so we
+        // record the history entry and clear the loading state.
+        if (!Array.isArray(data.verses)) {
+          (data as { verses: unknown[] }).verses = [];
+        }
         // Some ceremonies (e.g. Anand Karaj id 1) interleave description-only
         // rows that have no gurmukhi/unicode content — the title and body
         // live as raw HTML inside translation.en.bdb (e.g. "<h1>Why
@@ -291,6 +312,10 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
             .trim();
           return {
             ...r,
+            // Mark the row as a description-only section label so the
+            // verse-click emit can skip it — synthetic verseIds 1/2/3
+            // would otherwise land on real verses on the desktop side.
+            isDescription: true,
             verse: {
               ...r.verse,
               verse: { gurmukhi: title, unicode: title },
@@ -356,10 +381,19 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     setIsAnnouncementMode(false);
     setActiveAnnouncement(null);
     const currentBani = shabadDataRef.current?.baniInfo?.baniID;
-    if (currentBani !== baniID) {
-      setLoading(true);
-      setShabadData(null);
+    // Same-bani re-trigger (desktop verse echo or duplicate click) — only
+    // move the highlight, don't refetch.
+    if (
+      currentBani === baniID &&
+      (shabadDataRef.current?.verses?.length ?? 0) > 0
+    ) {
+      if (highlight !== undefined) {
+        setShabadData((prev) => (prev ? { ...prev, highlight } : prev));
+      }
+      return;
     }
+    setLoading(true);
+    setShabadData(null);
     fetch(`${process.env.BANIS_API_URL}/${baniID}`)
       .then((r) => r.json())
       .then((data: ShabadData & { verses: unknown[] }) => {

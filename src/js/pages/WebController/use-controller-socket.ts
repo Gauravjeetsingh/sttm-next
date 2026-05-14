@@ -42,6 +42,10 @@ export interface SocketMessage {
   verseChange?: boolean;
   homeId?: number;
   highlight?: number;
+  /** BaniDB-global verseId. Desktop now sends this alongside `highlight`
+   *  (which is the Realm crossPlatformId) so the web client can match
+   *  ceremony/bani rows against its loaded verse list. */
+  verseId?: number;
   id?: number | string;
   baniLength?: string;
   mangalPosition?: string;
@@ -244,9 +248,13 @@ export function useControllerSocket({
 
           const h = handlersRef.current;
           if (d.type === 'shabad' && d.id !== undefined) h.onShabad?.(d.id, d.highlight, d.homeId);
-          if (d.type === 'ceremony' && d.id !== undefined) h.onCeremony?.(d.id, d.highlight);
+          // Prefer `verseId` (BaniDB-global) over `highlight` (which the
+          // desktop emits as its Realm-local crossPlatformId — that field
+          // never matches anything on web).
+          if (d.type === 'ceremony' && d.id !== undefined)
+            h.onCeremony?.(d.id, d.verseId ?? d.highlight);
           if (d.type === 'bani' && d.id !== undefined)
-            h.onBani?.(d.id, d.highlight, d.baniLength, d.mangalPosition);
+            h.onBani?.(d.id, d.verseId ?? d.highlight, d.baniLength, d.mangalPosition);
           if (d.type === 'history' && d.action) {
             h.onHistory?.({
               action: d.action,

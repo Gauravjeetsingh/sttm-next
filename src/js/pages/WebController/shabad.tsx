@@ -60,6 +60,14 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
       const lineIndex = data.verses?.findIndex((v) => v.verseId === verseId) ?? -1;
       if (lineIndex < 0) return;
       const verse = data.verses[lineIndex];
+      // Description-only rows (Anand Karaj section labels promoted from
+      // <h1> HTML) carry synthetic verseIds (1, 2, 3, …) that collide with
+      // real BaniDB verses on desktop. Treat the click as visual-only.
+      if ((verse as { isDescription?: boolean }).isDescription) {
+        setActiveVerseId(verseId);
+        onActiveVerseChange?.(verseId);
+        return;
+      }
       const isItCeremony = data.ceremonyInfo;
       const isItBani = data.baniInfo;
       socket?.emit('data', {

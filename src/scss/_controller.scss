@@ -108,6 +108,25 @@
   position: relative;
 }
 
+// Akhand Path Bhog row hosts an inline Raagmala toggle to the right of
+// the gurmukhi label; the toggle stops click propagation so it doesn't
+// also trigger the ceremony pick.
+.ceremony-picker {
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__raagmala-toggle {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+}
+
 // FolderGrid embedded inside the bani-controller tabs / drawer.
 // 12px padding so it doesn't crowd the tab panel edges.
 .controller-folder-grid {
