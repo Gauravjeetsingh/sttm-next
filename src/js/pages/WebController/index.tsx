@@ -68,6 +68,20 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   const shabadDataRef = React.useRef<ShabadData | null>(null);
   React.useEffect(() => { shabadDataRef.current = shabadData; }, [shabadData]);
 
+  // Monotonic sequence used to discard stale fetch resolutions. Each
+  // handleShabad / handleBani / handleCeremony call bumps this counter
+  // and captures the bumped value; the resolution checks the captured
+  // value against the current ref and bails if a newer call has run.
+  // This prevents the desktop's verse-change echoes (which can carry the
+  // previously-selected ceremony/bani id) from racing the user's fresh
+  // pick and clobbering it.
+  const navSeqRef = React.useRef(0);
+  // Records the most recent user-initiated navigation target. Lets
+  // each handler drop desktop verse-change echoes whose id doesn't match
+  // the user's latest pick — without that, a stale echo from before the
+  // pick would reload the previous ceremony/bani and clobber the new one.
+  const navTargetRef = React.useRef<{ type: 'shabad' | 'bani' | 'ceremony'; id: number | string } | null>(null);
+
   const [historyItems, setHistoryItems] = React.useState<HistoryEntry[]>([]);
 
   // Refs let the history callbacks emit to the controller socket without
@@ -97,15 +111,6 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     []
   );
 
-  const clearHistory = React.useCallback(() => {
-    setHistoryItems([]);
-    historyEmitRef.current?.('data', {
-      host: 'sttm-web',
-      type: 'history',
-      pin: controllerPinRef.current,
-      action: 'clear',
-    });
-  }, []);
 
   const presentAnnouncement = React.useCallback((text: string) => {
     historyEmitRef.current?.('data', {
@@ -204,7 +209,26 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     setSearchData(data);
   };
 
-  const handleCeremony = (ceremonyID: number | string, highlight?: number) => {
+  const handleCeremony = (
+    ceremonyID: number | string,
+    highlight?: number,
+    fromEcho = false,
+  ) => {
+    // Stale-echo guard: when a desktop verse-change echo arrives just
+    // after the user has picked a different ceremony, the echo carries
+    // the previous ceremony's id. Drop it so we don't overwrite the
+    // user's pick.
+    const target = navTargetRef.current;
+    if (
+      fromEcho &&
+      target &&
+      (target.type !== 'ceremony' || target.id !== ceremonyID)
+    ) {
+      return;
+    }
+    if (!fromEcho) {
+      navTargetRef.current = { type: 'ceremony', id: ceremonyID };
+    }
     setIsAnnouncementMode(false);
     setActiveAnnouncement(null);
     const currentCeremony = shabadDataRef.current?.ceremonyInfo?.ceremonyID;
@@ -217,15 +241,27 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       (shabadDataRef.current?.verses?.length ?? 0) > 0
     ) {
       if (highlight !== undefined) {
-        setShabadData((prev) => (prev ? { ...prev, highlight } : prev));
+        // Only update the highlight if the incoming verseId actually maps
+        // to a row in the local list. Desktop emits its Realm-local
+        // verseId on ceremony verse-changes, which doesn't share an ID
+        // space with web's BaniDB API rows — applying it would clear the
+        // visible highlight. Keep the previous highlight in that case.
+        setShabadData((prev) => {
+          if (!prev) return prev;
+          const hasRow = prev.verses?.some((v) => v.verseId === highlight);
+          if (!hasRow) return prev;
+          return { ...prev, highlight };
+        });
       }
       return;
     }
     setLoading(true);
     setShabadData(null);
+    const seq = ++navSeqRef.current;
     fetch(`${process.env.CEREMONIES_URL}${ceremonyID}`)
       .then((r) => r.json())
       .then((data: ShabadData & { verses: unknown[] }) => {
+        if (seq !== navSeqRef.current) return;
         if (!data) {
           setLoading(false);
           return;
@@ -327,12 +363,23 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
           };
         });
         const processedVerses = versesToGurbani(normalizedApiRows, '', 'ceremony') as ControllerVerse[];
+        // Validate any caller-supplied highlight against the loaded verse
+        // list. The desktop echoes back its Realm-local verseId on
+        // ceremony nav (different ID space from the BaniDB HTTP API), so
+        // we may receive a highlight that doesn't exist on the web side —
+        // fall back to the first verse in that case.
+        const firstVerseId = processedVerses[0]?.verseId;
+        const validatedHighlight =
+          highlight !== undefined &&
+          processedVerses.some((v) => v.verseId === highlight)
+            ? highlight
+            : firstVerseId;
         const processed: ShabadData = {
           ...data,
           type: 'ceremony',
           verses: processedVerses,
-          highlight: highlight ?? processedVerses[0]?.verseId,
-          homeId: processedVerses[0]?.verseId,
+          highlight: validatedHighlight,
+          homeId: firstVerseId,
         };
         setSearchData(null);
         setShabadData(processed);
@@ -345,14 +392,32 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       });
   };
 
-  const handleShabad = (shabadId: number | string, highlight?: number, homeId?: number) => {
+  const handleShabad = (
+    shabadId: number | string,
+    highlight?: number,
+    homeId?: number,
+    fromEcho = false,
+  ) => {
+    const target = navTargetRef.current;
+    if (
+      fromEcho &&
+      target &&
+      (target.type !== 'shabad' || target.id !== shabadId)
+    ) {
+      return;
+    }
+    if (!fromEcho) {
+      navTargetRef.current = { type: 'shabad', id: shabadId };
+    }
     setIsAnnouncementMode(false);
     setActiveAnnouncement(null);
     setLoading(true);
+    const seq = ++navSeqRef.current;
     const url = encodeURI(buildApiUrl({ id: Number(shabadId), API_URL: process.env.API_URL }));
     fetch(url)
       .then((r) => r.json())
       .then((data: ShabadData) => {
+        if (seq !== navSeqRef.current) return;
         if (!data) return;
         const firstVerseId = data.verses?.[0]?.verseId;
         const processed: ShabadData = {
@@ -369,15 +434,29 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
           pickHistoryLabel(data, 'shabad', shabadId, highlight)
         );
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        if (seq === navSeqRef.current) setLoading(false);
+      });
   };
 
   const handleBani = (
     baniID: number | string,
     highlight?: number,
     baniLength = 'extralong',
-    mangalPosition = 'above'
+    mangalPosition = 'above',
+    fromEcho = false,
   ) => {
+    const target = navTargetRef.current;
+    if (
+      fromEcho &&
+      target &&
+      (target.type !== 'bani' || target.id !== baniID)
+    ) {
+      return;
+    }
+    if (!fromEcho) {
+      navTargetRef.current = { type: 'bani', id: baniID };
+    }
     setIsAnnouncementMode(false);
     setActiveAnnouncement(null);
     const currentBani = shabadDataRef.current?.baniInfo?.baniID;
@@ -388,23 +467,41 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       (shabadDataRef.current?.verses?.length ?? 0) > 0
     ) {
       if (highlight !== undefined) {
-        setShabadData((prev) => (prev ? { ...prev, highlight } : prev));
+        // Keep the previous highlight if the incoming verseId doesn't
+        // exist locally — desktop may echo back a Realm-local id that
+        // doesn't share an ID space with the BaniDB API.
+        setShabadData((prev) => {
+          if (!prev) return prev;
+          const hasRow = prev.verses?.some((v) => v.verseId === highlight);
+          if (!hasRow) return prev;
+          return { ...prev, highlight };
+        });
       }
       return;
     }
     setLoading(true);
     setShabadData(null);
+    const seq = ++navSeqRef.current;
     fetch(`${process.env.BANIS_API_URL}/${baniID}`)
       .then((r) => r.json())
       .then((data: ShabadData & { verses: unknown[] }) => {
+        if (seq !== navSeqRef.current) return;
         if (!data) return;
         const processedVerses = versesToGurbani(data.verses, baniLength, mangalPosition) as ControllerVerse[];
+        // Validate any caller-supplied highlight against the loaded verse
+        // list — same reasoning as in handleCeremony.
+        const firstVerseId = processedVerses[0]?.verseId;
+        const validatedHighlight =
+          highlight !== undefined &&
+          processedVerses.some((v) => v.verseId === highlight)
+            ? highlight
+            : firstVerseId;
         const processed: ShabadData = {
           ...data,
           type: 'bani',
           verses: processedVerses,
-          highlight: highlight ?? processedVerses[0]?.verseId,
-          homeId: processedVerses[0]?.verseId,
+          highlight: validatedHighlight,
+          homeId: firstVerseId,
         };
         setSearchData(null);
         setShabadData(processed);
@@ -432,9 +529,13 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     connect: handleSubmit,
   } = useControllerSocket({
     initialNamespace: props.namespaceString,
-    onShabad: handleShabad,
-    onCeremony: handleCeremony,
-    onBani: handleBani,
+    // Mark the desktop's verse-change echoes with fromEcho=true so the
+    // handlers can drop a stale echo carrying the previous ceremony /
+    // bani / shabad id after the user has already picked a new one.
+    onShabad: (id, highlight, homeId) => handleShabad(id, highlight, homeId, true),
+    onCeremony: (id, highlight) => handleCeremony(id, highlight, true),
+    onBani: (id, highlight, baniLength, mangalPosition) =>
+      handleBani(id, highlight, baniLength, mangalPosition, true),
     onHistory: handleIncomingHistory,
     onDisconnect: () => {
       setShabadData(null);
@@ -483,8 +584,9 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   const goHome = () => {
     const homeVerseId = shabadData?.homeId ?? shabadData?.verses?.[0]?.verseId;
     if (homeVerseId === undefined || !shabadData) return;
-    const verse = shabadData.verses?.find((v) => v.verseId === homeVerseId);
-    if (!verse) return;
+    const homeIdx = shabadData.verses?.findIndex((v) => v.verseId === homeVerseId) ?? -1;
+    if (homeIdx < 0) return;
+    const verse = shabadData.verses![homeIdx];
     socket?.emit('data', {
       host: 'sttm-web',
       type: shabadData.type,
@@ -493,6 +595,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       baniId: shabadData.baniInfo?.baniID ?? null,
       shabadId: verse.shabadId,
       verseId: homeVerseId,
+      // Include the 1-based position so the desktop's ShabadText
+      // savedCrossPlatformId effect can fall back to position-based
+      // seeking when the BaniDB-global verseId doesn't share an ID
+      // space with desktop's Realm rows (ceremonies in particular).
+      lineCount: homeIdx + 1,
     });
     setShabadData((prev) => (prev ? { ...prev, highlight: homeVerseId } : prev));
   };
