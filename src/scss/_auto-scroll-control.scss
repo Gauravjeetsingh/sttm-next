@@ -1,135 +1,106 @@
-.autoScrollControl {
-  align-items: center;
-  background-color: $sttm-blue;
-  border-radius: 40px;
+// Auto-scroll control. Same visual approach as the shabad audio player:
+// Box variant=glass shell, library ProgressBar for the speed slider,
+// library PrimaryButton + icons matching the audio player color scheme
+// (play=green, pause=amber, skip=accent-default).
+
+.auto-scroll-control {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  bottom: var(--sui-spacing-4);
+  right: var(--sui-spacing-4);
   z-index: 100;
-  color: $sttm-white;
   display: flex;
-  height: 50px;
-  justify-content: center;
-  padding: 8px;
-  padding-left: 0;
-  width: auto;
+  align-items: center;
+  padding: var(--sui-spacing-2) 16px;
+  border-radius: var(--sui-radii-xl);
+  box-shadow: var(--sui-atom-box-gradient-shadow);
+  color: var(--sui-semantic-accent-default);
 
-  &IncreaseSpeed,
-  &DecreaseSpeed {
-    border: none;
-    font-size: 36px;
-    margin: 0 8px;
-    outline: 0;
-    transition: 0.2s all ease-in-out;
-
-    &:hover {
-      color: $sttm-orange;
-    }
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--sui-spacing-2);
   }
 
-  &Group {
-    align-items: center;
+  &__panel {
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    margin: 0 12px;
-    position: relative;
     transition: all 0.2s ease-in;
 
-    &.visible {
-      margin: 0 12px;
-      max-width: 250px;
+    &--visible {
+      max-width: 280px;
       opacity: 1;
       pointer-events: all;
     }
 
-    &.hidden {
-      display: flex;
-      margin: 0;
+    &--hidden {
       max-width: 0;
       opacity: 0;
+      overflow: hidden;
       pointer-events: none;
-    }
-
-    & > label {
-      color: $sttm-white;
-      font-size: 12px;
-      line-height: 1.2;
-      position: absolute;
-      top: -12px;
     }
   }
 
-  &PlayBtn {
-    align-items: center;
-    background-color: $sttm-orange;
-    border: none;
-    border-radius: 50%;
-    display: flex;
-    height: 65px;
-    justify-content: center;
-    outline: 0;
-    width: 65px;
+  &__label {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-xs);
+    font-weight: var(--sui-typography-font-weights-medium);
+    line-height: 1.2;
+    color: var(--sui-semantic-accent-default);
+    white-space: nowrap;
+  }
 
-    > svg {
-      fill: $sttm-white;
-      height: 30px;
-      width: 30px;
+  &__slider {
+    display: flex;
+    align-items: center;
+    gap: var(--sui-spacing-1);
+  }
+
+  &__track {
+    width: 160px;
+
+    &--hide-mobile {
+      @include mobile {
+        display: none;
+      }
     }
 
-    @media screen and (max-width: 700px) {
-      height: 35px;
-      width: 35px;
+    &--hide-tablet {
+      @include tablet {
+        display: none;
+      }
+    }
 
-      > svg {
-        height: 12px;
-        width: 12px;
+    &--hide-desktop {
+      @include tablet-up {
+        display: none;
       }
     }
   }
 
-  &Speed {
-    align-items: center;
-    display: flex;
-    font-size: 16px;
+  &__speed-btn {
+    color: var(--sui-semantic-accent-default);
   }
 
-  &Slider {
-    align-items: center;
-    display: flex;
-    justify-content: center;
-    max-height: 20px;
+  &__loop-btn {
+    color: var(--sui-semantic-foreground-muted);
 
-    &Thumb {
-      background-color: $sttm-orange;
-      border: none;
-      border-radius: 50%;
-      height: 15px;
-      outline: 0;
-      width: 15px;
-    }
-
-    &Track {
-      background-color: $sttm-white;
-      border-radius: 4px;
-      height: 6px;
-      margin: 0 8px;
-      margin-top: 3px;
-      width: 150px;
+    &--on {
+      color: var(--sui-semantic-accent-default);
     }
   }
-}
 
-.backgroundTransparent {
-  background-color: transparent;
-}
+  // Pause state matches the audio player / bani-controller header pill.
+  &__play-btn--pause {
+    color: #CA8320;
+  }
 
-.autoScrollLoopModeBtn {
-  color: $sttm-white;
-  cursor: pointer;
-  margin-top: 6px;
-
-  &.on {
-    color: $sttm-orange;
+  &__play-btn--play {
+    color: var(--sui-atom-indicator-green);
   }
 }
