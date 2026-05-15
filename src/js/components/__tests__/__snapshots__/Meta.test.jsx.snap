@@ -49,71 +49,10 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
         <div
           class="meta-hukamnama__header"
         >
-          <svg
-            class="sui-icon--base"
-            fill="none"
-            height="24"
-            viewBox="0 0 25 26"
-            width="24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M0.75 24.75H23.8929"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-            />
-            <path
-              d="M0.75 11.8928H23.8929"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-            />
-            <path
-              d="M3.32141 9.32138L8.38222 7.15246C10.8977 6.07439 13.7451 6.07439 16.2606 7.15246L21.3214 9.32138"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-            />
-            <path
-              d="M2.03571 11.8928L2.03571 24.75"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-            />
-            <path
-              d="M22.6071 11.8928L22.6071 24.75"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-            />
-            <path
-              d="M9.75 24.7501V19.1397C9.75 18.5817 10.0209 18.0465 10.5032 17.652C10.9854 17.2574 11.6394 17.0358 12.3214 17.0358C13.0034 17.0358 13.6575 17.2574 14.1397 17.652C14.6219 18.0465 14.8929 18.5817 14.8929 19.1397V24.7501"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-            />
-            <path
-              d="M12.3214 0.75V4.60714"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-            />
-            <path
-              d="M14.8929 4.60718H9.75003"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-            />
-          </svg>
+          <span
+            data-name="hukamnama"
+            data-testid="icon"
+          />
           <h4
             class="meta-hukamnama__title"
           >
@@ -137,25 +76,11 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
           <a
             href="/shabad?id=4299"
           >
-            <button
-              class="sui-button sui-button--outline sui-button--xs"
-            >
-              <svg
-                class="sui-icon--sm"
-                fill="none"
-                height="24"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                viewBox="0 0 24 24"
-                width="24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M4.5 12h15m0 0-5.625-6m5.625 6-5.625 6"
-                />
-              </svg>
+            <button>
+              <span
+                data-name="arrow-right"
+                data-testid="icon"
+              />
               Go to Shabad
             </button>
           </a>
@@ -186,114 +111,65 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
       class="hukamnama-audio hukamnama-audio--shown "
     >
       <div
-        aria-label="Audio player"
-        class="rhap_container rhap_loop--off rhap_play-status--paused "
-        role="group"
-        tabindex="0"
+        class="shabad-audio-player"
+        data-testid="box"
       >
         <audio
-          preload="auto"
+          preload="metadata"
           src="//hs.sgpc.net/uploadhukamnama/hukamnama.mp3"
         />
         <div
-          class="rhap_header"
+          class="shabad-audio-player__row"
         >
-          <div>
-            <h3
-              class="hukamnama-player-title"
+          <h3
+            class="shabad-audio-player__title"
+          >
+            Listen to Hukamnama
+          </h3>
+          <div
+            class="shabad-audio-player__controls"
+          >
+            <button
+              aria-label="Skip back 10 seconds"
             >
-              Listen to Hukamnama
-            </h3>
-            <span
-              class="shabad-player-close-icon"
+              <span
+                data-name="skip-back-solid"
+                data-testid="icon"
+              />
+            </button>
+            <button
+              aria-label="Play"
             >
-              <svg
-                height=".9em"
-                viewBox="0 0 384 512"
-                width=".9em"
-              >
-                <path
-                  d="M323.1 441l53.9-53.9c9.4-9.4 9.4-24.5 0-33.9L279.8 256l97.2-97.2c9.4-9.4 9.4-24.5 0-33.9L323.1 71c-9.4-9.4-24.5-9.4-33.9 0L192 168.2 94.8 71c-9.4-9.4-24.5-9.4-33.9 0L7 124.9c-9.4 9.4-9.4 24.5 0 33.9l97.2 97.2L7 353.2c-9.4 9.4-9.4 24.5 0 33.9L60.9 441c9.4 9.4 24.5 9.4 33.9 0l97.2-97.2 97.2 97.2c9.3 9.3 24.5 9.3 33.9 0z"
-                />
-              </svg>
-            </span>
+              <span
+                data-name="play-solid"
+                data-testid="icon"
+              />
+            </button>
+            <button
+              aria-label="Skip forward 10 seconds"
+            >
+              <span
+                data-name="skip-forward-solid"
+                data-testid="icon"
+              />
+            </button>
           </div>
+          <span
+            class="shabad-audio-player__time"
+          >
+            0:00
+             / 
+            0:00
+          </span>
         </div>
         <div
-          class="rhap_main rhap_stacked"
+          class="shabad-audio-player__scrubber"
         >
           <div
-            class="rhap_progress-section"
-          >
-            <div
-              class="rhap_time rhap_current-time"
-              id="rhap_current-time"
-            >
-              --:--
-            </div>
-            <div
-              aria-label="Audio progress control"
-              aria-valuemax="100"
-              aria-valuemin="0"
-              aria-valuenow="0"
-              class="rhap_progress-container"
-              role="progressbar"
-              tabindex="0"
-            >
-              <div
-                class="rhap_progress-bar rhap_progress-bar-show-download"
-              >
-                <div
-                  class="rhap_progress-indicator"
-                  style="left: 0%;"
-                />
-                <div
-                  class="rhap_progress-filled"
-                  style="width: 0%;"
-                />
-              </div>
-            </div>
-            <div
-              class="rhap_time rhap_total-time"
-            >
-              --:--
-            </div>
-          </div>
-          <div
-            class="rhap_controls-section"
-          >
-            <div
-              class="rhap_additional-controls"
-            />
-            <div
-              class="rhap_main-controls"
-            >
-              <button
-                aria-label="Rewind"
-                class="rhap_button-clear rhap_main-controls-button rhap_rewind-button"
-                type="button"
-              >
-                <span />
-              </button>
-              <button
-                aria-label="Play"
-                class="rhap_button-clear rhap_main-controls-button rhap_play-pause-button"
-                type="button"
-              >
-                <span />
-              </button>
-              <button
-                aria-label="Forward"
-                class="rhap_button-clear rhap_main-controls-button rhap_forward-button"
-                type="button"
-              >
-                <span />
-              </button>
-            </div>
-            <div
-              class="rhap_volume-controls"
-            />
-          </div>
+            data-max="0"
+            data-testid="progress-bar"
+            data-value="0"
+          />
         </div>
       </div>
     </div>

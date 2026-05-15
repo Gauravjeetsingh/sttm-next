@@ -15,17 +15,12 @@
     bottom: 50px;
     left: 50%;
     max-width: 800px;
-    opacity: 0.8;
     position: fixed;
     transform: translateX(-50%) scaleY(0);
     transform-origin: bottom bottom;
     transition: 0.2s ease-in all;
     width: 100%;
     z-index: 1;
-
-    &:hover {
-      opacity: 1;
-    }
   }
 
   & .hukamnama-audio--hidden {

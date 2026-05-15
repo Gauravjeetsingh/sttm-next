@@ -46,14 +46,13 @@
 "controller-guru-names-dialog",
 "announcement-composer",
 "announcement-display",
+"shabad-audio-player",
 "about",
 "bani-controller-player",
 "bani-index";
 @import 'smartbanner';
 @import 'node_modules/react-toastify/dist/ReactToastify.css';
-@import 'react-h5-audio-player';
 @import 'overrides/react-date-picker';
-@import 'overrides/react-h5-audio-player';
 @import 'overrides/react-tooltip';
 
 html,
@@ -280,69 +279,6 @@ select {
 
 .__react_component_tooltip.show {
   opacity: 0.9 !important;
-}
-
-.hukamnama-player {
-  &-close-icon {
-    align-items: center;
-    background: $sttm-white;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    fill: $sttm-blue;
-    float: right;
-    height: 27px;
-    justify-content: center;
-    width: 27px;
-  }
-
-  &-close-icon-svg {
-    fill: $sttm-blue;
-    font-size: 14px;
-  }
-
-  &-title {
-    color: $sttm-white;
-    display: inline-block;
-    font-size: 1rem;
-  }
-}
-
-.shabad-player {
-  &-close-icon {
-    align-items: center;
-    background: $sttm-white;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    fill: $sttm-blue;
-    float: right;
-    height: 27px;
-    justify-content: center;
-    position: absolute;
-    right: 15px;
-    top: 15px;
-    width: 27px;
-  }
-
-  &-close-icon-svg {
-    fill: $sttm-blue;
-    font-size: 14px;
-  }
-
-  &-title {
-    color: $sttm-white;
-    display: inline-block;
-    font-size: 1rem;
-  }
-
-  &-footer {
-    color: $sttm-white;
-    display: flex;
-    font-size: 1rem;
-    justify-content: flex-end;
-    margin: 0;
-  }
 }
 
 .donate-button {

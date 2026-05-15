@@ -1,8 +1,7 @@
-import React, { useRef, useCallback } from 'react';
+import React, { useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import AudioPlayer from 'react-h5-audio-player';
 import { PrimaryButton, Icon } from '@sikhi-ui/core';
 
 import {
@@ -21,7 +20,7 @@ import {
   FIRST_HUKAMNAMA_DATE,
 } from '@/constants';
 import { useShabadAudio } from '@/hooks';
-import PlayerCloseButton from './PlayerCloseButton';
+import ShabadAudioPlayer from './ShabadAudioPlayer';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
@@ -59,8 +58,7 @@ const Meta: React.FC<MetaProps> = ({
   const showShabadAudioPlayer = useSelector((state: any) => state.showShabadAudioPlayer);
   const { isShabadPlayable, shabadURL } = useShabadAudio(type, info);
 
-  const audioPlayerRef = useRef<any>(null);
-  const wrapperRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = React.useRef<HTMLDivElement>(null);
 
   const isHukamnama = type === 'hukamnama';
 
@@ -149,30 +147,16 @@ const Meta: React.FC<MetaProps> = ({
         <div
           className={`hukamnama-audio hukamnama-audio--shown ${showPinSettings ? 'hukamnama-audio--pin-settings' : ''}`}
         >
-          <AudioPlayer
-            ref={audioPlayerRef}
+          <ShabadAudioPlayer
             src={shabadURL}
-            customAdditionalControls={[]}
-            customVolumeControls={[]}
-            header={
-              <div>
-                <h3 className="hukamnama-player-title">
-                  {isHukamnama
-                    ? (hukamnamaDate.toDateString() === todayDate.toDateString()
-                      ? `Listen to Today's Hukamnama`
-                      : `Listen to Hukamnama`)
-                    : 'Shabad player'}
-                </h3>
-                <PlayerCloseButton />
-              </div>
+            title={
+              isHukamnama
+                ? hukamnamaDate.toDateString() === todayDate.toDateString()
+                  ? `Listen to Today's Hukamnama`
+                  : `Listen to Hukamnama`
+                : 'Shabad player'
             }
-            footer={
-              !isHukamnama ? (
-                <div>
-                  <h4 className="shabad-player-footer">Courtesy: Baru Sahib</h4>
-                </div>
-              ) : undefined
-            }
+            footerText={!isHukamnama ? 'Courtesy: Baru Sahib' : undefined}
           />
         </div>
       )}

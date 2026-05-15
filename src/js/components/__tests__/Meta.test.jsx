@@ -18,6 +18,24 @@ jest.mock('next/navigation', () => ({
 
 jest.mock('react-date-picker', () => () => <div>react calendar</div>)
 
+// Avoid dragging the linked @sikhi-ui/core (its own React copy) into the
+// snapshot test. The new ShabadAudioPlayer uses Box / PrimaryButton /
+// ProgressBar from that package, which would otherwise blow up with
+// "Cannot read properties of null (reading 'useRef')" because of the
+// dual-React-instance situation jest hits with linked packages.
+jest.mock('@sikhi-ui/core', () => ({
+  Box: ({ children, className }) => (
+    <div data-testid="box" className={className}>{children}</div>
+  ),
+  Icon: ({ name }) => <span data-testid="icon" data-name={name} />,
+  PrimaryButton: ({ children, onClick, 'aria-label': ariaLabel }) => (
+    <button onClick={onClick} aria-label={ariaLabel}>{children}</button>
+  ),
+  ProgressBar: ({ value, max }) => (
+    <div data-testid="progress-bar" data-value={value} data-max={max} />
+  ),
+}));
+
 describe('<Meta />', () => {
   const translationLanguages = ['english', 'spanish', 'punjabi'];
   const transliterationLanguages = ['english'];
