@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Badge } from '@sikhi-ui/core';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import { useCeremonies, type Ceremony } from './use-ceremonies';
 
 const VISIBLE_IDS: number[] = [1, 3, 5];
@@ -35,6 +36,10 @@ export const CeremonyPicker: React.FC<CeremonyPickerProps> = ({
     // operator has disabled Raagmala.
     const targetId =
       ceremony.ID === RAAGMALA_BASE_ID && !raagmalaOn ? RAAGMALA_OFF_ID : ceremony.ID;
+    clickEvent({
+      action: ACTIONS.CONTROLLER_CEREMONY_SELECTED,
+      label: String(targetId),
+    });
     socket?.emit('data', {
       host: 'sttm-web',
       type: 'ceremony',
@@ -63,7 +68,13 @@ export const CeremonyPicker: React.FC<CeremonyPickerProps> = ({
                   aria-pressed={raagmalaOn}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setRaagmalaOn((v) => !v);
+                    setRaagmalaOn((v) => {
+                      clickEvent({
+                        action: ACTIONS.CONTROLLER_RAAGMALA_TOGGLED,
+                        label: v ? 'off' : 'on',
+                      });
+                      return !v;
+                    });
                   }}
                 >
                   <Badge

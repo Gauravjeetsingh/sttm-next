@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useSundarGutka } from '@/pages/SundarGutka/use-sundar-gutka';
 import { sanitizeBaani } from '@/pages/SundarGutka/utils';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import GurmukhiSearchInput from './gurmukhi-search-input';
 
 interface BaniListProps {
@@ -24,6 +25,7 @@ export const BaniList: React.FC<BaniListProps> = ({
   const setQuery = setInternalQuery;
 
   const handleBaniClick = (baniId: number) => {
+    clickEvent({ action: ACTIONS.CONTROLLER_BANI_SELECTED, label: String(baniId) });
     socket?.emit('data', {
       host: 'sttm-web',
       type: 'bani',

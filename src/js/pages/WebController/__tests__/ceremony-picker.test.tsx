@@ -7,7 +7,16 @@ jest.mock('../use-ceremonies', () => ({
   useCeremonies: jest.fn(),
 }));
 
+jest.mock('@/util/analytics', () => ({
+  clickEvent: jest.fn(),
+  ACTIONS: {
+    CONTROLLER_CEREMONY_SELECTED: 'controller_ceremony_selected',
+    CONTROLLER_RAAGMALA_TOGGLED: 'controller_raagmala_toggled',
+  },
+}));
+
 const { useCeremonies } = jest.requireMock('../use-ceremonies');
+const { clickEvent } = jest.requireMock('@/util/analytics');
 
 const ALL_CEREMONIES = [
   { ID: 1, token: 'anandkaraj', gurmukhi: 'AnMd kwrj', gurmukhiUni: 'ਅਨੰਦ ਕਾਰਜ', transliteration: 'Anand Karaj' },
@@ -21,6 +30,7 @@ const ALL_CEREMONIES = [
 describe('CeremonyPicker', () => {
   beforeEach(() => {
     useCeremonies.mockReset();
+    clickEvent.mockClear();
   });
 
   it('renders a spinner while loading', () => {
@@ -103,5 +113,31 @@ describe('CeremonyPicker', () => {
     );
     expect(() => fireEvent.click(screen.getByText('ਅਨੰਦ ਸਾਹਿਬੁ'))).not.toThrow();
     expect(onCeremonySelect).toHaveBeenCalledWith(3);
+  });
+
+  it('emits CONTROLLER_CEREMONY_SELECTED with the resolved ceremony id', () => {
+    useCeremonies.mockReturnValue({ ceremonies: ALL_CEREMONIES, isLoading: false });
+    render(<CeremonyPicker socket={null} controllerPin={1} />);
+    fireEvent.click(screen.getByText('ਅਨੰਦ ਸਾਹਿਬੁ'));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_ceremony_selected',
+      label: '3',
+    });
+  });
+
+  it('logs the swapped id (6) when raagmala is toggled off before clicking Akhand Path Bhog', () => {
+    useCeremonies.mockReturnValue({ ceremonies: ALL_CEREMONIES, isLoading: false });
+    render(<CeremonyPicker socket={null} controllerPin={1} />);
+    fireEvent.click(screen.getByRole('button', { pressed: true }));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_raagmala_toggled',
+      label: 'off',
+    });
+    clickEvent.mockClear();
+    fireEvent.click(screen.getByText('ਅਖੰਡ ਪਾਠ ਸਾਹਿਬ ਭੋਗ'));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_ceremony_selected',
+      label: '6',
+    });
   });
 });

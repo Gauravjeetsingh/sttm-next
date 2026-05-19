@@ -9,6 +9,7 @@ import {
   getGurmukhiVerse,
 } from '@sikhi-ui/core';
 import { getShabadId } from '@/util/api/shabad';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import type { IShabad } from '@/types/shabad';
 import { TEXTS, SEARCH_TYPES } from '../../constants';
 import _GenericError, { SachKaur } from '../../components/GenericError';
@@ -136,6 +137,10 @@ const ControllerSearch: React.FC<ControllerSearchProps> = ({
     document.querySelector('.active-slide')?.classList.remove('active-slide');
     const shabadId = getShabadId(shabad as unknown as IShabad);
     const verseId = getVerseId(shabad);
+    clickEvent({
+      action: ACTIONS.CONTROLLER_SEARCH_RESULT_SELECTED,
+      label: String(shabadId),
+    });
     socket?.emit('data', {
       host: 'sttm-web',
       type: 'shabad',

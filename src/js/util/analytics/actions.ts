@@ -123,11 +123,31 @@ export const ACTIONS = {
   SYNC_EXITED: 'sync_exited',
   SYNC_FULLSCREEN_TOGGLED: 'sync_fullscreen_toggled',
 
-  // Bani Controller
+  // Bani Controller — connect flow
   CONTROLLER_CODE_SUBMITTED: 'controller_code_submitted',
   CONTROLLER_CONNECT_ATTEMPT: 'controller_connect_attempt',
   CONTROLLER_CONNECTED: 'controller_connected',
   CONTROLLER_CONNECT_FAILED: 'controller_connect_failed',
   CONTROLLER_BACK_CLICKED: 'controller_back_clicked',
   CONTROLLER_INSTRUCTIONS_CLICKED: 'controller_instructions_clicked',
+
+  // Bani Controller — operator actions
+  CONTROLLER_SHORTCUT_CLICKED: 'controller_shortcut_clicked',
+  CONTROLLER_ADD_SHORTCUT_OPENED: 'controller_add_shortcut_opened',
+  CONTROLLER_CUSTOM_SHABAD_ADDED: 'controller_custom_shabad_added',
+  CONTROLLER_CUSTOM_SHABAD_REMOVED: 'controller_custom_shabad_removed',
+  CONTROLLER_CUSTOM_BAANI_ADDED: 'controller_custom_baani_added',
+  CONTROLLER_CUSTOM_BAANI_REMOVED: 'controller_custom_baani_removed',
+  CONTROLLER_GURU_NAMES_OPENED: 'controller_guru_names_opened',
+  CONTROLLER_GURU_SELECTED: 'controller_guru_selected',
+  CONTROLLER_ANNOUNCEMENT_TOGGLED: 'controller_announcement_toggled',
+  CONTROLLER_ANNOUNCEMENT_PRESENTED: 'controller_announcement_presented',
+  CONTROLLER_HISTORY_ITEM_CLICKED: 'controller_history_item_clicked',
+  CONTROLLER_BANI_SELECTED: 'controller_bani_selected',
+  CONTROLLER_CEREMONY_SELECTED: 'controller_ceremony_selected',
+  CONTROLLER_RAAGMALA_TOGGLED: 'controller_raagmala_toggled',
+  CONTROLLER_SEARCH_RESULT_SELECTED: 'controller_search_result_selected',
+  CONTROLLER_VERSE_NAV: 'controller_verse_nav',
+  CONTROLLER_DRAWER_OPENED: 'controller_drawer_opened',
+  CONTROLLER_SETTINGS_UPDATED: 'controller_settings_updated',
 };

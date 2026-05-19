@@ -11,6 +11,15 @@ jest.mock('@sikhi-ui/core', () => ({
   ),
 }));
 
+jest.mock('@/util/analytics', () => ({
+  clickEvent: jest.fn(),
+  ACTIONS: {
+    CONTROLLER_HISTORY_ITEM_CLICKED: 'controller_history_item_clicked',
+  },
+}));
+
+const { clickEvent } = jest.requireMock('@/util/analytics');
+
 const buildItems = (): HistoryEntry[] => [
   { id: 1, type: 'shabad', label: 'jpu jI swihbu', addedAt: 1 },
   { id: 2, type: 'bani', label: 'jpu', addedAt: 2 },
@@ -18,6 +27,8 @@ const buildItems = (): HistoryEntry[] => [
 ];
 
 describe('HistoryList', () => {
+  beforeEach(() => clickEvent.mockClear());
+
   it('renders the empty state when items is empty', () => {
     render(<HistoryList items={[]} />);
     expect(screen.getByText(/No recent shabads or banis yet/i)).toBeInTheDocument();
@@ -169,5 +180,23 @@ describe('HistoryList', () => {
     );
     expect(() => fireEvent.click(screen.getByText('jpu jI swihbu'))).not.toThrow();
     expect(onShabadOpen).toHaveBeenCalledWith(1);
+  });
+
+  it('emits CONTROLLER_HISTORY_ITEM_CLICKED with type:id label when a row is clicked', () => {
+    render(<HistoryList items={buildItems()} />);
+    fireEvent.click(screen.getByText('jpu jI swihbu'));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_history_item_clicked',
+      label: 'shabad:1',
+    });
+  });
+
+  it('emits the matching ceremony label for a ceremony row', () => {
+    render(<HistoryList items={buildItems()} />);
+    fireEvent.click(screen.getByText('AnMd kwrj'));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_history_item_clicked',
+      label: 'ceremony:3',
+    });
   });
 });

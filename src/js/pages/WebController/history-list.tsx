@@ -1,5 +1,6 @@
 import React from 'react';
 import { Badge } from '@sikhi-ui/core';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 export type HistoryType = 'shabad' | 'bani' | 'ceremony';
 
@@ -42,6 +43,10 @@ export const HistoryList: React.FC<HistoryListProps> = ({
   onClose,
 }) => {
   const handleOpen = (entry: HistoryEntry) => {
+    clickEvent({
+      action: ACTIONS.CONTROLLER_HISTORY_ITEM_CLICKED,
+      label: `${entry.type}:${entry.id}`,
+    });
     if (entry.type === 'shabad') {
       socket?.emit('data', {
         host: 'sttm-web',

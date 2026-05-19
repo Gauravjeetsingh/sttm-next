@@ -45,6 +45,15 @@ jest.mock('@/util/api/shabad', () => ({
   getShabadId: (v: any) => v.shabadId,
 }));
 
+jest.mock('@/util/analytics', () => ({
+  clickEvent: jest.fn(),
+  ACTIONS: {
+    CONTROLLER_SEARCH_RESULT_SELECTED: 'controller_search_result_selected',
+  },
+}));
+
+const { clickEvent } = jest.requireMock('@/util/analytics');
+
 jest.mock('../../../constants', () => ({
   TEXTS: {
     EMPTY_QUERY: 'Empty',
@@ -73,6 +82,7 @@ const baseSearch: SearchPayload = {
 describe('ControllerSearch', () => {
   beforeEach(() => {
     process.env.API_URL = 'https://api/';
+    clickEvent.mockClear();
   });
 
   afterEach(() => {
@@ -182,6 +192,10 @@ describe('ControllerSearch', () => {
       gurmukhi: 'jpu',
     });
     expect(onShabadOpen).toHaveBeenCalledWith(77, 99);
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_search_result_selected',
+      label: '77',
+    });
   });
 
   it('appends isGurmukhi=1 to the URL for AUTO_DETECT + isGurmukhi searches', async () => {

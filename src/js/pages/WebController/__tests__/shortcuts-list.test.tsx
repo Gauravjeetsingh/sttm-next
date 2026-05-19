@@ -65,6 +65,23 @@ jest.mock('@sikhi-ui/core', () => ({
   useInteractionMode: () => 'pointer',
 }));
 
+jest.mock('@/util/analytics', () => ({
+  clickEvent: jest.fn(),
+  ACTIONS: {
+    CONTROLLER_SHORTCUT_CLICKED: 'controller_shortcut_clicked',
+    CONTROLLER_ADD_SHORTCUT_OPENED: 'controller_add_shortcut_opened',
+    CONTROLLER_CUSTOM_SHABAD_ADDED: 'controller_custom_shabad_added',
+    CONTROLLER_CUSTOM_SHABAD_REMOVED: 'controller_custom_shabad_removed',
+    CONTROLLER_CUSTOM_BAANI_ADDED: 'controller_custom_baani_added',
+    CONTROLLER_CUSTOM_BAANI_REMOVED: 'controller_custom_baani_removed',
+    CONTROLLER_GURU_NAMES_OPENED: 'controller_guru_names_opened',
+    CONTROLLER_GURU_SELECTED: 'controller_guru_selected',
+    CONTROLLER_ANNOUNCEMENT_TOGGLED: 'controller_announcement_toggled',
+  },
+}));
+
+const { clickEvent } = jest.requireMock('@/util/analytics');
+
 jest.mock('@/pages/Home/ShabadSearchPanel', () => ({
   ShabadSearchPanel: ({ onAddShabad }: any) => (
     <button
@@ -84,6 +101,10 @@ jest.mock('@/pages/Home/BaaniSearchPanel', () => ({
 }));
 
 describe('ShortcutsList', () => {
+  beforeEach(() => {
+    clickEvent.mockClear();
+  });
+
   it('renders the four built-in shortcuts plus Announcement, Guru Names, and Add new (Add new last)', () => {
     render(<ShortcutsList socket={null} controllerPin={1} />);
     const buttons = screen.getAllByTestId('shortcut-btn');
@@ -428,6 +449,105 @@ describe('ShortcutsList', () => {
       text: 'DMn gurU nwnk dyv jI',
       isGurmukhi: true,
       isAnnouncement: true,
+    });
+  });
+
+  it('emits CONTROLLER_SHORTCUT_CLICKED with the slide id label when a built-in shortcut is clicked', () => {
+    render(<ShortcutsList socket={null} controllerPin={1} />);
+    fireEvent.click(screen.getByText('vwihgurU'));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_shortcut_clicked',
+      label: 'waheguru-slide',
+    });
+  });
+
+  it('emits CONTROLLER_ADD_SHORTCUT_OPENED when the Add new dialog is opened', () => {
+    render(<ShortcutsList socket={null} controllerPin={1} />);
+    fireEvent.click(screen.getByText('Add new'));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_add_shortcut_opened',
+      label: '',
+    });
+  });
+
+  it('emits CONTROLLER_GURU_NAMES_OPENED when the Guru Names dialog is opened', () => {
+    render(<ShortcutsList socket={null} controllerPin={1} />);
+    fireEvent.click(screen.getByText('Guru Names'));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_guru_names_opened',
+      label: '',
+    });
+  });
+
+  it('emits CONTROLLER_GURU_SELECTED with the english name when a guru row is picked', () => {
+    render(<ShortcutsList socket={{ emit: jest.fn() }} controllerPin={1} />);
+    fireEvent.click(screen.getByText('Guru Names'));
+    fireEvent.click(screen.getByText('Dhan Guru Nanak Dev Jee'));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_guru_selected',
+      label: 'Dhan Guru Nanak Dev Jee',
+    });
+  });
+
+  it('emits CONTROLLER_ANNOUNCEMENT_TOGGLED with on/off depending on prior state', () => {
+    const { rerender } = render(
+      <ShortcutsList socket={null} controllerPin={1} onAnnouncementToggle={() => {}} />,
+    );
+    fireEvent.click(screen.getByText('Announcement'));
+    expect(clickEvent).toHaveBeenLastCalledWith({
+      action: 'controller_announcement_toggled',
+      label: 'on',
+    });
+    rerender(
+      <Provider store={mockStore({ controllerShortcuts: { customShabads: [], customBaanis: [] } })}>
+        <ShortcutsList
+          socket={null}
+          controllerPin={1}
+          isAnnouncementMode
+          onAnnouncementToggle={() => {}}
+        />
+      </Provider>,
+    );
+    fireEvent.click(screen.getByText('Announcement'));
+    expect(clickEvent).toHaveBeenLastCalledWith({
+      action: 'controller_announcement_toggled',
+      label: 'off',
+    });
+  });
+
+  it('emits CONTROLLER_CUSTOM_SHABAD_ADDED with the shabad id when added through the dialog', () => {
+    render(<ShortcutsList socket={{ emit: jest.fn() }} controllerPin={1} />);
+    fireEvent.click(screen.getByText('Add new'));
+    fireEvent.click(screen.getByTestId('shabad-panel-add'));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_custom_shabad_added',
+      label: '42',
+    });
+  });
+
+  it('emits CONTROLLER_CUSTOM_SHABAD_REMOVED when an existing custom shabad is removed', () => {
+    render(<ShortcutsList socket={null} controllerPin={1} />, {
+      controllerShortcuts: {
+        customShabads: [{ shabadId: 42, verseId: 100, title: 'Japji Sahib' }],
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Japji Sahib' }));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_custom_shabad_removed',
+      label: '42',
+    });
+  });
+
+  it('emits CONTROLLER_SHORTCUT_CLICKED with custom-shabad:<id> label when projected from the list', () => {
+    render(<ShortcutsList socket={{ emit: jest.fn() }} controllerPin={1} />, {
+      controllerShortcuts: {
+        customShabads: [{ shabadId: 42, verseId: 100, title: 'Japji Sahib' }],
+      },
+    });
+    fireEvent.click(screen.getByText('Japji Sahib'));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_shortcut_clicked',
+      label: 'custom-shabad:42',
     });
   });
 });

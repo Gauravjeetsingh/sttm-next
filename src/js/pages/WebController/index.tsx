@@ -29,6 +29,7 @@ import ControllerShabad from '@/pages/WebController/shabad';
 import { versesToGurbani } from '@/util';
 import ControllerPane from './ControllerPane';
 import { useControllerSocket } from './use-controller-socket';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 const MAX_HISTORY = 50;
 
@@ -556,6 +557,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   }, [controllerPin]);
 
   const updateSettings = (settings: Record<string, unknown>) => {
+    const settingKeys = Object.keys(settings);
+    clickEvent({
+      action: ACTIONS.CONTROLLER_SETTINGS_UPDATED,
+      label: settingKeys.length === 1 ? settingKeys[0] : `multi:${settingKeys.length}`,
+    });
     socket?.emit('data', {
       host: 'sttm-web',
       pin: controllerPin,
@@ -629,8 +635,18 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     );
   };
 
-  const goPrev = () => goToVerseAtOffset(-1);
-  const goNext = () => goToVerseAtOffset(1);
+  const goPrev = () => {
+    clickEvent({ action: ACTIONS.CONTROLLER_VERSE_NAV, label: 'prev' });
+    goToVerseAtOffset(-1);
+  };
+  const goNext = () => {
+    clickEvent({ action: ACTIONS.CONTROLLER_VERSE_NAV, label: 'next' });
+    goToVerseAtOffset(1);
+  };
+  const goHomeTracked = () => {
+    clickEvent({ action: ACTIONS.CONTROLLER_VERSE_NAV, label: 'home' });
+    goHome();
+  };
 
   return (
     <>
@@ -665,7 +681,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                 size="sm"
                 shape="circle"
                 aria-label="Home verse"
-                onClick={goHome}
+                onClick={goHomeTracked}
               >
                 <Icon name="home" className="sui-icon--sm" />
               </PrimaryButton>
@@ -761,7 +777,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   )}
                   <FatehTabs
                     index={-1}
-                    onChange={(i: number) => setMobileDrawer(MOBILE_DRAWERS[i] ?? null)}
+                    onChange={(i: number) => {
+                      const next = MOBILE_DRAWERS[i] ?? null;
+                      if (next) clickEvent({ action: ACTIONS.CONTROLLER_DRAWER_OPENED, label: next });
+                      setMobileDrawer(next);
+                    }}
                     className="controller-banis-tabs controller-mobile-layout__bottom-tabs"
                   >
                     <FatehTabList variant="pilled">
@@ -915,7 +935,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                           mode="icon"
                           size="xs"
                           aria-label="Home verse"
-                          onClick={goHome}
+                          onClick={goHomeTracked}
                         >
                           <Icon name="home" className="sui-icon--sm" />
                         </PrimaryButton>

@@ -234,6 +234,17 @@ jest.mock('../../../constants', () => ({
   },
 }));
 
+jest.mock('@/util/analytics', () => ({
+  clickEvent: jest.fn(),
+  ACTIONS: {
+    CONTROLLER_VERSE_NAV: 'controller_verse_nav',
+    CONTROLLER_SETTINGS_UPDATED: 'controller_settings_updated',
+    CONTROLLER_DRAWER_OPENED: 'controller_drawer_opened',
+  },
+}));
+
+const mockedAnalytics = jest.requireMock('@/util/analytics');
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const renderWithStore = (Component: React.ComponentType<any>, props: any = {}) => {
@@ -258,6 +269,7 @@ const resetMockState = () => {
   mockSocketState.setLoading = jest.fn();
   mockSocketState.setNamespaceString = jest.fn();
   mockSocketState.connect = jest.fn();
+  mockedAnalytics.clickEvent.mockClear();
 };
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
@@ -1224,4 +1236,77 @@ describe('WebControllerPage', () => {
     });
     expect(screen.queryByTestId('history-item-shabad-7')).not.toBeInTheDocument();
   });
+
+  it('emits CONTROLLER_VERSE_NAV with prev/next labels on the verse navigation buttons', async () => {
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit: jest.fn() };
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      json: () =>
+        Promise.resolve({
+          verses: [
+            { verseId: 10, shabadId: 5, verse: { gurmukhi: 'A' } },
+            { verseId: 11, shabadId: 5, verse: { gurmukhi: 'B' } },
+          ],
+        }),
+    });
+    renderWithStore(WebControllerPage);
+    await act(async () => {
+      mockSocketState.capturedOptions.onShabad(5, 11);
+    });
+    await waitFor(() =>
+      expect(screen.queryAllByTestId('controller-shabad').length).toBeGreaterThan(0)
+    );
+
+    mockedAnalytics.clickEvent.mockClear();
+    const prevBtn = screen
+      .getAllByTestId('primary-btn')
+      .find((b) => b.getAttribute('aria-label') === 'Previous verse')!;
+    act(() => prevBtn.click());
+    expect(mockedAnalytics.clickEvent).toHaveBeenCalledWith({
+      action: 'controller_verse_nav',
+      label: 'prev',
+    });
+
+    mockedAnalytics.clickEvent.mockClear();
+    const nextBtn = screen
+      .getAllByTestId('primary-btn')
+      .find((b) => b.getAttribute('aria-label') === 'Next verse')!;
+    act(() => nextBtn.click());
+    expect(mockedAnalytics.clickEvent).toHaveBeenCalledWith({
+      action: 'controller_verse_nav',
+      label: 'next',
+    });
+  });
+
+  it('emits CONTROLLER_VERSE_NAV with home label on the Home verse button', async () => {
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit: jest.fn() };
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      json: () =>
+        Promise.resolve({
+          verses: [
+            { verseId: 10, shabadId: 5, verse: { gurmukhi: 'A' } },
+            { verseId: 11, shabadId: 5, verse: { gurmukhi: 'B' } },
+          ],
+        }),
+    });
+    renderWithStore(WebControllerPage);
+    await act(async () => {
+      mockSocketState.capturedOptions.onShabad(5, 11);
+    });
+    await waitFor(() =>
+      expect(screen.queryAllByTestId('controller-shabad').length).toBeGreaterThan(0)
+    );
+
+    mockedAnalytics.clickEvent.mockClear();
+    const homeBtn = screen
+      .getAllByTestId('primary-btn')
+      .find((b) => b.getAttribute('aria-label') === 'Home verse')!;
+    act(() => homeBtn.click());
+    expect(mockedAnalytics.clickEvent).toHaveBeenCalledWith({
+      action: 'controller_verse_nav',
+      label: 'home',
+    });
+  });
+
 });

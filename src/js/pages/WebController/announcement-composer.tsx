@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { PrimaryButton } from '@sikhi-ui/core';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface AnnouncementComposerProps {
   onPresent: (text: string) => void;
@@ -10,6 +11,10 @@ export const AnnouncementComposer: React.FC<AnnouncementComposerProps> = ({ onPr
 
   const handlePresent = () => {
     if (text.trim().length === 0) return;
+    clickEvent({
+      action: ACTIONS.CONTROLLER_ANNOUNCEMENT_PRESENTED,
+      label: String(text.trim().length),
+    });
     onPresent(text);
   };
 

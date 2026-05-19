@@ -11,6 +11,15 @@ jest.mock('@/pages/SundarGutka/utils', () => ({
   sanitizeBaani: (s: string) => s,
 }));
 
+jest.mock('@/util/analytics', () => ({
+  clickEvent: jest.fn(),
+  ACTIONS: {
+    CONTROLLER_BANI_SELECTED: 'controller_bani_selected',
+  },
+}));
+
+const { clickEvent } = jest.requireMock('@/util/analytics');
+
 jest.mock('../gurmukhi-search-input', () => {
   const MockSearch = ({ value, onChange, placeholder, className }: any) => (
     <div data-testid="search-input" className={className}>
@@ -37,6 +46,7 @@ const BANIES = [
 describe('BaniList', () => {
   beforeEach(() => {
     useSundarGutka.mockReset();
+    clickEvent.mockClear();
   });
 
   it('renders a spinner while loading', () => {
@@ -107,5 +117,15 @@ describe('BaniList', () => {
     );
     expect(() => fireEvent.click(screen.getByText('ਜਪੁ ਜੀ ਸਾਹਿਬੁ'))).not.toThrow();
     expect(onBaniSelect).toHaveBeenCalledWith(1);
+  });
+
+  it('emits CONTROLLER_BANI_SELECTED with the bani id when a row is clicked', () => {
+    useSundarGutka.mockReturnValue({ baanies: BANIES, isLoading: false });
+    render(<BaniList socket={null} controllerPin={1} />);
+    fireEvent.click(screen.getByText('ਜਾਪੁ ਸਾਹਿਬੁ'));
+    expect(clickEvent).toHaveBeenCalledWith({
+      action: 'controller_bani_selected',
+      label: '2',
+    });
   });
 });

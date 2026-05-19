@@ -22,6 +22,7 @@ import {
   type ControllerShortcutsState,
 } from '@/features/controller/controllerShortcutsSlice';
 import { GURU_NAMES } from './guru-names';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface ShortcutsListProps {
   socket: { emit: (event: string, payload: unknown) => void } | null;
@@ -100,6 +101,8 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
     prevSlide?.classList.remove('active-slide');
     button.classList.add('active-slide');
 
+    clickEvent({ action: ACTIONS.CONTROLLER_SHORTCUT_CLICKED, label: id });
+
     if (id === 'anand-slide') {
       socket?.emit('data', {
         host: 'sttm-web',
@@ -130,6 +133,7 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
     const guru = GURU_NAMES[index];
     if (!guru) return;
     const isGurmukhi = guruLangTab === 1;
+    clickEvent({ action: ACTIONS.CONTROLLER_GURU_SELECTED, label: guru.english });
     socket?.emit('data', {
       host: 'sttm-web',
       type: 'text',
@@ -147,6 +151,10 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
   const guruIndexLabel = (index: number) => (index < 9 ? `0${index + 1}` : `${index + 1}`);
 
   const projectShabad = (data: CustomShabadData) => {
+    clickEvent({
+      action: ACTIONS.CONTROLLER_SHORTCUT_CLICKED,
+      label: `custom-shabad:${data.shabadId}`,
+    });
     socket?.emit('data', {
       host: 'sttm-web',
       type: 'shabad',
@@ -158,6 +166,10 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
   };
 
   const projectBani = (data: CustomBaaniData) => {
+    clickEvent({
+      action: ACTIONS.CONTROLLER_SHORTCUT_CLICKED,
+      label: `custom-baani:${data.baaniId}`,
+    });
     socket?.emit('data', {
       host: 'sttm-web',
       type: 'bani',
@@ -168,12 +180,20 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
   };
 
   const handleAddShabad = (data: CustomShabadData) => {
+    clickEvent({
+      action: ACTIONS.CONTROLLER_CUSTOM_SHABAD_ADDED,
+      label: String(data.shabadId),
+    });
     dispatch(addControllerCustomShabad(data));
     projectShabad(data);
     setIsAddOpen(false);
   };
 
   const handleAddBani = (data: CustomBaaniData) => {
+    clickEvent({
+      action: ACTIONS.CONTROLLER_CUSTOM_BAANI_ADDED,
+      label: String(data.baaniId),
+    });
     dispatch(addControllerCustomBaani(data));
     projectBani(data);
     setIsAddOpen(false);
@@ -207,7 +227,13 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
                   size="xs"
                   shape="circle"
                   aria-label={`Remove ${data.title}`}
-                  onClick={() => dispatch(removeControllerCustomShabad(data.shabadId))}
+                  onClick={() => {
+                    clickEvent({
+                      action: ACTIONS.CONTROLLER_CUSTOM_SHABAD_REMOVED,
+                      label: String(data.shabadId),
+                    });
+                    dispatch(removeControllerCustomShabad(data.shabadId));
+                  }}
                 >
                   <Icon
                     name="x-circle-solid"
@@ -239,7 +265,13 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
                   size="xs"
                   shape="circle"
                   aria-label={`Remove ${data.title}`}
-                  onClick={() => dispatch(removeControllerCustomBaani(data.baaniId))}
+                  onClick={() => {
+                    clickEvent({
+                      action: ACTIONS.CONTROLLER_CUSTOM_BAANI_REMOVED,
+                      label: String(data.baaniId),
+                    });
+                    dispatch(removeControllerCustomBaani(data.baaniId));
+                  }}
                 >
                   <Icon
                     name="x-circle-solid"
@@ -266,7 +298,13 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
             size="sm"
             shape={compact ? 'circle' : undefined}
             className={`shortcut-slide${isAnnouncementMode ? ' active-slide' : ''}`}
-            onClick={() => onAnnouncementToggle?.()}
+            onClick={() => {
+              clickEvent({
+                action: ACTIONS.CONTROLLER_ANNOUNCEMENT_TOGGLED,
+                label: isAnnouncementMode ? 'off' : 'on',
+              });
+              onAnnouncementToggle?.();
+            }}
           >
             Announcement
           </PrimaryButton>
@@ -276,7 +314,10 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
             size="sm"
             shape={compact ? 'circle' : undefined}
             className="shortcut-slide"
-            onClick={() => setIsGuruOpen(true)}
+            onClick={() => {
+              clickEvent({ action: ACTIONS.CONTROLLER_GURU_NAMES_OPENED, label: '' });
+              setIsGuruOpen(true);
+            }}
           >
             Guru Names
           </PrimaryButton>
@@ -287,7 +328,10 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
             shape={compact ? 'circle' : undefined}
             className="shortcut-slide"
             leftIcon={<Icon name="plus" className="sui-icon--sm" />}
-            onClick={() => setIsAddOpen(true)}
+            onClick={() => {
+              clickEvent({ action: ACTIONS.CONTROLLER_ADD_SHORTCUT_OPENED, label: '' });
+              setIsAddOpen(true);
+            }}
           >
             Add new
           </PrimaryButton>
