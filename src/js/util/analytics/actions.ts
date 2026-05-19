@@ -150,4 +150,15 @@ export const ACTIONS = {
   CONTROLLER_VERSE_NAV: 'controller_verse_nav',
   CONTROLLER_DRAWER_OPENED: 'controller_drawer_opened',
   CONTROLLER_SETTINGS_UPDATED: 'controller_settings_updated',
+
+  // Auto-scroll
+  AUTOSCROLL_TOGGLED: 'autoscroll_toggled',
+  AUTOSCROLL_SPEED_CHANGED: 'autoscroll_speed_changed',
+  AUTOSCROLL_LOOP_TOGGLED: 'autoscroll_loop_toggled',
+
+  // Shabad audio player
+  AUDIO_PLAY_TOGGLED: 'audio_play_toggled',
+  AUDIO_SKIP: 'audio_skip',
+  AUDIO_SEEKED: 'audio_seeked',
+  AUDIO_KEYBOARD_SHORTCUT: 'audio_keyboard_shortcut',
 };

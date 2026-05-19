@@ -4,6 +4,7 @@ import { Box, Icon, PrimaryButton, ProgressBar } from '@sikhi-ui/core';
 
 import { toFixedFloat } from '../util/numbers';
 import { setAutoScrolling } from '@/features/actions';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 type HideSliderScreenSize = 'never' | 'mobile' | 'tablet' | 'desktop';
 
@@ -121,8 +122,10 @@ const AutoScrollControl: React.FC<AutoScrollControlProps> = ({
       e.preventDefault();
       e.stopPropagation();
       if (isAutoScrollingRef.current) {
+        clickEvent({ action: ACTIONS.AUTOSCROLL_TOGGLED, label: 'off' });
         removeScroll();
       } else {
+        clickEvent({ action: ACTIONS.AUTOSCROLL_TOGGLED, label: 'on' });
         startScroll();
       }
     },
@@ -146,13 +149,17 @@ const AutoScrollControl: React.FC<AutoScrollControlProps> = ({
         operation === 'increment'
           ? Math.min(current + 10, MAX_SPEED)
           : Math.max(current - 10, MIN_SPEED);
+      clickEvent({ action: ACTIONS.AUTOSCROLL_SPEED_CHANGED, label: String(next) });
       handleScrollSpeedChange(next);
     },
     [handleScrollSpeedChange],
   );
 
   const toggleLoopMode = useCallback(() => {
-    setAutoScrollLoopMode((v) => !v);
+    setAutoScrollLoopMode((v) => {
+      clickEvent({ action: ACTIONS.AUTOSCROLL_LOOP_TOGGLED, label: v ? 'off' : 'on' });
+      return !v;
+    });
   }, []);
 
   // Mount: attach global listeners, add the body class. Cleanup on unmount.

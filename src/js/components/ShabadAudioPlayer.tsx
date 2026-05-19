@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Box, Icon, PrimaryButton, ProgressBar } from '@sikhi-ui/core';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface ShabadAudioPlayerProps {
   src: string;
@@ -75,8 +76,10 @@ const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
     const a = audioRef.current;
     if (!a) return;
     if (a.paused) {
+      clickEvent({ action: ACTIONS.AUDIO_PLAY_TOGGLED, label: 'play' });
       void a.play();
     } else {
+      clickEvent({ action: ACTIONS.AUDIO_PLAY_TOGGLED, label: 'pause' });
       a.pause();
     }
   }, []);
@@ -84,6 +87,10 @@ const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
   const seekBy = useCallback((delta: number) => {
     const a = audioRef.current;
     if (!a || !Number.isFinite(a.duration)) return;
+    clickEvent({
+      action: ACTIONS.AUDIO_SKIP,
+      label: delta > 0 ? 'forward' : 'back',
+    });
     a.currentTime = Math.min(Math.max(0, a.currentTime + delta), a.duration);
   }, []);
 
@@ -100,12 +107,15 @@ const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
       if (e.defaultPrevented) return;
       if (e.key === ' ' || e.code === 'Space') {
         e.preventDefault();
+        clickEvent({ action: ACTIONS.AUDIO_KEYBOARD_SHORTCUT, label: 'space' });
         togglePlay();
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
+        clickEvent({ action: ACTIONS.AUDIO_KEYBOARD_SHORTCUT, label: 'arrow-left' });
         seekBy(-SKIP_SECONDS);
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
+        clickEvent({ action: ACTIONS.AUDIO_KEYBOARD_SHORTCUT, label: 'arrow-right' });
         seekBy(SKIP_SECONDS);
       }
     },
@@ -126,6 +136,7 @@ const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
     if (a && Number.isFinite(a.duration)) {
       a.currentTime = Math.min(Math.max(0, value), a.duration);
     }
+    clickEvent({ action: ACTIONS.AUDIO_SEEKED, label: String(Math.round(value)) });
     setCurrentTime(value);
     setIsScrubbing(false);
   }, []);
