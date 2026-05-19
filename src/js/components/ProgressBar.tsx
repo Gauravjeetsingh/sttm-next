@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { ProgressBar as SuiProgressBar } from '@sikhi-ui/core';
 
 const ProgressBar: React.FC = () => {
   const [percent, setPercent] = useState(0);
@@ -9,7 +10,7 @@ const ProgressBar: React.FC = () => {
       const maxY =
         document.documentElement.scrollHeight -
         document.documentElement.clientHeight;
-      setPercent(parseFloat((y / maxY).toPrecision(2)));
+      setPercent(maxY > 0 ? (y / maxY) * 100 : 0);
     });
   }, []);
 
@@ -21,12 +22,13 @@ const ProgressBar: React.FC = () => {
 
   return (
     <div id="progressbar-root">
-      <div
-        className="progressbar"
-        style={{
-          transform: `scaleX(${percent}) translateZ(0)`,
-          transformOrigin: '0 0',
-        }}
+      <SuiProgressBar
+        value={percent}
+        min={0}
+        max={100}
+        showKnob={false}
+        height={3}
+        aria-label="Reading progress"
       />
     </div>
   );
