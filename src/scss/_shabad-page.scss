@@ -156,12 +156,9 @@ blockquote {
   }
 }
 
-.metadata-hukamnama,
-.pagination-hukamnama {
-  background-attachment: fixed;
-  background-image: url('/assets/images/amritsar.jpg');
-  background-position: top;
-  background-repeat: no-repeat;
+.metadata-hukamnama {
+  // Background image moved onto the new <HukamnamaMeta> component
+  // so it stays visually contained instead of bleeding across the page.
 
   .shabad-nav {
     .fullscreen-view & {

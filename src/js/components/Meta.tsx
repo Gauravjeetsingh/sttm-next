@@ -2,7 +2,6 @@ import React, { useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { PrimaryButton, Icon } from '@sikhi-ui/core';
 
 import {
   toAngURL,
@@ -15,12 +14,10 @@ import {
   clickEvent,
   ACTIONS,
 } from '@/util';
-import {
-  TEXTS,
-  FIRST_HUKAMNAMA_DATE,
-} from '@/constants';
+import { TEXTS } from '@/constants';
 import { useShabadAudio } from '@/hooks';
 import ShabadAudioPlayer from './ShabadAudioPlayer';
+import HukamnamaMeta from './HukamnamaMeta';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
@@ -40,13 +37,6 @@ interface MetaProps {
   isArrowsHidden?: boolean;
   showPinSettings?: boolean;
 }
-
-const formatDateForInput = (date: Date): string => {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
 
 const Meta: React.FC<MetaProps> = ({
   type,
@@ -78,32 +68,12 @@ const Meta: React.FC<MetaProps> = ({
     <div ref={wrapperRef} id="metadata" className={`metadata-${type}`}>
       <div className="meta">
         {isHukamnama && (
-          <div className="meta-hukamnama">
-            <div className="meta-hukamnama__header">
-              <Icon name="hukamnama" className="sui-icon--base" />
-              <h4 className="meta-hukamnama__title">
-                {TEXTS.HUKAMNAMA_HEADING}
-              </h4>
-              <span className="meta-hukamnama__date">{nav.current}</span>
-            </div>
-            <div className="meta-hukamnama__actions">
-              <input
-                type="date"
-                className="meta-hukamnama__date-input"
-                value={!isNaN(hukamnamaDate.getTime()) ? formatDateForInput(hukamnamaDate) : ''}
-                min={FIRST_HUKAMNAMA_DATE}
-                max={formatDateForInput(todayDate)}
-                onChange={(e) => goToParticularHukamnama(e.target.value)}
-                aria-label="Select hukamnama date"
-              />
-              <Link href={`/shabad?id=${info.shabadId}`}>
-                <PrimaryButton variant="outline" size="xs">
-                  <Icon name="arrow-right" className="sui-icon--sm" />
-                  {TEXTS.GO_TO_SHABAD}
-                </PrimaryButton>
-              </Link>
-            </div>
-          </div>
+          <HukamnamaMeta
+            currentDate={nav.current}
+            shabadId={info.shabadId}
+            todayDate={todayDate}
+            onDateChange={goToParticularHukamnama}
+          />
         )}
         <p className="meta-info">
           {'In '}

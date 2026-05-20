@@ -44,46 +44,87 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
       class="meta"
     >
       <div
-        class="meta-hukamnama"
+        class="hukamnama-meta"
       >
         <div
-          class="meta-hukamnama__header"
+          class="hukamnama-meta__main"
         >
-          <span
-            data-name="hukamnama"
-            data-testid="icon"
-          />
-          <h4
-            class="meta-hukamnama__title"
+          <div
+            class="hukamnama-meta__titles"
           >
-            Daily Hukamnama Sri Harmandir Sahib, Amritsar
-          </h4>
-          <span
-            class="meta-hukamnama__date"
-          />
+            <h4
+              class="hukamnama-meta__title"
+            >
+              Daily Hukamnama
+            </h4>
+            <span
+              class="hukamnama-meta__subtitle"
+            >
+              Sri Harmandir Sahib, Amritsar
+            </span>
+          </div>
+          <div
+            class="hukamnama-meta__date-picker"
+          >
+            <button
+              aria-label="Select hukamnama date"
+              class="hukamnama-meta__date-display"
+              type="button"
+            >
+              Select date
+            </button>
+            <input
+              aria-hidden="true"
+              class="hukamnama-meta__date-input"
+              max="2024-01-15"
+              min="2002/01/01"
+              tabindex="-1"
+              type="date"
+              value=""
+            />
+          </div>
         </div>
         <div
-          class="meta-hukamnama__actions"
+          class="hukamnama-meta__nav"
         >
-          <input
-            aria-label="Select hukamnama date"
-            class="meta-hukamnama__date-input"
-            max="2024-01-15"
-            min="2002/01/01"
-            type="date"
-            value=""
-          />
-          <a
-            href="/shabad?id=4299"
+          <div
+            class="hukamnama-meta__nav-item"
           >
-            <button>
+            <button
+              aria-label="Previous day's hukamnama"
+            >
               <span
-                data-name="arrow-right"
+                data-name="redo"
                 data-testid="icon"
               />
-              Go to Shabad
             </button>
-          </a>
+            <span
+              class="hukamnama-meta__nav-label"
+            >
+              Previous
+            </span>
+          </div>
+          <div
+            class="hukamnama-meta__nav-item"
+          >
+            <a
+              aria-label="Go to Shabad"
+              class="hukamnama-meta__nav-link"
+              href="/shabad?id=4299"
+            >
+              <button>
+                <span
+                  data-name="external-link"
+                  data-testid="icon"
+                />
+              </button>
+            </a>
+            <span
+              class="hukamnama-meta__nav-label"
+            >
+              Shabad
+            </span>
+          </div>
         </div>
       </div>
       <p

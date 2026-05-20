@@ -1,0 +1,128 @@
+@import '../../node_modules/@sikhi-ui/core/src/theme/scss/mixins';
+
+// Hukamnama header block extracted from Meta.tsx. Background image is the
+// foggy Harmandir Sahib shot; we sit a subtle overlay on top so the date
+// picker / Go to Shabad button stay legible.
+
+.hukamnama-meta {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sui-spacing-3); // 18px
+  width: 658px;
+  height: 144px;
+  max-width: 100%;
+  padding: var(--sui-spacing-4) var(--sui-spacing-3); // 24px 18px
+  margin-bottom: var(--sui-spacing-6); // 36px
+  border: 1px solid var(--sui-atom-box-solid-border);
+  border-radius: var(--sui-radii-lg); // 15px
+  overflow: hidden;
+  background-image: url('/assets/images/harmandir-sahib-fog.png');
+  background-size: cover;
+  background-position: center 30%;
+  background-repeat: no-repeat;
+  box-shadow: var(--sui-atom-box-gradient-shadow);
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-2); // 12px
+    min-width: 0;
+  }
+
+  &__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px; // no library token at this size
+  }
+
+  &__title {
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-normal); // 400
+    font-size: var(--sui-typography-font-sizes-xl); // 24px
+    line-height: var(--sui-typography-line-heights-lg); // 36px
+    letter-spacing: 0;
+    color: var(--sui-semantic-accent-default);
+    margin: 0;
+  }
+
+  &__subtitle {
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-normal); // 400
+    font-size: var(--sui-typography-font-sizes-lg); // 18px
+    line-height: var(--sui-typography-line-heights-base); // 24px
+    letter-spacing: 0;
+    color: var(--sui-semantic-accent-default);
+  }
+
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sui-spacing-1); // 6px
+  }
+
+  &__nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__nav-link {
+    display: inline-flex;
+    line-height: 0; // strip Link's inline gap
+  }
+
+  &__nav-label {
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-normal);
+    font-size: var(--sui-typography-font-sizes-xs); // 12px
+    // #11397980 = accent-default at 50%. No matching token, so derive
+    // from accent so the label tracks if the brand color ever changes.
+    color: color-mix(in srgb, var(--sui-semantic-accent-default) 50%, transparent);
+  }
+
+  // Custom-formatted date trigger. The hidden native <input type="date">
+  // sits off-screen; clicking the formatted button calls showPicker() on
+  // it explicitly because browsers don't open the OS picker for an
+  // opacity:0 input under a click.
+  &__date-picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  &__date-display {
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-normal); // 400
+    font-size: var(--sui-typography-font-sizes-sm); // 14px
+    line-height: 14px; // no library token at this size
+    letter-spacing: 0;
+    color: var(--sui-semantic-accent-default);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  &__date-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    padding: 0;
+    border: 0;
+
+    &::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+  }
+}
+
+.theme-khalis-blue-dark .hukamnama-meta {
+  background-image: url('/assets/images/harmandir-sahib-fog-dark.png');
+}

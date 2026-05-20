@@ -13,7 +13,7 @@ function useFavouriteShabads() {
       return apiClient(`${process.env.SP_API}/favourite-shabads`, {
         token: getToken(),
       }).then((data) => {
-        return data.favouriteShabads;
+        return data?.favouriteShabads;
       });
     },
   });

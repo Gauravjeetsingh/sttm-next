@@ -56,65 +56,6 @@
     }
   }
 
-  &-hukamnama {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--sui-semantic-border-muted);
-    margin-bottom: 12px;
-
-    &__header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-
-      svg {
-        color: var(--sui-semantic-accent-default);
-      }
-    }
-
-    &__title {
-      font-family: var(--sui-typography-fonts-primary);
-      font-size: var(--sui-typography-font-sizes-lg);
-      font-weight: var(--sui-typography-font-weights-semibold);
-      color: var(--sui-semantic-foreground-default);
-      margin: 0;
-    }
-
-    &__date {
-      font-family: var(--sui-typography-fonts-primary);
-      font-size: var(--sui-typography-font-sizes-sm);
-      font-weight: var(--sui-typography-font-weights-medium);
-      color: var(--sui-semantic-accent-default);
-    }
-
-    &__actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-
-      a {
-        text-decoration: none;
-      }
-    }
-
-    &__date-input {
-      font-family: var(--sui-typography-fonts-primary);
-      font-size: var(--sui-typography-font-sizes-sm);
-      padding: 6px 10px;
-      border: 1px solid var(--sui-semantic-border-muted);
-      border-radius: var(--sui-radii-md);
-      background: var(--sui-semantic-background-default);
-      color: var(--sui-semantic-foreground-default);
-      cursor: pointer;
-
-      &::-webkit-calendar-picker-indicator {
-        cursor: pointer;
-      }
-    }
-  }
 }
 
 .meta__writer-link {
