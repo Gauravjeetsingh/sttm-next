@@ -35,7 +35,7 @@
     // White veil layered on top of the photo softens it; combined with
     // the filter the image reads as a washed-out, lighter version.
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.15)),
+      linear-gradient(color-mix(in srgb, var(--sui-semantic-background-page) 15%, transparent), color-mix(in srgb, var(--sui-semantic-background-page) 15%, transparent)),
       url('/assets/images/harmandir-sahib-fog.png');
     background-size: cover;
     background-position: center 30%;
