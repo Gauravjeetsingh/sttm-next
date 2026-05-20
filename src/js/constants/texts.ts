@@ -31,8 +31,6 @@ export const TEXTS = {
   SYNC_ERROR: `We aren't able to connect to the entered code. Make sure it's correct or try again later.`,
   SYNC_NOTIFICATION: (code: string) =>
     `You're now connected to ${code}. Tap to dismiss.`,
-  SYNC_CONNECTED: (code: string) =>
-    `Awesome! You're now connected to the device "${code}" and will start receiving shabads soon! The screen will automatically update now as shabads and lines change on the desktop.`,
   SYNC_DISCONNECT: `Are you sure you want to disconnect now? You can re-connect by entering the same code later.`,
   OFFLINE: `It seems you aren't connected to internet`,
   OFFLINE_DESCRIPTION: `Unfortunately we don't support offline mode at present. Please connect to the internet to use our website and search Gurbani.`,

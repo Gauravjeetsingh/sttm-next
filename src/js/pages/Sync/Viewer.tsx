@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import ShabadContent from '../../components/ShabadContent';
 import { buildApiUrl } from '@sttm/banidb';
-import { TEXTS, SYNC_TYPES } from '../../constants';
+import { SYNC_TYPES } from '../../constants';
 import { versesToGurbani } from '../../util';
 
 /**
@@ -15,11 +15,9 @@ import { versesToGurbani } from '../../util';
 export default class Viewer extends React.PureComponent {
   /**
    * @typedef {object} ViewerProps
-   * @property {string} namespaceString
    * @property {{ shabadid: number, highlight: number }} data
    */
   static propTypes = {
-    namespaceString: PropTypes.string.isRequired,
     data: PropTypes.object.isRequired,
     showFullScreen: PropTypes.bool,
   };
@@ -78,12 +76,12 @@ export default class Viewer extends React.PureComponent {
 
   render() {
     const {
-      props: { namespaceString, data, showFullScreen },
+      props: { data, showFullScreen },
       state: { response, type },
     } = this;
 
     if (Object.keys(data).length === 0) {
-      return <h4>{TEXTS.SYNC_CONNECTED(namespaceString)}</h4>;
+      return null;
     }
 
     if (response) {

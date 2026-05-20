@@ -269,7 +269,7 @@ const Sync: React.FC = () => {
           />
           <label className="toggle-label" htmlFor="fullscreen-control"></label>
         </div>
-        <Viewer showFullScreen={fullScreenMode} namespaceString={namespaceString} data={data} />
+        <Viewer showFullScreen={fullScreenMode} data={data} />
       </div>
     </BaaniPageLayout>
   ) : (
