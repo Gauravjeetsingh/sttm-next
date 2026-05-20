@@ -127,7 +127,7 @@ const HukamnamaMeta: React.FC<HukamnamaMetaProps> = ({
             onClick={goToPreviousDay}
             disabled={!hasPrevious}
           >
-            <Icon name="redo" className="sui-icon--sm" />
+            <Icon name="undo" className="sui-icon--sm" />
           </PrimaryButton>
           <span className="hukamnama-meta__nav-label">Previous</span>
         </div>

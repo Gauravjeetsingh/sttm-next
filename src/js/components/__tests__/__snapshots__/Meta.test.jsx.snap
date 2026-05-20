@@ -94,7 +94,7 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
               aria-label="Previous day's hukamnama"
             >
               <span
-                data-name="redo"
+                data-name="undo"
                 data-testid="icon"
               />
             </button>

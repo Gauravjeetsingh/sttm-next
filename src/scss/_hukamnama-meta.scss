@@ -10,39 +10,59 @@
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sui-spacing-3); // 18px
+  gap: var(--sui-spacing-3);
   width: 658px;
   height: 144px;
   max-width: 100%;
-  padding: var(--sui-spacing-4) var(--sui-spacing-3); // 24px 18px
-  margin-bottom: var(--sui-spacing-6); // 36px
+  padding: var(--sui-spacing-4) var(--sui-spacing-3);
+  margin-bottom: var(--sui-spacing-6);
   border: 1px solid var(--sui-atom-box-solid-border);
-  border-radius: var(--sui-radii-lg); // 15px
+  border-radius: var(--sui-radii-lg);
   overflow: hidden;
-  background-image: url('/assets/images/harmandir-sahib-fog.png');
-  background-size: cover;
-  background-position: center 30%;
-  background-repeat: no-repeat;
-  box-shadow: var(--sui-atom-box-gradient-shadow);
+
+  // Image is layered through a ::before so we can brighten it without
+  // also brightening the title / buttons that sit above.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    // White veil layered on top of the photo softens it; combined with
+    // the filter the image reads as a washed-out, lighter version.
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.15)),
+      url('/assets/images/harmandir-sahib-fog.png');
+    background-size: cover;
+    background-position: center 30%;
+    background-repeat: no-repeat;
+    filter: brightness(1.08);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  // Lift every interactive layer above the brightened image.
+  >* {
+    position: relative;
+    z-index: 1;
+  }
 
   &__main {
     display: flex;
     flex-direction: column;
-    gap: var(--sui-spacing-2); // 12px
+    gap: var(--sui-spacing-4);
     min-width: 0;
   }
 
   &__titles {
     display: flex;
     flex-direction: column;
-    gap: 2px; // no library token at this size
+    gap: 2px;
   }
 
   &__title {
     font-family: var(--sui-typography-fonts-primary);
-    font-weight: var(--sui-typography-font-weights-normal); // 400
-    font-size: var(--sui-typography-font-sizes-xl); // 24px
-    line-height: var(--sui-typography-line-heights-lg); // 36px
+    font-weight: var(--sui-typography-font-weights-normal);
+    font-size: var(--sui-typography-font-sizes-xl);
+    line-height: var(--sui-typography-line-heights-md);
     letter-spacing: 0;
     color: var(--sui-semantic-accent-default);
     margin: 0;
@@ -50,9 +70,9 @@
 
   &__subtitle {
     font-family: var(--sui-typography-fonts-primary);
-    font-weight: var(--sui-typography-font-weights-normal); // 400
-    font-size: var(--sui-typography-font-sizes-lg); // 18px
-    line-height: var(--sui-typography-line-heights-base); // 24px
+    font-weight: var(--sui-typography-font-weights-normal);
+    font-size: var(--sui-typography-font-sizes-lg);
+    line-height: var(--sui-typography-line-heights-sm);
     letter-spacing: 0;
     color: var(--sui-semantic-accent-default);
   }
@@ -61,7 +81,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--sui-spacing-1); // 6px
+    gap: var(--sui-spacing-1);
   }
 
   &__nav-item {
@@ -123,6 +143,7 @@
   }
 }
 
-.theme-khalis-blue-dark .hukamnama-meta {
+.theme-khalis-blue-dark .hukamnama-meta::before {
   background-image: url('/assets/images/harmandir-sahib-fog-dark.png');
+  background-position: center 55%;
 }
