@@ -1,7 +1,5 @@
 import React, { useEffect } from 'react';
-import BreadCrumb from '@/components/Breadcrumb';
 import { pageView } from '@/util/analytics';
-import { TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
 import { HELP_SECTIONS } from './content';
 
@@ -29,7 +27,6 @@ const Help: React.FC = () => {
 
   return (
     <div className="row" id="content-root">
-      <BreadCrumb links={[{ title: TEXTS.URIS.HELP }]} />
       <div className="help-page">
         <header className="help-page__hero">
           <h1 className="help-page__title">Help &amp; FAQs</h1>

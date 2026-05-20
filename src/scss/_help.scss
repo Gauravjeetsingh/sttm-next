@@ -13,7 +13,9 @@
   margin: 0 auto;
   padding: var(--sui-spacing-4) var(--sui-spacing-2);
   font-family: var(--sui-typography-fonts-primary);
-  color: var(--sui-semantic-foreground-default);
+  // foreground-tertiary (#333) is the floor: foreground-default (#0f172a)
+  // and foreground-secondary (#222) are darker and intentionally avoided.
+  color: var(--sui-semantic-foreground-tertiary);
 
   // ---- Hero --------------------------------------------------------
 
@@ -68,9 +70,9 @@
 
   &__sidebar-inner {
     padding: var(--sui-spacing-2);
-    border: 1px solid var(--sui-semantic-border-muted);
     border-radius: var(--sui-radii-lg);
-    background: var(--sui-semantic-background-page);
+    background: var(--sui-atom-box-gradient-background);
+    box-shadow: var(--sui-atom-box-gradient-shadow);
   }
 
   &__sidebar-heading {
@@ -144,7 +146,7 @@
     margin: 0;
     font-size: 1.5rem;
     font-weight: var(--sui-typography-font-weights-bold);
-    color: var(--sui-semantic-foreground-default);
+    color: var(--sui-semantic-accent-default);
     padding-bottom: var(--sui-spacing-1);
     border-bottom: 1px solid var(--sui-semantic-border-muted);
   }
@@ -157,15 +159,16 @@
 
   &__question {
     padding: var(--sui-spacing-3);
-    border: 1px solid var(--sui-semantic-border-muted);
     border-radius: var(--sui-radii-lg);
-    background: var(--sui-semantic-background-page);
+    background: var(--sui-atom-box-gradient-background);
+    box-shadow: var(--sui-atom-box-gradient-shadow);
     scroll-margin-top: 80px;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
 
     &:target {
-      border-color: var(--sui-semantic-accent-default);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--sui-semantic-accent-default) 15%, transparent);
+      box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--sui-semantic-accent-default) 25%, transparent),
+        var(--sui-atom-box-gradient-shadow);
     }
   }
 
@@ -176,7 +179,7 @@
     margin: 0 0 var(--sui-spacing-2);
     font-size: 1.125rem;
     font-weight: var(--sui-typography-font-weights-bold);
-    color: var(--sui-semantic-foreground-default);
+    color: var(--sui-semantic-accent-default);
     line-height: 1.4;
   }
 
@@ -194,7 +197,7 @@
   // ---- Answer content ---------------------------------------------
 
   &__answer {
-    color: var(--sui-semantic-foreground-default);
+    color: var(--sui-semantic-foreground-tertiary);
     font-size: 0.9375rem;
     line-height: 1.6;
 
@@ -248,7 +251,7 @@
       margin: var(--sui-spacing-2) auto;
       max-width: 100%;
       border-radius: var(--sui-radii-md);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      box-shadow: var(--sui-shadows-md);
     }
 
     table {
@@ -269,7 +272,7 @@
     aspect-ratio: 16 / 9;
     border-radius: var(--sui-radii-md);
     overflow: hidden;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--sui-shadows-lg);
 
     iframe {
       width: 100%;
@@ -278,3 +281,16 @@
     }
   }
 }
+
+// Dark-theme override: foreground-tertiary has no dark value in the library
+// (the base #333 leaks through), so body copy goes invisible against the
+// dark page. foreground-default IS theme-aware (#f8fafc on dark) so we
+// swap to that just for dark mode.
+.theme-khalis-blue-dark .help-page {
+  color: var(--sui-semantic-foreground-default);
+
+  &__answer {
+    color: var(--sui-semantic-foreground-default);
+  }
+}
+
