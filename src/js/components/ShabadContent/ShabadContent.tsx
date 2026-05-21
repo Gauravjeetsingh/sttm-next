@@ -17,7 +17,6 @@ import {
 import { MAX_ANGS } from '@/constants';
 import { ROUTES } from '@/routes';
 import { ViewerShortcuts, ViewerShortcutHanders } from '../../Shortcuts';
-import { Divider } from '@sikhi-ui/core';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
@@ -218,8 +217,6 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
                 />
               </div>
             )}
-
-            <Divider variant="fade" className="related-shabads-divider" />
 
             {isShowRelatedShabads && (
               <RelatedShabads forShabadID={getShabadId(info)} />

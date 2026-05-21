@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import Link from 'next/link';
-import { PrimaryButton, ShabadCard } from '@sikhi-ui/core';
+import { Divider, PrimaryButton, ShabadCard } from '@sikhi-ui/core';
 import Fetch from '../Fetch';
 import { TEXTS } from '@/constants';
 import { IStore } from '@/features/types';
@@ -102,6 +102,7 @@ const RelatedShabads: React.FC<IRelatedShabadsProps> = ({
 
         return (
           <div className="related-shabads">
+            <Divider variant="fade" className="related-shabads-divider" />
             <h3 className="related-shabads__heading">
               {TEXTS.RELATED_SHABADS}
             </h3>
