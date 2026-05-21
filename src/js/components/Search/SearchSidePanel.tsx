@@ -321,8 +321,10 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
     }
   }, [isAISearch, urlQuery, dispatch]);
 
+  const tabModifier = searchTabIndex === 1 ? 'search-side-panel--ai' : 'search-side-panel--search';
+
   return (
-    <aside className={`search-side-panel ${isOpen ? 'search-side-panel--open' : ''}`}>
+    <aside className={`search-side-panel ${tabModifier} ${isOpen ? 'search-side-panel--open' : ''}`}>
       <div className="search-side-panel__inner">
         <PrimaryButton
           variant="ghost"

@@ -1,7 +1,13 @@
 .search-side-panel {
-  --side-panel-width: 40vw;
+  // Default width is the Search Gurbani tab; AI tab needs more room
+  // so we override the var on the &--ai modifier below.
+  --side-panel-width: 35vw;
 
-  @include mobile {
+  &--ai {
+    --side-panel-width: 50vw;
+  }
+
+  @include tablet {
     --side-panel-width: 100vw;
   }
 
@@ -38,8 +44,12 @@
   }
 
   &__inner {
+    // Pin to the open width so the contents (search bar, cards) don't
+    // re-flow as the outer aside animates its width. The outer's
+    // overflow: hidden clips/reveals this fixed slab during the
+    // transition — feels like a slide, not a squeeze.
     position: relative;
-    width: 100%;
+    width: min(var(--side-panel-width), 708px);
     padding: 48px 0 30px;
     height: 100%;
     display: flex;
@@ -145,7 +155,7 @@
     }
   }
 
-  @include mobile {
+  @include tablet {
     position: fixed;
     left: 0;
     top: 0;
@@ -161,7 +171,7 @@
     }
 
     &__inner {
-      width: 100%;
+      width: 100vw;
     }
   }
 }
