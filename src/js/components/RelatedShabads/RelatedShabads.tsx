@@ -153,7 +153,8 @@ const RelatedShabads: React.FC<IRelatedShabadsProps> = ({
                         unicode,
                         larivaar,
                         larivaarAssist,
-                        fontSize: 1.5,
+                        // Library reads fontSize as em; assume the 16px root.
+                        fontSize: 24 / 16,
                       }}
                     />
                   </Link>

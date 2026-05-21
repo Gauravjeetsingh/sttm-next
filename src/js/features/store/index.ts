@@ -80,6 +80,20 @@ import {
 // Check if we're in a browser environment
 const isBrowser = typeof window !== 'undefined';
 
+// Font sizes used to be stored as em multipliers (0.75–3.2). They are
+// now stored as px (12–48+). Any persisted value below 10 is treated
+// as the old em value and upgraded in-place so existing users don't
+// jump back to defaults.
+const EM_TO_PX_THRESHOLD = 10;
+const migrateFontSizeFromEm = (value: number, key: string): number => {
+  if (value >= EM_TO_PX_THRESHOLD) return value;
+  const px = Math.round(value * 16);
+  if (isBrowser) {
+    try { window.localStorage.setItem(key, String(px)); } catch { /* ignore quota */ }
+  }
+  return px;
+};
+
 export const initialState = {
   online: isBrowser ? window.navigator.onLine : true,
   showAdvancedOptions: false,
@@ -114,17 +128,19 @@ export const initialState = {
     LOCAL_STORAGE_KEY_FOR_SPLIT_VIEW,
     DEFAULT_SPLIT_VIEW
   ),
-  fontSize: getNumberFromLocalStorage(
+  // Font sizes are stored in px now. Older builds wrote em values (~0.875–3.2)
+  // to localStorage — migrate by multiplying anything below 10 by 16.
+  fontSize: migrateFontSizeFromEm(
+    getNumberFromLocalStorage(LOCAL_STORAGE_KEY_FOR_FONT_SIZE, DEFAULT_FONT_SIZE),
     LOCAL_STORAGE_KEY_FOR_FONT_SIZE,
-    DEFAULT_FONT_SIZE
   ),
-  translationFontSize: getNumberFromLocalStorage(
+  translationFontSize: migrateFontSizeFromEm(
+    getNumberFromLocalStorage(LOCAL_STORAGE_KEY_FOR_TRANSLATION_FONT_SIZE, DEFAULT_TRANSLATION_FONT_SIZE),
     LOCAL_STORAGE_KEY_FOR_TRANSLATION_FONT_SIZE,
-    DEFAULT_TRANSLATION_FONT_SIZE
   ),
-  transliterationFontSize: getNumberFromLocalStorage(
+  transliterationFontSize: migrateFontSizeFromEm(
+    getNumberFromLocalStorage(LOCAL_STORAGE_KEY_FOR_TRANSLITERATION_FONT_SIZE, DEFAULT_TRANSLITERATION_FONT_SIZE),
     LOCAL_STORAGE_KEY_FOR_TRANSLITERATION_FONT_SIZE,
-    DEFAULT_TRANSLITERATION_FONT_SIZE
   ),
   lineHeight: getNumberFromLocalStorage(
     LOCAL_STORAGE_KEY_FOR_LINE_HEIGHT,

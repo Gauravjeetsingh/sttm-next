@@ -355,11 +355,11 @@ const Baani: React.FC<BaaniProps> = (props) => {
         larivaarAssistColor={larivaarAssistColor}
         visraams={visraams}
         visraamStyle={visraamStyle as any}
-        fontSize={fontSize}
+        fontSize={fontSize / 16}
         lineHeight={lineHeight}
         fontFamily={fontFamily}
-        translationFontSize={translationFontSize}
-        transliterationFontSize={transliterationFontSize}
+        translationFontSize={translationFontSize / 16}
+        transliterationFontSize={transliterationFontSize / 16}
         centerAlign={centerAlignGurbani || showFullScreen}
         isReadingMode={isReadingMode}
         isParagraphMode={isParagraphMode}

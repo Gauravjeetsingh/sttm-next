@@ -138,11 +138,12 @@ const SidePanelSearchContent: React.FC<{
               unicode,
               larivaar,
               larivaarAssist,
-              fontSize,
+              // Library reads these as em multipliers; project state is now px.
+              fontSize: fontSize / 16,
               fontFamily,
               lineHeight,
-              translationFontSize,
-              transliterationFontSize,
+              translationFontSize: translationFontSize / 16,
+              transliterationFontSize: transliterationFontSize / 16,
             }}
           />
         ))}

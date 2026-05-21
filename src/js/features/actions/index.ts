@@ -26,7 +26,7 @@ import {
   DEFAULT_SHABAD_AUDIO_PLAYER
 } from '../../constants';
 
-export const  createAction = (type, meta) => (payload) => ({
+export const createAction = (type: string, meta?: unknown) => (payload?: unknown) => ({
   type,
   meta,
   payload,

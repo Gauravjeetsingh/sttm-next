@@ -11,6 +11,10 @@ interface ShabadAudioPlayerProps {
   /** Optional courtesy / attribution line shown in the footer. */
   footerText?: string;
   className?: string;
+  /** When provided, a close (×) button appears in the top-right and
+   *  fires this callback. Caller is responsible for unmounting / hiding
+   *  the player. */
+  onClose?: () => void;
 }
 
 const formatTime = (seconds: number): string => {
@@ -27,6 +31,7 @@ const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
   title,
   footerText,
   className,
+  onClose,
 }) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -152,6 +157,19 @@ const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
     >
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <audio ref={audioRef} src={src} preload="metadata" />
+
+      {onClose && (
+        <PrimaryButton
+          variant="plain"
+          mode="icon"
+          size="sm"
+          aria-label="Close audio player"
+          className="shabad-audio-player__close"
+          onClick={onClose}
+        >
+          <Icon name="x-circle-solid" className="sui-icon--base" />
+        </PrimaryButton>
+      )}
 
       <div className="shabad-audio-player__row">
         <h3 className="shabad-audio-player__title">{title}</h3>

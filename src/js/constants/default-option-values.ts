@@ -18,9 +18,12 @@ export const DEFAULT_LARIVAAR_ASSIST = false;
 export const DEFAULT_UNICODE = false;
 export const DEFAULT_SPLIT_VIEW = false;
 export const DEFAULT_READING_MODE = false;
-export const DEFAULT_FONT_SIZE = 2;
-export const DEFAULT_TRANSLATION_FONT_SIZE = 1.2;
-export const DEFAULT_TRANSLITERATION_FONT_SIZE = 1.2;
+// Font sizes are now stored in **px** (was em). Defaults below match
+// the previous em defaults: 2em → 32px, 1.2em → ~19px. localStorage
+// migration in features/store/index.ts upgrades existing em values.
+export const DEFAULT_FONT_SIZE = 32;
+export const DEFAULT_TRANSLATION_FONT_SIZE = 19;
+export const DEFAULT_TRANSLITERATION_FONT_SIZE = 19;
 export const DEFAULT_LINE_HEIGHT = 1.2;
 export const DEFAULT_LARIVAAR_ASSIST_STRENGTH = MAX_LARIVAAR_ASSIST_STRENGTH;
 export const DEFAULT_FONT_FAMILY = 'gurmukhi_heavy';

@@ -1,7 +1,8 @@
 import React, { useCallback } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { toggleShabadAudioPlayer } from '@/features/actions';
 
 import {
   toAngURL,
@@ -14,7 +15,6 @@ import {
   clickEvent,
   ACTIONS,
 } from '@/util';
-import { TEXTS } from '@/constants';
 import { useShabadAudio } from '@/hooks';
 import ShabadAudioPlayer from './ShabadAudioPlayer';
 import HukamnamaMeta from './HukamnamaMeta';
@@ -46,6 +46,7 @@ const Meta: React.FC<MetaProps> = ({
 }) => {
   const router = useRouter();
   const showShabadAudioPlayer = useSelector((state: any) => state.showShabadAudioPlayer);
+  const dispatch = useDispatch();
   const { isShabadPlayable, shabadURL } = useShabadAudio(type, info);
 
   const wrapperRef = React.useRef<HTMLDivElement>(null);
@@ -127,6 +128,7 @@ const Meta: React.FC<MetaProps> = ({
                 : 'Shabad player'
             }
             footerText={!isHukamnama ? 'Courtesy: Baru Sahib' : undefined}
+            onClose={() => dispatch(toggleShabadAudioPlayer())}
           />
         </div>
       )}

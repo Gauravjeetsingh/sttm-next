@@ -194,40 +194,36 @@ const ViewerShortcutHanders = {
       payload: selectItemInArray('hindi', state.transliterationLanguages),
     });
   },
+  // Font sizes are stored in px; bounds match the Settings panel:
+  // Gurbani 14–48, Translation/Transliteration 12–36, step 4px.
   increaseFontSize: () => {
     const state = store.getState();
     store.dispatch({
       type: 'SET_FONT_SIZE',
-      payload:
-        state.fontSize < 3.2
-          ? toFixedFloat(state.fontSize + 0.4)
-          : toFixedFloat(state.fontSize),
+      payload: Math.min(state.fontSize + 4, 48),
     });
     store.dispatch({
       type: 'SET_TRANSLATION_FONT_SIZE',
-      payload: Math.min(toFixedFloat(state.translationFontSize + 0.4), 2.4),
+      payload: Math.min(state.translationFontSize + 4, 36),
     });
     store.dispatch({
       type: 'SET_TRANSLITERATION_FONT_SIZE',
-      payload: Math.min(toFixedFloat(state.transliterationFontSize + 0.4), 3.2),
+      payload: Math.min(state.transliterationFontSize + 4, 36),
     });
   },
   decreaseFontSize: () => {
     const state = store.getState();
     store.dispatch({
       type: 'SET_FONT_SIZE',
-      payload:
-        state.fontSize >= 1.6
-          ? toFixedFloat(state.fontSize - 0.4)
-          : toFixedFloat(state.fontSize),
+      payload: Math.max(state.fontSize - 4, 14),
     });
     store.dispatch({
       type: 'SET_TRANSLATION_FONT_SIZE',
-      payload: Math.max(toFixedFloat(state.translationFontSize - 0.4), 1.2),
+      payload: Math.max(state.translationFontSize - 4, 12),
     });
     store.dispatch({
       type: 'SET_TRANSLITERATION_FONT_SIZE',
-      payload: Math.max(toFixedFloat(state.transliterationFontSize - 0.4), 1.2),
+      payload: Math.max(state.transliterationFontSize - 4, 12),
     });
   },
 };

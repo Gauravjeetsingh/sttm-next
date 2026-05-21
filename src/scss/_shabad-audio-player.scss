@@ -4,12 +4,21 @@
 // <Box variant="glass"> from @sikhi-ui/core.
 
 .shabad-audio-player {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: var(--sui-spacing-2) var(--sui-spacing-4) var(--sui-spacing-4);
   border-radius: var(--sui-radii-xl);
   box-shadow: var(--sui-atom-box-gradient-shadow);
+
+  &__close {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    color: var(--sui-semantic-accent-default);
+    z-index: 1;
+  }
 
   &__row {
     display: grid;

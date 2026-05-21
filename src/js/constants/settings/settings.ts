@@ -165,21 +165,19 @@ export const QUICK_SETTINGS = ({
       controlsList: [
         {
           icon: MinusIcon,
-          action: () => {
-            fontSize >= 1.6 && setFontSize(toFixedFloat(fontSize - 0.4));
-          },
+          // Floor: 14px.
+          action: () => fontSize > 14 && setFontSize(Math.max(fontSize - 4, 14)),
         },
         {
           control: SizeControl,
           actionType: 'change',
-          action: (size: any) => { setFontSize(toFixedFloat((size / 10))); },
-          value: Math.floor(fontSize * 10),
+          action: (size: any) => { setFontSize(Number(size)); },
+          value: fontSize,
         },
         {
           icon: PlusIcon,
-          action: () => {
-            fontSize < 3.2 && setFontSize(toFixedFloat(fontSize + 0.4));
-          },
+          // Ceiling: 48px.
+          action: () => fontSize < 48 && setFontSize(Math.min(fontSize + 4, 48)),
         },
       ],
     },
@@ -374,19 +372,21 @@ export const ADVANCED_SETTINGS = ({
       label: 'Translation',
       controlsList: [
         {
+          // Floor: 12px.
           icon: MinusIcon,
-          action: () => setTranslationFontSize(Math.max(toFixedFloat(translationFontSize - 0.4), 1.2))
+          action: () => setTranslationFontSize(Math.max(translationFontSize - 4, 12)),
         },
         {
           control: SizeControl,
-          controlOptions: [12, 16, 20, 24],
+          controlOptions: [12, 16, 20, 24, 28, 32, 36],
           actionType: 'change',
-          action: (size: number) => setTranslationFontSize(toFixedFloat((size / 10))),
-          value: Math.floor(translationFontSize * 10),
+          action: (size: number) => setTranslationFontSize(Number(size)),
+          value: translationFontSize,
         },
         {
+          // Ceiling: 36px.
           icon: PlusIcon,
-          action: () => setTranslationFontSize(Math.min(toFixedFloat(translationFontSize + 0.4), 2.4))
+          action: () => setTranslationFontSize(Math.min(translationFontSize + 4, 36)),
         },
       ],
     },
@@ -395,18 +395,20 @@ export const ADVANCED_SETTINGS = ({
       label: 'Transliteration',
       controlsList: [
         {
+          // Floor: 12px.
           icon: MinusIcon,
-          action: () => setTransliterationFontSize(Math.max(toFixedFloat(transliterationFontSize - 0.4), 1.2))
+          action: () => setTransliterationFontSize(Math.max(transliterationFontSize - 4, 12)),
         },
         {
           control: SizeControl,
           actionType: 'change',
-          action: (size: number) => setTransliterationFontSize(toFixedFloat((size / 10))),
-          value: Math.floor(transliterationFontSize * 10),
+          action: (size: number) => setTransliterationFontSize(Number(size)),
+          value: transliterationFontSize,
         },
         {
+          // Ceiling: 36px.
           icon: PlusIcon,
-          action: () => setTransliterationFontSize(Math.min(toFixedFloat(transliterationFontSize + 0.4), 3.2))
+          action: () => setTransliterationFontSize(Math.min(transliterationFontSize + 4, 36)),
         },
       ],
     },

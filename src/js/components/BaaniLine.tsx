@@ -37,7 +37,7 @@ const BaaniLine = ({
       <div
         className={`gurmukhi gurbani-display gurbani-font ${shouldHighlight ? 'highlight' : ''
           } ${larivaar ? 'larivaar' : ''} ${unicode ? 'unicode' : 'gurlipi-reading-mode'}`}
-        style={{ fontSize: `${fontSize}em`, fontFamily: `${fontFamily}`, lineHeight: lineHeight + 0.2 }}
+        style={{ fontSize: `${fontSize}px`, fontFamily: `${fontFamily}`, lineHeight: lineHeight + 0.2 }}
       >
         <Larivaar
           isShowMahankoshTooltip
@@ -57,7 +57,7 @@ const BaaniLine = ({
     <div
       className={`gurmukhi gurbani-display gurbani-font ${shouldHighlight ? 'highlight' : ''
         }`}
-      style={{ fontSize: `${fontSize}em`, fontFamily: `${fontFamily}`, lineHeight: lineHeight }}
+      style={{ fontSize: `${fontSize}px`, fontFamily: `${fontFamily}`, lineHeight: lineHeight }}
     >
       {'\n'}
       <div className={`${larivaar ? 'larivaar' : ''} ${unicode ? 'unicode' : 'gurlipi'}`}>

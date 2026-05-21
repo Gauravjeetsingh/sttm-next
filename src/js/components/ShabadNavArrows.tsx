@@ -23,7 +23,7 @@ export const ShabadNavArrowLeft: React.FC<Pick<ShabadNavArrowsProps, 'hasPreviou
     onClick={onPrevious}
     disabled={!hasPrevious}
     aria-label={previousLabel}
-    leftIcon={<Icon name="double-left-arrow" className="sui-icon--md" />}
+    leftIcon={<Icon name="double-left-arrow" className="sui-icon--base" />}
   >
     Previous
   </PrimaryButton>
@@ -42,7 +42,7 @@ export const ShabadNavArrowRight: React.FC<Pick<ShabadNavArrowsProps, 'hasNext' 
     onClick={onNext}
     disabled={!hasNext}
     aria-label={nextLabel}
-    rightIcon={<Icon name="double-right-arrow" className="sui-icon--md" />}
+    rightIcon={<Icon name="double-right-arrow" className="sui-icon--base" />}
   >
     Next
   </PrimaryButton>
