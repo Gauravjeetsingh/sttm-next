@@ -6,6 +6,7 @@ import { GlobalHotKeys } from 'react-hotkeys';
 import FootNav from '@/components/FootNav';
 import Baani from '@/components/Baani';
 import RelatedShabads from '@/components/RelatedShabads';
+import { ShabadNavArrowLeft, ShabadNavArrowRight } from '@/components/ShabadNavArrows';
 import { MultiPageBaani } from './MultiPageBaani';
 import { useShabadContext } from '@/hooks';
 
@@ -16,6 +17,7 @@ import {
 import { MAX_ANGS } from '@/constants';
 import { ROUTES } from '@/routes';
 import { ViewerShortcuts, ViewerShortcutHanders } from '../../Shortcuts';
+import { Divider } from '@sikhi-ui/core';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
@@ -35,6 +37,14 @@ interface ShabadContentProps {
   random?: boolean;
   showFullScreen?: boolean;
   isAskQuestion?: boolean;
+  navArrows?: {
+    hasPrevious: boolean;
+    hasNext: boolean;
+    onPrevious: () => void;
+    onNext: () => void;
+    previousLabel?: string;
+    nextLabel?: string;
+  };
 }
 
 const ShabadContent: React.FC<ShabadContentProps> = ({
@@ -50,6 +60,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   random = false,
   showFullScreen,
   isAskQuestion,
+  navArrows,
 }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -192,6 +203,23 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
             {isLoadingContent && <div className="spinner" />}
 
             {isShowFooterNav && <FootNav info={info} type={type} nav={nav} />}
+
+            {navArrows && (
+              <div className="shabad-content-viewer__nav">
+                <ShabadNavArrowLeft
+                  hasPrevious={navArrows.hasPrevious}
+                  onPrevious={navArrows.onPrevious}
+                  previousLabel={navArrows.previousLabel}
+                />
+                <ShabadNavArrowRight
+                  hasNext={navArrows.hasNext}
+                  onNext={navArrows.onNext}
+                  nextLabel={navArrows.nextLabel}
+                />
+              </div>
+            )}
+
+            <Divider variant="fade" className="related-shabads-divider" />
 
             {isShowRelatedShabads && (
               <RelatedShabads forShabadID={getShabadId(info)} />

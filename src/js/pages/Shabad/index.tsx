@@ -20,6 +20,14 @@ interface Props {
   isLarivaarAssist?: boolean;
   q?: string;
   type?: string;
+  navArrows?: {
+    hasPrevious: boolean;
+    hasNext: boolean;
+    onPrevious: () => void;
+    onNext: () => void;
+    previousLabel?: string;
+    nextLabel?: string;
+  };
 }
 
 interface StoreSliceState {
@@ -130,6 +138,7 @@ const Shabad = (props: Props) => {
                 gurbani={data.verses}
                 nav={data.navigation}
                 hideAddButton={false}
+                navArrows={props.navArrows}
               />
             )}
           </>

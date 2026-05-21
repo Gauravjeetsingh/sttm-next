@@ -22,12 +22,21 @@ interface IAngProps {
   ang: number
   source: Sources
   highlight: number
+  navArrows?: {
+    hasPrevious: boolean;
+    hasNext: boolean;
+    onPrevious: () => void;
+    onNext: () => void;
+    previousLabel?: string;
+    nextLabel?: string;
+  }
 }
 
 const Ang: React.FC<IAngProps> = ({
   ang,
   source,
   highlight,
+  navArrows,
 }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -123,6 +132,7 @@ const Ang: React.FC<IAngProps> = ({
         highlight={highlight || 1}
         nav={nav}
         info={info}
+        navArrows={navArrows}
       />
     </div>
   )

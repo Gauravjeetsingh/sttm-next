@@ -90,23 +90,21 @@ export default function NextShabad() {
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout defaultQuery={isAISearch ? '' : q} title="Shabad - SikhiToTheMax">
-            <BaaniPageLayout
-              defaultQuery={q}
-              navArrows={{
-                hasPrevious,
-                hasNext,
-                onPrevious: () => { clickEvent({ action: ACTIONS.SHABAD_NAVIGATION, label: 'previous' }); goToPrevious(); },
-                onNext: () => { clickEvent({ action: ACTIONS.SHABAD_NAVIGATION, label: 'next' }); goToNext(); },
-                previousLabel: 'Previous Shabad',
-                nextLabel: 'Next Shabad',
-              }}
-            >
+            <BaaniPageLayout defaultQuery={q}>
               <Shabad
                 random={false}
                 id={id}
                 q={q}
                 type={type}
                 highlight={highlight as string | number}
+                navArrows={{
+                  hasPrevious,
+                  hasNext,
+                  onPrevious: () => { clickEvent({ action: ACTIONS.SHABAD_NAVIGATION, label: 'previous' }); goToPrevious(); },
+                  onNext: () => { clickEvent({ action: ACTIONS.SHABAD_NAVIGATION, label: 'next' }); goToNext(); },
+                  previousLabel: 'Previous Shabad',
+                  nextLabel: 'Next Shabad',
+                }}
               />
             </BaaniPageLayout>
           </Layout>

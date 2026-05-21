@@ -48,20 +48,19 @@ export default function NextAng() {
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout defaultQuery={String(ang)} title={title} isAng>
-            <BaaniPageLayout
-              navArrows={{
-                hasPrevious,
-                hasNext,
-                onPrevious: goToPrevious,
-                onNext: goToNext,
-                previousLabel: 'Previous Ang',
-                nextLabel: 'Next Ang',
-              }}
-            >
+            <BaaniPageLayout>
               <Ang
                 ang={ang}
                 source={source}
                 highlight={highlight === null ? undefined : parseInt(highlight, 10)}
+                navArrows={{
+                  hasPrevious,
+                  hasNext,
+                  onPrevious: goToPrevious,
+                  onNext: goToNext,
+                  previousLabel: 'Previous Ang',
+                  nextLabel: 'Next Ang',
+                }}
               />
             </BaaniPageLayout>
           </Layout>
