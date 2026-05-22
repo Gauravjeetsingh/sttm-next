@@ -1,16 +1,24 @@
 import React, { useState } from 'react';
 import { StarIcon } from '../Icons/StarIcon';
+import { RatingType } from '@/types/shabad-review';
 
 interface StarsRatingProps {
   count?: number;
+  updateRating: (rating: number, type: RatingType) => void;
+  type: RatingType;
 }
 
-const StarsRating: React.FC<StarsRatingProps> = ({ count = 5 }) => {
+const StarsRating: React.FC<StarsRatingProps> = ({
+  count = 5,
+  updateRating,
+  type,
+}) => {
   const [selectedRating, setSelectedRating] = useState<number | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const handleStarClick = (index: number) => {
     setSelectedRating(index + 1);
+    updateRating(index + 1, type);
   };
 
   const handleStarHover = (index: number) => {

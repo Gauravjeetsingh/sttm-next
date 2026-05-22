@@ -4,9 +4,10 @@ import { diffWords, renderDiffHTML } from './utils/diffWords';
 
 interface DiffInputProps {
   value: string;
+  updateText: (text: string) => void;
 }
 
-const DiffInput: React.FC<DiffInputProps> = ({ value }) => {
+const DiffInput: React.FC<DiffInputProps> = ({ value, updateText }) => {
   const [text, setText] = useState(value);
   const [isEditing, setIsEditing] = useState(false);
   const diffElementRef = useRef<HTMLDivElement>(null);
@@ -16,6 +17,7 @@ const DiffInput: React.FC<DiffInputProps> = ({ value }) => {
     if (!isEditing && diffElementRef.current) {
       const diff = diffWords(value, text);
       diffElementRef.current.innerHTML = renderDiffHTML(diff);
+      updateText(text);
     }
   }, [text, value, isEditing]);
 
