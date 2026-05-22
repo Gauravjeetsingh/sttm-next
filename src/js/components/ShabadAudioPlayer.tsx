@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { Box, Icon, PrimaryButton, ProgressBar } from '@sikhi-ui/core';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
@@ -15,6 +15,9 @@ interface ShabadAudioPlayerProps {
    *  fires this callback. Caller is responsible for unmounting / hiding
    *  the player. */
   onClose?: () => void;
+  /** Reserved for the upcoming library compact variant. Currently only
+   *  surfaces a debug class so we can see when it would trigger. */
+  compact?: boolean;
 }
 
 const formatTime = (seconds: number): string => {
@@ -26,32 +29,85 @@ const formatTime = (seconds: number): string => {
 
 const SKIP_SECONDS = 10;
 
+// Module-level singleton audio element. The player UI can mount in
+// multiple places at once (standalone floating host + a copy inside the
+// merged FatehTabs panel), and the merged copy unmounts when the user
+// switches to the Auto Scroll tab. If the <audio> lived in JSX, playback
+// would die with the unmount. Keeping a single element appended to
+// document.body lets any number of UI instances drive the same playback.
+// We never tear the element down — React StrictMode (dev) double-invokes
+// mount effects, and any ref-counted destroy would kill playback during
+// the phantom unmount.
+let sharedAudio: HTMLAudioElement | null = null;
+
+const getSharedAudio = (): HTMLAudioElement => {
+  if (!sharedAudio) {
+    sharedAudio = document.createElement('audio');
+    sharedAudio.preload = 'metadata';
+    sharedAudio.style.display = 'none';
+    document.body.appendChild(sharedAudio);
+  }
+  return sharedAudio;
+};
+
+// Test-only escape hatch: the singleton survives across tests in Jest
+// just like it would across page navigation, so test setups need a way
+// to reset it to a clean state.
+export const __resetSharedAudioForTests = () => {
+  if (sharedAudio) {
+    sharedAudio.pause();
+    sharedAudio.removeAttribute('src');
+    sharedAudio.remove();
+    sharedAudio = null;
+  }
+};
+
 const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
   src,
   title,
   footerText,
   className,
   onClose,
+  compact = false,
 }) => {
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(
+    () => !!sharedAudio && !sharedAudio.paused,
+  );
+  const [currentTime, setCurrentTime] = useState(
+    () => sharedAudio?.currentTime ?? 0,
+  );
+  const [duration, setDuration] = useState(
+    () => sharedAudio?.duration || 0,
+  );
   const [isScrubbing, setIsScrubbing] = useState(false);
   const [scrubValue, setScrubValue] = useState(0);
 
-  // Reset state when the source changes.
+  // Sync the singleton's src with this instance's src prop. Only swap
+  // when actually different so we don't restart playback unnecessarily.
+  // Ignore empty/falsy src — a sibling instance (e.g. the merged copy
+  // mounting alongside the standalone one) starts with an empty URL
+  // before its useShabadAudio resolves, and we don't want that initial
+  // empty value to clobber an already-playing source.
   useEffect(() => {
-    setIsPlaying(false);
-    setCurrentTime(0);
-    setDuration(0);
-    setIsScrubbing(false);
+    if (!src) return;
+    const a = getSharedAudio();
+    // Compare against the literal string we previously assigned. Reading
+    // a.src normalizes to an absolute URL, which would mismatch a
+    // relative src prop and trigger a needless reload.
+    if (a.dataset.boundSrc !== src) {
+      a.dataset.boundSrc = src;
+      a.src = src;
+      a.load();
+      setIsPlaying(false);
+      setCurrentTime(0);
+      setDuration(0);
+      setIsScrubbing(false);
+    }
   }, [src]);
 
   // Bind native audio events.
   useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
+    const a = getSharedAudio();
     const onPlay = () => setIsPlaying(true);
     const onPause = () => setIsPlaying(false);
     const onEnded = () => setIsPlaying(false);
@@ -59,6 +115,12 @@ const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
       if (!isScrubbing) setCurrentTime(a.currentTime);
     };
     const onMeta = () => setDuration(a.duration || 0);
+
+    // Reflect the current state at attach time (the singleton may have
+    // already been mid-playback before this instance mounted).
+    setIsPlaying(!a.paused);
+    if (Number.isFinite(a.duration)) setDuration(a.duration || 0);
+    if (!isScrubbing) setCurrentTime(a.currentTime);
 
     a.addEventListener('play', onPlay);
     a.addEventListener('pause', onPause);
@@ -78,7 +140,7 @@ const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
   }, [isScrubbing]);
 
   const togglePlay = useCallback(() => {
-    const a = audioRef.current;
+    const a = sharedAudio;
     if (!a) return;
     if (a.paused) {
       clickEvent({ action: ACTIONS.AUDIO_PLAY_TOGGLED, label: 'play' });
@@ -90,7 +152,7 @@ const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
   }, []);
 
   const seekBy = useCallback((delta: number) => {
-    const a = audioRef.current;
+    const a = sharedAudio;
     if (!a || !Number.isFinite(a.duration)) return;
     clickEvent({
       action: ACTIONS.AUDIO_SKIP,
@@ -137,7 +199,7 @@ const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
   }, []);
 
   const handleScrubEnd = useCallback((value: number) => {
-    const a = audioRef.current;
+    const a = sharedAudio;
     if (a && Number.isFinite(a.duration)) {
       a.currentTime = Math.min(Math.max(0, value), a.duration);
     }
@@ -148,16 +210,24 @@ const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
 
   const displayedTime = isScrubbing ? scrubValue : currentTime;
 
+  // Closing should stop playback and rewind, since the singleton would
+  // otherwise keep the audio element warm and resume from the same spot
+  // the next time the player is opened.
+  const handleClose = useCallback(() => {
+    if (sharedAudio) {
+      sharedAudio.pause();
+      sharedAudio.currentTime = 0;
+    }
+    onClose?.();
+  }, [onClose]);
+
   return (
     <Box
       variant="glass"
-      className={`shabad-audio-player ${className || ''}`.trim()}
+      className={`shabad-audio-player ${compact ? 'shabad-audio-player--compact' : ''} ${className || ''}`.trim()}
       tabIndex={0}
       onKeyDown={onKeyDown}
     >
-      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-      <audio ref={audioRef} src={src} preload="metadata" />
-
       {onClose && (
         <PrimaryButton
           variant="plain"
@@ -165,7 +235,7 @@ const ShabadAudioPlayer: React.FC<ShabadAudioPlayerProps> = ({
           size="sm"
           aria-label="Close audio player"
           className="shabad-audio-player__close"
-          onClick={onClose}
+          onClick={handleClose}
         >
           <Icon name="x-circle-solid" className="sui-icon--base" />
         </PrimaryButton>

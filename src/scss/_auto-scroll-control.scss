@@ -2,12 +2,13 @@
 // Box variant=glass shell, library ProgressBar for the speed slider,
 // library PrimaryButton + icons matching the audio player color scheme
 // (play=green, pause=amber, skip=accent-default).
+//
+// Positioning host + merged FatehTabs surface live in
+// _floating-controls.scss so this file stays focused on the component
+// itself.
 
 .auto-scroll-control {
-  position: fixed;
-  bottom: 72px;
-  right: var(--sui-spacing-4);
-  z-index: 100;
+  position: relative;
   display: flex;
   align-items: center;
   padding: var(--sui-spacing-2) 16px;
@@ -15,10 +16,19 @@
   box-shadow: var(--sui-atom-box-gradient-shadow);
   color: var(--sui-semantic-accent-default);
 
+  &__close {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    color: var(--sui-semantic-accent-default);
+    z-index: 1;
+  }
+
   &__row {
     display: flex;
     align-items: center;
     gap: var(--sui-spacing-2);
+    width: 100%;
   }
 
   &__panel {
@@ -29,7 +39,7 @@
     transition: all 0.2s ease-in;
 
     &--visible {
-      max-width: 280px;
+      width: 100%;
       opacity: 1;
       pointer-events: all;
     }
@@ -59,10 +69,13 @@
     display: flex;
     align-items: center;
     gap: var(--sui-spacing-1);
+    width: 100%;
   }
 
   &__track {
-    width: 160px;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
 
     &--hide-mobile {
       @include mobile {
@@ -88,10 +101,8 @@
   }
 
   &__loop-btn {
-    color: var(--sui-semantic-foreground-muted);
-
-    &--on {
-      color: var(--sui-semantic-accent-default);
+    &[aria-pressed="false"] {
+      color: var(--sui-semantic-foreground-muted);
     }
   }
 
@@ -101,6 +112,6 @@
   }
 
   &__play-btn--play {
-    color: var(--sui-atom-indicator-green);
+    color: var(--sui-semantic-accent-default);
   }
 }

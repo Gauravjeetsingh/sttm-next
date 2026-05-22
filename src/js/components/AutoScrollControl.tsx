@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Box, Icon, PrimaryButton, ProgressBar } from '@sikhi-ui/core';
 
 import { toFixedFloat } from '../util/numbers';
-import { setAutoScrolling } from '@/features/actions';
+import { setAutoScrolling, toggleAutoScrollMode } from '@/features/actions';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 type HideSliderScreenSize = 'never' | 'mobile' | 'tablet' | 'desktop';
@@ -17,6 +17,125 @@ const MAX_SPEED = 100;
 const MIN_SPEED = 1;
 const SCROLL_THRESHOLD = 3.33;
 
+// Module-level scroll engine. We can render multiple AutoScrollControl
+// instances (the standalone floating host stays mounted while a second
+// copy lives inside the merged FatehTabs panel). Each instance unmounts
+// independently — most notably the merged copy unmounts whenever the
+// user switches to the Audio tab — so the RAF loop cannot live on a
+// component ref or it would die mid-scroll. Keeping it here means one
+// engine drives scrolling regardless of which instances are mounted.
+type EngineDispatch = (action: unknown) => void;
+const engine = {
+  rafId: 0,
+  nextPos: 0,
+  maxScroll: 0,
+  speed: 30,
+  loop: false,
+  isLoadingAng: false,
+  dispatch: null as EngineDispatch | null,
+  listenersAttached: false,
+  mountedInstances: 0,
+};
+
+const recomputeMaxScroll = () => {
+  engine.maxScroll =
+    document.documentElement.scrollHeight - window.innerHeight;
+};
+
+const tick = () => {
+  if (!engine.rafId) return;
+
+  const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+
+  if (scrollY >= engine.maxScroll && !engine.isLoadingAng) {
+    recomputeMaxScroll();
+    if (engine.maxScroll <= scrollY) {
+      const shouldLoop = engine.loop;
+      stopEngine();
+      if (shouldLoop) {
+        window.scrollTo(0, 0);
+        setTimeout(startEngine, 1000);
+      }
+      return;
+    }
+  }
+
+  const movement = toFixedFloat(
+    0.1 + (engine.speed / 100) * SCROLL_THRESHOLD,
+    2,
+  );
+
+  // Accumulate sub-pixel movement across frames. Math.round only steps
+  // by 1px, so without this the loop floors back to the same position
+  // every frame at low speeds and never advances. Resync whenever the
+  // user (or some other source) has scrolled away from the accumulator.
+  if (Math.abs(engine.nextPos - scrollY) > 2) engine.nextPos = scrollY;
+  engine.nextPos += movement;
+  window.scrollTo(0, Math.round(engine.nextPos));
+
+  engine.rafId = requestAnimationFrame(tick);
+};
+
+function startEngine() {
+  if (engine.rafId) return;
+  engine.nextPos =
+    window.pageYOffset || document.documentElement.scrollTop;
+  recomputeMaxScroll();
+  engine.rafId = requestAnimationFrame(tick);
+  if (engine.dispatch) engine.dispatch(setAutoScrolling(true));
+}
+
+function stopEngine() {
+  if (engine.rafId) {
+    cancelAnimationFrame(engine.rafId);
+    engine.rafId = 0;
+  }
+  if (engine.dispatch) engine.dispatch(setAutoScrolling(false));
+}
+
+const handleScrollbarClick = (e: MouseEvent) => {
+  const isScrollbarClicked =
+    window.innerWidth >= e.pageX && e.pageX >= document.body.scrollWidth;
+  if (isScrollbarClicked) {
+    e.preventDefault();
+    e.stopPropagation();
+    stopEngine();
+  }
+};
+const onUserScroll = () => stopEngine();
+
+const attachEngineListeners = () => {
+  if (engine.listenersAttached) return;
+  engine.listenersAttached = true;
+  window.addEventListener('mousedown', handleScrollbarClick);
+  window.addEventListener('touchmove', onUserScroll);
+  window.addEventListener('wheel', onUserScroll);
+};
+
+const detachEngineListeners = () => {
+  if (!engine.listenersAttached) return;
+  engine.listenersAttached = false;
+  window.removeEventListener('mousedown', handleScrollbarClick);
+  window.removeEventListener('touchmove', onUserScroll);
+  window.removeEventListener('wheel', onUserScroll);
+};
+
+// Test-only escape hatch: the singleton engine survives across tests in
+// Jest just like it would across page navigation, so test setups need a
+// way to reset it to a clean state.
+export const __resetAutoScrollEngineForTests = () => {
+  if (engine.rafId) cancelAnimationFrame(engine.rafId);
+  detachEngineListeners();
+  engine.rafId = 0;
+  engine.nextPos = 0;
+  engine.maxScroll = 0;
+  engine.speed = 30;
+  engine.loop = false;
+  engine.isLoadingAng = false;
+  engine.dispatch = null;
+  engine.mountedInstances = 0;
+};
+
 const AutoScrollControl: React.FC<AutoScrollControlProps> = ({
   hideSliderScreenSize = 'never',
   isControlsAlwaysVisible = true,
@@ -29,107 +148,29 @@ const AutoScrollControl: React.FC<AutoScrollControlProps> = ({
     (state: { isLoadingAng?: boolean }) => Boolean(state.isLoadingAng),
   );
 
-  const [scrollingSpeed, setScrollingSpeed] = useState(30);
-  const [autoScrollLoopMode, setAutoScrollLoopMode] = useState(false);
-
-  // Refs that don't drive renders. Held in refs so handlers attached
-  // once on mount can read the latest values without re-binding.
-  const maxScrollPossibleRef = useRef(0);
-  const nextScrollPositionRef = useRef(0);
+  const [scrollingSpeed, setScrollingSpeed] = useState(engine.speed);
+  const [autoScrollLoopMode, setAutoScrollLoopMode] = useState(engine.loop);
   const slidingRef = useRef(false);
-  const rafRef = useRef(0);
-  const isAutoScrollingRef = useRef(isAutoScrolling);
-  const scrollingSpeedRef = useRef(scrollingSpeed);
-  const autoScrollLoopModeRef = useRef(autoScrollLoopMode);
-  const isLoadingAngRef = useRef(isLoadingAng);
 
-  useEffect(() => { isAutoScrollingRef.current = isAutoScrolling; }, [isAutoScrolling]);
-  useEffect(() => { scrollingSpeedRef.current = scrollingSpeed; }, [scrollingSpeed]);
-  useEffect(() => { autoScrollLoopModeRef.current = autoScrollLoopMode; }, [autoScrollLoopMode]);
-  useEffect(() => { isLoadingAngRef.current = isLoadingAng; }, [isLoadingAng]);
-
-  const setMaxScrollPossible = useCallback(() => {
-    maxScrollPossibleRef.current =
-      document.documentElement.scrollHeight - window.innerHeight;
-  }, []);
-
-  const clearScrollInterval = useCallback(() => {
-    cancelAnimationFrame(rafRef.current);
-  }, []);
-
-  const removeScroll = useCallback(() => {
-    dispatch(setAutoScrolling(false));
-    clearScrollInterval();
-  }, [dispatch, clearScrollInterval]);
-
-  // Held in a ref to break the circular dependency between
-  // handleAutoScroll (which re-enters via setTimeout on loop) and
-  // startScroll (which schedules handleAutoScroll).
-  const startScrollRef = useRef<() => void>(() => {});
-
-  const handleAutoScroll = useCallback(() => {
-    if (!isAutoScrollingRef.current) return;
-
-    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-
-    if (scrollY >= maxScrollPossibleRef.current && !isLoadingAngRef.current) {
-      setMaxScrollPossible();
-      const isMaxScrollCrossed = maxScrollPossibleRef.current >= scrollY;
-      if (isMaxScrollCrossed) {
-        removeScroll();
-        if (autoScrollLoopModeRef.current) {
-          window.scrollTo(0, 0);
-          setTimeout(() => {
-            startScrollRef.current();
-          }, 1000);
-        }
-      }
-    }
-
-    const movement = toFixedFloat(
-      0.1 + (scrollingSpeedRef.current / 100) * SCROLL_THRESHOLD,
-      2,
-    );
-
-    // Accumulate sub-pixel movement across frames. Math.round can only
-    // step by 1px, so without this the loop floors back to the same
-    // position every frame at low speeds and never advances (the old
-    // code stopped moving at speed ≤ 11). Resync whenever the user
-    // (or some other source) has scrolled away from our accumulator.
-    if (Math.abs(nextScrollPositionRef.current - scrollY) > 2) {
-      nextScrollPositionRef.current = scrollY;
-    }
-    nextScrollPositionRef.current += movement;
-    window.scrollTo(0, Math.round(nextScrollPositionRef.current));
-
-    rafRef.current = requestAnimationFrame(handleAutoScroll);
-  }, [removeScroll, setMaxScrollPossible]);
-
-  const startScroll = useCallback(() => {
-    dispatch(setAutoScrolling(true));
-    nextScrollPositionRef.current =
-      window.pageYOffset || document.documentElement.scrollTop;
-    setMaxScrollPossible();
-    rafRef.current = requestAnimationFrame(handleAutoScroll);
-  }, [dispatch, handleAutoScroll, setMaxScrollPossible]);
-
-  useEffect(() => {
-    startScrollRef.current = startScroll;
-  }, [startScroll]);
+  // Mirror UI state into the module engine so any instance can drive it.
+  useEffect(() => { engine.speed = scrollingSpeed; }, [scrollingSpeed]);
+  useEffect(() => { engine.loop = autoScrollLoopMode; }, [autoScrollLoopMode]);
+  useEffect(() => { engine.isLoadingAng = isLoadingAng; }, [isLoadingAng]);
+  useEffect(() => { engine.dispatch = dispatch as EngineDispatch; }, [dispatch]);
 
   const toggleAutoScrollState = useCallback(
     (e: React.MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      if (isAutoScrollingRef.current) {
+      if (isAutoScrolling) {
         clickEvent({ action: ACTIONS.AUTOSCROLL_TOGGLED, label: 'off' });
-        removeScroll();
+        stopEngine();
       } else {
         clickEvent({ action: ACTIONS.AUTOSCROLL_TOGGLED, label: 'on' });
-        startScroll();
+        startEngine();
       }
     },
-    [removeScroll, startScroll],
+    [isAutoScrolling],
   );
 
   const handleScrollSpeedChange = useCallback((newSpeed: number) => {
@@ -144,7 +185,7 @@ const AutoScrollControl: React.FC<AutoScrollControlProps> = ({
 
   const setSpeed = useCallback(
     (operation: 'increment' | 'decrement') => () => {
-      const current = scrollingSpeedRef.current;
+      const current = engine.speed;
       const next =
         operation === 'increment'
           ? Math.min(current + 10, MAX_SPEED)
@@ -162,32 +203,25 @@ const AutoScrollControl: React.FC<AutoScrollControlProps> = ({
     });
   }, []);
 
-  // Mount: attach global listeners, add the body class. Cleanup on unmount.
+  // Mount tracking: attach global listeners + body class on the first
+  // instance, stop the engine + tear down on the last unmount. Per-
+  // instance unmounts (e.g. switching FatehTabs away from auto-scroll)
+  // are no-ops, so the RAF survives.
   useEffect(() => {
-    const handleScrollbarClick = (e: MouseEvent) => {
-      const isScrollbarClicked =
-        window.innerWidth >= e.pageX && e.pageX >= document.body.scrollWidth;
-      if (isScrollbarClicked) {
-        e.preventDefault();
-        e.stopPropagation();
-        removeScroll();
+    engine.mountedInstances += 1;
+    if (engine.mountedInstances === 1) {
+      attachEngineListeners();
+      document.body.classList.add('autoscroll-mode');
+    }
+    return () => {
+      engine.mountedInstances -= 1;
+      if (engine.mountedInstances === 0) {
+        stopEngine();
+        detachEngineListeners();
+        document.body.classList.remove('autoscroll-mode');
       }
     };
-    const onUserScroll = () => removeScroll();
-
-    window.addEventListener('mousedown', handleScrollbarClick);
-    window.addEventListener('touchmove', onUserScroll);
-    window.addEventListener('wheel', onUserScroll);
-    document.body.classList.add('autoscroll-mode');
-
-    return () => {
-      clearScrollInterval();
-      window.removeEventListener('mousedown', handleScrollbarClick);
-      window.removeEventListener('touchmove', onUserScroll);
-      window.removeEventListener('wheel', onUserScroll);
-      document.body.classList.remove('autoscroll-mode');
-    };
-  }, [removeScroll, clearScrollInterval]);
+  }, []);
 
   const hideSliderClass =
     hideSliderScreenSize === 'never'
@@ -196,7 +230,20 @@ const AutoScrollControl: React.FC<AutoScrollControlProps> = ({
   const isShowControls = isControlsAlwaysVisible || isAutoScrolling;
 
   return (
-    <Box variant="glass" className="auto-scroll-control">
+    <Box
+      variant="glass"
+      className="auto-scroll-control"
+    >
+      <PrimaryButton
+        variant="plain"
+        mode="icon"
+        size="sm"
+        aria-label="Close auto-scroll"
+        className="auto-scroll-control__close"
+        onClick={() => dispatch(toggleAutoScrollMode())}
+      >
+        <Icon name="x-circle-solid" className="sui-icon--base" />
+      </PrimaryButton>
       <label className="auto-scroll-control__label">
         Speed {`(${scrollingSpeed})`}
       </label>
@@ -208,14 +255,12 @@ const AutoScrollControl: React.FC<AutoScrollControlProps> = ({
         >
           <div className="auto-scroll-control__slider">
             <PrimaryButton
-              variant="plain"
+              variant={autoScrollLoopMode ? 'default' : 'plain'}
               mode="icon"
               size="xs"
               aria-label="Toggle loop"
               aria-pressed={autoScrollLoopMode}
-              className={`auto-scroll-control__loop-btn${
-                autoScrollLoopMode ? ' auto-scroll-control__loop-btn--on' : ''
-              }`}
+              className="auto-scroll-control__loop-btn"
               onClick={toggleLoopMode}
             >
               <Icon name="refresh" className="sui-icon--sm" />

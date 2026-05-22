@@ -41,17 +41,20 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
+
+    @include mobile {
+      gap: 24px;
+    }
   }
 
   // Pause state matches the bani-controller header pill's pause icon
-  // (#CA8320, not yet tokenized). Play state uses the library's green
-  // indicator token.
+  // (#CA8320, not yet tokenized).
   &__play-btn--pause {
     color: #CA8320;
   }
 
   &__play-btn--play {
-    color: var(--sui-atom-indicator-green);
+    color: var(--sui-semantic-accent-default);
   }
 
   &__skip-btn {

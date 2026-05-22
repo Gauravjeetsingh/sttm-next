@@ -155,10 +155,6 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
         class="shabad-audio-player"
         data-testid="box"
       >
-        <audio
-          preload="metadata"
-          src="//hs.sgpc.net/uploadhukamnama/hukamnama.mp3"
-        />
         <button
           aria-label="Close audio player"
         >

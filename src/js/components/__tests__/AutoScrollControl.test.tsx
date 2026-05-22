@@ -3,7 +3,7 @@ import { render, fireEvent, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
-import AutoScrollControl from '../AutoScrollControl';
+import AutoScrollControl, { __resetAutoScrollEngineForTests } from '../AutoScrollControl';
 
 jest.mock('@sikhi-ui/core', () => ({
   Box: ({ children, className }: any) => (
@@ -44,6 +44,7 @@ jest.mock('@/util/analytics', () => ({
 
 jest.mock('@/features/actions', () => ({
   setAutoScrolling: (value: boolean) => ({ type: 'SET_AUTO_SCROLLING', value }),
+  toggleAutoScrollMode: () => ({ type: 'TOGGLE_AUTO_SCROLL_MODE' }),
 }));
 
 const { clickEvent } = jest.requireMock('@/util/analytics');
@@ -71,7 +72,10 @@ const findByLabel = (label: string) =>
     .find((b) => b.getAttribute('aria-label') === label)!;
 
 describe('AutoScrollControl', () => {
-  beforeEach(() => clickEvent.mockClear());
+  beforeEach(() => {
+    clickEvent.mockClear();
+    __resetAutoScrollEngineForTests();
+  });
 
   it('renders the speed label, toggle/loop/+/- buttons, and slider', () => {
     renderControl();

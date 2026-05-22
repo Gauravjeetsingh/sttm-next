@@ -1,0 +1,70 @@
+// Floating controls layer — covers the standalone floating host for
+// <AutoScrollControl> and the merged FatehTabs surface that takes its
+// place when the autoscroll + audio player would overlap.
+
+// Floating host. Wraps <AutoScrollControl> in BaaniPageLayout and pins
+// it to the viewport. The component itself is layout-agnostic so it
+// can also be rendered in the merged FatehTabs panel in normal flow.
+.auto-scroll-control-host--floating {
+  position: fixed;
+  bottom: 72px;
+  right: var(--sui-spacing-4);
+  z-index: 100;
+
+  // Standalone (un-merged) auto-scroll keeps a comfortable minimum so
+  // the slider track has room. The merged copy in FatehTabs panel
+  // doesn't get this constraint.
+  .auto-scroll-control {
+    min-width: 280px;
+  }
+}
+
+// When the layout signals a merged floating-controls state, keep the
+// originals mounted (their rects stay measurable for overlap detection)
+// but invisible. The auto-scroll wrapper and the Meta-only audio
+// wrapper are both viewport-pinned, so hiding them is safe — the
+// merged copies live deeper inside .floating-controls-merged.
+.shabad-page-layout--floating-merged .auto-scroll-control-host--floating,
+.shabad-page-layout--floating-merged .hukamnama-audio--shown {
+  visibility: hidden;
+}
+
+// Merged surface — positioning anchor only. The FatehTabs glass variant
+// supplies its own visual shell, so we don't add another bg/border.
+.floating-controls-merged {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 101; // above the (hidden) originals
+  width: min(560px, calc(100vw - 32px));
+
+  // Stack the FatehTabs container so the tab list always sits above the
+  // active panel (regardless of any inline / row defaults the library
+  // ships with).
+  .sui-fateh-tabs-container {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  // Keep both cards at the same height in the merged tabs view so the
+  // panel doesn't jump when switching tabs. Also square off the
+  // top-left corner so the card visually attaches to the first tab
+  // sitting above it.
+  .auto-scroll-control,
+  .shabad-audio-player {
+    min-height: 84px;
+    box-sizing: border-box;
+    border-top-left-radius: 0;
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 12px;
+    text-align: center;
+    color: var(--sui-semantic-foreground-subtle);
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+  }
+}

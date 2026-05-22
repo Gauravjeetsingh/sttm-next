@@ -15,7 +15,15 @@ jest.mock('@sikhi-ui/core', () => ({
   SideLabeledButton: ({ label, onClick }: any) => (
     <button data-testid="show-results-btn" onClick={onClick}>{label}</button>
   ),
+  useOverlap: () => 0,
 }));
+
+jest.mock('@/components/FloatingMergedControls', () => () => (
+  <div data-testid="floating-merged-controls" />
+));
+jest.mock('@/components/AutoScrollControl', () => () => (
+  <div data-testid="auto-scroll-control" />
+));
 
 jest.mock('@/components/Search/SearchSidePanel', () => () => (
   <div data-testid="search-side-panel" />

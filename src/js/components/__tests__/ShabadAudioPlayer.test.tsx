@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, fireEvent, screen, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import ShabadAudioPlayer from '../ShabadAudioPlayer';
+import ShabadAudioPlayer, { __resetSharedAudioForTests } from '../ShabadAudioPlayer';
 
 jest.mock('@sikhi-ui/core', () => ({
   Box: ({ children, className, tabIndex, onKeyDown }: any) => (
@@ -87,7 +87,10 @@ const mockAudio = (overrides: Partial<HTMLAudioElement> = {}) => {
 };
 
 describe('ShabadAudioPlayer', () => {
-  beforeEach(() => clickEvent.mockClear());
+  beforeEach(() => {
+    clickEvent.mockClear();
+    __resetSharedAudioForTests();
+  });
 
   it('renders the title, footer, and the three transport buttons', () => {
     mockAudio();
@@ -119,7 +122,9 @@ describe('ShabadAudioPlayer', () => {
   it('emits AUDIO_PLAY_TOGGLED with pause when audio is playing and the play button is clicked', () => {
     const { pause } = mockAudio({ paused: false });
     render(<ShabadAudioPlayer src="x.mp3" title="x" />);
-    fireEvent.click(findByLabel('Play'));
+    // With the singleton audio reporting paused=false, the play button
+    // mounts in its Pause state.
+    fireEvent.click(findByLabel('Pause'));
     expect(pause).toHaveBeenCalled();
     expect(clickEvent).toHaveBeenCalledWith({
       action: 'audio_play_toggled',
