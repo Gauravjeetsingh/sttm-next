@@ -1,0 +1,55 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+const allowedOrigins =
+  process.env.NODE_ENV === 'development'
+    ? [
+        'http://localhost:8081',
+        'http://localhost:3000',
+        'https://www.sikhitothemax.org',
+        'https://sikhitothemax.org',
+        'https://dev.sikhitothemax.org',
+        'https://www.dev.sikhitothemax.org',
+      ]
+    : ['https://www.sikhitothemax.org', 'https://sikhitothemax.org'];
+
+export async function POST(request: NextRequest) {
+  try {
+    const origin = request.headers.get('origin') || request.headers.get('referer');
+    if (origin && !allowedOrigins.some((allowed) => origin.startsWith(allowed))) {
+      return NextResponse.json(
+        { status: 'error', message: 'Access denied' },
+        { status: 403 },
+      );
+    }
+
+    const { verse_id } = await request.json();
+    if (!verse_id) {
+      return NextResponse.json(
+        { status: 'error', message: 'Verse ids list is required' },
+        { status: 400 },
+      );
+    }
+
+    const translationUrl = process.env.AI_TRANSLATION_URL;
+    if (!translationUrl) {
+      return NextResponse.json(
+        { status: 'error', message: 'AI translation service not configured' },
+        { status: 500 },
+      );
+    }
+
+    const response = await fetch(translationUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ verse_ids: verse_id }),
+    });
+    const data = await response.json();
+    return NextResponse.json(data);
+  } catch (error) {
+    console.error('AI translation error:', error);
+    return NextResponse.json(
+      { status: 'error', message: 'Internal server error' },
+      { status: 500 },
+    );
+  }
+}

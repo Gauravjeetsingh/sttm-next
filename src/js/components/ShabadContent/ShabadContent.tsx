@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useRouter, usePathname } from 'next/navigation';
 import { GlobalHotKeys } from 'react-hotkeys';
@@ -65,20 +65,82 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   const pathname = usePathname();
   const { setShabadData } = useShabadContext();
 
+  // Original gurbani is augmented with an `ai` translation block once
+  // /api/ai-translations resolves. We hold the augmented copy in state so
+  // the UI can rerender with the new translation/pad-arth without
+  // blocking the initial paint.
+  const [processedGurbani, setProcessedGurbani] = useState<any[] | undefined>(gurbani);
+
+  useEffect(() => {
+    setProcessedGurbani(gurbani);
+    if (!gurbani || gurbani.length === 0) return;
+    let cancelled = false;
+    const verseIds = gurbani.map((verse) => verse.verseId);
+
+    fetch('/api/ai-translations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ verse_id: verseIds }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (cancelled || !data?.verses) return;
+        const augmented = gurbani.map((verse) => {
+          const aiTranslation = data.verses[verse.verseId];
+          if (!aiTranslation) return verse;
+
+          let padArth = '';
+          let text = '';
+          const padArthArray = aiTranslation.padArth
+            ? [...aiTranslation.padArth].sort(
+                (a: any, b: any) => a.translation_id - b.translation_id,
+              )
+            : [];
+          padArthArray.forEach((item: any) => {
+            try {
+              const parsed = JSON.parse(item.translation_text);
+              padArth += `${parsed.word.unicode} - ${parsed.english_meaning},  `;
+            } catch {
+              // Ignore malformed pad-arth entries.
+            }
+          });
+          (aiTranslation.text || []).forEach((item: any) => {
+            text += item.translation_text + ' ';
+          });
+
+          return {
+            ...verse,
+            translation: {
+              ...verse.translation,
+              ai: { pss: padArth || '', ss: text || '' },
+            },
+          };
+        });
+        setProcessedGurbani(augmented);
+      })
+      .catch((error) => {
+        console.error('Error fetching AI translations:', error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [gurbani]);
+
   // Provide shabad data to context so toolbar can consume it
   useEffect(() => {
-    if (gurbani && info) {
+    if (processedGurbani && info) {
       setShabadData({
         type,
         info,
-        gurbani,
+        gurbani: processedGurbani,
         highlight: isAskQuestion ? undefined : highlight,
         hideAddButton,
         nav,
         isMultiPage,
       });
     }
-  }, [type, info, gurbani, highlight, isAskQuestion, hideAddButton]);
+  }, [type, info, processedGurbani, highlight, isAskQuestion, hideAddButton]);
 
   // Display settings from Redux
   const splitView = useSelector((state: any) => state.splitView);
@@ -106,7 +168,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   const baniProps = {
     info,
     highlight,
-    gurbani,
+    gurbani: processedGurbani,
     type,
     splitView,
     translationLanguages,
