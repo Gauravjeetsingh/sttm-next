@@ -11,6 +11,10 @@
   right: var(--sui-spacing-4);
   z-index: 100;
 
+  @include mobile {
+    bottom: 124px;
+  }
+
   // Standalone (un-merged) auto-scroll keeps a comfortable minimum so
   // the slider track has room. The merged copy in FatehTabs panel
   // doesn't get this constraint.
@@ -38,6 +42,10 @@
   transform: translateX(-50%);
   z-index: 101; // above the (hidden) originals
   width: min(560px, calc(100vw - 32px));
+
+  @include mobile {
+    bottom: 124px;
+  }
 
   // Stack the FatehTabs container so the tab list always sits above the
   // active panel (regardless of any inline / row defaults the library

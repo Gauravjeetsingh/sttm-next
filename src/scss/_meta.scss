@@ -21,6 +21,11 @@
     transition: 0.2s ease-in all;
     width: 100%;
     z-index: 1;
+
+    @include mobile {
+      bottom: 124px;
+      width: calc(100% - 32px);
+    }
   }
 
   & .hukamnama-audio--hidden {
