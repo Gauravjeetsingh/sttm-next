@@ -19,4 +19,5 @@ module.exports = {
   RAAGS: '//api.banidb.com/v2/raags',
   GURBANIBOT: '//gurbanichatbot.sikhitothemax.org/',
   SP_API: '//serviceprovider.khalis.net',
+  SHABAD_REVIEW_API: '//sodh-api.banidb.com/',
 };

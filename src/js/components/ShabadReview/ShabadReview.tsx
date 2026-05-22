@@ -9,6 +9,7 @@ import { TEXTS } from '@/constants';
 import { CalloutIcon } from '../Icons/calloutIcon';
 import { Verse } from './interfaces';
 import { FeedbackData, VerseFeedback, RatingType } from '@/types/shabad-review';
+import { showToast } from '@/util';
 
 interface ShabadReviewProps {
   shabadId: string;
@@ -20,6 +21,7 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
   const [data, setData] = useState<{ verses: Verse[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const shabadFeedbackRef = useRef<HTMLTextAreaElement>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const [feedbackData, setFeedbackData] = useState<FeedbackData>({
     rating: {
@@ -30,6 +32,8 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
     },
     overallFeedback: '',
     verses: [],
+    userId: 0, // TODO: wire up with the real user id once auth is integrated.
+    shabadId: parseInt(shabadId, 10),
   });
 
   const addVerseFeedback = (feedbackObj: VerseFeedback) => {
@@ -55,10 +59,16 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
   };
 
   const submitFeedback = () => {
+    const hasMissingRating = Object.values(feedbackData.rating).some((value) => value === 0);
+    if (hasMissingRating) {
+      showToast(TEXTS.SHABAD_RATING.MISSING_RATING_ERROR);
+      return;
+    }
     const comment = shabadFeedbackRef.current?.value;
     if (comment) {
       setFeedbackData((prev) => ({ ...prev, overallFeedback: comment }));
     }
+    setSubmitted(true);
   };
 
   useEffect(() => {
@@ -108,24 +118,45 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
               key={`verse${verse.verseId}`}
               verse={verse}
               updateFeedback={addVerseFeedback}
+              currentFeedback={
+                feedbackData.verses.find((feedback) => feedback.verseId === verse.verseId) || null
+              }
             />
           ))}
         </div>
         <div className="shabad-review">
-          <h3 className="review-heading">Feedback on translations for whole shabad</h3>
-          <ShabadRating updateRating={addStarRating} />
-          <h5 className="feedback-question">{TEXTS.SHABAD_RATING.FEEDBACK}</h5>
-          <textarea
-            name="shabadFeedback"
-            ref={shabadFeedbackRef}
-            onInput={resizeTextarea}
-            className="feedback-textarea"
-            placeholder="Enter your feedback here"
-          />
-          <button className="btn btn-primary" onClick={submitFeedback}>
-            <CalloutIcon width={24} />
-            <span>Submit Feedback</span>
-          </button>
+          {submitted ? (
+            <>
+              <h3>Thank you</h3>
+              <p>
+                Your feedback has been submitted and will help others understand the gurbani better.
+              </p>
+              <button className="btn btn-primary">
+                <CalloutIcon width={24} />
+                <span>Review another</span>
+              </button>
+              <button className="btn btn-secondary" onClick={() => setSubmitted(false)}>
+                Edit review
+              </button>
+            </>
+          ) : (
+            <>
+              <h3 className="review-heading">Feedback on translations for whole shabad</h3>
+              <ShabadRating updateRating={addStarRating} currentRating={feedbackData.rating} />
+              <h5 className="feedback-question">{TEXTS.SHABAD_RATING.FEEDBACK}</h5>
+              <textarea
+                name="shabadFeedback"
+                ref={shabadFeedbackRef}
+                onInput={resizeTextarea}
+                className="feedback-textarea"
+                placeholder="Enter your feedback here"
+              />
+              <button className="btn btn-primary" onClick={submitFeedback}>
+                <CalloutIcon width={24} />
+                <span>Submit Feedback</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

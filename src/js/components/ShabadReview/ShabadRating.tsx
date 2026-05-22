@@ -14,15 +14,26 @@ const ratingOptions = [
 
 interface ShabadRatingProps {
   updateRating: (rating: number, type: RatingType) => void;
+  currentRating: {
+    accuracy: number;
+    readability: number;
+    tone: number;
+    appropriateness: number;
+  };
 }
 
-const ShabadRating: React.FC<ShabadRatingProps> = ({ updateRating }) => {
+const ShabadRating: React.FC<ShabadRatingProps> = ({ updateRating, currentRating }) => {
   return (
     <div className="shabad-rating">
       {ratingOptions.map((option) => (
         <div className="rating-item" key={option.value}>
           <p>{option.label}: </p>
-          <StarsRating count={5} updateRating={updateRating} type={option.value} />
+          <StarsRating
+            count={5}
+            updateRating={updateRating}
+            type={option.value}
+            currentRating={currentRating[option.value]}
+          />
         </div>
       ))}
     </div>

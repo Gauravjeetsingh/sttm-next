@@ -31,6 +31,7 @@ const nextConfig = {
     BANNERS_URL: process.env.BANNERS_URL || 'https://api.sikhitothemax.org/messages/web',
     DOODLE_URL: process.env.DOODLE_URL || 'https://api.sikhitothemax.org/doodle/',
     SP_API: process.env.SP_API || 'https://serviceprovider.khalis.net',
+    SHABAD_REVIEW_API: process.env.SHABAD_REVIEW_API || 'https://sodh-api.banidb.com/',
     PRODUCTION: process.env.NODE_ENV === 'production' ? 'true' : 'false',
   },
 
