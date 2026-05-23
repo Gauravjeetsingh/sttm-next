@@ -65,11 +65,12 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   const pathname = usePathname();
   const { setShabadData } = useShabadContext();
 
-  // Original gurbani is augmented with an `ai` translation block once
-  // /api/ai-translations resolves. We hold the augmented copy in state so
-  // the UI can rerender with the new translation/pad-arth without
-  // blocking the initial paint.
+  // Original gurbani / pages are augmented with an `ai` translation
+  // block once /api/ai-translations resolves. We hold the augmented
+  // copies in state so the UI can rerender with the new
+  // translation/pad-arth without blocking the initial paint.
   const [processedGurbani, setProcessedGurbani] = useState<any[] | undefined>(gurbani);
+  const [processedPages, setProcessedPages] = useState<any[] | undefined>(pages);
   // Review-translations banner gating. Default closed; opens once we
   // confirm the AI translation actually returned text. If none of the
   // verses came back with translation text, the review CTA is hidden.
@@ -80,12 +81,58 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     scholarReviewed: false,
   });
 
-  useEffect(() => {
-    setProcessedGurbani(gurbani);
-    if (!gurbani || gurbani.length === 0) return;
-    let cancelled = false;
-    const verseIds = gurbani.map((verse) => verse.verseId);
+  const mergeAiTranslations = (verses: any[], data: any) => {
+    let scholarStatus = false;
+    const processed = verses.map((verse) => {
+      const aiTranslation = data.verses?.[verse.verseId];
+      if (!aiTranslation) return verse;
 
+      if (aiTranslation.text?.length > 0) {
+        scholarStatus = aiTranslation.text[0]?.is_scholar_reviewed ?? scholarStatus;
+      }
+
+      let padArth = '';
+      let text = '';
+      const padArthArray = aiTranslation.padArth
+        ? [...aiTranslation.padArth].sort(
+            (a: any, b: any) => a.translation_id - b.translation_id,
+          )
+        : [];
+      padArthArray.forEach((item: any) => {
+        try {
+          const parsed = JSON.parse(item.translation_text);
+          padArth += `${parsed.word.unicode} - ${parsed.english_meaning},  `;
+        } catch {
+          // Ignore malformed pad-arth entries.
+        }
+      });
+      (aiTranslation.text || []).forEach((item: any) => {
+        text += item.translation_text + ' ';
+      });
+
+      return {
+        ...verse,
+        translation: {
+          ...verse.translation,
+          ai: { pss: padArth || '', ss: text || '' },
+        },
+      };
+    });
+    return { processed, scholarStatus };
+  };
+
+  useEffect(() => {
+    // Multi-page (ang) mode resolves verses inside pages[*].page; single
+    // shabad / hukamnama mode resolves directly from gurbani.
+    setProcessedGurbani(gurbani);
+    setProcessedPages(pages);
+
+    const verseIds = isMultiPage
+      ? (pages || []).flatMap(({ page }: any) => page.map((verse: any) => verse.verseId))
+      : (gurbani || []).map((verse) => verse.verseId);
+    if (!verseIds.length) return;
+
+    let cancelled = false;
     fetch('/api/ai-translations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -97,43 +144,24 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
         const fullTranslation = Object.values(data.verses).filter(
           (obj: any) => obj?.text?.length > 0,
         );
+
         let scholarStatus = false;
-        const augmented = gurbani.map((verse) => {
-          const aiTranslation = data.verses[verse.verseId];
-          if (!aiTranslation) return verse;
-
-          if (aiTranslation.text?.length > 0) {
-            scholarStatus = aiTranslation.text[0]?.is_scholar_reviewed ?? scholarStatus;
-          }
-
-          let padArth = '';
-          let text = '';
-          const padArthArray = aiTranslation.padArth
-            ? [...aiTranslation.padArth].sort(
-                (a: any, b: any) => a.translation_id - b.translation_id,
-              )
-            : [];
-          padArthArray.forEach((item: any) => {
-            try {
-              const parsed = JSON.parse(item.translation_text);
-              padArth += `${parsed.word.unicode} - ${parsed.english_meaning},  `;
-            } catch {
-              // Ignore malformed pad-arth entries.
-            }
+        if (isMultiPage && pages) {
+          const augmentedPages = pages.map((pageData: any) => {
+            const { processed, scholarStatus: pageScholarStatus } = mergeAiTranslations(
+              pageData.page,
+              data,
+            );
+            scholarStatus = pageScholarStatus || scholarStatus;
+            return { ...pageData, page: processed };
           });
-          (aiTranslation.text || []).forEach((item: any) => {
-            text += item.translation_text + ' ';
-          });
+          setProcessedPages(augmentedPages);
+        } else if (gurbani) {
+          const { processed, scholarStatus: gurbaniScholar } = mergeAiTranslations(gurbani, data);
+          scholarStatus = gurbaniScholar;
+          setProcessedGurbani(processed);
+        }
 
-          return {
-            ...verse,
-            translation: {
-              ...verse.translation,
-              ai: { pss: padArth || '', ss: text || '' },
-            },
-          };
-        });
-        setProcessedGurbani(augmented);
         setReviewEligibility({
           isEligible: fullTranslation.length > 0,
           alreadyReviewed: false,
@@ -148,7 +176,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [gurbani]);
+  }, [gurbani, pages, isMultiPage]);
 
   // Provide shabad data to context so toolbar can consume it
   useEffect(() => {
@@ -293,7 +321,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
               <>
                 <MultiPageBaani
                   {...baniProps}
-                  pages={pages}
+                  pages={processedPages && processedPages.length > 0 ? processedPages : pages}
                   isParagraphMode={isParagraphMode}
                   isReadingMode={readingMode}
                 />
