@@ -23,6 +23,8 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
   const [data, setData] = useState<{ verses: Verse[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const shabadFeedbackRef = useRef<HTMLTextAreaElement | null>(null);
+  const teekaFeedbackRef = useRef<HTMLTextAreaElement | null>(null);
+  const sourceRef = useRef<HTMLInputElement | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const { user } = useGetUser<IUser>();
 
@@ -34,6 +36,8 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
       appropriateness: 0,
     },
     overallFeedback: '',
+    teekaFeedback: '',
+    source: '',
     verses: [],
     email: '',
     shabadId: parseInt(shabadId, 10),
@@ -76,9 +80,13 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
 
   const submitFeedback = async () => {
     const comment = shabadFeedbackRef.current?.value || '';
+    const teekaFeedback = teekaFeedbackRef.current?.value || '';
+    const source = sourceRef.current?.value || '';
     const dataToSubmit: FeedbackData = {
       ...feedbackData,
       overallFeedback: comment,
+      teekaFeedback,
+      source,
     };
 
     const hasMissingRating = Object.values(dataToSubmit.rating).some((value) => value === 0);
@@ -137,8 +145,10 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
         setFeedbackData(pendingData);
         postFeedback(pendingData);
         localStorage.removeItem(LOCAL_STORAGE_KEY_FOR_PENDING_SHABAD_REVIEW);
-        if (shabadFeedbackRef.current) {
+        if (shabadFeedbackRef.current && teekaFeedbackRef.current && sourceRef.current) {
           shabadFeedbackRef.current.value = pendingData.overallFeedback;
+          teekaFeedbackRef.current.value = pendingData.teekaFeedback;
+          sourceRef.current.value = pendingData.source;
         }
       }
     } catch (e) {
@@ -171,19 +181,25 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
     };
   }, [shabadId]);
 
-  // Callback ref: when a fetched-feedback payload arrives we want the
-  // textarea to reflect overallFeedback even though the textarea is
-  // uncontrolled (so it doesn't fight the onInput resize handler).
+  // Generic callback ref used by overallFeedback / teekaFeedback / source
+  // textareas + input. Lets a saved value seed an uncontrolled field
+  // without fighting the onInput resize handler.
   const setTextAreaRef = useCallback(
-    (node: HTMLTextAreaElement | null) => {
-      shabadFeedbackRef.current = node;
-      if (node && feedbackData.overallFeedback && node.value !== feedbackData.overallFeedback) {
-        node.value = feedbackData.overallFeedback;
-        node.style.height = 'auto';
-        node.style.height = node.scrollHeight + 'px';
+    (
+      node: HTMLTextAreaElement | HTMLInputElement | null,
+      nodeRef: React.MutableRefObject<HTMLTextAreaElement | HTMLInputElement | null>,
+      savedValue: string,
+    ) => {
+      nodeRef.current = node;
+      if (node && savedValue && node.value !== savedValue) {
+        node.value = savedValue;
+        if (node instanceof HTMLTextAreaElement) {
+          node.style.height = 'auto';
+          node.style.height = node.scrollHeight + 'px';
+        }
       }
     },
-    [feedbackData.overallFeedback],
+    [feedbackData.overallFeedback, feedbackData.teekaFeedback, feedbackData.source],
   );
 
   const resizeTextarea = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -203,7 +219,6 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
     <div className="row" id="content-root">
       <div className="review-container">
         <div className="verse-review-container">
-          <h3 className="review-heading">Review each verse</h3>
           {data.verses.map((verse) => (
             <VerseReview
               key={`verse${verse.verseId}`}
@@ -232,15 +247,40 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
             </>
           ) : (
             <>
-              <h3 className="review-heading">Feedback on translations for whole shabad</h3>
+              <h3 className="review-heading">{TEXTS.SHABAD_RATING.HEADING}</h3>
+              <p className="review-tagline">{TEXTS.SHABAD_RATING.TAGLINE}</p>
               <ShabadRating updateRating={addStarRating} currentRating={feedbackData.rating} />
               <h5 className="feedback-question">{TEXTS.SHABAD_RATING.FEEDBACK}</h5>
               <textarea
                 name="shabadFeedback"
-                ref={setTextAreaRef}
+                ref={(node) =>
+                  setTextAreaRef(node, shabadFeedbackRef, feedbackData.overallFeedback)
+                }
                 onInput={resizeTextarea}
                 className="feedback-textarea"
                 placeholder="Enter your feedback here"
+              />
+              <hr />
+              <h5 className="review-heading">{TEXTS.SHABAD_RATING.TEEKA_REVIEW_HEADING}</h5>
+              <p className="review-tagline">{TEXTS.SHABAD_RATING.TEEKA_REVIEW_TAGLINE}</p>
+              <textarea
+                name="teekaFeedback"
+                ref={(node) =>
+                  setTextAreaRef(node, teekaFeedbackRef, feedbackData.teekaFeedback)
+                }
+                onInput={resizeTextarea}
+                className="feedback-textarea"
+                placeholder={TEXTS.SHABAD_RATING.TEEKA_REVIEW_PLACEHOLDER}
+              />
+              <hr />
+              <h5 className="review-heading">{TEXTS.SHABAD_RATING.SOURCE_HEADING}</h5>
+              <p className="review-tagline">{TEXTS.SHABAD_RATING.SOURCE_TAGLINE}</p>
+              <input
+                type="text"
+                name="source"
+                ref={(node) => setTextAreaRef(node, sourceRef, feedbackData.source)}
+                className="feedback-textarea"
+                placeholder="Enter the source URL"
               />
               <button className="btn btn-primary" onClick={submitFeedback}>
                 <CalloutIcon width={24} />

@@ -15,6 +15,12 @@ export interface Verse {
       ms?: string;
       ssk?: string;
     };
+    pu?: {
+      ss?: {
+        gurmukhi?: string;
+        unicode?: string;
+      };
+    };
     [key: string]: any;
   };
   transliteration?: {

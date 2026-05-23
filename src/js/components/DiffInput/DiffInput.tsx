@@ -18,10 +18,8 @@ const DiffInput: React.FC<DiffInputProps> = ({ actualText, editedText, updateTex
     if (!isEditing && diffElementRef.current) {
       const diff = diffWords(actualText, text);
       diffElementRef.current.innerHTML = renderDiffHTML(diff);
-      if (text !== actualText) {
+      if (text !== actualText && text !== '') {
         updateText(text);
-      } else {
-        updateText('');
       }
     }
   }, [text, actualText, isEditing]);
