@@ -5,7 +5,7 @@ import { CommentIcon } from '../Icons/commentIcon';
 import { Verse } from './interfaces';
 import Dialog from '../Modals/Dialog';
 import { DiffInput } from '../DiffInput';
-import { VerseFeedback } from '@/types/shabad-review';
+import { VerseFeedback, AI_Translation_Text } from '@/types/shabad-review';
 
 interface VerseReviewProps {
   verse: Verse;
@@ -20,16 +20,59 @@ const VerseReview: React.FC<VerseReviewProps> = ({
 }) => {
   const [status, setStatus] = useState<'approved' | 'rejected' | ''>('');
   const [isPopupOpen, setPopupOpen] = useState(false);
-  const [suggested, setSuggested] = useState(
-    currentFeedback?.details.suggested || verse.translation?.en?.bdb || '',
-  );
   const [comment, setComment] = useState(currentFeedback?.details.comment || '');
+  const [translationText, setTranslationText] = useState('');
+  const [suggested, setSuggested] = useState(currentFeedback?.details.suggested || '');
+  const [translationId, setTranslationId] = useState(0);
+
+  // Sync local state when a previously-saved feedback payload arrives.
+  useEffect(() => {
+    if (!currentFeedback) return;
+    if (currentFeedback.status !== status) setStatus(currentFeedback.status);
+    if (currentFeedback.details.comment !== comment) setComment(currentFeedback.details.comment);
+    if (currentFeedback.details.suggested !== suggested) setSuggested(currentFeedback.details.suggested);
+    if (currentFeedback.translationId && currentFeedback.translationId !== translationId) {
+      setTranslationId(currentFeedback.translationId);
+    }
+  }, [currentFeedback]);
+
+  // Pull the AI translation for this verse so the user reviews the AI
+  // text rather than the canonical bdb translation.
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/ai-translations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ verse_id: [verse.verseId] }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (cancelled) return;
+        const aiTranslation = data?.verses?.[verse.verseId];
+        if (!aiTranslation) return;
+        let text = '';
+        (aiTranslation.text || []).forEach((item: AI_Translation_Text) => {
+          text += item.translation_text + ' ';
+          setTranslationId(item.translation_id);
+        });
+        const trimmed = text.trim();
+        setTranslationText(trimmed);
+        setSuggested(trimmed);
+      })
+      .catch((error) => {
+        console.error('Error fetching AI translations:', error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [verse]);
 
   useEffect(() => {
     if (status === '' || comment === '') return;
     updateFeedback({
       verseId: verse.verseId,
       status,
+      translationId,
       details: { suggested, comment },
     });
   }, [suggested, comment]);
@@ -40,7 +83,8 @@ const VerseReview: React.FC<VerseReviewProps> = ({
     updateFeedback({
       verseId: verse.verseId,
       status: 'approved',
-      details: { suggested: '', comment: '' },
+      translationId,
+      details: { suggested: translationText, comment: '' },
     });
   };
 
@@ -50,7 +94,8 @@ const VerseReview: React.FC<VerseReviewProps> = ({
     updateFeedback({
       verseId: verse.verseId,
       status: 'rejected',
-      details: { suggested: '', comment: '' },
+      translationId,
+      details: { suggested: translationText, comment: '' },
     });
   };
 
@@ -59,6 +104,7 @@ const VerseReview: React.FC<VerseReviewProps> = ({
     updateFeedback({
       verseId: verse.verseId,
       status,
+      translationId,
       details: { suggested, comment },
     });
     closePopup();
@@ -71,7 +117,7 @@ const VerseReview: React.FC<VerseReviewProps> = ({
     <div className={`verse-review ${status}`}>
       <div className="verse-content">
         <p>{verse.verse.unicode}</p>
-        <p className="translation">{verse.translation?.en?.bdb}</p>
+        <p className="translation">{translationText}</p>
       </div>
       <div className="review-options">
         <button className="verse-approve-button" onClick={approveVerse}>
@@ -97,7 +143,7 @@ const VerseReview: React.FC<VerseReviewProps> = ({
           <h4 className="gurbani-verse">{verse.verse.unicode}</h4>
           <p className="modal-label">Suggest Edits (optional)</p>
           <DiffInput
-            actualText={verse.translation?.en?.bdb || ''}
+            actualText={translationText || ''}
             editedText={suggested}
             updateText={setSuggested}
           />
