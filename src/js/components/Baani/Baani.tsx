@@ -170,6 +170,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
     transliterationLanguages,
     translationLanguages,
     steekLanguages,
+    englishTranslationLanguages,
   });
 
   // Mahankosh state — selectedWordIndex/selectedLine use state (hover doesn't open tooltip)

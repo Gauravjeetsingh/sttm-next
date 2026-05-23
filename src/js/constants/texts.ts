@@ -106,6 +106,12 @@ export const TEXTS = {
     NEW_SUBMISSION: 'You are invited to review the new english translations by Khalis Foundation.',
     NEW_VERSION: 'A new translation has been added, since your last review of this shabad.',
     EDIT_SUBMISSION: 'You already reviewed this shabad, edit your review.',
+    AI_TRANSLATION_COPY_WARNING: "These translations are built upon Prof Sahib Singh's teeka. Please do a full review before copying.",
+    BANNER_HEADING: 'Help improve the new English Translations.',
+    BANNER_BODY_NOT_REVIEWED: "These english translations are based on Professor Sahib Singh ji's teeka and translated through a careful AI-assisted process. Your feedback helps us improve clarity, accuracy, and faithfulness to the source.",
+    BANNER_BODY_REVIEWED: "These english translations are based on Professor Sahib Singh ji's teeka and are being actively reviewed by Sikh scholars as part of our translation process. You can share feedback to help us improve clarity and accuracy.",
+    LEARN_ABOUT_PROCESS: 'Learn about our process',
+    LEARN_ABOUT_PROCESS_URL: '#',
   },
   SHABAD_RATING: {
     HEADING: 'Review the English Translation of Teeka',

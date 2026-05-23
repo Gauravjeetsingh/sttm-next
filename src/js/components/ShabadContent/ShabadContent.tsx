@@ -77,6 +77,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     isEligible: false,
     alreadyReviewed: false,
     newVersionAvailable: false,
+    scholarReviewed: false,
   });
 
   useEffect(() => {
@@ -96,14 +97,14 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
         const fullTranslation = Object.values(data.verses).filter(
           (obj: any) => obj?.text?.length > 0,
         );
-        setReviewEligibility({
-          isEligible: fullTranslation.length > 0,
-          alreadyReviewed: false,
-          newVersionAvailable: false,
-        });
+        let scholarStatus = false;
         const augmented = gurbani.map((verse) => {
           const aiTranslation = data.verses[verse.verseId];
           if (!aiTranslation) return verse;
+
+          if (aiTranslation.text?.length > 0) {
+            scholarStatus = aiTranslation.text[0]?.is_scholar_reviewed ?? scholarStatus;
+          }
 
           let padArth = '';
           let text = '';
@@ -133,6 +134,12 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
           };
         });
         setProcessedGurbani(augmented);
+        setReviewEligibility({
+          isEligible: fullTranslation.length > 0,
+          alreadyReviewed: false,
+          newVersionAvailable: false,
+          scholarReviewed: scholarStatus,
+        });
       })
       .catch((error) => {
         console.error('Error fetching AI translations:', error);
@@ -258,20 +265,26 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
       <>
         {reviewEligibility.isEligible &&
           englishTranslationLanguages.includes('sahib singh english') && (
-            <div className="review-translations-banner flex justify-center align-center">
-              <span>
-                {reviewEligibility.alreadyReviewed
-                  ? TEXTS.SHABAD_REVIEW.EDIT_SUBMISSION
-                  : reviewEligibility.newVersionAvailable
-                  ? TEXTS.SHABAD_REVIEW.NEW_VERSION
-                  : TEXTS.SHABAD_REVIEW.NEW_SUBMISSION}
-              </span>
-              <a
-                className="review-translations-link"
-                href={`/review-shabad/${info.shabadId}`}
-              >
-                {reviewEligibility.alreadyReviewed ? 'Edit response' : 'Review translations'}
-              </a>
+            <div className="review-translations-banner">
+              <h4>
+                <a
+                  className="review-translations-link"
+                  href={`/review-shabad/${info.shabadId}`}
+                >
+                  {TEXTS.SHABAD_REVIEW.BANNER_HEADING}
+                </a>
+              </h4>
+              <p className="review-translations-description">
+                {reviewEligibility.scholarReviewed
+                  ? TEXTS.SHABAD_REVIEW.BANNER_BODY_REVIEWED
+                  : TEXTS.SHABAD_REVIEW.BANNER_BODY_NOT_REVIEWED}
+                <a
+                  className="review-translations-process-text review-translations-link"
+                  href={TEXTS.SHABAD_REVIEW.LEARN_ABOUT_PROCESS_URL}
+                >
+                  {TEXTS.SHABAD_REVIEW.LEARN_ABOUT_PROCESS}
+                </a>
+              </p>
             </div>
           )}
         <div id="shabad" className={`shabad display display-${type}`}>

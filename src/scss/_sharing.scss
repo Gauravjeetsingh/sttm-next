@@ -156,7 +156,7 @@
   right: 0;
   text-align: center;
   width: 80vw;
-  z-index: 6;
+  z-index: 60;
 
   .toast-notification-close-button {
     float: right;
@@ -187,5 +187,16 @@
 
   &-green {
     background-color: $sttm-green;
+  }
+
+  &.toast-top-right {
+    bottom: auto;
+    left: auto;
+    margin: 0;
+    top: 1em;
+    right: 1em;
+    width: auto;
+    max-width: 30vw;
+    text-align: left;
   }
 }

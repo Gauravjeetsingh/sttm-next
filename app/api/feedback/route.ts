@@ -10,14 +10,19 @@ const allowedOrigins =
         'https://dev.sikhitothemax.org',
         'https://www.dev.sikhitothemax.org',
       ]
-    : ['https://www.sikhitothemax.org', 'https://sikhitothemax.org'];
+    : [
+        'https://www.sikhitothemax.org',
+        'https://sikhitothemax.org',
+        'https://dev.sikhitothemax.org',
+        'https://www.dev.sikhitothemax.org',
+      ];
 
 export async function POST(request: NextRequest) {
   try {
     const origin = request.headers.get('origin') || request.headers.get('referer');
     if (origin && !allowedOrigins.some((allowed) => origin.startsWith(allowed))) {
       return NextResponse.json(
-        { status: 'error', message: 'Access denied' },
+        { status: 'error', message: `Access denied from ${origin}` },
         { status: 403 },
       );
     }

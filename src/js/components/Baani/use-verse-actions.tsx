@@ -37,6 +37,7 @@ interface UseVerseActionsOptions {
   transliterationLanguages: string[];
   translationLanguages: string[];
   steekLanguages: string[];
+  englishTranslationLanguages?: string[];
 }
 
 interface UseVerseActionsReturn {
@@ -51,7 +52,12 @@ export function useVerseActions({
   transliterationLanguages,
   translationLanguages,
   steekLanguages,
+  englishTranslationLanguages = [],
 }: UseVerseActionsOptions): UseVerseActionsReturn {
+  const isAiTranslation = englishTranslationLanguages.includes('sahib singh english');
+  const copyMessage = isAiTranslation
+    ? `${TEXTS.GURBAANI_COPIED} ${TEXTS.SHABAD_REVIEW.AI_TRANSLATION_COPY_WARNING}`
+    : TEXTS.GURBAANI_COPIED;
   const dispatch = useDispatch();
   const { user } = useGetUser();
   const { isFavourite, removeFavourite } = useFavourite(
@@ -122,7 +128,7 @@ export function useVerseActions({
       label: 'Copy to clipboard',
       onClick: (verse) =>
         copyToClipboard(getShareLine(verse as GurbaniVerse))
-          .then(() => showToast(TEXTS.GURBAANI_COPIED))
+          .then(() => showToast(copyMessage))
           .then(() => clickEvent({ action: ACTIONS.LINE_SHARER, label: 'copy-line' }))
           .catch(() => showToast(TEXTS.COPY_FAILURE)),
     });
