@@ -14,7 +14,7 @@ import {
   getShabadId,
   toAngURL,
 } from '@/util';
-import { MAX_ANGS } from '@/constants';
+import { MAX_ANGS, TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
 import { ViewerShortcuts, ViewerShortcutHanders } from '../../Shortcuts';
 
@@ -70,6 +70,14 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   // the UI can rerender with the new translation/pad-arth without
   // blocking the initial paint.
   const [processedGurbani, setProcessedGurbani] = useState<any[] | undefined>(gurbani);
+  // Review-translations banner gating. Default closed; opens once we
+  // confirm the AI translation actually returned text. If none of the
+  // verses came back with translation text, the review CTA is hidden.
+  const [reviewEligibility, setReviewEligibility] = useState({
+    isEligible: false,
+    alreadyReviewed: false,
+    newVersionAvailable: false,
+  });
 
   useEffect(() => {
     setProcessedGurbani(gurbani);
@@ -85,6 +93,14 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
       .then((res) => res.json())
       .then((data) => {
         if (cancelled || !data?.verses) return;
+        const fullTranslation = Object.values(data.verses).filter(
+          (obj: any) => obj?.text?.length > 0,
+        );
+        setReviewEligibility({
+          isEligible: fullTranslation.length > 0,
+          alreadyReviewed: false,
+          newVersionAvailable: false,
+        });
         const augmented = gurbani.map((verse) => {
           const aiTranslation = data.verses[verse.verseId];
           if (!aiTranslation) return verse;
@@ -240,6 +256,24 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
       root
     >
       <>
+        {reviewEligibility.isEligible &&
+          englishTranslationLanguages.includes('sahib singh english') && (
+            <div className="review-translations-banner flex justify-center align-center">
+              <span>
+                {reviewEligibility.alreadyReviewed
+                  ? TEXTS.SHABAD_REVIEW.EDIT_SUBMISSION
+                  : reviewEligibility.newVersionAvailable
+                  ? TEXTS.SHABAD_REVIEW.NEW_VERSION
+                  : TEXTS.SHABAD_REVIEW.NEW_SUBMISSION}
+              </span>
+              <a
+                className="review-translations-link"
+                href={`/review-shabad/${info.shabadId}`}
+              >
+                {reviewEligibility.alreadyReviewed ? 'Edit response' : 'Review translations'}
+              </a>
+            </div>
+          )}
         <div id="shabad" className={`shabad display display-${type}`}>
           <div className="shabad-container">
             {isMultiPage ? (
