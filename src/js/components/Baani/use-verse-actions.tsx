@@ -55,9 +55,14 @@ export function useVerseActions({
   englishTranslationLanguages = [],
 }: UseVerseActionsOptions): UseVerseActionsReturn {
   const isAiTranslation = englishTranslationLanguages.includes('sahib singh english');
-  const copyMessage = isAiTranslation
-    ? `${TEXTS.GURBAANI_COPIED} ${TEXTS.SHABAD_REVIEW.AI_TRANSLATION_COPY_WARNING}`
-    : TEXTS.GURBAANI_COPIED;
+  // Fired alongside the standard "copied" toast when the AI translation
+  // source is active, so the user notices the disclaimer instead of it
+  // getting drowned out at the bottom of the screen. Uses the
+  // toast-top-right positioning class shared with text-selection share.
+  const notifyAiCopyWarning = useCallback(() => {
+    if (!isAiTranslation) return;
+    showToast(TEXTS.SHABAD_REVIEW.AI_TRANSLATION_COPY_WARNING, 5000, 'toast-top-right');
+  }, [isAiTranslation]);
   const dispatch = useDispatch();
   const { user } = useGetUser();
   const { isFavourite, removeFavourite } = useFavourite(
@@ -128,8 +133,11 @@ export function useVerseActions({
       label: 'Copy to clipboard',
       onClick: (verse) =>
         copyToClipboard(getShareLine(verse as GurbaniVerse))
-          .then(() => showToast(copyMessage))
-          .then(() => clickEvent({ action: ACTIONS.LINE_SHARER, label: 'copy-line' }))
+          .then(() => showToast(TEXTS.GURBAANI_COPIED))
+          .then(() => {
+            notifyAiCopyWarning();
+            clickEvent({ action: ACTIONS.LINE_SHARER, label: 'copy-line' });
+          })
           .catch(() => showToast(TEXTS.COPY_FAILURE)),
     });
 
