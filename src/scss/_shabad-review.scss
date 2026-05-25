@@ -314,6 +314,13 @@
 // --- Verse review dialog ---
 
 .verse-review-dialog {
+  &__title {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-base);
+    font-weight: var(--sui-typography-font-weights-bold);
+    color: var(--sui-semantic-accent-default);
+  }
+
   &__gurmukhi {
     margin: 0 0 var(--sui-spacing-1);
     font-size: var(--sui-typography-font-sizes-lg);
@@ -362,4 +369,23 @@
     justify-content: flex-end;
     margin-top: var(--sui-spacing-3);
   }
+}
+
+// DiffInput renders these spans via dangerouslySetInnerHTML from
+// renderDiffHTML — keep them styled at the top level so the diff view
+// (`.translation-diff`) reads as additions vs. deletions at a glance.
+.new-word {
+  color: var(--sui-atom-indicator-green);
+  background-color: rgb(from var(--sui-atom-indicator-green) r g b / 0.1);
+  font-weight: var(--sui-typography-font-weights-bold);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.deleted-word {
+  color: var(--sui-atom-indicator-red);
+  background-color: rgb(from var(--sui-atom-indicator-red) r g b / 0.1);
+  text-decoration: line-through;
+  border-radius: 3px;
+  padding: 0 2px;
 }

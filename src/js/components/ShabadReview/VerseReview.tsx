@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Icon, PrimaryButton } from '@sikhi-ui/core';
+import { Box, Dialog, Icon, PrimaryButton } from '@sikhi-ui/core';
 
 import { Verse } from './interfaces';
-import Dialog from '../Modals/Dialog';
 import { DiffInput } from '../DiffInput';
 import { VerseFeedback, AI_Translation_Text } from '@/types/shabad-review';
 import { TEXTS } from '@/constants';
@@ -192,53 +191,68 @@ const VerseReview: React.FC<VerseReviewProps> = ({
         )}
       </div>
 
-      {isPopupOpen && (
-        <Dialog isModalOpen={isPopupOpen} title="Feedback on this verse" onClose={closePopup}>
-          <h4 className="verse-review-dialog__gurmukhi">{verse.verse.unicode}</h4>
-          {verse.translation?.pu?.ss?.gurmukhi && (
-            <p className="verse-review-dialog__teeka gurbani-font">
-              {verse.translation.pu.ss.gurmukhi}
-            </p>
-          )}
-          <label className="verse-review-dialog__label">Suggest Edits (optional)</label>
-          <DiffInput
-            actualText={translationText}
-            editedText={suggested}
-            updateText={setSuggested}
-          />
-          <label className="verse-review-dialog__label" htmlFor="verse-category">
-            What is wrong with translation?
-          </label>
-          <select
-            id="verse-category"
-            name="category"
-            className="verse-review-dialog__select"
-            value={selectedOption}
-            onChange={(e) => setSelectedOption(parseInt(e.target.value, 10))}
+      <Dialog
+        isOpen={isPopupOpen}
+        onClose={closePopup}
+        variant="glass"
+        className="verse-review-dialog"
+        headerLeft={<h3 className="verse-review-dialog__title">Feedback on this verse</h3>}
+        headerRight={
+          <PrimaryButton
+            variant="plain"
+            mode="icon"
+            size="sm"
+            aria-label="Close"
+            onClick={closePopup}
           >
-            <option value="0" disabled>
-              {TEXTS.VERSE_REVIEW_OPTIONS[0]}
-            </option>
-            <option value="1">{TEXTS.VERSE_REVIEW_OPTIONS[1]}</option>
-            <option value="2">{TEXTS.VERSE_REVIEW_OPTIONS[2]}</option>
-            <option value="3">{TEXTS.VERSE_REVIEW_OPTIONS[3]}</option>
-            <option value="4">{TEXTS.VERSE_REVIEW_OPTIONS[4]}</option>
-          </select>
-          {selectedOption !== 0 && (
-            <textarea
-              className="verse-review-dialog__textarea"
-              placeholder="Enter your feedback here"
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-            />
-          )}
-          <div className="verse-review-dialog__actions">
-            <PrimaryButton variant="default" size="base" onClick={addVerseDetails}>
-              Submit
-            </PrimaryButton>
-          </div>
-        </Dialog>
-      )}
+            <Icon name="x" size={20} />
+          </PrimaryButton>
+        }
+      >
+        <h4 className="verse-review-dialog__gurmukhi">{verse.verse.unicode}</h4>
+        {verse.translation?.pu?.ss?.gurmukhi && (
+          <p className="verse-review-dialog__teeka gurbani-font">
+            {verse.translation.pu.ss.gurmukhi}
+          </p>
+        )}
+        <label className="verse-review-dialog__label">Suggest Edits (optional)</label>
+        <DiffInput
+          actualText={translationText}
+          editedText={suggested}
+          updateText={setSuggested}
+        />
+        <label className="verse-review-dialog__label" htmlFor="verse-category">
+          What is wrong with translation?
+        </label>
+        <select
+          id="verse-category"
+          name="category"
+          className="verse-review-dialog__select"
+          value={selectedOption}
+          onChange={(e) => setSelectedOption(parseInt(e.target.value, 10))}
+        >
+          <option value="0" disabled>
+            {TEXTS.VERSE_REVIEW_OPTIONS[0]}
+          </option>
+          <option value="1">{TEXTS.VERSE_REVIEW_OPTIONS[1]}</option>
+          <option value="2">{TEXTS.VERSE_REVIEW_OPTIONS[2]}</option>
+          <option value="3">{TEXTS.VERSE_REVIEW_OPTIONS[3]}</option>
+          <option value="4">{TEXTS.VERSE_REVIEW_OPTIONS[4]}</option>
+        </select>
+        {selectedOption !== 0 && (
+          <textarea
+            className="verse-review-dialog__textarea"
+            placeholder="Enter your feedback here"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+          />
+        )}
+        <div className="verse-review-dialog__actions">
+          <PrimaryButton variant="default" size="base" onClick={addVerseDetails}>
+            Submit
+          </PrimaryButton>
+        </div>
+      </Dialog>
     </Box>
   );
 };
