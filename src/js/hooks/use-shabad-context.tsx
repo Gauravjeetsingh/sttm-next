@@ -30,6 +30,20 @@ interface RephrasedTranslation {
   verse: any;
 }
 
+export interface ReviewEligibility {
+  isEligible: boolean;
+  alreadyReviewed: boolean;
+  newVersionAvailable: boolean;
+  scholarReviewed: boolean;
+}
+
+const DEFAULT_REVIEW_ELIGIBILITY: ReviewEligibility = {
+  isEligible: false,
+  alreadyReviewed: false,
+  newVersionAvailable: false,
+  scholarReviewed: false,
+};
+
 interface ShabadContextValue {
   shabadData: ShabadData | null;
   setShabadData: (data: ShabadData) => void;
@@ -39,6 +53,8 @@ interface ShabadContextValue {
   setRephrasedTranslation: (data: RephrasedTranslation | null) => void;
   isRephrasedTranslationLoading: boolean;
   setRephrasedTranslationLoading: (loading: boolean) => void;
+  reviewEligibility: ReviewEligibility;
+  setReviewEligibility: (eligibility: ReviewEligibility) => void;
 }
 
 const ShabadContext = createContext<ShabadContextValue>({
@@ -50,12 +66,17 @@ const ShabadContext = createContext<ShabadContextValue>({
   setRephrasedTranslation: () => {},
   isRephrasedTranslationLoading: false,
   setRephrasedTranslationLoading: () => {},
+  reviewEligibility: DEFAULT_REVIEW_ELIGIBILITY,
+  setReviewEligibility: () => {},
 });
 
 export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [shabadData, setShabadData] = useState<ShabadData | null>(null);
   const [rephrasedTranslation, setRephrasedTranslation] = useState<RephrasedTranslation | null>(null);
   const [isRephrasedTranslationLoading, setRephrasedTranslationLoading] = useState(false);
+  const [reviewEligibility, setReviewEligibility] = useState<ReviewEligibility>(
+    DEFAULT_REVIEW_ELIGIBILITY,
+  );
 
   const handleCopyAll = useCallback(() => {
     Promise.resolve(
@@ -104,7 +125,9 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setRephrasedTranslation,
     isRephrasedTranslationLoading,
     setRephrasedTranslationLoading,
-  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading]);
+    reviewEligibility,
+    setReviewEligibility,
+  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility]);
 
   return (
     <ShabadContext.Provider value={value}>

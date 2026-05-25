@@ -24,6 +24,9 @@ jest.mock('@/components/FloatingMergedControls', () => () => (
 jest.mock('@/components/AutoScrollControl', () => () => (
   <div data-testid="auto-scroll-control" />
 ));
+jest.mock('@/components/ReviewTranslationsBanner', () => () => (
+  <div data-testid="review-translations-banner" />
+));
 
 jest.mock('@/components/Search/SearchSidePanel', () => () => (
   <div data-testid="search-side-panel" />

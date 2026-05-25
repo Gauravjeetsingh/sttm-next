@@ -14,7 +14,7 @@ import {
   getShabadId,
   toAngURL,
 } from '@/util';
-import { MAX_ANGS, TEXTS } from '@/constants';
+import { MAX_ANGS } from '@/constants';
 import { ROUTES } from '@/routes';
 import { ViewerShortcuts, ViewerShortcutHanders } from '../../Shortcuts';
 
@@ -63,7 +63,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
 }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const { setShabadData } = useShabadContext();
+  const { setShabadData, setReviewEligibility } = useShabadContext();
 
   // Original gurbani / pages are augmented with an `ai` translation
   // block once /api/ai-translations resolves. We hold the augmented
@@ -71,15 +71,6 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   // translation/pad-arth without blocking the initial paint.
   const [processedGurbani, setProcessedGurbani] = useState<any[] | undefined>(gurbani);
   const [processedPages, setProcessedPages] = useState<any[] | undefined>(pages);
-  // Review-translations banner gating. Default closed; opens once we
-  // confirm the AI translation actually returned text. If none of the
-  // verses came back with translation text, the review CTA is hidden.
-  const [reviewEligibility, setReviewEligibility] = useState({
-    isEligible: false,
-    alreadyReviewed: false,
-    newVersionAvailable: false,
-    scholarReviewed: false,
-  });
 
   const mergeAiTranslations = (verses: any[], data: any) => {
     let scholarStatus = false;
@@ -126,6 +117,14 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     // shabad / hukamnama mode resolves directly from gurbani.
     setProcessedGurbani(gurbani);
     setProcessedPages(pages);
+    // Reset until the fetch confirms eligibility for the new shabad, so
+    // the banner doesn't carry over from the previous load.
+    setReviewEligibility({
+      isEligible: false,
+      alreadyReviewed: false,
+      newVersionAvailable: false,
+      scholarReviewed: false,
+    });
 
     const verseIds = isMultiPage
       ? (pages || []).flatMap(({ page }: any) => page.map((verse: any) => verse.verseId))
@@ -291,30 +290,6 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
       root
     >
       <>
-        {reviewEligibility.isEligible &&
-          englishTranslationLanguages.includes('sahib singh english') && (
-            <div className="review-translations-banner">
-              <h4>
-                <a
-                  className="review-translations-link"
-                  href={`/review-shabad/${info.shabadId}`}
-                >
-                  {TEXTS.SHABAD_REVIEW.BANNER_HEADING}
-                </a>
-              </h4>
-              <p className="review-translations-description">
-                {reviewEligibility.scholarReviewed
-                  ? TEXTS.SHABAD_REVIEW.BANNER_BODY_REVIEWED
-                  : TEXTS.SHABAD_REVIEW.BANNER_BODY_NOT_REVIEWED}
-                <a
-                  className="review-translations-process-text review-translations-link"
-                  href={TEXTS.SHABAD_REVIEW.LEARN_ABOUT_PROCESS_URL}
-                >
-                  {TEXTS.SHABAD_REVIEW.LEARN_ABOUT_PROCESS}
-                </a>
-              </p>
-            </div>
-          )}
         <div id="shabad" className={`shabad display display-${type}`}>
           <div className="shabad-container">
             {isMultiPage ? (

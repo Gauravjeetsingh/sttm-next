@@ -8,6 +8,7 @@ import FloatingMergedControls from '@/components/FloatingMergedControls';
 import SearchSidePanel from '@/components/Search/SearchSidePanel';
 import ShabadToolbar from '@/components/ShabadToolbar';
 import ShabadMeta from '@/components/ShabadMeta';
+import ReviewTranslationsBanner from '@/components/ReviewTranslationsBanner';
 import SettingsPanel from '@/components/SettingsPanel';
 import ProgressBar from '@/components/ProgressBar';
 import AutoScrollControl from '@/components/AutoScrollControl';
@@ -89,6 +90,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
           )}
           <ShabadToolbar />
           {showMeta && <ShabadMeta />}
+          <ReviewTranslationsBanner />
           <div className="shabad-content-viewer">
             {children}
           </div>

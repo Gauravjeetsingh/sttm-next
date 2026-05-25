@@ -35,15 +35,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const translationUrl = process.env.AI_TRANSLATION_URL;
-    if (!translationUrl) {
+    const sodhApi = process.env.SODH_API || process.env.SHABAD_REVIEW_API;
+    if (!sodhApi) {
       return NextResponse.json(
         { status: 'error', message: 'AI translation service not configured' },
         { status: 500 },
       );
     }
 
-    const response = await fetch(translationUrl, {
+    const response = await fetch(`${sodhApi.replace(/\/$/, '')}/api/verse`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ verse_ids: verse_id }),

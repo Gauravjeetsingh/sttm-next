@@ -3,8 +3,8 @@
 import React, { use } from 'react';
 import dynamic from 'next/dynamic';
 
-const ShabadReview = dynamic(
-  () => import('@/components/ShabadReview/ShabadReview'),
+const NextShabadReview = dynamic(
+  () => import('@/components/ShabadReview/NextShabadReview'),
   {
     ssr: false,
     loading: () => (
@@ -21,5 +21,5 @@ interface PageProps {
 
 export default function ReviewShabadRoute({ params }: PageProps) {
   const { shabadId } = use(params);
-  return <ShabadReview shabadId={shabadId} />;
+  return <NextShabadReview shabadId={shabadId} />;
 }

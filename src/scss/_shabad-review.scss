@@ -1,49 +1,45 @@
 .review-translations-banner {
-  padding: 0.75rem 1rem;
-  border: 1px solid $sttm-blue;
-  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sui-spacing-1);
+  padding: var(--sui-spacing-2) var(--sui-spacing-3);
+  margin: var(--sui-spacing-2) auto 0;
+  width: 100%;
+  max-width: 746px;
+  border-radius: var(--sui-radii-lg);
+  border: 1px solid var(--sui-semantic-accent-muted);
+  background-color: var(--sui-semantic-background-subtle, rgba(255, 255, 255, 0.04));
   text-align: center;
-  margin: 1rem 2rem 1rem 3rem;
-  width: calc(100% - 5rem);
+  font-family: var(--sui-typography-fonts-primary);
 
-  .dark-mode & {
-    border-color: $sttm-grey;
-  }
-
-  h4 {
-    font-size: 1.2rem;
+  &__heading {
     margin: 0;
     padding: 0;
-    font-weight: 700;
+    font-size: var(--sui-typography-font-sizes-base);
+    font-weight: var(--sui-typography-font-weights-bold);
+    line-height: 1.3;
   }
-}
 
-.review-translations-description {
-  font-style: italic;
-  font-size: 1rem;
-  margin: 0.3rem 0;
-}
+  &__body {
+    margin: 0;
+    font-style: italic;
+    font-size: var(--sui-typography-font-sizes-sm);
+    color: var(--sui-semantic-foreground-muted);
+  }
 
-.review-translations-process-text {
-  font-size: 0.875rem;
+  &__process {
+    font-size: var(--sui-typography-font-sizes-xs);
+    margin-left: var(--sui-spacing-1);
+  }
 }
 
 .review-translations-link {
-  color: $sttm-blue;
+  color: var(--sui-semantic-accent-default);
   cursor: pointer;
   text-decoration: underline;
-  margin-left: 6px;
 
   &:hover {
-    color: darken($sttm-blue, 10%);
-  }
-
-  .dark-mode & {
-    color: $sttm-orange;
-
-    &:hover {
-      color: lighten($sttm-orange, 10%);
-    }
+    color: var(--sui-semantic-accent-hover);
   }
 }
 
@@ -71,7 +67,7 @@
   flex-wrap: wrap;
   margin-top: 40px;
 
-  > div {
+  >div {
     width: 50%;
     min-width: 400px;
 
@@ -110,21 +106,17 @@
   border-radius: 8px;
 
   &.approved {
-    background-image: linear-gradient(
-      45deg,
-      rgba($sttm-green, 0.04) 0%,
-      rgba($sttm-green, 0.015) 40%,
-      rgba($sttm-green, 0) 70%
-    );
+    background-image: linear-gradient(45deg,
+        rgba($sttm-green, 0.04) 0%,
+        rgba($sttm-green, 0.015) 40%,
+        rgba($sttm-green, 0) 70%);
   }
 
   &.rejected {
-    background-image: linear-gradient(
-      45deg,
-      rgba($sttm-orange, 0.04) 0%,
-      rgba($sttm-orange, 0.015) 40%,
-      rgba($sttm-orange, 0) 70%
-    );
+    background-image: linear-gradient(45deg,
+        rgba($sttm-orange, 0.04) 0%,
+        rgba($sttm-orange, 0.015) 40%,
+        rgba($sttm-orange, 0) 70%);
   }
 
   .dark-mode & {
@@ -139,6 +131,7 @@
         background-color: $sttm-black;
         color: $sttm-dark-white;
         border-color: $sttm-lighter-black;
+
         &:focus {
           box-shadow: 0 0 5px $sttm-black;
         }
@@ -263,6 +256,7 @@
       }
 
       &.verse-approve-button {
+
         svg.active-icon,
         svg:hover {
           stroke: $sttm-green;
@@ -270,6 +264,7 @@
       }
 
       &.verse-reject-button {
+
         svg.active-icon,
         svg:hover {
           fill: $sttm-orange;
@@ -317,6 +312,7 @@
       background-color: $sttm-black;
       color: $sttm-dark-white;
       border-color: $sttm-lighter-black;
+
       &:focus {
         box-shadow: 0 0 5px $sttm-black;
       }
