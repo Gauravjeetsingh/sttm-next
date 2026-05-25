@@ -164,9 +164,8 @@ const VerseReview: React.FC<VerseReviewProps> = ({
           aria-label="Approve translation"
           aria-pressed={status === 'approved'}
           onClick={approveVerse}
-          className="verse-review-card__btn verse-review-card__btn--approve"
         >
-          <Icon name="star-solid" size={18} />
+          <Icon name="check" size={18} />
         </PrimaryButton>
         <PrimaryButton
           variant={status === 'rejected' ? 'destructive' : 'outline'}
@@ -175,7 +174,6 @@ const VerseReview: React.FC<VerseReviewProps> = ({
           aria-label="Reject translation"
           aria-pressed={status === 'rejected'}
           onClick={rejectVerse}
-          className="verse-review-card__btn verse-review-card__btn--reject"
         >
           <Icon name="x" size={18} />
         </PrimaryButton>
