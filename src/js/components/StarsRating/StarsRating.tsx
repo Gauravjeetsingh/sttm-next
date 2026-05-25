@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { StarIcon } from '../Icons/StarIcon';
+import React, { useState } from 'react';
+import { Icon } from '@sikhi-ui/core';
 import { RatingType } from '@/types/shabad-review';
 
 interface StarsRatingProps {
@@ -20,7 +20,7 @@ const StarsRating: React.FC<StarsRatingProps> = ({
   );
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  useEffect(() => {
+  React.useEffect(() => {
     setSelectedRating(currentRating);
   }, [currentRating]);
 
@@ -37,43 +37,33 @@ const StarsRating: React.FC<StarsRatingProps> = ({
     setHoveredIndex(null);
   };
 
-  const getClassName = (index: number): string => {
-    const displayIndex =
-      hoveredIndex !== null
-        ? hoveredIndex
-        : selectedRating !== null
-        ? selectedRating - 1
-        : -1;
-
-    if (index > displayIndex) {
-      return 'disabled';
-    }
-
-    const rating =
-      hoveredIndex !== null
-        ? hoveredIndex + 1
-        : selectedRating !== null
-        ? selectedRating
-        : 0;
-    const percentage = (rating / count) * 100;
-
-    if (percentage <= 20) return 'low';
-    if (percentage <= 60) return 'medium';
-    return 'high';
-  };
+  // A star is "filled" when its index is within the active rating
+  // (either hovered or selected). Otherwise it shows as an outline.
+  const activeIndex =
+    hoveredIndex !== null
+      ? hoveredIndex
+      : selectedRating !== null
+      ? selectedRating - 1
+      : -1;
 
   return (
     <div className="stars-rating" onMouseLeave={handleMouseLeave}>
-      {Array.from({ length: count }, (_, index) => (
-        <button
-          key={index}
-          className="star-button"
-          onClick={() => handleStarClick(index)}
-          onMouseEnter={() => handleStarHover(index)}
-        >
-          <StarIcon className={getClassName(index)} />
-        </button>
-      ))}
+      {Array.from({ length: count }, (_, index) => {
+        const isFilled = index <= activeIndex;
+        return (
+          <button
+            key={index}
+            type="button"
+            className={`stars-rating__star${isFilled ? ' stars-rating__star--on' : ''}`}
+            onClick={() => handleStarClick(index)}
+            onMouseEnter={() => handleStarHover(index)}
+            aria-label={`Rate ${index + 1}`}
+            aria-pressed={isFilled}
+          >
+            <Icon name={isFilled ? 'star-solid' : 'star'} size={20} />
+          </button>
+        );
+      })}
     </div>
   );
 };

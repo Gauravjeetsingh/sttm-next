@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { TickIcon } from '../Icons/tickIcon';
-import { ExclamationIcon } from '../Icons/exclamationIcon';
-import { CommentIcon } from '../Icons/commentIcon';
+import { Box, Icon, PrimaryButton } from '@sikhi-ui/core';
+
 import { Verse } from './interfaces';
 import Dialog from '../Modals/Dialog';
 import { DiffInput } from '../DiffInput';
@@ -137,51 +136,83 @@ const VerseReview: React.FC<VerseReviewProps> = ({
   const openPopup = () => setPopupOpen(true);
   const closePopup = () => setPopupOpen(false);
 
+  const hasDetails = !!(currentFeedback?.details.suggested || currentFeedback?.details.comment);
+
   return (
-    <div className={`verse-review ${status}`}>
-      <div className="verse-content">
-        <p>{verse.verse.unicode}</p>
-        <span>
-          Prof Sahib Singh&apos;s teeka:
-          <p className="gurbani-font translation">{verse.translation?.pu?.ss?.gurmukhi}</p>
-        </span>
-        <span>
-          Translation:
-          <p className="translation">{translationText}</p>
-        </span>
+    <Box
+      variant="glass"
+      className={`verse-review-card${status ? ` verse-review-card--${status}` : ''}`}
+    >
+      <div className="verse-review-card__content">
+        <p className="verse-review-card__gurmukhi">{verse.verse.unicode}</p>
+        {verse.translation?.pu?.ss?.gurmukhi && (
+          <div className="verse-review-card__teeka">
+            <span className="verse-review-card__caption">Prof Sahib Singh&apos;s teeka</span>
+            <p className="gurbani-font">{verse.translation.pu.ss.gurmukhi}</p>
+          </div>
+        )}
+        <div className="verse-review-card__translation">
+          <span className="verse-review-card__caption">Translation</span>
+          <p>{translationText || '—'}</p>
+        </div>
       </div>
-      <div className="review-options">
-        <button className="verse-approve-button" onClick={approveVerse}>
-          <TickIcon width={20} className={status === 'approved' ? 'active-icon' : ''} />
-        </button>
-        <button className="verse-reject-button" onClick={rejectVerse}>
-          <ExclamationIcon width={20} className={status === 'rejected' ? 'active-icon' : ''} />
-        </button>
+
+      <div className="verse-review-card__actions">
+        <PrimaryButton
+          variant={status === 'approved' ? 'default' : 'outline'}
+          mode="icon"
+          size="sm"
+          aria-label="Approve translation"
+          aria-pressed={status === 'approved'}
+          onClick={approveVerse}
+          className="verse-review-card__btn verse-review-card__btn--approve"
+        >
+          <Icon name="star-solid" size={18} />
+        </PrimaryButton>
+        <PrimaryButton
+          variant={status === 'rejected' ? 'destructive' : 'outline'}
+          mode="icon"
+          size="sm"
+          aria-label="Reject translation"
+          aria-pressed={status === 'rejected'}
+          onClick={rejectVerse}
+          className="verse-review-card__btn verse-review-card__btn--reject"
+        >
+          <Icon name="x" size={18} />
+        </PrimaryButton>
         {status === 'rejected' && (
-          <button className="add-details-button" onClick={openPopup}>
-            <span>
-              {currentFeedback?.details.suggested || currentFeedback?.details.comment
-                ? 'Edit'
-                : 'Add'}{' '}
-              details
-            </span>
-            <CommentIcon width={22} />
-          </button>
+          <PrimaryButton
+            variant="link"
+            size="sm"
+            onClick={openPopup}
+            className="verse-review-card__details-btn"
+          >
+            <span>{hasDetails ? 'Edit' : 'Add'} details</span>
+          </PrimaryButton>
         )}
       </div>
+
       {isPopupOpen && (
-        <Dialog isModalOpen={isPopupOpen} title="Feedback on this verse:" onClose={closePopup}>
-          <h4 className="gurbani-verse">{verse.verse.unicode}</h4>
-          <p className="translation gurbani-font">{verse.translation?.pu?.ss?.gurmukhi}</p>
-          <p className="modal-label">Suggest Edits (optional)</p>
+        <Dialog isModalOpen={isPopupOpen} title="Feedback on this verse" onClose={closePopup}>
+          <h4 className="verse-review-dialog__gurmukhi">{verse.verse.unicode}</h4>
+          {verse.translation?.pu?.ss?.gurmukhi && (
+            <p className="verse-review-dialog__teeka gurbani-font">
+              {verse.translation.pu.ss.gurmukhi}
+            </p>
+          )}
+          <label className="verse-review-dialog__label">Suggest Edits (optional)</label>
           <DiffInput
             actualText={translationText}
             editedText={suggested}
             updateText={setSuggested}
           />
-          <p className="modal-label">What is wrong with translation?</p>
+          <label className="verse-review-dialog__label" htmlFor="verse-category">
+            What is wrong with translation?
+          </label>
           <select
+            id="verse-category"
             name="category"
+            className="verse-review-dialog__select"
             value={selectedOption}
             onChange={(e) => setSelectedOption(parseInt(e.target.value, 10))}
           >
@@ -195,17 +226,20 @@ const VerseReview: React.FC<VerseReviewProps> = ({
           </select>
           {selectedOption !== 0 && (
             <textarea
+              className="verse-review-dialog__textarea"
               placeholder="Enter your feedback here"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
             />
           )}
-          <button className="btn btn-primary" onClick={addVerseDetails}>
-            Submit
-          </button>
+          <div className="verse-review-dialog__actions">
+            <PrimaryButton variant="default" size="base" onClick={addVerseDetails}>
+              Submit
+            </PrimaryButton>
+          </div>
         </Dialog>
       )}
-    </div>
+    </Box>
   );
 };
 

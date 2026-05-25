@@ -2,11 +2,11 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { buildApiUrl } from '@sttm/banidb';
+import { Box, Icon, PrimaryButton } from '@sikhi-ui/core';
 
 import VerseReview from './VerseReview';
 import ShabadRating from './ShabadRating';
 import { TEXTS, LOCAL_STORAGE_KEY_FOR_PENDING_SHABAD_REVIEW } from '@/constants';
-import { CalloutIcon } from '../Icons/calloutIcon';
 import { Verse } from './interfaces';
 import { FeedbackData, VerseFeedback, RatingType } from '@/types/shabad-review';
 import { showToast } from '@/util';
@@ -209,86 +209,126 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
 
   if (loading || !data) {
     return (
-      <div className="row" id="content-root">
+      <div className="shabad-review-page">
         <Spinner />
       </div>
     );
   }
 
   return (
-    <div className="row" id="content-root">
-      <div className="review-container">
-        <div className="verse-review-container">
-          {data.verses.map((verse) => (
-            <VerseReview
-              key={`verse${verse.verseId}`}
-              verse={verse}
-              updateFeedback={addVerseFeedback}
-              currentFeedback={
-                feedbackData.verses.find((feedback) => feedback.verseId === verse.verseId) || null
-              }
-            />
-          ))}
-        </div>
-        <div className="shabad-review">
-          {submitted ? (
-            <>
-              <h3>Thank you</h3>
-              <p>
-                Your feedback has been submitted and will help others understand the gurbani better.
-              </p>
-              <button className="btn btn-primary">
-                <CalloutIcon width={24} />
-                <span>Review another</span>
-              </button>
-              <button className="btn btn-secondary" onClick={() => setSubmitted(false)}>
-                Edit review
-              </button>
-            </>
-          ) : (
-            <>
-              <h3 className="review-heading">{TEXTS.SHABAD_RATING.HEADING}</h3>
-              <p className="review-tagline">{TEXTS.SHABAD_RATING.TAGLINE}</p>
-              <ShabadRating updateRating={addStarRating} currentRating={feedbackData.rating} />
-              <h5 className="feedback-question">{TEXTS.SHABAD_RATING.FEEDBACK}</h5>
-              <textarea
-                name="shabadFeedback"
-                ref={(node) =>
-                  setTextAreaRef(node, shabadFeedbackRef, feedbackData.overallFeedback)
+    <div className="shabad-review-page">
+      <header className="shabad-review-page__header">
+        <h1 className="shabad-review-page__title">{TEXTS.SHABAD_RATING.HEADING}</h1>
+        <p className="shabad-review-page__subtitle">{TEXTS.SHABAD_RATING.TAGLINE}</p>
+      </header>
+
+      <div className="shabad-review-page__body">
+        <section className="shabad-review-page__verses">
+          <h2 className="shabad-review-page__section-title">Review each verse</h2>
+          <div className="shabad-review-page__verse-list">
+            {data.verses.map((verse) => (
+              <VerseReview
+                key={`verse${verse.verseId}`}
+                verse={verse}
+                updateFeedback={addVerseFeedback}
+                currentFeedback={
+                  feedbackData.verses.find((feedback) => feedback.verseId === verse.verseId) || null
                 }
-                onInput={resizeTextarea}
-                className="feedback-textarea"
-                placeholder="Enter your feedback here"
               />
-              <hr />
-              <h5 className="review-heading">{TEXTS.SHABAD_RATING.TEEKA_REVIEW_HEADING}</h5>
-              <p className="review-tagline">{TEXTS.SHABAD_RATING.TEEKA_REVIEW_TAGLINE}</p>
-              <textarea
-                name="teekaFeedback"
-                ref={(node) =>
-                  setTextAreaRef(node, teekaFeedbackRef, feedbackData.teekaFeedback)
-                }
-                onInput={resizeTextarea}
-                className="feedback-textarea"
-                placeholder={TEXTS.SHABAD_RATING.TEEKA_REVIEW_PLACEHOLDER}
-              />
-              <hr />
-              <h5 className="review-heading">{TEXTS.SHABAD_RATING.SOURCE_HEADING}</h5>
-              <p className="review-tagline">{TEXTS.SHABAD_RATING.SOURCE_TAGLINE}</p>
-              <input
-                type="text"
-                name="source"
-                ref={(node) => setTextAreaRef(node, sourceRef, feedbackData.source)}
-                className="feedback-textarea"
-                placeholder="Enter the source URL"
-              />
-              <button className="btn btn-primary" onClick={submitFeedback}>
-                <CalloutIcon width={24} />
-                <span>Submit Feedback</span>
-              </button>
-            </>
-          )}
-        </div>
+            ))}
+          </div>
+        </section>
+
+        <aside className="shabad-review-page__feedback">
+          <Box variant="glass" className="shabad-review-card">
+            {submitted ? (
+              <div className="shabad-review-card__submitted">
+                <h2 className="shabad-review-card__title">Thank you</h2>
+                <p className="shabad-review-card__body">
+                  Your feedback has been submitted and will help others understand the gurbani better.
+                </p>
+                <div className="shabad-review-card__actions">
+                  <PrimaryButton variant="default" size="base">
+                    <Icon name="send-solid" size={18} />
+                    <span>Review another</span>
+                  </PrimaryButton>
+                  <PrimaryButton variant="outline" size="base" onClick={() => setSubmitted(false)}>
+                    Edit review
+                  </PrimaryButton>
+                </div>
+              </div>
+            ) : (
+              <>
+                <ShabadRating updateRating={addStarRating} currentRating={feedbackData.rating} />
+
+                <div className="shabad-review-card__field">
+                  <label className="shabad-review-card__label" htmlFor="shabadFeedback">
+                    {TEXTS.SHABAD_RATING.FEEDBACK}
+                  </label>
+                  <textarea
+                    id="shabadFeedback"
+                    name="shabadFeedback"
+                    ref={(node) =>
+                      setTextAreaRef(node, shabadFeedbackRef, feedbackData.overallFeedback)
+                    }
+                    onInput={resizeTextarea}
+                    className="shabad-review-card__textarea"
+                    placeholder="Enter your feedback here"
+                  />
+                </div>
+
+                <hr className="shabad-review-card__divider" />
+
+                <div className="shabad-review-card__field">
+                  <label className="shabad-review-card__label" htmlFor="teekaFeedback">
+                    {TEXTS.SHABAD_RATING.TEEKA_REVIEW_HEADING}
+                  </label>
+                  <p className="shabad-review-card__help">
+                    {TEXTS.SHABAD_RATING.TEEKA_REVIEW_TAGLINE}
+                  </p>
+                  <textarea
+                    id="teekaFeedback"
+                    name="teekaFeedback"
+                    ref={(node) =>
+                      setTextAreaRef(node, teekaFeedbackRef, feedbackData.teekaFeedback)
+                    }
+                    onInput={resizeTextarea}
+                    className="shabad-review-card__textarea"
+                    placeholder={TEXTS.SHABAD_RATING.TEEKA_REVIEW_PLACEHOLDER}
+                  />
+                </div>
+
+                <hr className="shabad-review-card__divider" />
+
+                <div className="shabad-review-card__field">
+                  <label className="shabad-review-card__label" htmlFor="source">
+                    {TEXTS.SHABAD_RATING.SOURCE_HEADING}
+                  </label>
+                  <p className="shabad-review-card__help">{TEXTS.SHABAD_RATING.SOURCE_TAGLINE}</p>
+                  <input
+                    id="source"
+                    type="text"
+                    name="source"
+                    ref={(node) => setTextAreaRef(node, sourceRef, feedbackData.source)}
+                    className="shabad-review-card__input"
+                    placeholder="Enter the source URL"
+                  />
+                </div>
+
+                <div className="shabad-review-card__actions">
+                  <PrimaryButton
+                    variant="default"
+                    size="base"
+                    onClick={submitFeedback}
+                  >
+                    <Icon name="send-solid" size={18} />
+                    <span>{TEXTS.SHABAD_RATING.SUBMIT_FEEDBACK}</span>
+                  </PrimaryButton>
+                </div>
+              </>
+            )}
+          </Box>
+        </aside>
       </div>
     </div>
   );
