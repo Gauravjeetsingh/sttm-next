@@ -35,6 +35,7 @@ export interface IRelatedShabadsProps
     | 'larivaar'
     | 'larivaarAssist'
     | 'unicode'
+    | 'fontFamily'
     | 'transliterationLanguages'
   > {
   forShabadID: number;
@@ -65,6 +66,7 @@ const RelatedShabads: React.FC<IRelatedShabadsProps> = ({
   unicode,
   larivaar,
   larivaarAssist,
+  fontFamily,
   forShabadID,
   count = 20,
 }) => {
@@ -153,6 +155,12 @@ const RelatedShabads: React.FC<IRelatedShabadsProps> = ({
                         unicode,
                         larivaar,
                         larivaarAssist,
+                        // BaaniLine defaults fontFamily to "inherit", which picks
+                        // up the page's Baloo Paaji 2 — that font has no Gurmukhi
+                        // glyphs, so unicode bani renders broken. Forward the
+                        // reader's font choice so unicode_font (NotoSans) etc.
+                        // apply here the same way they do in ShabadContent.
+                        fontFamily,
                         // Library reads fontSize as em; assume the 16px root.
                         fontSize: 24 / 16,
                       }}

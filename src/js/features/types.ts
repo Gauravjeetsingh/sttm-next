@@ -11,5 +11,6 @@ export interface IStore {
   unicode: boolean;
   splitView: boolean;
   fontSize: number;
+  fontFamily: string;
   darkMode: boolean;
 }

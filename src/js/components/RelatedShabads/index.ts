@@ -7,6 +7,7 @@ export default connect(
     larivaar,
     larivaarAssist,
     unicode,
+    fontFamily,
     translationLanguages,
     transliterationLanguages,
   }: IStore) => ({
@@ -14,6 +15,7 @@ export default connect(
     larivaar,
     larivaarAssist,
     unicode,
+    fontFamily,
     transliterationLanguages,
   })
 )(RelatedShabads);
