@@ -249,7 +249,10 @@
   }
 
   >.sui-fateh-tabs--pilled {
-    background-color: #EAECF1;
+    // accent-muted ≈ #e3e7ed in light (matches the previous #EAECF1)
+    // and resolves to deep navy in dark mode so the pill container
+    // doesn't sit as a bright band on the dark UI.
+    background-color: var(--sui-semantic-accent-muted);
     padding: 12px;
     width: 100%;
   }
@@ -602,7 +605,7 @@
       line-height: 36px;
 
       .sui-gurbani-display {
-        color: var(--sui-semantic-foreground-tertiary, #333);
+        color: var(--sui-semantic-foreground-tertiary);
       }
     }
 
