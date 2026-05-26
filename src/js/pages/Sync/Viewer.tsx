@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import ShabadContent from '../../components/ShabadContent';
 import { buildApiUrl } from '@sttm/banidb';
-import { SYNC_TYPES } from '../../constants';
+import { SYNC_TYPES, TEXTS } from '../../constants';
 import { versesToGurbani } from '../../util';
 
 /**
@@ -80,8 +80,14 @@ export default class Viewer extends React.PureComponent {
       state: { response, type },
     } = this;
 
+    // Sangat hasn't pushed a shabad yet — show a placeholder so the
+    // viewer doesn't render an empty page after connecting.
     if (Object.keys(data).length === 0) {
-      return null;
+      return (
+        <p className="sync-viewer__empty">
+          {TEXTS.SYNC_WAITING_FOR_SHABAD}
+        </p>
+      );
     }
 
     if (response) {

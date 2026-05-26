@@ -153,6 +153,16 @@
 
 }
 
+.sync-viewer__empty {
+  margin: 48px auto;
+  padding: 24px;
+  max-width: 480px;
+  text-align: center;
+  font-family: var(--sui-typography-fonts-primary);
+  font-size: var(--sui-typography-font-sizes-base);
+  color: var(--sui-semantic-foreground-muted);
+}
+
 .sync-fullscreen-toggle {
   align-items: center;
   display: flex;

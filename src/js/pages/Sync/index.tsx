@@ -258,17 +258,25 @@ const Sync: React.FC = () => {
   return connected ? (
     <BaaniPageLayout showMeta={false}>
       <div className="sync-viewer">
-        <div className="sync-fullscreen-toggle">
-          <span>Full screen</span>
-          <input
-            type="checkbox"
-            id="fullscreen-control"
-            className="toggle-checkbox"
-            checked={fullScreenMode}
-            onChange={fullScreenView}
-          />
-          <label className="toggle-label" htmlFor="fullscreen-control"></label>
-        </div>
+        {/*
+          Fullscreen toggle is hidden for now — the sync flow lands the
+          reader directly into the shabad view and the extra control was
+          adding noise without a clear product owner. Keeping the wiring
+          (fullScreenMode state, fullScreenView handler, Viewer prop)
+          intact so re-enabling is a single uncomment.
+
+          <div className="sync-fullscreen-toggle">
+            <span>Full screen</span>
+            <input
+              type="checkbox"
+              id="fullscreen-control"
+              className="toggle-checkbox"
+              checked={fullScreenMode}
+              onChange={fullScreenView}
+            />
+            <label className="toggle-label" htmlFor="fullscreen-control"></label>
+          </div>
+        */}
         <Viewer showFullScreen={fullScreenMode} data={data} />
       </div>
     </BaaniPageLayout>
