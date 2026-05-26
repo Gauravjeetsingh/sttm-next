@@ -1,0 +1,69 @@
+.tos-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px;
+
+  &__header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  &__heading {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: 2rem;
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-accent-default);
+    margin: 0 0 8px;
+  }
+
+  &__subheading {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-style: italic;
+    color: var(--sui-semantic-foreground-muted);
+    margin: 0;
+  }
+
+  &__section {
+    margin-bottom: 16px;
+    padding: 20px;
+    scroll-margin-top: 80px;
+  }
+
+  &__section-title {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-lg);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-foreground-default);
+    margin: 0 0 12px;
+  }
+
+  &__section-body {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-base);
+    color: var(--sui-semantic-foreground-default);
+    line-height: 1.6;
+
+    p {
+      margin: 0 0 12px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    strong {
+      font-weight: var(--sui-typography-font-weights-semibold);
+    }
+  }
+
+  &__link {
+    color: var(--sui-semantic-accent-default);
+    text-decoration: none;
+    font-weight: var(--sui-typography-font-weights-medium);
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
