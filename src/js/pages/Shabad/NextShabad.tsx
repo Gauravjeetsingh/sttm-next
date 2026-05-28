@@ -60,12 +60,11 @@ export default function NextShabad() {
   const type = searchParams.get('type') || '';
   const isAISearch = parseInt(type, 10) === SEARCH_TYPES.ASK_A_QUESTION;
 
-  // Auto-open side panel for AI search results
+  // Open the side panel only for search-bar arrivals (both `q` AND
+  // `type` set); close it on in-code link navigations.
   useEffect(() => {
-    if (isAISearch && q) {
-      dispatch(setSearchPanelOpen(true));
-    }
-  }, [isAISearch, q, dispatch]);
+    dispatch(setSearchPanelOpen(!!(q && type)));
+  }, [q, type, dispatch]);
   const highlightParam = searchParams.get('highlight');
 
   const highlight =
