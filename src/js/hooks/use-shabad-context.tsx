@@ -79,14 +79,17 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 
   const handleCopyAll = useCallback(() => {
-    Promise.resolve(
-      document.querySelector(`.${SHABAD_CONTENT_CLASSNAME}`)?.children[0]?.textContent
-    )
-      .then(copyToClipboard)
+    const text =
+      document.querySelector(`.${SHABAD_CONTENT_CLASSNAME}`)?.textContent?.trim() ?? '';
+    if (!text) {
+      errorEvent({ action: 'copy-all-failure', label: 'empty' });
+      return;
+    }
+    copyToClipboard(text)
       .then(() => showToast(TEXTS.GURBAANI_COPIED))
       .then(() => clickEvent({ action: ACTIONS.SHARE, label: 'copy-all' }))
       .catch(({ message: label = '' } = {}) =>
-        errorEvent({ action: 'copy-all-failure', label })
+        errorEvent({ action: 'copy-all-failure', label }),
       );
   }, []);
 

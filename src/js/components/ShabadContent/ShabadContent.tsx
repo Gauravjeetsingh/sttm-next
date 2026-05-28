@@ -298,25 +298,28 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
       <>
         <div id="shabad" className={`shabad display display-${type}`}>
           <div className="shabad-container">
-            {isMultiPage ? (
-              <>
-                <MultiPageBaani
+            {/* `shabad-content` is the scrape target for handleCopyAll. */}
+            <div className="shabad-content">
+              {isMultiPage ? (
+                <>
+                  <MultiPageBaani
+                    {...baniProps}
+                    pages={processedPages && processedPages.length > 0 ? processedPages : pages}
+                    isParagraphMode={isParagraphMode}
+                    isReadingMode={readingMode}
+                  />
+                  {getContinueButton()}
+                </>
+              ) : (
+                <Baani
                   {...baniProps}
-                  pages={processedPages && processedPages.length > 0 ? processedPages : pages}
+                  sgBaaniLength={sgBaaniLength}
+                  isSundarGutkaRoute={isSundarGutkaRoute}
                   isParagraphMode={isParagraphMode}
                   isReadingMode={readingMode}
                 />
-                {getContinueButton()}
-              </>
-            ) : (
-              <Baani
-                {...baniProps}
-                sgBaaniLength={sgBaaniLength}
-                isSundarGutkaRoute={isSundarGutkaRoute}
-                isParagraphMode={isParagraphMode}
-                isReadingMode={readingMode}
-              />
-            )}
+              )}
+            </div>
             {isLoadingContent && <div className="spinner" />}
 
             {isShowFooterNav && <FootNav info={info} type={type} nav={nav} />}
