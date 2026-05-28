@@ -52,6 +52,7 @@
 
 .shabad-nav-arrow {
   color: var(--sui-semantic-accent-default);
+  padding: 0 12px;
   flex-shrink: 0;
 }
 
@@ -494,27 +495,27 @@ blockquote {
 
 // Related-shabads styles moved to _related-shabads.scss
 
-.separator {
-  align-items: center;
+// Ang separator between angs in multi-page mode — text label flanked
+// by faded library Dividers on either side.
+.ang-separator {
   display: flex;
-  text-align: center;
+  align-items: center;
+  gap: var(--sui-spacing-2);
+  margin-top: 24px;
 
-  &::after,
-  &::before {
-    border-bottom: 1px solid #000;
-    content: '';
+  &__line {
     flex: 1;
-    opacity: 0.5;
   }
 
-  &::after {
-    margin-left: 0.25em;
+  &__label {
+    margin: 0;
+    text-align: center;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-foreground-muted);
+    white-space: nowrap;
   }
-
-  &::before {
-    margin-right: 0.25em;
-  }
-
 }
 
 .react-date-picker__button {

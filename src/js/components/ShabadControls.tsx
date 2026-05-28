@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { VISRAAM } from '../constants';
 import { clearVisraamClass } from '../util';
 import { QUICK_SETTINGS, ADVANCED_SETTINGS, CONTROLLER_SETTINGS, CONTROLLER_ADVANCED_SETTINGS } from '../constants/settings';
+import { Divider } from '@sikhi-ui/core';
 import { MultiSelect } from './MultiSelect';
 class ShabadControls extends React.PureComponent {
   static propTypes = {
@@ -124,9 +125,7 @@ class ShabadControls extends React.PureComponent {
           </>
         )
       case 'separator':
-        return (
-          <span className="separator" />
-        )
+        return <Divider variant="fade" />;
       case 'dropdown':
         options = Object
           .keys(settingsObj.options)

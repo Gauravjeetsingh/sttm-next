@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, useImperativeHandle, forwardRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
-import { GurbaniVerseList, useSharedTooltip, Icon } from '@sikhi-ui/core';
+import { Divider, GurbaniVerseList, useSharedTooltip, Icon } from '@sikhi-ui/core';
 
 import HighlightedSearchResult from '../Search/SearchResults/HighlightedResult';
 import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';
@@ -424,9 +424,13 @@ const Baani: React.FC<BaaniProps> = (props) => {
           <InView onChange={changeAng({ history, source, ang })}>
             <div data-middle-paragraph data-ang={ang} />
           </InView>
-          <h4 className="separator">
-            {source === 'G' ? 'Ang' : 'Pannaa'} {ang + 1}
-          </h4>
+          <div className="ang-separator">
+            <Divider variant="fade" className="ang-separator__line" />
+            <h4 className="ang-separator__label">
+              {source === 'G' ? 'Ang' : 'Pannaa'} {ang + 1}
+            </h4>
+            <Divider variant="fade" className="ang-separator__line" />
+          </div>
         </>
       )}
       <MahankoshTooltipManager ref={tooltipRef} onOpenChange={handleTooltipOpenChange} />

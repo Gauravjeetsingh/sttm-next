@@ -152,7 +152,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
           }}
         />
         {isAddFavoriteShabadModalOpen && (
-          <AddFavouriteShabadModal open={isAddFavoriteShabadModalOpen} />
+          <AddFavouriteShabadModal isModalOpen={isAddFavoriteShabadModalOpen} />
         )}
         <div
           className={`pin-settings ${showPinSettings ? 'active' : ''}`}

@@ -16,9 +16,10 @@ export const ShabadNavArrowLeft: React.FC<Pick<ShabadNavArrowsProps, 'hasPreviou
   previousLabel = 'Previous',
 }) => (
   <PrimaryButton
-    variant="plain"
+    variant="ghost"
     mode="icon"
     shape="circle"
+    size="sm"
     className="shabad-nav-arrow"
     onClick={onPrevious}
     disabled={!hasPrevious}
@@ -35,9 +36,10 @@ export const ShabadNavArrowRight: React.FC<Pick<ShabadNavArrowsProps, 'hasNext' 
   nextLabel = 'Next',
 }) => (
   <PrimaryButton
-    variant="plain"
+    variant="ghost"
     mode="icon"
     shape="circle"
+    size="sm"
     className="shabad-nav-arrow"
     onClick={onNext}
     disabled={!hasNext}

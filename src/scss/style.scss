@@ -39,7 +39,7 @@
 "settings",
 "multiple-shabads",
 "favourite-shabads",
-"modals",
+"favourite-modal",
 "search-side-panel",
 "doodle",
 "mobile-navbar",
@@ -251,10 +251,11 @@ select {
   }
 }
 
-.continue {
+.load-next-ang {
   align-items: center;
   display: flex;
   justify-content: center;
+  padding-top: 24px;
   margin-bottom: 24px;
 }
 

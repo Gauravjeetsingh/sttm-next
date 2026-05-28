@@ -1,0 +1,75 @@
+// Add-to-Favourites dialog. Mounts inside the library Dialog (glass
+// variant) so we only style the parts that need overriding here.
+
+.favourite-modal {
+  width: min(560px, 92vw);
+
+  .sui-dialog__header {
+    padding: var(--sui-spacing-2);
+  }
+
+  .sui-dialog__body {
+    padding: var(--sui-spacing-2);
+  }
+
+  .sui-dialog__header-left h3 {
+    margin: 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-lg);
+    font-weight: var(--sui-typography-font-weights-bold);
+    line-height: 1.3;
+    color: var(--sui-semantic-accent-default);
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-3);
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-1);
+  }
+
+  &__label {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-bold);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  // Native <option> elements largely ignore custom font-family in the
+  // dropdown popup (rendered by the OS), so we keep the labels in
+  // Unicode Gurmukhi and let the system font handle it. Only style the
+  // closed select control here.
+  &__select .sui-simple-select {
+    font-family: var(--sui-typography-fonts-primary);
+  }
+
+  &__textarea {
+    width: 100%;
+    padding: var(--sui-spacing-2);
+    border-radius: var(--sui-radii-md);
+    border: 1px solid var(--sui-semantic-border-default, rgba(0, 0, 0, 0.12));
+    background-color: var(--sui-semantic-background-subtle, transparent);
+    font-family: inherit;
+    font-size: var(--sui-typography-font-sizes-sm);
+    color: var(--sui-semantic-foreground-default);
+    resize: none;
+
+    &:focus {
+      outline: none;
+      border-color: var(--sui-semantic-accent-default);
+      box-shadow: 0 0 0 3px var(--sui-semantic-accent-muted);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--sui-spacing-2);
+    margin-top: var(--sui-spacing-2);
+  }
+}

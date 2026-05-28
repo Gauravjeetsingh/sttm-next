@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useRouter, usePathname } from 'next/navigation';
 import { GlobalHotKeys } from 'react-hotkeys';
+import { PrimaryButton } from '@sikhi-ui/core';
 
 import FootNav from '@/components/FootNav';
 import Baani from '@/components/Baani';
@@ -264,10 +265,10 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     };
 
     return (
-      <div className="continue">
-        <button className="btn btn-primary" onClick={loadNextAng}>
+      <div className="load-next-ang">
+        <PrimaryButton variant="default" size="base" onClick={loadNextAng}>
           Load next ang
-        </button>
+        </PrimaryButton>
       </div>
     );
   };
