@@ -132,10 +132,13 @@
   }
 }
 
-.granth-index__writer-link {
+.granth-index__writer-link,
+.granth-index__bani-link {
+  color: inherit;
   text-decoration: none;
 
   &:hover {
     text-decoration: underline;
+    color: var(--sui-semantic-accent-default);
   }
 }

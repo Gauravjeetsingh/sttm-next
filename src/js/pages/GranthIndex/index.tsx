@@ -95,7 +95,28 @@ function buildRows(
 function makeColumns(source: string, isMobile: boolean): DataTableColumn<DataTableRow>[] {
   const hasContributors = source === 'G';
   const cols: DataTableColumn<DataTableRow>[] = [
-    { header: 'Bani or Raga', accessor: 'name', width: isMobile ? '35%' : (hasContributors ? '30%' : '40%') },
+    {
+      header: 'Bani or Raga',
+      accessor: (row) => {
+        const pages = row.angRange as [number, number] | undefined;
+        const name = row.name as string;
+        // Section header rows (e.g. raag titles) aren't a bani themselves
+        // and shouldn't deep-link — leave those as plain text.
+        if (!pages || row.isSection) return name;
+        const [from] = pages;
+        const src = (row.source as string) || source;
+        return (
+          <Link
+            href={toAngURL({ ang: from, source: src, highlight: row.highlight as number })}
+            className="granth-index__bani-link"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {name}
+          </Link>
+        );
+      },
+      width: isMobile ? '35%' : (hasContributors ? '30%' : '40%'),
+    },
     {
       header: 'Ang(s)',
       accessor: (row) => {

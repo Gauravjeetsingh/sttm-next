@@ -283,6 +283,11 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   const isParagraphMode = paragraphMode && isSundarGutkaRoute;
   const isShowFooterNav = !isMultiPage && type !== 'shabad' && type !== 'ang' && type !== 'hukamnama';
   const isShowRelatedShabads = !isAmritKeertanRoute && !isSundarGutkaRoute && !fullScreenMode;
+  // Don't render the next/prev arrows until the shabad text is actually
+  // on screen — otherwise they sit alone above the spinner during fetch.
+  const hasRenderedShabad = isMultiPage
+    ? !!(processedPages && processedPages.length > 0)
+    : !!(processedGurbani && processedGurbani.length > 0);
 
   return (
     <GlobalHotKeys
@@ -316,7 +321,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
 
             {isShowFooterNav && <FootNav info={info} type={type} nav={nav} />}
 
-            {navArrows && (
+            {navArrows && hasRenderedShabad && (
               <div className="shabad-content-viewer__nav">
                 <ShabadNavArrowLeft
                   hasPrevious={navArrows.hasPrevious}
