@@ -49,7 +49,11 @@ const SidePanelSearchContent: React.FC<{
 
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Bumped from the SearchBarGroup onSearch callback — the *only*
+  // trigger that fires a fetch after mount. Typing in the search bar
+  // no longer auto-searches; user has to hit Enter or click the
+  // search button.
+  const [searchToken, setSearchToken] = useState(0);
 
   const isQueryValid = useCallback((q: string) => {
     const t = parseInt(type);
@@ -58,38 +62,52 @@ const SidePanelSearchContent: React.FC<{
     return q.length >= 2;
   }, [type]);
 
+  // Fire the search exactly once on mount if we already arrived with
+  // a query (i.e. the panel opened on a search-originated URL). Uses
+  // a ref so it doesn't re-fire when query changes by typing.
+  const didInitialFetch = useRef(false);
   useEffect(() => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    if (didInitialFetch.current) return;
+    if (!query || !isQueryValid(query)) return;
+    didInitialFetch.current = true;
+    setSearchToken((n) => n + 1);
+  }, [query, isQueryValid]);
+
+  useEffect(() => {
+    // Only fires when searchToken bumps (user submitted). Skip the
+    // initial mount tick so we don't fetch on first paint.
+    if (searchToken === 0) return;
 
     if (!query || !isQueryValid(query)) {
       setSuggestions([]);
       return;
     }
 
+    let cancelled = false;
     setIsLoading(true);
-    timeoutRef.current = setTimeout(() => {
-      getShabadList(query, {
-        type: parseInt(type),
-        source,
-        writer,
-        raag,
-        isGurmukhi: parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
-        livesearch: false,
+    getShabadList(query, {
+      type: parseInt(type),
+      source,
+      writer,
+      raag,
+      isGurmukhi: parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+      livesearch: false,
+    })
+      .then((results: Suggestion[]) => {
+        if (cancelled) return;
+        setSuggestions(results);
+        setIsLoading(false);
       })
-        .then((results: Suggestion[]) => {
-          setSuggestions(results);
-          setIsLoading(false);
-        })
-        .catch(() => {
-          setSuggestions([]);
-          setIsLoading(false);
-        });
-    }, 400);
+      .catch(() => {
+        if (cancelled) return;
+        setSuggestions([]);
+        setIsLoading(false);
+      });
 
     return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      cancelled = true;
     };
-  }, [query, type, source, writer, raag, autoDetectGurmukhi]);
+  }, [searchToken]);
 
   return (
     <>
@@ -99,6 +117,14 @@ const SidePanelSearchContent: React.FC<{
         plain
         enableFilters
         disableDropdown
+        // Stay on the shabad page and force a fresh fetch each time
+        // the user submits — wrap the existing handleSubmit instead of
+        // adding a parallel callback.
+        preventNavigation
+        handleSubmit={() => {
+          searchFormProps.handleSubmit?.();
+          setSearchToken((n) => n + 1);
+        }}
       />
       <div className="search-side-panel__results">
         {isLoading && <p className="search-side-panel__loading">Searching...</p>}
