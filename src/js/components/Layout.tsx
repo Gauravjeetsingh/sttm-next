@@ -33,7 +33,7 @@ import {
   getQueryParams,
   isFalsy,
 } from '../util';
-import { AddFavouriteShabadModal } from './Modals';
+import { AddFavouriteShabadModal, AddToPothiModal } from './Modals';
 import { MobileNavBar } from './MobileNavBar';
 import { ROUTES } from '@/routes';
 
@@ -138,6 +138,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
 
     const isAddFavoriteShabadModalOpen =
       props.modalOpened === 'addFavoriteShabad';
+    const isAddToPothiModalOpen = props.modalOpened === 'addToPothi';
 
     return online || pathname !== '/' ? (
       <div className="layout">
@@ -153,6 +154,9 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
         />
         {isAddFavoriteShabadModalOpen && (
           <AddFavouriteShabadModal isModalOpen={isAddFavoriteShabadModalOpen} />
+        )}
+        {isAddToPothiModalOpen && (
+          <AddToPothiModal isModalOpen={isAddToPothiModalOpen} />
         )}
         <div
           className={`pin-settings ${showPinSettings ? 'active' : ''}`}

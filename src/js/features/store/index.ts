@@ -8,6 +8,7 @@ import reducer from '../reducers';
 import shortcutsReducer from '../shortcuts/shortcutsSlice';
 import searchReducer from '../search/searchSlice';
 import foldersReducer from '../folders/foldersSlice';
+import pothiReducer from '../pothi/pothiSlice';
 import controllerReducer from '../controller/controllerSlice';
 import controllerShortcutsReducer from '../controller/controllerShortcutsSlice';
 import syncReducer from '../sync/syncSlice';
@@ -243,6 +244,7 @@ function rootReducer(state, action) {
     shortcuts: shortcutsReducer(state?.shortcuts, action),
     search: searchReducer(state?.search, action),
     folders: foldersReducer(state?.folders, action),
+    pothi: pothiReducer(state?.pothi, action),
     controller: controllerReducer(state?.controller, action),
     controllerShortcuts: controllerShortcutsReducer(state?.controllerShortcuts, action),
     sync: syncReducer(state?.sync, action),
@@ -252,7 +254,7 @@ function rootReducer(state, action) {
 const persistConfig = {
   key: 'sttm',
   storage,
-  whitelist: ['shortcuts', 'search', 'folders', 'controllerShortcuts'],
+  whitelist: ['shortcuts', 'search', 'folders', 'pothi', 'controllerShortcuts'],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

@@ -137,7 +137,8 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     category: 'predefined',
     icon: 'pothi',
     getTitle: () => 'My Pothi',
-    getAction: (history) => navigateOrLogin(history, ROUTES.POTHI),
+    // MyPothi stores folders locally — no login required.
+    getAction: (history) => history.push(ROUTES.MY_POTHI),
     isAvailable: () => true,
   },
   {

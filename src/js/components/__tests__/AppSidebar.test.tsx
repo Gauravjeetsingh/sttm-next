@@ -55,7 +55,9 @@ describe('AppSidebar auth states', () => {
 
     expect(screen.getByText('Login')).toBeInTheDocument();
     expect(screen.queryByText('Logout')).not.toBeInTheDocument();
-    expect(screen.queryByText('My Pothi')).not.toBeInTheDocument();
+    // My Pothi is now shown to all users (local Redux + localStorage,
+    // no login required); My Favorites and Settings still need auth.
+    expect(screen.getByText('My Pothi')).toBeInTheDocument();
     expect(screen.queryByText('My Favorites')).not.toBeInTheDocument();
     expect(screen.queryByText('Settings')).not.toBeInTheDocument();
   });

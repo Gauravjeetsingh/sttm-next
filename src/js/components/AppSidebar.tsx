@@ -28,7 +28,7 @@ const navRoutes: NavRoute[] = [
   { icon: 'rehat-maryada', label: 'Rehat Maryada', to: ROUTES.REHAT_MARYADA, divider: true },
   { icon: 'sangat-sync', label: 'Sangat Sync', to: ROUTES.SYNC },
   { icon: 'bani-controller', label: 'Bani Controller', to: ROUTES.CONTROLLER, divider: true },
-  { icon: 'pothi', label: 'My Pothi', to: ROUTES.POTHI, auth: 'loggedIn' },
+  { icon: 'pothi', label: 'My Pothi', to: ROUTES.MY_POTHI },
   { icon: 'star', label: 'My Favorites', to: ROUTES.FAVOURITES, auth: 'loggedIn' },
   { icon: 'cog', label: 'Settings', to: ROUTES.SETTINGS, auth: 'loggedIn', divider: true },
   { icon: 'power', label: 'Login', action: 'login', auth: 'loggedOut', divider: true },
