@@ -19,6 +19,7 @@ import {
 } from '@/util';
 import { useFavourite, useGetUser } from '@/hooks';
 import { setGurbaniVerses, setModalOpen } from '@/features/actions';
+import { setStagedBani } from '@/features/pothi/pothiSlice';
 
 interface GurbaniVerse {
   verse: { unicode: string };
@@ -156,6 +157,9 @@ export function useVerseActions({
       icon: 'pothi',
       label: 'Add to Pothi',
       onClick: (verse) => {
+        // Clear any leftover staged bani (e.g. from a prior session
+        // that never confirmed) so the modal opens in shabad mode.
+        dispatch(setStagedBani(null));
         dispatch(setGurbaniVerses([verse]));
         dispatch(setModalOpen('addToPothi'));
       },

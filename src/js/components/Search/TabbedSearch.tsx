@@ -24,8 +24,11 @@ interface TabbedSearchProps {
   defaultAutoDetectGurmukhi?: boolean;
   /** Force a specific tab (0 = search, 1 = AI) */
   forceTab?: number;
-  /** Show filters expanded (no toggle) */
+  /** Show filters expanded (no toggle button) */
   showFilters?: boolean;
+  /** Render no filter UI at all — no toggle, no filter row. Use on
+   *  chrome surfaces where filters would be noise. */
+  hideFilters?: boolean;
   /** Show full results link in autocomplete */
   isShowFullResults?: boolean;
   /** Render search bars in plain (no border/shadow) style */
@@ -52,6 +55,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
   defaultAutoDetectGurmukhi,
   forceTab,
   showFilters = false,
+  hideFilters,
   isShowFullResults = false,
   plain = false,
   className,
@@ -86,6 +90,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
             className="search-bar-with-voice"
             plain={plain}
             enableFilters={!showFilters}
+            hideFilters={hideFilters}
             isShowFullResults={isShowFullResults}
           />
         )

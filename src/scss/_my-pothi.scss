@@ -98,4 +98,210 @@
   &__bani-name {
     font-weight: var(--sui-typography-font-weights-medium);
   }
+
+  // Expandable + draggable card list on /mypothi
+  &__card {
+    border: 1px solid var(--sui-semantic-border-default, rgba(0, 0, 0, 0.12));
+    border-radius: var(--sui-radii-lg);
+    background: var(--sui-semantic-surface-default, #fff);
+    margin-bottom: var(--sui-spacing-2);
+    overflow: hidden;
+    transition: box-shadow 0.15s ease;
+
+    &--expanded {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+  }
+
+  &__card-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sui-spacing-2);
+    padding: var(--sui-spacing-2) var(--sui-spacing-3);
+  }
+
+  &__drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    padding: var(--sui-spacing-1);
+    color: var(--sui-semantic-foreground-muted);
+    cursor: grab;
+    touch-action: none;
+
+    &:hover {
+      color: var(--sui-semantic-foreground-default);
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__expand-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    padding: var(--sui-spacing-1);
+    color: var(--sui-semantic-foreground-muted);
+    cursor: pointer;
+    border-radius: var(--sui-radii-sm);
+
+    &:hover {
+      color: var(--sui-semantic-accent-default);
+      background: var(--sui-semantic-surface-subtle, rgba(0, 0, 0, 0.04));
+    }
+  }
+
+  &__card-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__card-title {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    font-size: var(--sui-typography-font-sizes-base);
+    font-weight: var(--sui-typography-font-weights-bold);
+    color: var(--sui-semantic-foreground-default);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--sui-semantic-accent-default);
+    }
+  }
+
+  &__card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sui-spacing-1);
+    font-size: var(--sui-typography-font-sizes-sm);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  &__open-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--sui-semantic-accent-default);
+    font-size: var(--sui-typography-font-sizes-sm);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &--disabled {
+      color: var(--sui-semantic-foreground-disabled, rgba(0, 0, 0, 0.4));
+      cursor: not-allowed;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
+
+  &__card-body {
+    padding: 0 var(--sui-spacing-3) var(--sui-spacing-3);
+    border-top: 1px solid var(--sui-semantic-border-default, rgba(0, 0, 0, 0.08));
+    background: var(--sui-semantic-surface-subtle, rgba(0, 0, 0, 0.02));
+  }
+
+  &__sub-section {
+    margin-top: var(--sui-spacing-3);
+  }
+
+  &__sub-title {
+    margin: 0 0 var(--sui-spacing-2);
+    font-size: var(--sui-typography-font-sizes-base);
+    font-weight: var(--sui-typography-font-weights-bold);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  @media (max-width: 640px) {
+    &__card-row {
+      flex-wrap: wrap;
+    }
+
+    &__open-link {
+      order: 99;
+      flex-basis: 100%;
+      justify-content: flex-end;
+    }
+  }
+}
+
+.my-pothi-reader {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--sui-spacing-4) var(--sui-spacing-3);
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sui-spacing-3);
+    margin-bottom: var(--sui-spacing-4);
+    flex-wrap: wrap;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-6, 48px);
+  }
+
+  &__item {
+    // Spacing between consecutive items in the same section comes from
+    // the dashed divider + the section's gap; no per-item border needed.
+  }
+
+  &__item-divider {
+    margin: var(--sui-spacing-2, 8px) 0;
+  }
+
+  // Heavier break between the Shabads block and the Banis block.
+  &__group-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--sui-spacing-3, 16px);
+    margin: var(--sui-spacing-7, 64px) 0;
+
+    > .sui-divider {
+      flex: 1 1 auto;
+    }
+  }
+
+  &__group-divider-label {
+    flex: 0 0 auto;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-bold);
+    color: var(--sui-semantic-accent-default);
+  }
+
+  &__error {
+    color: var(--sui-semantic-feedback-danger-default, #b91c1c);
+    text-align: center;
+    margin: var(--sui-spacing-3) 0;
+  }
+
+  &__bani-name {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-lg);
+    font-weight: var(--sui-typography-font-weights-bold);
+    color: var(--sui-semantic-accent-default);
+    letter-spacing: 0.04em;
+  }
 }

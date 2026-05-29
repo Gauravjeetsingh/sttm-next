@@ -54,6 +54,10 @@ interface SearchBarGroupProps {
   className?: string;
   plain?: boolean;
   enableFilters?: boolean;
+  /** When true, render no filter UI at all — neither the toggle
+   *  button nor the filter row. Use on surfaces (e.g. the global
+   *  header on non-shabad pages) where filters would be noise. */
+  hideFilters?: boolean;
   isShowFullResults?: boolean;
   onSuggestionSelect?: (suggestion: ShabadListItem) => void;
   disableDropdown?: boolean;
@@ -83,6 +87,7 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
   className,
   plain,
   enableFilters,
+  hideFilters,
   isShowFullResults,
   onSuggestionSelect,
   disableDropdown,
@@ -212,7 +217,7 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
     <SearchBarWithVoice
       className={className}
       plain={plain}
-      enableFilters={enableFilters}
+      enableFilters={hideFilters ? false : enableFilters}
       density={density}
       values={{
         query,
@@ -221,7 +226,10 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
         writer: String(writer),
         raag: String(raag),
       }}
-      filters={filters}
+      // hideFilters=true suppresses both the toggle and the filter
+      // section entirely (chrome surfaces where filters would be
+      // noise). Falsy keeps the library's normal behavior.
+      filters={hideFilters ? undefined : filters}
       error={voiceError}
       onMicClick={() => clickEvent({ action: ACTIONS.VOICE_INPUT_STARTED, label: 'search_tab' })}
       placeholder={!useEnglish && placeholder ? unicode(placeholder) : placeholder}

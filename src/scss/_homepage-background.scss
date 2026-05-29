@@ -1,0 +1,119 @@
+// Homepage background — set as a CSS custom property by
+// <HomepageBackgroundEffect /> and consumed by the search page so the
+// background swap doesn't require a re-render.
+
+body.has-homepage-bg .search-page {
+  background-image: var(--homepage-bg);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+// --- Floating action button ---
+
+.homepage-bg-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sui-semantic-accent-default);
+  color: var(--app-search-panel-bg, #fff);
+  box-shadow: var(--sui-shadows-lg);
+  cursor: pointer;
+  z-index: 50;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sui-shadows-xl);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--sui-semantic-accent-muted);
+    outline-offset: 2px;
+  }
+
+  @include mobile {
+    bottom: 124px;
+  }
+}
+
+// --- Popup ---
+
+.homepage-bg-popup {
+  position: fixed;
+  bottom: 96px;
+  right: 24px;
+  width: min(360px, calc(100vw - 32px));
+  padding: var(--sui-spacing-2);
+  border-radius: var(--sui-radii-lg);
+  background: var(--sui-semantic-background-page);
+  border: 1px solid var(--sui-semantic-border-muted);
+  box-shadow: var(--sui-shadows-xl);
+  font-family: var(--sui-typography-fonts-primary);
+  z-index: 51;
+
+  @include mobile {
+    bottom: 196px;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--sui-spacing-2);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-base);
+    font-weight: var(--sui-typography-font-weights-bold);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--sui-spacing-1);
+    margin-bottom: var(--sui-spacing-2);
+  }
+
+  &__tile {
+    aspect-ratio: 16 / 10;
+    border: 2px solid transparent;
+    border-radius: var(--sui-radii-md);
+    background-color: var(--sui-semantic-background-surface);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+    padding: 0;
+
+    &:hover {
+      transform: scale(1.03);
+    }
+
+    &--active {
+      border-color: var(--sui-semantic-accent-default);
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--sui-semantic-accent-default);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sui-spacing-1);
+  }
+}

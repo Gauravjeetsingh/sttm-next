@@ -87,6 +87,9 @@ export const ACTIONS = {
   // Favourite Modal
   FAVOURITE_MODAL_SAVED: 'favourite_modal_saved',
 
+  // Add to Pothi
+  ADD_TO_POTHI_CLICKED: 'add_to_pothi_clicked',
+
   // Sidebar
   SIDEBAR_NEED_HELP: 'sidebar_need_help',
   SIDEBAR_LOGIN: 'sidebar_login',

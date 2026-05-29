@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ShabadCard, PrimaryButton, Icon } from '@sikhi-ui/core';
 import { setSearchPanelOpen } from '@/features/actions';
-import { setSearchTabIndex } from '@/features/search/searchSlice';
+import { setSearchTabIndex, setRequestFiltersOpenInPanel } from '@/features/search/searchSlice';
 import { SEARCH_TYPES, GURBANIBOT_THRESHOLD } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
@@ -32,7 +32,8 @@ const SidePanelSearchContent: React.FC<{
   searchFormProps: any;
   currentShabadId: string;
   currentHighlight: string;
-}> = ({ searchFormProps, currentShabadId, currentHighlight }) => {
+  showFiltersDefault: boolean;
+}> = ({ searchFormProps, currentShabadId, currentHighlight, showFiltersDefault }) => {
   const router = useRouter();
   const { query, type, source, writer, raag, autoDetectGurmukhi } = searchFormProps;
 
@@ -109,23 +110,40 @@ const SidePanelSearchContent: React.FC<{
     };
   }, [searchToken]);
 
+  // Library's SearchBar manages filter visibility purely in internal
+  // useState (no controlled prop). To keep the toggle button present
+  // AND expand filters by default when requested, mount the bar with
+  // `enableFilters=true` and click the toggle once after mount.
+  const searchBarWrapperRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!showFiltersDefault) return;
+    const wrapper = searchBarWrapperRef.current;
+    if (!wrapper) return;
+    const btn = wrapper.querySelector<HTMLButtonElement>('.sui-search-bar__filter-btn');
+    if (btn && btn.getAttribute('aria-expanded') === 'false') {
+      btn.click();
+    }
+  }, [showFiltersDefault]);
+
   return (
     <>
-      <SearchBarGroup
-        {...searchFormProps}
-        className="search-side-panel__search-bar"
-        plain
-        enableFilters
-        disableDropdown
-        // Stay on the shabad page and force a fresh fetch each time
-        // the user submits — wrap the existing handleSubmit instead of
-        // adding a parallel callback.
-        preventNavigation
-        handleSubmit={() => {
-          searchFormProps.handleSubmit?.();
-          setSearchToken((n) => n + 1);
-        }}
-      />
+      <div ref={searchBarWrapperRef}>
+        <SearchBarGroup
+          {...searchFormProps}
+          className="search-side-panel__search-bar"
+          plain
+          enableFilters
+          disableDropdown
+          // Stay on the shabad page and force a fresh fetch each time
+          // the user submits — wrap the existing handleSubmit instead of
+          // adding a parallel callback.
+          preventNavigation
+          handleSubmit={() => {
+            searchFormProps.handleSubmit?.();
+            setSearchToken((n) => n + 1);
+          }}
+        />
+      </div>
       <div className="search-side-panel__results">
         {isLoading && <p className="search-side-panel__loading">Searching...</p>}
         {!isLoading && suggestions.length === 0 && query && isQueryValid(query) && (
@@ -331,6 +349,9 @@ const AISidePanelResults: React.FC<{
 const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const isOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
   const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
+  const requestFiltersOpenInPanel = useSelector(
+    (state: any) => state.search?.requestFiltersOpenInPanel ?? false,
+  );
   const searchParams = useSearchParams();
   const currentShabadId = searchParams.get('id') || '';
   const currentHighlight = searchParams.get('highlight') || '';
@@ -358,7 +379,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
           size="xs"
           className="search-side-panel__close"
           aria-label="Close search panel"
-          onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_CLOSED, label: 'hide_results' }); dispatch(setSearchPanelOpen(false)); }}
+          onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_CLOSED, label: 'hide_results' }); dispatch(setSearchPanelOpen(false)); dispatch(setRequestFiltersOpenInPanel(false)); }}
           rightIcon={<Icon name="panel-left-close" className="sui-icon--base" />}
         >
           {searchTabIndex === 1 ? 'Hide Answers' : 'Hide Results'}
@@ -381,7 +402,12 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
               defaultRaag={DEFAULT_SEARCH_RAAG}
             >
               {(searchFormProps: any) => (
-                <SidePanelSearchContent searchFormProps={searchFormProps} currentShabadId={currentShabadId} currentHighlight={currentHighlight} />
+                <SidePanelSearchContent
+                  searchFormProps={searchFormProps}
+                  currentShabadId={currentShabadId}
+                  currentHighlight={currentHighlight}
+                  showFiltersDefault={requestFiltersOpenInPanel}
+                />
               )}
             </SearchForm>
           </FatehTabPanel>

@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import SearchForm from '@/components/Search/SearchForm';
 import SearchBarGroup from '@/components/Search/SearchBarGroup';
 import { Shortcuts } from './Shortcuts';
+import HomepageBackgroundFab, { HomepageBackgroundEffect } from '@/components/HomepageBackgroundFab';
 import { SEARCH_TYPES } from '../../constants';
 import { toSearchURL } from '../../util';
 import { pageView, clickEvent, ACTIONS } from '../../util/analytics';
@@ -194,6 +195,8 @@ const Home: React.FC<HomeProps> = ({ history }) => {
               </a>
             )}
           </div>
+          <HomepageBackgroundEffect />
+          {/* <HomepageBackgroundFab /> */}
         </>
       )
       }

@@ -9,7 +9,9 @@ import { ROUTES } from '@/routes';
 import { CreateFolderDialog } from './CreateFolderDialog';
 import { AddBaaniDialog } from './AddBaaniDialog';
 import { SG_BAANIS, SG_MULTIPLE_VERSION_BAANIS } from '@/constants';
-import { setSgBaaniLength } from '@/features/actions';
+import { setSgBaaniLength, setModalOpen } from '@/features/actions';
+import { setStagedBani } from '@/features/pothi/pothiSlice';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface FolderSectionProps {
   folderId: string;
@@ -17,6 +19,7 @@ interface FolderSectionProps {
 }
 
 const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) => {
+  const dispatch = useDispatch();
   const { folders, deleteFolder } = useFolders();
   const { baanies } = useSundarGutka();
   const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
@@ -27,6 +30,24 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
   if (!folder) return null;
 
   const folderBaanies = baanies?.filter((b) => folder.baaniIds.includes(b.ID)) ?? [];
+
+  const handleAddToPothi = (
+    e: React.MouseEvent,
+    baani: { ID: number; gurmukhiUni: string; transliteration: string },
+  ) => {
+    // Stop the click from bubbling to the Link wrapper / ButtonCard so
+    // we don't navigate into the bani at the same time.
+    e.preventDefault();
+    e.stopPropagation();
+    dispatch(
+      setStagedBani({
+        baaniId: baani.ID,
+        title: baani.gurmukhiUni || baani.transliteration,
+      }),
+    );
+    clickEvent({ action: ACTIONS.ADD_TO_POTHI_CLICKED, label: `sundar-gutka:bani:${baani.ID}` });
+    dispatch(setModalOpen('addToPothi'));
+  };
 
   return (
     <div className="sg-folder-section">
@@ -49,10 +70,23 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
           const badge = hasMultipleVersions && lengthLabel && (
             <Badge variant="secondary" size="xxs" shape="rounded" className="sg-folder-section__badge">{lengthLabel}</Badge>
           );
+          const addToPothiBtn = (
+            <PrimaryButton
+              variant="plain"
+              mode="icon"
+              size="xs"
+              aria-label={`Add ${baani.transliteration} to a Pothi`}
+              className="sg-folder-section__add-pothi-btn"
+              onClick={(e: React.MouseEvent) => handleAddToPothi(e, baani)}
+            >
+              <Icon name="plus" className="sui-icon--sm" />
+            </PrimaryButton>
+          );
           if (onBaniClick) {
             return (
               <div key={baani.ID} className="sg-folder-section__card-wrapper">
                 <ButtonCard onClick={() => onBaniClick(baani.ID)}>{baani.gurmukhiUni}</ButtonCard>
+                {addToPothiBtn}
                 {badge}
               </div>
             );
@@ -65,6 +99,7 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
               className="sg-folder-section__card-wrapper"
             >
               <ButtonCard>{baani.gurmukhiUni}</ButtonCard>
+              {addToPothiBtn}
               {badge}
             </Link>
           );

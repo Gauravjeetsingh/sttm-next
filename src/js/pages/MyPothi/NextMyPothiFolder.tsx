@@ -4,6 +4,7 @@ import React from 'react';
 import { GlobalHotKeys, configure } from 'react-hotkeys';
 import Layout from '@/components/Layout';
 import MyPothiFolder from '@/pages/MyPothi/MyPothiFolder';
+import BaaniPageLayout from '@/components/BaaniPageLayout';
 import { AppSidebar } from '@/components/AppSidebar';
 import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
@@ -25,7 +26,9 @@ export default function NextMyPothiFolder({ folderId }: Props) {
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout title="My Pothi - SikhiToTheMax">
-            <MyPothiFolder folderId={folderId} />
+            <BaaniPageLayout showMeta={false}>
+              <MyPothiFolder folderId={folderId} />
+            </BaaniPageLayout>
           </Layout>
           <Notifier />
         </div>

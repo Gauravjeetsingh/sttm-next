@@ -6,8 +6,10 @@ import { setModalOpen } from '@/features/actions';
 import {
   addPothiFolder,
   addShabadToPothiFolder,
+  addBaniToPothiFolder,
+  setStagedBani,
 } from '@/features/pothi/pothiSlice';
-import type { PothiFolder } from '@/features/pothi/pothiSlice';
+import type { PothiBani, PothiFolder } from '@/features/pothi/pothiSlice';
 import { getShabadId } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
@@ -23,16 +25,29 @@ const AddToPothiModal = (props: Props) => {
   const folders = useSelector(
     (state: any) => (state.pothi?.folders ?? []) as PothiFolder[],
   );
+  const stagedBani = useSelector(
+    (state: any) => (state.pothi?.stagedBani ?? null) as PothiBani | null,
+  );
+
+  // The modal works in two modes:
+  // - bani mode (when state.pothi.stagedBani is set, e.g. set by the
+  //   Sundar Gutka "Add to Pothi" button)
+  // - shabad mode (fallback: reads from state.gurbaniVerses, set by
+  //   the verse "Add to Pothi" action)
+  const isBaniMode = stagedBani !== null;
 
   const stagedVerse = gurbaniVerses?.[0];
   const shabadId = stagedVerse ? Number(getShabadId(stagedVerse)) : 0;
   const verseId = stagedVerse?.verseId
     ? Number(stagedVerse.verseId)
     : undefined;
-  const title =
-    stagedVerse?.verse?.unicode ||
-    stagedVerse?.verse?.gurmukhi ||
-    `Shabad ${shabadId}`;
+  const title = isBaniMode
+    ? stagedBani.title
+    : (
+        stagedVerse?.verse?.unicode ||
+        stagedVerse?.verse?.gurmukhi ||
+        `Shabad ${shabadId}`
+      );
 
   const options = useMemo(() => {
     const existing = folders.map((f) => ({ label: f.name, value: f.id }));
@@ -47,7 +62,12 @@ const AddToPothiModal = (props: Props) => {
   );
   const [newName, setNewName] = useState<string>('');
 
-  const handleClose = () => dispatch(setModalOpen(''));
+  const handleClose = () => {
+    // Always clear the staged bani so a reload (or the next shabad-mode
+    // open) doesn't see stale state.
+    if (isBaniMode) dispatch(setStagedBani(null));
+    dispatch(setModalOpen(''));
+  };
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
@@ -56,27 +76,39 @@ const AddToPothiModal = (props: Props) => {
     if (selected === NEW_FOLDER_VALUE) {
       const trimmed = newName.trim();
       if (!trimmed) return;
-      // Pre-generate the id so we can dispatch addShabad against the
+      // Pre-generate the id so we can dispatch the add against the
       // same id in the same handler (no race with reducer-side uuid).
       folderId = crypto.randomUUID();
       dispatch(addPothiFolder({ id: folderId, name: trimmed }));
     }
 
-    if (!folderId || !shabadId) {
+    if (!folderId) {
       handleClose();
       return;
     }
 
-    dispatch(
-      addShabadToPothiFolder({
-        folderId,
-        shabad: { shabadId, verseId, title },
-      }),
-    );
-    clickEvent({
-      action: ACTIONS.FAVOURITE_MODAL_SAVED,
-      label: `pothi:${folderId}:shabad:${shabadId}`,
-    });
+    if (isBaniMode) {
+      dispatch(addBaniToPothiFolder({ folderId, bani: stagedBani }));
+      clickEvent({
+        action: ACTIONS.FAVOURITE_MODAL_SAVED,
+        label: `pothi:${folderId}:bani:${stagedBani.baaniId}`,
+      });
+    } else {
+      if (!shabadId) {
+        handleClose();
+        return;
+      }
+      dispatch(
+        addShabadToPothiFolder({
+          folderId,
+          shabad: { shabadId, verseId, title },
+        }),
+      );
+      clickEvent({
+        action: ACTIONS.FAVOURITE_MODAL_SAVED,
+        label: `pothi:${folderId}:shabad:${shabadId}`,
+      });
+    }
     handleClose();
   };
 
@@ -86,7 +118,7 @@ const AddToPothiModal = (props: Props) => {
       onClose={handleClose}
       variant="glass"
       className="favourite-modal"
-      headerLeft={<h3>Add to Pothi</h3>}
+      headerLeft={<h3>{isBaniMode ? 'Add Bani to Pothi' : 'Add to Pothi'}</h3>}
       headerRight={
         <PrimaryButton
           variant="plain"

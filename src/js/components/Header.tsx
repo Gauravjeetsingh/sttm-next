@@ -5,7 +5,9 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme, PopupMenu } from '@sikhi-ui/core';
 
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
+import { setRequestFiltersOpenInPanel } from '@/features/search/searchSlice';
 import { ROUTES } from '@/routes';
+import { isShowFullscreenRoute } from '@/util';
 import TabbedSearch from './Search/TabbedSearch';
 import { BaniControllerPlayer } from './BaniControllerPlayer';
 import { SyncPlayer } from './SyncPlayer';
@@ -129,7 +131,10 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
   const isSidebarOpen = useSelector((state: { isSidebarOpen: boolean }) => state.isSidebarOpen);
   const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
   const pathname = usePathname();
-  const isShabadPage = pathname.includes(ROUTES.SHABAD);
+  // Any page that renders a shabad/bani viewer (shabad, ang, hukamnama,
+  // sundar-gutka bani reading) — header search routes clicks into the
+  // side panel and exposes filters on these routes.
+  const isShabadViewerPage = isShowFullscreenRoute(pathname);
   const isSearchPage = pathname.includes(ROUTES.SEARCH);
   const isControllerPage = pathname.includes(ROUTES.CONTROLLER);
   const isSyncPage = pathname.includes(ROUTES.SYNC);
@@ -168,13 +173,31 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
         ) : showSyncPlayer ? (
           <SyncPlayer namespaceString={syncNamespace} />
         ) : (
-          showHeaderSearch && !(isShabadPage && isSearchPanelOpen) && (
-            <div onClick={isShabadPage ? () => { clickEvent({ action: ACTIONS.HEADER_SEARCH_PANEL_OPENED, label: 'header_search' }); dispatch(setSearchPanelOpen(true)); } : undefined}>
+          showHeaderSearch && !(isShabadViewerPage && isSearchPanelOpen) && (
+            <div
+              onClick={isShabadViewerPage ? (e) => {
+                // Filter-button clicks should land the user in the side
+                // panel with filters expanded. Everything else just opens
+                // the panel as before.
+                const isFilterClick = !!(e.target as HTMLElement)
+                  ?.closest?.('.sui-search-bar__filter-btn');
+                if (isFilterClick) {
+                  dispatch(setRequestFiltersOpenInPanel(true));
+                }
+                clickEvent({ action: ACTIONS.HEADER_SEARCH_PANEL_OPENED, label: isFilterClick ? 'header_filters' : 'header_search' });
+                dispatch(setSearchPanelOpen(true));
+              } : undefined}
+            >
               <TabbedSearch
                 defaultQuery={defaultQuery}
                 compact
                 plain
-                isShowFullResults={!isShabadPage}
+                isShowFullResults={!isShabadViewerPage}
+                // Filter UI is noisy in the global header — hide it
+                // everywhere except shabad-viewer routes (shabad, ang,
+                // hukamnama, sundar-gutka bani), where readers can
+                // refine the already-open side-panel search.
+                hideFilters={!isShabadViewerPage}
               />
             </div>
           )

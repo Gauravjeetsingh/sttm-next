@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useRouter, usePathname } from 'next/navigation';
 import { GlobalHotKeys } from 'react-hotkeys';
@@ -113,9 +113,27 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     return { processed, scholarStatus };
   };
 
+  // Tracks the verseIds for which the ai-translations merge has
+  // already landed. Without this, any parent re-render that reuses the
+  // same shabad but with a new array reference would re-enter this
+  // effect, blast `processedGurbani` back to the raw input (wiping the
+  // merged `ai.pss`/`ai.ss` block), and refetch — causing the visible
+  // appear → disappear → reappear flicker on translations like
+  // Prof Sahib Singh. The ref is set only after a successful merge so
+  // that strict-mode double-invocation (the first fetch is cancelled
+  // by cleanup) still completes a real fetch on the second pass.
+  const lastMergedVerseIdsRef = useRef<string>('');
   useEffect(() => {
     // Multi-page (ang) mode resolves verses inside pages[*].page; single
     // shabad / hukamnama mode resolves directly from gurbani.
+    const verseIds = isMultiPage
+      ? (pages || []).flatMap(({ page }: any) => page.map((verse: any) => verse.verseId))
+      : (gurbani || []).map((verse) => verse.verseId);
+    const verseIdsKey = verseIds.join(',');
+    // Same shabad re-passed with a new reference — keep the previously
+    // merged ai translations and skip the refetch.
+    if (verseIdsKey && verseIdsKey === lastMergedVerseIdsRef.current) return;
+
     setProcessedGurbani(gurbani);
     setProcessedPages(pages);
     // Reset until the fetch confirms eligibility for the new shabad, so
@@ -127,9 +145,6 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
       scholarReviewed: false,
     });
 
-    const verseIds = isMultiPage
-      ? (pages || []).flatMap(({ page }: any) => page.map((verse: any) => verse.verseId))
-      : (gurbani || []).map((verse) => verse.verseId);
     if (!verseIds.length) return;
 
     let cancelled = false;
@@ -168,6 +183,10 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
           newVersionAvailable: false,
           scholarReviewed: scholarStatus,
         });
+        // Only now (after a successful merge) record the verseIds, so a
+        // strict-mode cancelled fetch leaves the ref untouched and the
+        // next pass actually fires the fetch again.
+        lastMergedVerseIdsRef.current = verseIdsKey;
       })
       .catch((error) => {
         console.error('Error fetching AI translations:', error);
