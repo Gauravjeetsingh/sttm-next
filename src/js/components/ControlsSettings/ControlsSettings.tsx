@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux'
 import Checkboxes, { Collection as CollectionProps } from '@/components/Checkboxes';
 import ClickableListItem from './ClickableListItem';
 import Times from '../Icons/Times';
@@ -13,9 +12,7 @@ import {
 import { clearVisraamClass } from '@/util';
 import { useEscapeKeyEventHandler, useOnClickOutside } from "@/hooks";
 import SettingsTooltip from '../SettingsTooltip';
-import PinIcon from '@/components/Icons/PinIcon';
 import ShortcutIcon from '@/components/Icons/ShortcutIcon';
-import { setPinSettings } from "@/features/actions";
 
 const ControlsSettings = (props: any) => {
   const wrapperRef = React.useRef(null);
@@ -47,10 +44,6 @@ const ControlsSettings = (props: any) => {
     );
     wrapperRef.current.focus();
   }, [visraams, visraamSource, visraamStyle])
-
-  const dispatch = useDispatch();
-
-  const showPinSettings = useSelector(state => state.showPinSettings);
 
   const renderIcon = (itemName: any) => {
     switch (itemName) {
@@ -163,7 +156,6 @@ const ControlsSettings = (props: any) => {
               <button className={`shortcut-icon-container ${showKeyboardShortcutsPanel ? 'active' : ''}`} onClick={() => toggleKeyboardShortcutsPanel()}>
                 <ShortcutIcon className={`shortcut-icon ${showKeyboardShortcutsPanel ? 'active' : ''}`} />
               </button>
-              <PinIcon className={`pin-icon ${showPinSettings ? 'active' : ''}`} onClick={() => dispatch(setPinSettings(!showPinSettings))} />
               <button className="settings-times" aria-label="close" onClick={settingsObj.action}><Times /></button>
             </div>
           </>

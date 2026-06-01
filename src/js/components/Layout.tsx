@@ -49,7 +49,6 @@ interface LayoutProps {
   isHome?: boolean;
   isAng?: boolean;
   multipleShabads?: any[];
-  showPinSettings?: boolean;
   isModalOpen?: boolean;
   modalOpened?: string;
   setOnlineMode: (online: boolean) => void;
@@ -115,7 +114,6 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
       isAng = false,
       isHome = false,
       autoScrollMode,
-      showPinSettings,
       pathname = '/',
       search = '',
       ...props
@@ -158,9 +156,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
         {isAddToPothiModalOpen && (
           <AddToPothiModal isModalOpen={isAddToPothiModalOpen} />
         )}
-        <div
-          className={`pin-settings ${showPinSettings ? 'active' : ''}`}
-        >
+        <div className="layout__main">
           <Header
             isHome={isHome}
             defaultQuery={this.props.defaultQuery}
@@ -179,12 +175,11 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
           isShowAutoScroll={isShowAutoScroll}
           isShowFullScreen={isShowFullScreen}
           isShowScrollToTop={this.state.showScrollToTop}
-          showPinSettings={showPinSettings}
           isShowSettings={isShowSettings}
         />
 
         <MobileNavBar />
-        <Footer showPinSettings={showPinSettings} />
+        <Footer />
       </div>
     ) : (
       <>
@@ -196,7 +191,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
           />
         </div>
         <MobileNavBar />
-        <Footer showPinSettings={showPinSettings} />
+        <Footer />
       </>
     );
   }
@@ -284,13 +279,11 @@ const ConnectedLayout = connect(
     online,
     darkMode,
     autoScrollMode,
-    showPinSettings,
     modalOpened,
   }: any) => ({
     online,
     darkMode,
     autoScrollMode,
-    showPinSettings,
     modalOpened,
   }),
   {

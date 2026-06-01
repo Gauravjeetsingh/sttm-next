@@ -196,7 +196,7 @@ const Home: React.FC<HomeProps> = ({ history }) => {
             )}
           </div>
           <HomepageBackgroundEffect />
-          {/* <HomepageBackgroundFab /> */}
+          <HomepageBackgroundFab />
         </>
       )
       }

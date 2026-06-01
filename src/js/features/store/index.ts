@@ -219,7 +219,6 @@ export const initialState = {
     []
   ),
   showMultiViewPanel: false,
-  showPinSettings: false,
   isSidebarOpen: false,
   isSearchPanelOpen: false,
   isModalOpen: false,

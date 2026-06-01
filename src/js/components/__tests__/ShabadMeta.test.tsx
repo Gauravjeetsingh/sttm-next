@@ -35,7 +35,6 @@ const defaultState = {
   unicode: true,
   translationLanguages: ['english'],
   transliterationLanguages: ['english'],
-  showPinSettings: false,
 };
 
 const renderMeta = (state = {}) => {

@@ -11,7 +11,6 @@ const ShabadMeta = () => {
   const unicode = useSelector((state: any) => state.unicode);
   const translationLanguages = useSelector((state: any) => state.translationLanguages);
   const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages);
-  const showPinSettings = useSelector((state: any) => state.showPinSettings);
 
   const searchParams = useSearchParams();
   const urlType = searchParams?.get('type') || '';
@@ -31,7 +30,6 @@ const ShabadMeta = () => {
       type={type}
       translationLanguages={translationLanguages}
       transliterationLanguages={transliterationLanguages}
-      showPinSettings={showPinSettings}
     />
   );
 };

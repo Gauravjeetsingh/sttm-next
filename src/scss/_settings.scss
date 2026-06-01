@@ -82,16 +82,6 @@ $panel-width-560: 65vw;
       width: 25%;
     }
 
-    .pin-icon {
-      @media screen and (max-width: 900px) {
-        display: none;
-      }
-
-      &.active {
-        fill: $sttm-orange;
-      }
-    }
-
     .shortcut-icon-container {
       border: 1px solid $sttm-white;
       display: flex;

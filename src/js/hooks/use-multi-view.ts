@@ -3,7 +3,6 @@ import {
   setMultiViewPanel,
   setMultipleShabads,
   removeMultipleShabads,
-  closeSettingsPanel,
 } from '@/features/actions';
 import { isShabadExistMultiview } from '@/util/shabad';
 import { showToast } from '@/util';
@@ -13,31 +12,22 @@ import { IMultipleShabadsProps } from '@/types/multiple-shabads';
 interface MultiViewState {
   multipleShabads: IMultipleShabadsProps[];
   showMultiViewPanel: boolean;
-  showPinSettings: boolean;
 }
 
 export function useMultiView() {
   const dispatch = useDispatch();
-  const { multipleShabads, showMultiViewPanel, showPinSettings } = useSelector(
+  const { multipleShabads, showMultiViewPanel } = useSelector(
     (state: MultiViewState) => ({
       multipleShabads: state.multipleShabads,
       showMultiViewPanel: state.showMultiViewPanel,
-      showPinSettings: state.showPinSettings,
     })
   );
 
   const toggleMultiView = () => {
     dispatch(setMultiViewPanel(!showMultiViewPanel));
-    if (showPinSettings) {
-      dispatch(closeSettingsPanel());
-    }
   };
 
   const addShabadToMultiView = (shabad: IMultipleShabadsProps) => {
-    if (showPinSettings) {
-      dispatch(closeSettingsPanel());
-    }
-
     const { verseId, shabadId, verse, url } = shabad;
     if (!verseId || !shabadId) return;
 
@@ -53,9 +43,6 @@ export function useMultiView() {
   };
 
   const removeShabadFromMultiView = (id: number) => {
-    if (showPinSettings) {
-      dispatch(closeSettingsPanel());
-    }
     dispatch(removeMultipleShabads(id));
     showToast(TEXTS.SHABAD_REMOVED_MESSAGE);
   };

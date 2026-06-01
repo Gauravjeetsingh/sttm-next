@@ -149,7 +149,7 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
       </p>
     </div>
     <div
-      class="hukamnama-audio hukamnama-audio--shown "
+      class="hukamnama-audio hukamnama-audio--shown"
     >
       <div
         class="shabad-audio-player"

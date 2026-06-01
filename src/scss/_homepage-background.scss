@@ -1,8 +1,15 @@
 // Homepage background — set as a CSS custom property by
-// <HomepageBackgroundEffect /> and consumed by the search page so the
-// background swap doesn't require a re-render.
+// <HomepageBackgroundEffect /> (mounted only on the home page) and
+// painted on the layout container so it covers the whole page surface,
+// not just the search form. The "only on home" gate is the Effect's
+// mount lifecycle: it adds `has-homepage-bg` on mount, strips on
+// unmount, so navigating away cleans up automatically.
 
-body.has-homepage-bg .search-page {
+// Paint the bg on `.layout` (the parent of both `.layout__main` and
+// `.footer`) so the frosted footer below actually has the image to
+// blur. Painting on `.layout__main` alone would leave the footer area
+// on solid white, defeating the backdrop-filter.
+body.has-homepage-bg .layout {
   background-image: var(--homepage-bg);
   background-size: cover;
   background-position: center;
@@ -10,34 +17,68 @@ body.has-homepage-bg .search-page {
   background-repeat: no-repeat;
 }
 
+// Make the inner main column transparent so the bg from .layout
+// shows through it (without this, .layout__main's inherited white
+// would occlude the image on most themes).
+body.has-homepage-bg .layout__main {
+  background: transparent;
+}
+
+// Translucent frosted footer over the homepage bg. `color-mix` lets
+// us keep the library's white token (--sui-semantic-background-page)
+// while attaching the requested 20% alpha.
+body.has-homepage-bg .footer {
+  background: color-mix(in srgb, var(--sui-semantic-background-page) 20%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+// Copyright text needs more contrast against the frosted footer than
+// the disabled-foreground token gives it.
+body.has-homepage-bg .footer__copyright {
+  color: #333333;
+}
+
 // --- Floating action button ---
 
 .homepage-bg-fab {
   position: fixed;
-  bottom: 24px;
+  bottom: 84px;
   right: 24px;
-  width: 56px;
-  height: 56px;
+  // Blank circular button: just hosts the icon, no filled background
+  // or shadow. Icon color comes from `color` via `currentColor`.
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   border: 0;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--sui-semantic-accent-default);
-  color: var(--app-search-panel-bg, #fff);
-  box-shadow: var(--sui-shadows-lg);
+  background: transparent;
+  color: var(--sui-semantic-accent-default);
   cursor: pointer;
   z-index: 50;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transform-origin: center;
+  transition:
+    opacity 200ms ease,
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: var(--sui-shadows-xl);
   }
 
   &:focus-visible {
     outline: 3px solid var(--sui-semantic-accent-muted);
     outline-offset: 2px;
+  }
+
+  &--hidden {
+    opacity: 0;
+    transform: scale(0.6) translateY(8px);
+    pointer-events: none;
   }
 
   @include mobile {
@@ -49,52 +90,91 @@ body.has-homepage-bg .search-page {
 
 .homepage-bg-popup {
   position: fixed;
-  bottom: 96px;
+  bottom: 84px;
   right: 24px;
-  width: min(360px, calc(100vw - 32px));
-  padding: var(--sui-spacing-2);
+  padding: 12px;
   border-radius: var(--sui-radii-lg);
-  background: var(--sui-semantic-background-page);
-  border: 1px solid var(--sui-semantic-border-muted);
+  // Spec gradient. Library exposes the same angle + colors at 1.0
+  // alpha as a table-header token, but no Box variant matches this
+  // 0.6-alpha translucent version, so it's inlined here.
+  background: linear-gradient(
+    93.99deg,
+    rgba(239, 242, 247, 0.6) 1.86%,
+    rgba(247, 243, 239, 0.6) 100%
+  );
+  border: 1px solid #eeeeee;
   box-shadow: var(--sui-shadows-xl);
   font-family: var(--sui-typography-fonts-primary);
   z-index: 51;
+  // Closed state — anchored to bottom-right (same corner as the FAB)
+  // so it visually "grows" out of where the FAB sits.
+  opacity: 0;
+  transform: scale(0.85) translateY(8px);
+  transform-origin: bottom right;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  &--open {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    pointer-events: auto;
+  }
 
   @include mobile {
     bottom: 196px;
   }
 
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: var(--sui-spacing-2);
-  }
-
-  &__title {
-    margin: 0;
-    font-size: var(--sui-typography-font-sizes-base);
-    font-weight: var(--sui-typography-font-weights-bold);
+  &__close {
+    position: absolute;
+    top: -18px;
+    right: -18px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: var(--sui-semantic-foreground-default);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+
+    &:hover {
+      color: var(--sui-semantic-accent-default);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sui-semantic-accent-default);
+      outline-offset: 2px;
+      border-radius: 50%;
+    }
   }
 
   &__grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--sui-spacing-1);
-    margin-bottom: var(--sui-spacing-2);
+    grid-template-columns: repeat(3, 84px);
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 24px;
   }
 
   &__tile {
-    aspect-ratio: 16 / 10;
-    border: 2px solid transparent;
-    border-radius: var(--sui-radii-md);
+    // Fixed 84×84 box with border-box so 1px ↔ 2px border swap on
+    // selection doesn't shift neighboring tiles.
+    box-sizing: border-box;
+    width: 84px;
+    height: 84px;
+    border: 1px solid #eeeeee;
+    border-radius: 10px;
     background-color: var(--sui-semantic-background-surface);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     cursor: pointer;
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    transition: border-color 0.15s ease, border-width 0.15s ease, transform 0.15s ease;
     padding: 0;
 
     &:hover {
@@ -102,12 +182,12 @@ body.has-homepage-bg .search-page {
     }
 
     &--active {
-      border-color: var(--sui-semantic-accent-default);
+      border: 2px solid #ec9a33;
     }
 
     &:focus-visible {
       outline: none;
-      border-color: var(--sui-semantic-accent-default);
+      border: 2px solid #ec9a33;
     }
   }
 
@@ -115,5 +195,18 @@ body.has-homepage-bg .search-page {
     display: flex;
     justify-content: space-between;
     gap: var(--sui-spacing-1);
+  }
+
+  // Suppress link variant's built-in underline (library applies
+  // `text-decoration-line: underline` at the same specificity, so
+  // !important is needed to win on hover/focus reliably).
+  // size="sm" already enforces 36px height.
+  &__remove-btn,
+  &__remove-btn:hover,
+  &__remove-btn:focus,
+  &__remove-btn:focus-visible,
+  &__remove-btn:active {
+    text-decoration: none !important;
+    text-decoration-line: none !important;
   }
 }

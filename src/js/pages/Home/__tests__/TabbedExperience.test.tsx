@@ -210,6 +210,12 @@ jest.mock('../Shortcuts', () => ({
 }));
 
 // Sync hook — not under test
+jest.mock('@/components/HomepageBackgroundFab', () => ({
+  __esModule: true,
+  default: () => null,
+  HomepageBackgroundEffect: () => null,
+}));
+
 jest.mock('@/hooks/use-sync-shortcuts', () => ({
   useSyncShortcuts: jest.fn(),
 }));

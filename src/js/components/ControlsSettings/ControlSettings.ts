@@ -52,7 +52,6 @@ export interface ISettingActions {
   toggleReadingMode: () => {},
   toggleSehajPaathMode: () => {},
   toggleSettingsPanel: () => {},
-  closePinSettings: () => {},
   toggleKeyboardShortcutsPanel: () => {},
   setVisraamSource: () => {},
   setVisraamStyle: () => {},
@@ -101,10 +100,9 @@ export interface ISettingActions {
 
 export const HEADER_SETTINGS = ({
   toggleSettingsPanel,
-  closePinSettings,
   toggleKeyboardShortcutsPanel,
   showSettingsPanel,
-  showKeyboardShortcutsPanel  
+  showKeyboardShortcutsPanel
 }: ISettingActions) => {
   return [
     {
@@ -116,7 +114,7 @@ export const HEADER_SETTINGS = ({
             toggleKeyboardShortcutsPanel(), toggleSettingsPanel();
           }
         : () => {
-            closePinSettings(), toggleSettingsPanel();
+            toggleSettingsPanel();
           },
     },
   ];

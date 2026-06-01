@@ -39,7 +39,6 @@ import {
   toggleCenterAlignOption,
   closeSettingsPanel,
   closeMultiViewPanel,
-  closePinSettings,
   toggleCartoonifiedPages,
   toggleShabadAudioPlayer,
   setMultiViewPanel,
@@ -48,16 +47,15 @@ import {
 const SettingsPanel = (props: any) => {
   const settingsRef = useRef<HTMLDivElement>(null);
   const showSettingsPanel = useSelector((state: any) => state.showSettingsPanel);
-  const showPinSettings = useSelector((state: any) => state.showPinSettings);
 
   return (
     <div
-      ref={!showPinSettings ? settingsRef : undefined}
+      ref={settingsRef}
       className={`settings-panel ${showSettingsPanel ? 'settings-show' : ''}`}
     >
       {showSettingsPanel && (
         <ControlsSettings
-          settingsRef={!showPinSettings ? settingsRef : undefined}
+          settingsRef={settingsRef}
           {...props}
         />
       )}
@@ -105,7 +103,6 @@ const mapDispatchToProps = {
   toggleCenterAlignOption,
   closeSettingsPanel,
   closeMultiViewPanel,
-  closePinSettings,
   toggleCartoonifiedPages,
   toggleShabadAudioPlayer,
   setMultiViewPanel,

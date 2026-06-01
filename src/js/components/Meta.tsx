@@ -35,14 +35,12 @@ interface MetaProps {
   isUnicode: boolean;
   nav?: NavInfo;
   isArrowsHidden?: boolean;
-  showPinSettings?: boolean;
 }
 
 const Meta: React.FC<MetaProps> = ({
   type,
   info,
   nav = {},
-  showPinSettings,
 }) => {
   const router = useRouter();
   const showShabadAudioPlayer = useSelector((state: any) => state.showShabadAudioPlayer);
@@ -116,7 +114,7 @@ const Meta: React.FC<MetaProps> = ({
 
       {isShabadPlayable && showShabadAudioPlayer && (
         <div
-          className={`hukamnama-audio hukamnama-audio--shown ${showPinSettings ? 'hukamnama-audio--pin-settings' : ''}`}
+          className="hukamnama-audio hukamnama-audio--shown"
         >
           <ShabadAudioPlayer
             src={shabadURL}

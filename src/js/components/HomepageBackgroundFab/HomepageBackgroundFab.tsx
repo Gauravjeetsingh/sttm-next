@@ -6,21 +6,23 @@ import { Icon, PrimaryButton } from '@sikhi-ui/core';
 
 import { HOMEPAGE_BACKGROUNDS, getHomepageBackgroundByKey } from '@/constants/homepage-backgrounds';
 import {
+  CUSTOM_BG_IDB_KEY,
   clearHomepageBackground,
   setCustomHomepageBackground,
   setPredefinedHomepageBackground,
 } from '@/features/homepageBackground/homepageBackgroundSlice';
 import type { HomepageBackgroundState } from '@/features/homepageBackground/homepageBackgroundSlice';
 import { showToast } from '@/util';
-import { downscaleImage } from './downscale-image';
+import { deleteBlob, getBlob, setBlob } from './idb-store';
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25 MB — IDB easily handles this; raised from the localStorage-era 10 MB cap.
 
 /**
  * Floating-action button on the home page that opens a popup for
  * choosing the homepage background (6 predefined options + custom
- * upload + remove). Persists via redux-persist (state.homepageBackground).
+ * upload + remove). Selection persists via redux-persist; custom
+ * blobs live in IndexedDB so we can keep the original file bytes.
  */
 const HomepageBackgroundFab: React.FC = () => {
   const dispatch = useDispatch();
@@ -58,7 +60,14 @@ const HomepageBackgroundFab: React.FC = () => {
     setOpen(false);
   };
 
-  const handleRemove = () => {
+  const handleRemove = async () => {
+    // Best-effort cleanup of the blob — even if it fails we still
+    // clear the Redux state so the user sees the change immediately.
+    try {
+      await deleteBlob(CUSTOM_BG_IDB_KEY);
+    } catch (err) {
+      console.error('Failed to delete custom background blob:', err);
+    }
     dispatch(clearHomepageBackground());
     setOpen(false);
   };
@@ -74,16 +83,19 @@ const HomepageBackgroundFab: React.FC = () => {
       return;
     }
     if (file.size > MAX_FILE_SIZE) {
-      showToast('Image is too large. Pick a file under 10 MB.');
+      showToast('Image is too large. Pick a file under 25 MB.');
       return;
     }
     try {
-      const dataUrl = await downscaleImage(file);
-      dispatch(setCustomHomepageBackground(dataUrl));
+      // Store the raw file blob — IDB handles binary natively, so we
+      // skip the data-URL conversion and the JPEG re-encode that the
+      // localStorage path used to need.
+      await setBlob(CUSTOM_BG_IDB_KEY, file);
+      dispatch(setCustomHomepageBackground(CUSTOM_BG_IDB_KEY));
       setOpen(false);
     } catch (err) {
-      console.error('Failed to process background image:', err);
-      showToast("Couldn't read that image. Try a different one.");
+      console.error('Failed to save background image:', err);
+      showToast("Couldn't save that image. Try a different one.");
     }
   };
 
@@ -94,28 +106,31 @@ const HomepageBackgroundFab: React.FC = () => {
       <button
         ref={fabRef}
         type="button"
-        className="homepage-bg-fab"
-        aria-label={isOpen ? 'Close background picker' : 'Change background'}
+        className={`homepage-bg-fab${isOpen ? ' homepage-bg-fab--hidden' : ''}`}
+        aria-label="Change background"
         aria-expanded={isOpen}
-        onClick={() => setOpen((v) => !v)}
+        aria-hidden={isOpen}
+        tabIndex={isOpen ? -1 : 0}
+        onClick={() => setOpen(true)}
       >
-        <Icon name="cog-four" size={22} />
+        <Icon name="landscape" size={36} />
       </button>
 
-      {isOpen && (
-        <div ref={popupRef} className="homepage-bg-popup" role="dialog" aria-label="Background image picker">
-          <div className="homepage-bg-popup__header">
-            <h3 className="homepage-bg-popup__title">Background</h3>
-            <PrimaryButton
-              variant="plain"
-              mode="icon"
-              size="sm"
-              aria-label="Close"
-              onClick={() => setOpen(false)}
-            >
-              <Icon name="x" size={18} />
-            </PrimaryButton>
-          </div>
+      <div
+        ref={popupRef}
+        className={`homepage-bg-popup${isOpen ? ' homepage-bg-popup--open' : ''}`}
+        role="dialog"
+        aria-label="Background image picker"
+        aria-hidden={!isOpen}
+      >
+          <button
+            type="button"
+            className="homepage-bg-popup__close"
+            aria-label="Close"
+            onClick={() => setOpen(false)}
+          >
+            <Icon name="x-circle-solid" size={24} />
+          </button>
 
           <div className="homepage-bg-popup__grid">
             {HOMEPAGE_BACKGROUNDS.map((bg) => (
@@ -134,11 +149,21 @@ const HomepageBackgroundFab: React.FC = () => {
           </div>
 
           <div className="homepage-bg-popup__actions">
-            <PrimaryButton variant="outline" size="sm" onClick={handleRemove}>
+            <PrimaryButton
+              variant="link"
+              size="sm"
+              className="homepage-bg-popup__remove-btn"
+              onClick={handleRemove}
+            >
               <Icon name="x" size={16} />
               <span>Remove image</span>
             </PrimaryButton>
-            <PrimaryButton variant="default" size="sm" onClick={handleAddYourOwn}>
+            <PrimaryButton
+              variant="cloudy"
+              shape="circle"
+              size="sm"
+              onClick={handleAddYourOwn}
+            >
               <Icon name="plus" size={16} />
               <span>Add your own</span>
             </PrimaryButton>
@@ -151,7 +176,6 @@ const HomepageBackgroundFab: React.FC = () => {
             />
           </div>
         </div>
-      )}
     </>
   );
 };
@@ -160,8 +184,13 @@ const HomepageBackgroundFab: React.FC = () => {
  * Side-effect-only companion: writes the active background URL onto
  * the documentElement as a CSS custom property (`--homepage-bg`) so
  * SCSS can consume it. Mount once on the home page (next to the FAB).
+ *
+ * Custom backgrounds resolve asynchronously — the blob is read from
+ * IDB on mount and turned into an Object URL. The URL is revoked when
+ * the effect re-runs or the component unmounts so we don't leak.
  */
 export const HomepageBackgroundEffect: React.FC = () => {
+  const dispatch = useDispatch();
   const background = useSelector(
     (state: { homepageBackground?: HomepageBackgroundState }) =>
       state.homepageBackground ?? { type: 'default', value: '' },
@@ -169,26 +198,55 @@ export const HomepageBackgroundEffect: React.FC = () => {
 
   useEffect(() => {
     const root = document.documentElement;
-    let bg = '';
+    let cancelled = false;
+    let createdObjectUrl: string | null = null;
+
+    const apply = (bg: string) => {
+      if (cancelled) return;
+      if (bg) {
+        root.style.setProperty('--homepage-bg', bg);
+        document.body.classList.add('has-homepage-bg');
+      } else {
+        root.style.removeProperty('--homepage-bg');
+        document.body.classList.remove('has-homepage-bg');
+      }
+    };
+
     if (background.type === 'predefined') {
       const found = getHomepageBackgroundByKey(background.value);
-      if (found) bg = `url(${found.src})`;
+      apply(found ? `url(${found.src})` : '');
     } else if (background.type === 'custom' && background.value) {
-      bg = `url(${background.value})`;
-    }
-    if (bg) {
-      root.style.setProperty('--homepage-bg', bg);
-      document.body.classList.add('has-homepage-bg');
+      // Async path: pull blob from IDB → mint Object URL → set CSS var.
+      getBlob(background.value)
+        .then((blob) => {
+          if (cancelled) return;
+          if (!blob) {
+            // Blob is gone (browser data cleared, switched profiles,
+            // etc.) — drop the dangling pointer so the next paint
+            // doesn't keep trying.
+            dispatch(clearHomepageBackground());
+            apply('');
+            return;
+          }
+          createdObjectUrl = URL.createObjectURL(blob);
+          apply(`url(${createdObjectUrl})`);
+        })
+        .catch((err) => {
+          console.error('Failed to load custom background:', err);
+          apply('');
+        });
     } else {
-      root.style.removeProperty('--homepage-bg');
-      document.body.classList.remove('has-homepage-bg');
+      apply('');
     }
+
     return () => {
+      cancelled = true;
+      if (createdObjectUrl) URL.revokeObjectURL(createdObjectUrl);
       // Strip on unmount so the background only applies on the home page.
       root.style.removeProperty('--homepage-bg');
       document.body.classList.remove('has-homepage-bg');
     };
-  }, [background.type, background.value]);
+  }, [background.type, background.value, dispatch]);
 
   return null;
 };

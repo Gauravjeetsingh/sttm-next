@@ -9,7 +9,6 @@ interface Props {
   isShowScrollToTop?: boolean;
   isShowFullScreen?: boolean;
   isShowSettings?: boolean;
-  showPinSettings?: boolean;
 }
 
 export const FloatingActions: React.FC<Props> = ({

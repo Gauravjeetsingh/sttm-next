@@ -8,12 +8,12 @@ export interface HomepageBackgroundOption {
 }
 
 export const HOMEPAGE_BACKGROUNDS: HomepageBackgroundOption[] = [
-  { key: 'mountains', label: 'Mountains', src: '/assets/images/homepage-backgrounds/bg-1.jpg' },
-  { key: 'sky', label: 'Sky', src: '/assets/images/homepage-backgrounds/bg-2.jpg' },
-  { key: 'lake', label: 'Lake', src: '/assets/images/homepage-backgrounds/bg-3.jpg' },
-  { key: 'forest', label: 'Forest', src: '/assets/images/homepage-backgrounds/bg-4.jpg' },
-  { key: 'sunset', label: 'Sunset', src: '/assets/images/homepage-backgrounds/bg-5.jpg' },
-  { key: 'gurdwara', label: 'Gurdwara', src: '/assets/images/homepage-backgrounds/bg-6.jpg' },
+  { key: 'gurdwara-day', label: 'Gurdwara', src: '/assets/images/homepage-backgrounds/bg-1.png' },
+  { key: 'harmandir-mist', label: 'Harmandir Sahib (Mist)', src: '/assets/images/homepage-backgrounds/bg-2.png' },
+  { key: 'gurdwara-garden', label: 'Gurdwara Gardens', src: '/assets/images/homepage-backgrounds/bg-3.png' },
+  { key: 'nishan-sahib', label: 'Nishan Sahib', src: '/assets/images/homepage-backgrounds/bg-4.png' },
+  { key: 'palki-sahib', label: 'Palki Sahib', src: '/assets/images/homepage-backgrounds/bg-5.png' },
+  { key: 'gurdwara-sunset', label: 'Sunset Gurdwara', src: '/assets/images/homepage-backgrounds/bg-6.png' },
 ];
 
 export const getHomepageBackgroundByKey = (key: string) =>

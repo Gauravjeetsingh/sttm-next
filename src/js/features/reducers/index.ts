@@ -49,7 +49,6 @@ import {
   CLEAR_MULTIPLE_SHABADS,
   REMOVE_MULTIPLE_SHABADS,
   SET_MULTI_VIEW_PANEL,
-  SET_PIN_SETTINGS,
   SET_SIDEBAR_OPEN,
   SET_SEARCH_PANEL_OPEN,
   SET_ENGLISH_TRANSLATION_LANGUAGES,
@@ -905,14 +904,6 @@ export default function reducer(state, action) {
       return {
         ...state,
         showMultiViewPanel,
-      };
-    }
-
-    case SET_PIN_SETTINGS: {
-      const showPinSettings = action.payload;
-      return {
-        ...state,
-        showPinSettings,
       };
     }
 
