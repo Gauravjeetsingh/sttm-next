@@ -14,6 +14,15 @@ import { AskKhalisAI } from '@/components/Search/AskKhalisAI';
 import { useSyncShortcuts } from '@/hooks/use-sync-shortcuts';
 
 interface DoodleData {
+  // Daily artwork hosted on S3. Width/Height are intrinsic dimensions
+  // and let the browser reserve the right layout-shift-free space.
+  Image?: string;
+  ImageSquare?: string;
+  Width?: number;
+  Height?: number;
+  Description?: string;
+  Link?: string;
+  // Artist credit (text + optional URL).
   SourceLink: string;
   SourceText: string;
 }
@@ -117,7 +126,38 @@ const Home: React.FC<HomeProps> = ({ history }) => {
                 })}
               >
 
-                <DoodleLogo className="logo-long" />
+                {showDoodle && doodleData?.Image ? (
+                  // Day's hero — the doodle artwork replaces the
+                  // static SikhiToTheMax wordmark when an entry is
+                  // active for today. Wrapped in <a> only when the
+                  // doodle ships a click-through Link.
+                  doodleData.Link ? (
+                    <a
+                      href={doodleData.Link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="doodle-hero"
+                    >
+                      <img
+                        src={doodleData.Image}
+                        alt={doodleData.Description || "Today's doodle"}
+                        width={doodleData.Width}
+                        height={doodleData.Height}
+                        className="doodle-hero__img"
+                      />
+                    </a>
+                  ) : (
+                    <img
+                      src={doodleData.Image}
+                      alt={doodleData.Description || "Today's doodle"}
+                      width={doodleData.Width}
+                      height={doodleData.Height}
+                      className="doodle-hero doodle-hero__img"
+                    />
+                  )
+                ) : (
+                  <DoodleLogo className="logo-long" />
+                )}
 
                 <FatehTabs
                   className='search-bar-container'
@@ -184,15 +224,21 @@ const Home: React.FC<HomeProps> = ({ history }) => {
             </div>
 
             {showDoodle && doodleData && (
-              <a
-                href={doodleData.SourceLink}
-                target="_blank"
-                rel="noreferrer"
-              >
+              doodleData.SourceLink ? (
+                <a
+                  href={doodleData.SourceLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <p className="doodle-credit">
+                    Special thanks to {doodleData.SourceText}
+                  </p>
+                </a>
+              ) : (
                 <p className="doodle-credit">
                   Special thanks to {doodleData.SourceText}
                 </p>
-              </a>
+              )
             )}
           </div>
           <HomepageBackgroundEffect />

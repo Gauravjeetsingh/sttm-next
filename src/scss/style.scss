@@ -355,6 +355,29 @@ select {
   }
 }
 
+// Day's doodle hero — landscape artwork from the doodle API. Honors
+// intrinsic aspect ratio via the img's width/height attrs, then caps
+// the displayed size so it doesn't overpower the search form.
+.doodle-hero {
+  display: block;
+  margin: 0 auto 36px auto;
+  max-width: min(360px, 70vw);
+  width: 100%;
+  text-decoration: none;
+
+  &__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--sui-radii-md);
+  }
+
+  @include mobile {
+    max-width: 60vw;
+    margin-bottom: 24px;
+  }
+}
+
 
 // This is for the Freshworks Widget
 #launcher-frame {
