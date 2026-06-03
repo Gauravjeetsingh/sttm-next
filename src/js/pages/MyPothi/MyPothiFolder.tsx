@@ -1,15 +1,14 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { Divider, Icon, PrimaryButton } from '@sikhi-ui/core';
 import { buildApiUrl } from '@sttm/banidb';
 
 import { ROUTES } from '@/routes';
-import { removePothiFolder } from '@/features/pothi/pothiSlice';
-import type { PothiFolder } from '@/features/pothi/pothiSlice';
+import type { PothiFolder, PothiItem } from '@/features/pothi/pothiSlice';
 import { versesToGurbani } from '@/util/gurbani/verses-to-gurbani';
 import Meta from '@/components/Meta';
 import Baani from '@/components/Baani';
@@ -32,11 +31,23 @@ interface BaniSection {
 }
 
 const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
-  const dispatch = useDispatch();
   const router = useRouter();
   const folder = useSelector((state: any) =>
     (state.pothi?.folders ?? []).find((f: PothiFolder) => f.id === folderId),
   ) as PothiFolder | undefined;
+
+  const items = useMemo<PothiItem[]>(
+    () => folder?.items ?? [],
+    [folder],
+  );
+  const shabadItems = useMemo(
+    () => items.filter((i): i is Extract<PothiItem, { type: 'shabad' }> => i.type === 'shabad'),
+    [items],
+  );
+  const baniItems = useMemo(
+    () => items.filter((i): i is Extract<PothiItem, { type: 'bani' }> => i.type === 'bani'),
+    [items],
+  );
 
   // Display settings — same Redux signals ListOfShabads consumes so
   // the rendered shabads/banis pick up the user's reading prefs.
@@ -59,23 +70,28 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
   const visraams = useSelector((state: any) => state.visraams);
   const visraamStyle = useSelector((state: any) => state.visraamStyle);
   const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
+  const fullScreenMode = useSelector((state: any) => state.fullScreenMode);
 
-  const [shabadSections, setShabadSections] = useState<ShabadSection[] | null>(null);
-  const [baniSections, setBaniSections] = useState<BaniSection[] | null>(null);
+  // Fetched payloads are keyed by id (shabadId for shabads, baaniId for
+  // banis) so the render loop can interleave them in stored item order
+  // without keeping arrays in sync.
+  const [shabadsById, setShabadsById] = useState<Record<string, ShabadSection> | null>(null);
+  const [banisById, setBanisById] = useState<Record<string, BaniSection> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch all shabads in one multi-shabad call, all banis in parallel.
-  // Renders progressively — whichever resolves first paints first.
+  const shabadCount = shabadItems.length;
+  const baniCount = baniItems.length;
+
   useEffect(() => {
     if (!folder) return;
-    setShabadSections(null);
-    setBaniSections(null);
+    setShabadsById(null);
+    setBanisById(null);
     setError(null);
 
     let cancelled = false;
 
-    if (folder.shabads.length > 0) {
-      const ids = folder.shabads.map((s) => s.shabadId).join(',');
+    if (shabadCount > 0) {
+      const ids = shabadItems.map((s) => s.shabadId).join(',');
       const url = encodeURI(
         buildApiUrl({ id: ids as unknown as number, API_URL: process.env.API_URL }),
       );
@@ -83,57 +99,67 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
         .then((r) => r.json())
         .then((data) => {
           if (cancelled) return;
-          // Single-shabad responses lack `shabads`; wrap them so the
-          // render loop is uniform.
-          if (data?.shabads) {
-            setShabadSections(data.shabads);
+          const map: Record<string, ShabadSection> = {};
+          if (Array.isArray(data?.shabads)) {
+            for (const s of data.shabads) {
+              const sid = String(s?.shabadInfo?.shabadId ?? s?.shabadId);
+              if (sid) map[sid] = {
+                shabadInfo: s.shabadInfo,
+                navigation: s.navigation,
+                verses: s.verses,
+              };
+            }
           } else if (data?.shabadInfo && data?.verses) {
-            setShabadSections([{
+            const sid = String(data.shabadInfo.shabadId ?? shabadItems[0]?.shabadId);
+            map[sid] = {
               shabadInfo: data.shabadInfo,
               navigation: data.navigation,
               verses: data.verses,
-            }]);
-          } else {
-            setShabadSections([]);
+            };
           }
+          setShabadsById(map);
         })
         .catch(() => {
           if (cancelled) return;
           setError('Failed to load shabads.');
-          setShabadSections([]);
+          setShabadsById({});
         });
     } else {
-      setShabadSections([]);
+      setShabadsById({});
     }
 
-    if (folder.banis.length > 0) {
+    if (baniCount > 0) {
       Promise.all(
-        folder.banis.map((b) =>
-          fetch(`${process.env.BANIS_API_URL}/${b.baaniId}`).then((r) => r.json()),
+        baniItems.map((b) =>
+          fetch(`${process.env.BANIS_API_URL}/${b.baaniId}`)
+            .then((r) => r.json())
+            .then((data) => ({ baaniId: b.baaniId, data })),
         ),
       )
         .then((results) => {
           if (cancelled) return;
-          setBaniSections(
-            results.map((data) => ({
+          const map: Record<string, BaniSection> = {};
+          for (const { baaniId, data } of results) {
+            map[String(baaniId)] = {
               baniInfo: data.baniInfo,
               verses: data.verses ?? [],
-            })),
-          );
+            };
+          }
+          setBanisById(map);
         })
         .catch(() => {
           if (cancelled) return;
           setError((prev) => prev ?? 'Failed to load banis.');
-          setBaniSections([]);
+          setBanisById({});
         });
     } else {
-      setBaniSections([]);
+      setBanisById({});
     }
 
     return () => {
       cancelled = true;
     };
-  }, [folder?.id, folder?.shabads.length, folder?.banis.length]);
+  }, [folder?.id, shabadCount, baniCount]);
 
   if (!folder) {
     return (
@@ -159,9 +185,9 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
   }
 
   const isLoading =
-    (folder.shabads.length > 0 && shabadSections === null) ||
-    (folder.banis.length > 0 && baniSections === null);
-  const isEmpty = folder.shabads.length === 0 && folder.banis.length === 0;
+    (shabadCount > 0 && shabadsById === null) ||
+    (baniCount > 0 && banisById === null);
+  const isEmpty = items.length === 0;
 
   const baniProps = {
     type: 'shabad' as const,
@@ -183,6 +209,7 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
     visraams,
     visraamStyle,
     sgBaaniLength,
+    showFullScreen: fullScreenMode,
   };
 
   return (
@@ -195,23 +222,10 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
           </Link>
           <h1 className="my-pothi__title">{folder.name}</h1>
           <p className="my-pothi__subtitle">
-            {folder.shabads.length} shabad{folder.shabads.length === 1 ? '' : 's'} ·{' '}
-            {folder.banis.length} bani{folder.banis.length === 1 ? '' : 's'}
+            {shabadCount} shabad{shabadCount === 1 ? '' : 's'} ·{' '}
+            {baniCount} bani{baniCount === 1 ? '' : 's'}
           </p>
         </div>
-        <PrimaryButton
-          variant="outline"
-          size="base"
-          onClick={() => {
-            if (confirm(`Delete Pothi "${folder.name}"? This can't be undone.`)) {
-              dispatch(removePothiFolder(folder.id));
-              router.push(ROUTES.MY_POTHI);
-            }
-          }}
-        >
-          <Icon name="x" size={18} />
-          <span>Delete Pothi</span>
-        </PrimaryButton>
       </header>
 
       {isEmpty && (
@@ -226,103 +240,87 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
       {error && <p className="my-pothi-reader__error">{error}</p>}
 
       {!isLoading && !isEmpty && (
-        <>
-          {shabadSections && shabadSections.length > 0 && (
-            <section className="my-pothi-reader__section">
-              {shabadSections.map((section, idx) => {
-                const highlightId = folder.shabads[idx]?.verseId;
-                return (
-                  <React.Fragment key={`shabad-${idx}`}>
-                    {idx > 0 && (
-                      <Divider
-                        variant="dashed"
-                        className="my-pothi-reader__item-divider"
-                      />
-                    )}
-                    <article className="my-pothi-reader__item">
-                      <Meta
-                        isArrowsHidden={true}
-                        isUnicode={unicode}
-                        info={section.shabadInfo}
-                        nav={section.navigation}
-                        type="shabad"
-                        translationLanguages={translationLanguages}
-                        transliterationLanguages={transliterationLanguages}
-                      />
-                      <div id="shabad" className="shabad display display-shabad">
-                        <div className="shabad-container">
-                          <Baani
-                            {...baniProps}
-                            isScroll={false}
-                            gurbani={section.verses}
-                            highlight={highlightId}
-                            isSundarGutkaRoute={false}
-                            isParagraphMode={false}
-                            isReadingMode={readingMode}
-                          />
-                        </div>
-                      </div>
-                    </article>
-                  </React.Fragment>
-                );
-              })}
-            </section>
-          )}
+        <section className="my-pothi-reader__section">
+          {items.map((item, idx) => {
+            const divider = idx > 0 && (
+              <Divider
+                key={`div-${item.id}`}
+                variant="fade"
+                className="my-pothi-reader__item-divider"
+              />
+            );
 
-          {/* Strong visual break between the two content types when both exist. */}
-          {shabadSections && shabadSections.length > 0 &&
-            baniSections && baniSections.length > 0 && (
-              <div className="my-pothi-reader__group-divider">
-                <Divider variant="gradient" />
-                <span className="my-pothi-reader__group-divider-label">Banis</span>
-                <Divider variant="gradient" />
-              </div>
-            )}
+            if (item.type === 'shabad') {
+              const section = shabadsById?.[String(item.shabadId)];
+              if (!section) return divider;
+              return (
+                <React.Fragment key={item.id}>
+                  {divider}
+                  <article className="my-pothi-reader__item">
+                    <Meta
+                      isArrowsHidden={true}
+                      isUnicode={unicode}
+                      info={section.shabadInfo}
+                      nav={section.navigation}
+                      type="shabad"
+                      translationLanguages={translationLanguages}
+                      transliterationLanguages={transliterationLanguages}
+                    />
+                    <div id="shabad" className="shabad display display-shabad">
+                      <div className="shabad-container">
+                        <Baani
+                          {...baniProps}
+                          isScroll={false}
+                          gurbani={section.verses}
+                          highlight={item.verseId}
+                          isSundarGutkaRoute={false}
+                          isParagraphMode={false}
+                          isReadingMode={readingMode}
+                        />
+                      </div>
+                    </div>
+                  </article>
+                </React.Fragment>
+              );
+            }
 
-          {baniSections && baniSections.length > 0 && (
-            <section className="my-pothi-reader__section">
-              {baniSections.map((section, idx) => {
-                const name =
-                  section.baniInfo?.baniName ||
-                  folder.banis[idx]?.title ||
-                  'Bani';
-                return (
-                  <React.Fragment key={`bani-${idx}`}>
-                    {idx > 0 && (
-                      <Divider
-                        variant="dashed"
-                        className="my-pothi-reader__item-divider"
+            const section = banisById?.[String(item.baaniId)];
+            if (!section) return divider;
+            const name =
+              section.baniInfo?.baniName || item.title || 'Bani';
+            return (
+              <React.Fragment key={item.id}>
+                {divider}
+                <article className="my-pothi-reader__item">
+                  <div id="metadata" className="metadata-shabad my-pothi-reader__bani-meta">
+                    <div className="meta">
+                      <h2 className="my-pothi-reader__bani-name">{name}</h2>
+                    </div>
+                  </div>
+                  <div id="shabad" className="shabad display display-shabad">
+                    <div className="shabad-container">
+                      <Baani
+                        {...baniProps}
+                        isScroll={false}
+                        gurbani={versesToGurbani(
+                          section.verses.filter(
+                            (v: { mangalPosition?: string }) =>
+                              v?.mangalPosition !== 'above',
+                          ),
+                          '',
+                        )}
+                        highlight={undefined}
+                        isSundarGutkaRoute={true}
+                        isParagraphMode={false}
+                        isReadingMode={readingMode}
                       />
-                    )}
-                    <article className="my-pothi-reader__item">
-                      <div id="metadata" className="metadata-shabad my-pothi-reader__bani-meta">
-                        <div className="meta">
-                          <h2 className="my-pothi-reader__bani-name">{name}</h2>
-                        </div>
-                      </div>
-                      <div id="shabad" className="shabad display display-shabad">
-                        <div className="shabad-container">
-                          <Baani
-                            {...baniProps}
-                            isScroll={false}
-                            gurbani={versesToGurbani(
-                              section.verses.filter(
-                                (v: any) => v?.mangalPosition !== 'above',
-                              ),
-                            )}
-                            isSundarGutkaRoute={true}
-                            isParagraphMode={false}
-                            isReadingMode={readingMode}
-                          />
-                        </div>
-                      </div>
-                    </article>
-                  </React.Fragment>
-                );
-              })}
-            </section>
-          )}
-        </>
+                    </div>
+                  </div>
+                </article>
+              </React.Fragment>
+            );
+          })}
+        </section>
       )}
     </div>
   );

@@ -4,23 +4,22 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  DataTable,
   Dialog,
   DraggableList,
   Icon,
   PrimaryButton,
 } from '@sikhi-ui/core';
-import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
+import type { DraggableListItem } from '@sikhi-ui/core';
 
 import { ROUTES } from '@/routes';
 import {
   addPothiFolder,
+  removeItemFromPothiFolder,
   removePothiFolder,
-  removeShabadFromPothiFolder,
-  removeBaniFromPothiFolder,
+  reorderItemsInPothiFolder,
   reorderPothiFolders,
 } from '@/features/pothi/pothiSlice';
-import type { PothiFolder } from '@/features/pothi/pothiSlice';
+import type { PothiFolder, PothiItem } from '@/features/pothi/pothiSlice';
 
 const formatDate = (ts: number) => {
   if (!ts) return '';
@@ -35,6 +34,13 @@ const formatDate = (ts: number) => {
   }
 };
 
+const shabadHref = (item: PothiItem) => {
+  if (item.type !== 'shabad') return null;
+  return item.verseId
+    ? `${ROUTES.SHABAD}?id=${item.shabadId}&highlight=${item.verseId}`
+    : `${ROUTES.SHABAD}?id=${item.shabadId}`;
+};
+
 const MyPothi: React.FC = () => {
   const dispatch = useDispatch();
   const folders = useSelector(
@@ -44,6 +50,18 @@ const MyPothi: React.FC = () => {
   const [isCreateOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState('');
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+  // Track the folder pending deletion so we can confirm via Dialog
+  // instead of the browser's native confirm() prompt.
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const pendingDeleteFolder = pendingDeleteId
+    ? folders.find((f) => f.id === pendingDeleteId)
+    : null;
+
+  const confirmDelete = () => {
+    if (!pendingDeleteId) return;
+    dispatch(removePothiFolder(pendingDeleteId));
+    setPendingDeleteId(null);
+  };
 
   const toggleExpanded = (id: string) => {
     setExpandedIds((prev) => {
@@ -63,105 +81,73 @@ const MyPothi: React.FC = () => {
     setCreateOpen(false);
   };
 
-  const handleReorder = (next: PothiFolder[]) => {
+  const handleFolderReorder = (next: PothiFolder[]) => {
     dispatch(reorderPothiFolders(next.map((f) => f.id)));
   };
 
-  const hasContent = (folder: PothiFolder) =>
-    folder.shabads.length > 0 || folder.banis.length > 0;
-
-  const renderShabadsTable = (folder: PothiFolder) => {
-    const columns: DataTableColumn<DataTableRow>[] = [
-      {
-        header: 'Shabad',
-        accessor: (row) => (
-          <Link
-            href={
-              row.verseId
-                ? `${ROUTES.SHABAD}?id=${row.shabadId}&highlight=${row.verseId}`
-                : `${ROUTES.SHABAD}?id=${row.shabadId}`
-            }
-            className="my-pothi__link"
-          >
-            {row.title as string}
-          </Link>
-        ),
-        width: '85%',
-      },
-      {
-        header: '',
-        accessor: (row) => (
-          <PrimaryButton
-            variant="plain"
-            mode="icon"
-            size="sm"
-            aria-label="Remove from Pothi"
-            onClick={(e: React.MouseEvent) => {
-              e.stopPropagation();
-              dispatch(
-                removeShabadFromPothiFolder({
-                  folderId: folder.id,
-                  shabadId: row.shabadId as number,
-                  verseId: row.verseId as number | undefined,
-                }),
-              );
-            }}
-          >
-            <Icon name="x" size={16} />
-          </PrimaryButton>
-        ),
-        width: '15%',
-      },
-    ];
-    const rows: DataTableRow[] = folder.shabads.map((s) => ({
-      key: `${s.shabadId}-${s.verseId ?? 'all'}`,
-      shabadId: s.shabadId,
-      verseId: s.verseId,
-      title: s.title,
-    }));
-    return <DataTable columns={columns} rows={rows} />;
-  };
-
-  const renderBanisTable = (folder: PothiFolder) => {
-    const columns: DataTableColumn<DataTableRow>[] = [
-      {
-        header: 'Bani',
-        accessor: (row) => (
-          <span className="my-pothi__bani-name">{row.title as string}</span>
-        ),
-        width: '85%',
-      },
-      {
-        header: '',
-        accessor: (row) => (
-          <PrimaryButton
-            variant="plain"
-            mode="icon"
-            size="sm"
-            aria-label="Remove from Pothi"
-            onClick={(e: React.MouseEvent) => {
-              e.stopPropagation();
-              dispatch(
-                removeBaniFromPothiFolder({
-                  folderId: folder.id,
-                  baaniId: row.baaniId as number,
-                }),
-              );
-            }}
-          >
-            <Icon name="x" size={16} />
-          </PrimaryButton>
-        ),
-        width: '15%',
-      },
-    ];
-    const rows: DataTableRow[] = folder.banis.map((b) => ({
-      key: String(b.baaniId),
-      baaniId: b.baaniId,
-      title: b.title,
-    }));
-    return <DataTable columns={columns} rows={rows} />;
-  };
+  const renderItemsList = (folder: PothiFolder, items: PothiItem[]) => (
+    <DraggableList<PothiItem & DraggableListItem>
+      items={items as (PothiItem & DraggableListItem)[]}
+      onReorder={(next) =>
+        dispatch(
+          reorderItemsInPothiFolder({
+            folderId: folder.id,
+            itemIds: next.map((i) => i.id),
+          }),
+        )
+      }
+      renderItem={(item, _i, dragProps) => {
+        // Same split as the folder list — the wrapper carries the
+        // sortable ref/transform, the small handle button owns the
+        // listeners so taps on the link/remove still register.
+        const { style, ref, ...handleProps } = dragProps;
+        const href = shabadHref(item);
+        return (
+          <div ref={ref} style={style} className="my-pothi__item">
+            <PrimaryButton
+              variant="plain"
+              mode="icon"
+              size="sm"
+              className="my-pothi__item-handle"
+              aria-label="Drag to reorder"
+              {...(handleProps as React.HTMLAttributes<HTMLButtonElement>)}
+            >
+              <Icon name="dots-vertical" size={24} />
+            </PrimaryButton>
+            <span className={`my-pothi__item-badge my-pothi__item-badge--${item.type}`}>
+              {item.type === 'shabad' ? 'Shabad' : 'Bani'}
+            </span>
+            {href ? (
+              <Link href={href} className="my-pothi__item-title">
+                {item.title}
+              </Link>
+            ) : (
+              <span className="my-pothi__item-title my-pothi__item-title--plain">
+                {item.title}
+              </span>
+            )}
+            <PrimaryButton
+              variant="plain"
+              mode="icon"
+              size="sm"
+              aria-label="Remove from Pothi"
+              onClick={(e: React.MouseEvent) => {
+                e.stopPropagation();
+                dispatch(
+                  removeItemFromPothiFolder({
+                    folderId: folder.id,
+                    itemId: item.id,
+                  }),
+                );
+              }}
+            >
+              <Icon name="x" size={16} />
+            </PrimaryButton>
+          </div>
+        );
+      }}
+    />
+  );
 
   return (
     <div className="my-pothi">
@@ -170,7 +156,7 @@ const MyPothi: React.FC = () => {
           <h1 className="my-pothi__title">My Pothi</h1>
           <p className="my-pothi__subtitle">
             Your personal collection of shabads and banis, organized into Pothis.
-            Drag a Pothi to reorder.
+            Drag a Pothi to reorder, or drag items inside a Pothi to set reading order.
           </p>
         </div>
         <PrimaryButton
@@ -200,13 +186,14 @@ const MyPothi: React.FC = () => {
           </PrimaryButton>
         </div>
       ) : (
-        <DraggableList
-          items={folders}
-          onReorder={handleReorder}
+        <DraggableList<PothiFolder & DraggableListItem>
+          items={folders as (PothiFolder & DraggableListItem)[]}
+          onReorder={handleFolderReorder}
           renderItem={(folder, _i, dragProps) => {
+            const items = folder.items;
+            const shabadCount = items.filter((i) => i.type === 'shabad').length;
+            const baniCount = items.length - shabadCount;
             const isExpanded = expandedIds.has(folder.id);
-            // The drag handle owns the listener spread; the rest of the
-            // card stays interactive (links, expand, delete).
             const { style, ref, ...handleProps } = dragProps;
             return (
               <div
@@ -215,17 +202,20 @@ const MyPothi: React.FC = () => {
                 className={`my-pothi__card${isExpanded ? ' my-pothi__card--expanded' : ''}`}
               >
                 <div className="my-pothi__card-row">
-                  <button
-                    type="button"
+                  <PrimaryButton
+                    variant="plain"
+                    mode="icon"
+                    size="sm"
                     className="my-pothi__drag-handle"
                     aria-label="Drag to reorder"
-                    {...handleProps}
+                    {...(handleProps as React.HTMLAttributes<HTMLButtonElement>)}
                   >
-                    <Icon name="hamburger" size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    className="my-pothi__expand-btn"
+                    <Icon name="dots-vertical" size={24} />
+                  </PrimaryButton>
+                  <PrimaryButton
+                    variant="plain"
+                    mode="icon"
+                    size="sm"
                     aria-label={isExpanded ? 'Collapse Pothi' : 'Expand Pothi'}
                     aria-expanded={isExpanded}
                     onClick={() => toggleExpanded(folder.id)}
@@ -234,24 +224,25 @@ const MyPothi: React.FC = () => {
                       name={isExpanded ? 'chevron-down-solid' : 'arrow-right'}
                       size={16}
                     />
-                  </button>
+                  </PrimaryButton>
                   <div className="my-pothi__card-main">
-                    <button
-                      type="button"
+                    <PrimaryButton
+                      variant="plain"
+                      size="sm"
                       className="my-pothi__card-title"
                       onClick={() => toggleExpanded(folder.id)}
                     >
                       {folder.name}
-                    </button>
+                    </PrimaryButton>
                     <div className="my-pothi__card-meta">
-                      <span>{folder.shabads.length} shabad{folder.shabads.length === 1 ? '' : 's'}</span>
+                      <span>{shabadCount} shabad{shabadCount === 1 ? '' : 's'}</span>
                       <span>·</span>
-                      <span>{folder.banis.length} bani{folder.banis.length === 1 ? '' : 's'}</span>
+                      <span>{baniCount} bani{baniCount === 1 ? '' : 's'}</span>
                       <span>·</span>
                       <span>Updated {formatDate(folder.updatedAt)}</span>
                     </div>
                   </div>
-                  {hasContent(folder) ? (
+                  {items.length > 0 ? (
                     <Link
                       href={`${ROUTES.MY_POTHI}/${folder.id}`}
                       className="my-pothi__open-link"
@@ -277,9 +268,7 @@ const MyPothi: React.FC = () => {
                     aria-label="Delete Pothi"
                     onClick={(e: React.MouseEvent) => {
                       e.stopPropagation();
-                      if (confirm(`Delete Pothi "${folder.name}"? This can't be undone.`)) {
-                        dispatch(removePothiFolder(folder.id));
-                      }
+                      setPendingDeleteId(folder.id);
                     }}
                   >
                     <Icon name="x" size={16} />
@@ -288,26 +277,14 @@ const MyPothi: React.FC = () => {
 
                 {isExpanded && (
                   <div className="my-pothi__card-body">
-                    <section className="my-pothi__sub-section">
-                      <h4 className="my-pothi__sub-title">Shabads</h4>
-                      {folder.shabads.length === 0 ? (
-                        <p className="my-pothi__empty-note">
-                          No shabads yet. Open any shabad and tap "Add to Pothi" to save it here.
-                        </p>
-                      ) : (
-                        renderShabadsTable(folder)
-                      )}
-                    </section>
-                    <section className="my-pothi__sub-section">
-                      <h4 className="my-pothi__sub-title">Banis</h4>
-                      {folder.banis.length === 0 ? (
-                        <p className="my-pothi__empty-note">
-                          No banis yet. On Sundar Gutka, use "+ Pothi" on any bani.
-                        </p>
-                      ) : (
-                        renderBanisTable(folder)
-                      )}
-                    </section>
+                    {items.length === 0 ? (
+                      <p className="my-pothi__empty-note">
+                        Nothing here yet. Open any shabad and tap &quot;Add to Pothi&quot;,
+                        or use &quot;+ Pothi&quot; on a Sundar Gutka bani.
+                      </p>
+                    ) : (
+                      renderItemsList(folder, items)
+                    )}
                   </div>
                 )}
               </div>
@@ -364,6 +341,50 @@ const MyPothi: React.FC = () => {
             </PrimaryButton>
           </div>
         </form>
+      </Dialog>
+
+      <Dialog
+        isOpen={pendingDeleteId !== null}
+        onClose={() => setPendingDeleteId(null)}
+        variant="glass"
+        className="favourite-modal"
+        headerLeft={<h3>Delete Pothi</h3>}
+        headerRight={
+          <PrimaryButton
+            variant="plain"
+            mode="icon"
+            size="sm"
+            aria-label="Close"
+            onClick={() => setPendingDeleteId(null)}
+          >
+            <Icon name="x" size={20} />
+          </PrimaryButton>
+        }
+      >
+        <div className="favourite-modal__form">
+          <p className="favourite-modal__preview">
+            Delete &quot;{pendingDeleteFolder?.name}&quot;? This can&apos;t be undone.
+          </p>
+          <div className="favourite-modal__actions">
+            <PrimaryButton
+              variant="outline"
+              size="base"
+              type="button"
+              onClick={() => setPendingDeleteId(null)}
+            >
+              Cancel
+            </PrimaryButton>
+            <PrimaryButton
+              variant="destructive"
+              size="base"
+              type="button"
+              onClick={confirmDelete}
+            >
+              <Icon name="x" size={18} />
+              <span>Delete</span>
+            </PrimaryButton>
+          </div>
+        </div>
       </Dialog>
     </div>
   );

@@ -16,7 +16,7 @@ jest.mock('@sikhi-ui/core', () => ({
       {children}
     </div>
   ),
-  LabeledButton: ({ title, icon, onClick, titleClassName: _tc, ...rest }: any) => (
+  LabeledButton: ({ title, icon, onClick, titleClassName: _tc, variant: _v, ...rest }: any) => (
     <button data-testid="labeled-btn" onClick={onClick} {...rest}>
       {icon}
       {title}

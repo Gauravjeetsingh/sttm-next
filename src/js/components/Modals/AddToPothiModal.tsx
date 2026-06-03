@@ -5,8 +5,7 @@ import { Dialog, Icon, PrimaryButton, SimpleSelect } from '@sikhi-ui/core';
 import { setModalOpen } from '@/features/actions';
 import {
   addPothiFolder,
-  addShabadToPothiFolder,
-  addBaniToPothiFolder,
+  addItemToPothiFolder,
   setStagedBani,
 } from '@/features/pothi/pothiSlice';
 import type { PothiBani, PothiFolder } from '@/features/pothi/pothiSlice';
@@ -88,7 +87,16 @@ const AddToPothiModal = (props: Props) => {
     }
 
     if (isBaniMode) {
-      dispatch(addBaniToPothiFolder({ folderId, bani: stagedBani }));
+      dispatch(
+        addItemToPothiFolder({
+          folderId,
+          item: {
+            type: 'bani',
+            baaniId: stagedBani.baaniId,
+            title: stagedBani.title,
+          },
+        }),
+      );
       clickEvent({
         action: ACTIONS.FAVOURITE_MODAL_SAVED,
         label: `pothi:${folderId}:bani:${stagedBani.baaniId}`,
@@ -99,9 +107,9 @@ const AddToPothiModal = (props: Props) => {
         return;
       }
       dispatch(
-        addShabadToPothiFolder({
+        addItemToPothiFolder({
           folderId,
-          shabad: { shabadId, verseId, title },
+          item: { type: 'shabad', shabadId, verseId, title },
         }),
       );
       clickEvent({

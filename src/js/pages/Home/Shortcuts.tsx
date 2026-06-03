@@ -6,6 +6,7 @@ import type { DraggableGroupRef } from '@sikhi-ui/core';
 import { Adorner, Divider } from '@sikhi-ui/core';
 import { useShortcutTray } from './use-shortcut-tray';
 import { ShortcutDefinition, CustomShabadData, CustomBaaniData } from './shortcut-types';
+import type { HomepageBackgroundState } from '@/features/homepageBackground/homepageBackgroundSlice';
 import { ShabadSearchPanel } from './ShabadSearchPanel';
 import { BaaniSearchPanel } from './BaaniSearchPanel';
 import { clickEvent, ACTIONS } from '@/util/analytics';
@@ -20,6 +21,16 @@ export const Shortcuts = () => {
   const interactionMode = useInteractionMode();
   const adornerReveal = interactionMode === 'touch' ? 'always' : 'hover';
   const showMultiViewPanel = useSelector((state: { showMultiViewPanel: boolean }) => state.showMultiViewPanel);
+  // When a homepage background image is active, the tray buttons sit
+  // on top of the photo and need the library's frosted treatment to
+  // stay legible. Otherwise we keep the default secondary look.
+  const isHomeBgActive = useSelector(
+    (state: { homepageBackground?: HomepageBackgroundState }) => {
+      const bg = state.homepageBackground;
+      return !!bg && bg.type !== 'default' && !!bg.value;
+    },
+  );
+  const trayButtonVariant = isHomeBgActive ? 'frost' : 'secondary';
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [dialogView, setDialogView] = useState<DialogView>('browse');
   const draggableGroupRef = useRef<DraggableGroupRef>(null);
@@ -90,13 +101,14 @@ export const Shortcuts = () => {
   return (
     <>
       <ShortcutTray variant="default" className='shortcut-tray' title='SHORTCUTS' onAdd={() => {
-        clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPENED });
+        clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPENED, label: 'home_tray' });
         setIsAddDialogOpen(true);
       }}>
         {trayShortcuts.map((shortcut) => {
           return (
             <LabeledButton
               key={shortcut.id}
+              variant={trayButtonVariant}
               title={shortcut.getTitle()}
               icon={<Icon name={shortcut.icon as IconProps["name"]} className="sui-icon--base" />}
               aria-label={shortcut.getTitle()}

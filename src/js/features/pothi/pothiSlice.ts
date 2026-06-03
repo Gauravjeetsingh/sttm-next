@@ -1,14 +1,32 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-// A single saved shabad inside a Pothi folder. verseId is optional;
-// when set, opening the entry highlights that pankti.
-export interface PothiShabad {
+// --- Item types ------------------------------------------------------
+//
+// Pothi entries are stored as a single ordered list `folder.items`
+// that interleaves shabads and banis, so the user controls reading
+// order via drag-to-sort. The two flavors share a stable `id` used as
+// the drag key and the remove target.
+
+export interface PothiShabadItem {
+  id: string;
+  type: 'shabad';
   shabadId: number;
   verseId?: number;
   title: string;
 }
 
-// A bani saved into a Pothi folder. baaniId maps to BAANIS_LIST.
+export interface PothiBaniItem {
+  id: string;
+  type: 'bani';
+  baaniId: number;
+  title: string;
+}
+
+export type PothiItem = PothiShabadItem | PothiBaniItem;
+
+// Modal-staging shape — what the "Add to Pothi" flow holds in
+// `state.pothi.stagedBani` before constructing the full PothiBaniItem
+// at dispatch time.
 export interface PothiBani {
   baaniId: number;
   title: string;
@@ -17,8 +35,7 @@ export interface PothiBani {
 export interface PothiFolder {
   id: string;
   name: string;
-  shabads: PothiShabad[];
-  banis: PothiBani[];
+  items: PothiItem[];
   /** ms epoch — used for sort + display in the folders list. */
   createdAt: number;
   updatedAt: number;
@@ -40,6 +57,9 @@ const initialState: PothiState = {
 
 const now = () => Date.now();
 
+const findFolder = (state: PothiState, folderId: string) =>
+  state.folders.find((f) => f.id === folderId);
+
 const pothiSlice = createSlice({
   name: 'pothi',
   initialState,
@@ -50,15 +70,14 @@ const pothiSlice = createSlice({
         state.folders.push({
           id: action.payload.id,
           name: action.payload.name,
-          shabads: [],
-          banis: [],
+          items: [],
           createdAt: ts,
           updatedAt: ts,
         });
       },
       // Callers can pass `name` and get an auto-generated id, or
       // `{ id, name }` if they need to know the id up front (e.g. to
-      // dispatch a follow-up addShabad against it in the same handler).
+      // dispatch a follow-up addItem against it in the same handler).
       prepare(input: string | { id?: string; name: string }) {
         const name = typeof input === 'string' ? input : input.name;
         const id =
@@ -75,66 +94,84 @@ const pothiSlice = createSlice({
       state,
       action: PayloadAction<{ folderId: string; name: string }>,
     ) {
-      const folder = state.folders.find((f) => f.id === action.payload.folderId);
-      if (folder) {
-        folder.name = action.payload.name;
+      const folder = findFolder(state, action.payload.folderId);
+      if (!folder) return;
+      folder.name = action.payload.name;
+      folder.updatedAt = now();
+    },
+    addItemToPothiFolder: {
+      reducer(
+        state,
+        action: PayloadAction<{ folderId: string; item: PothiItem }>,
+      ) {
+        const folder = findFolder(state, action.payload.folderId);
+        if (!folder) return;
+        const { item } = action.payload;
+        // De-dup by stable identity: same shabadId+verseId pair, or
+        // same baaniId. Drag order is preserved if the item is already
+        // present (we just no-op).
+        const dup = folder.items.some((existing) => {
+          if (existing.type !== item.type) return false;
+          if (existing.type === 'shabad' && item.type === 'shabad') {
+            return (
+              existing.shabadId === item.shabadId &&
+              (existing.verseId ?? null) === (item.verseId ?? null)
+            );
+          }
+          if (existing.type === 'bani' && item.type === 'bani') {
+            return existing.baaniId === item.baaniId;
+          }
+          return false;
+        });
+        if (dup) return;
+        folder.items.push(item);
         folder.updatedAt = now();
+      },
+      // Caller passes the item without an id and gets a fresh UUID,
+      // OR passes an id explicitly when an item identity is already
+      // chosen at the call site.
+      prepare(input: {
+        folderId: string;
+        item: Omit<PothiShabadItem, 'id'> | Omit<PothiBaniItem, 'id'> | PothiItem;
+      }) {
+        const item = ('id' in input.item && input.item.id)
+          ? (input.item as PothiItem)
+          : ({ ...input.item, id: crypto.randomUUID() } as PothiItem);
+        return { payload: { folderId: input.folderId, item } };
+      },
+    },
+    removeItemFromPothiFolder(
+      state,
+      action: PayloadAction<{ folderId: string; itemId: string }>,
+    ) {
+      const folder = findFolder(state, action.payload.folderId);
+      if (!folder) return;
+      folder.items = folder.items.filter((i) => i.id !== action.payload.itemId);
+      folder.updatedAt = now();
+    },
+    reorderItemsInPothiFolder(
+      state,
+      action: PayloadAction<{ folderId: string; itemIds: string[] }>,
+    ) {
+      const folder = findFolder(state, action.payload.folderId);
+      if (!folder) return;
+      // Rebuild in the supplied order; anything missing from the list
+      // is appended in its original order so we never drop data.
+      const byId = new Map(folder.items.map((i) => [i.id, i] as const));
+      const reordered: PothiItem[] = [];
+      for (const id of action.payload.itemIds) {
+        const item = byId.get(id);
+        if (item) {
+          reordered.push(item);
+          byId.delete(id);
+        }
       }
-    },
-    addShabadToPothiFolder(
-      state,
-      action: PayloadAction<{ folderId: string; shabad: PothiShabad }>,
-    ) {
-      const folder = state.folders.find((f) => f.id === action.payload.folderId);
-      if (!folder) return;
-      const exists = folder.shabads.some(
-        (s) =>
-          s.shabadId === action.payload.shabad.shabadId &&
-          (s.verseId ?? null) === (action.payload.shabad.verseId ?? null),
-      );
-      if (exists) return;
-      folder.shabads.push(action.payload.shabad);
-      folder.updatedAt = now();
-    },
-    removeShabadFromPothiFolder(
-      state,
-      action: PayloadAction<{ folderId: string; shabadId: number; verseId?: number }>,
-    ) {
-      const folder = state.folders.find((f) => f.id === action.payload.folderId);
-      if (!folder) return;
-      folder.shabads = folder.shabads.filter(
-        (s) =>
-          !(
-            s.shabadId === action.payload.shabadId &&
-            (s.verseId ?? null) === (action.payload.verseId ?? null)
-          ),
-      );
-      folder.updatedAt = now();
-    },
-    addBaniToPothiFolder(
-      state,
-      action: PayloadAction<{ folderId: string; bani: PothiBani }>,
-    ) {
-      const folder = state.folders.find((f) => f.id === action.payload.folderId);
-      if (!folder) return;
-      if (folder.banis.some((b) => b.baaniId === action.payload.bani.baaniId)) return;
-      folder.banis.push(action.payload.bani);
-      folder.updatedAt = now();
-    },
-    removeBaniFromPothiFolder(
-      state,
-      action: PayloadAction<{ folderId: string; baaniId: number }>,
-    ) {
-      const folder = state.folders.find((f) => f.id === action.payload.folderId);
-      if (!folder) return;
-      folder.banis = folder.banis.filter((b) => b.baaniId !== action.payload.baaniId);
+      for (const item of byId.values()) reordered.push(item);
+      folder.items = reordered;
       folder.updatedAt = now();
     },
     reorderPothiFolders(state, action: PayloadAction<string[]>) {
-      // Rebuild folders array in the order given by the ID list.
-      // Anything not in the list (shouldn't happen) is appended in its
-      // original order so we never silently drop data.
-      const byId = new Map(state.folders.map((f) => [f.id, f]));
+      const byId = new Map(state.folders.map((f) => [f.id, f] as const));
       const reordered: PothiFolder[] = [];
       for (const id of action.payload) {
         const f = byId.get(id);
@@ -159,10 +196,9 @@ export const {
   addPothiFolder,
   removePothiFolder,
   renamePothiFolder,
-  addShabadToPothiFolder,
-  removeShabadFromPothiFolder,
-  addBaniToPothiFolder,
-  removeBaniFromPothiFolder,
+  addItemToPothiFolder,
+  removeItemFromPothiFolder,
+  reorderItemsInPothiFolder,
   reorderPothiFolders,
   setStagedBani,
   hydratePothi,

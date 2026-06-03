@@ -69,7 +69,7 @@
     gap: var(--sui-spacing-2);
     padding: var(--sui-spacing-5) var(--sui-spacing-3);
     text-align: center;
-    border: 1px dashed var(--sui-semantic-border-default, rgba(0, 0, 0, 0.12));
+    border: 1px dashed var(--sui-semantic-border-default);
     border-radius: var(--sui-radii-lg);
     margin-top: var(--sui-spacing-3);
 
@@ -91,7 +91,7 @@
     text-align: center;
     color: var(--sui-semantic-foreground-muted);
     font-size: var(--sui-typography-font-sizes-sm);
-    border: 1px dashed var(--sui-semantic-border-default, rgba(0, 0, 0, 0.12));
+    border: 1px dashed var(--sui-semantic-border-default);
     border-radius: var(--sui-radii-md);
   }
 
@@ -101,9 +101,9 @@
 
   // Expandable + draggable card list on /mypothi
   &__card {
-    border: 1px solid var(--sui-semantic-border-default, rgba(0, 0, 0, 0.12));
+    border: 1px solid var(--sui-semantic-border-default);
     border-radius: var(--sui-radii-lg);
-    background: var(--sui-semantic-surface-default, #fff);
+    background: var(--sui-semantic-surface-default);
     margin-bottom: var(--sui-spacing-2);
     overflow: hidden;
     transition: box-shadow 0.15s ease;
@@ -120,40 +120,15 @@
     padding: var(--sui-spacing-2) var(--sui-spacing-3);
   }
 
+  // Only the cursor + touch-action live here now; layout, padding,
+  // hover, etc. come from <PrimaryButton variant="plain" mode="icon">.
   &__drag-handle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: 0;
-    padding: var(--sui-spacing-1);
-    color: var(--sui-semantic-foreground-muted);
     cursor: grab;
     touch-action: none;
-
-    &:hover {
-      color: var(--sui-semantic-foreground-default);
-    }
+    color: var(--sui-semantic-foreground-muted);
 
     &:active {
       cursor: grabbing;
-    }
-  }
-
-  &__expand-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: 0;
-    padding: var(--sui-spacing-1);
-    color: var(--sui-semantic-foreground-muted);
-    cursor: pointer;
-    border-radius: var(--sui-radii-sm);
-
-    &:hover {
-      color: var(--sui-semantic-accent-default);
-      background: var(--sui-semantic-surface-subtle, rgba(0, 0, 0, 0.04));
     }
   }
 
@@ -165,15 +140,14 @@
     gap: 2px;
   }
 
+  // PrimaryButton centers content; the title needs to read like a
+  // heading flush with the row, so we override alignment + padding.
   &__card-title {
-    background: transparent;
-    border: 0;
+    justify-content: flex-start;
     padding: 0;
-    text-align: left;
     font-size: var(--sui-typography-font-sizes-base);
     font-weight: var(--sui-typography-font-weights-bold);
     color: var(--sui-semantic-foreground-default);
-    cursor: pointer;
 
     &:hover {
       color: var(--sui-semantic-accent-default);
@@ -202,7 +176,7 @@
     }
 
     &--disabled {
-      color: var(--sui-semantic-foreground-disabled, rgba(0, 0, 0, 0.4));
+      color: var(--sui-semantic-foreground-disabled);
       cursor: not-allowed;
 
       &:hover {
@@ -212,20 +186,76 @@
   }
 
   &__card-body {
-    padding: 0 var(--sui-spacing-3) var(--sui-spacing-3);
-    border-top: 1px solid var(--sui-semantic-border-default, rgba(0, 0, 0, 0.08));
-    background: var(--sui-semantic-surface-subtle, rgba(0, 0, 0, 0.02));
+    padding: var(--sui-spacing-2) var(--sui-spacing-3) var(--sui-spacing-3);
+    border-top: 1px solid var(--sui-semantic-border-default);
+    background: var(--sui-semantic-surface-subtle);
   }
 
-  &__sub-section {
-    margin-top: var(--sui-spacing-3);
+  // Unified item row inside the expanded card. Each row carries its
+  // own drag handle so reading order is editable in place. All
+  // padding/spacing values follow the 12 / 6 step (12 preferred).
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--sui-semantic-border-default);
+
+    &:last-child {
+      border-bottom: 0;
+    }
   }
 
-  &__sub-title {
-    margin: 0 0 var(--sui-spacing-2);
-    font-size: var(--sui-typography-font-sizes-base);
-    font-weight: var(--sui-typography-font-weights-bold);
+  // Layout/padding come from <PrimaryButton variant="plain" mode="icon">.
+  &__item-handle {
+    cursor: grab;
+    touch-action: none;
     color: var(--sui-semantic-foreground-muted);
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__item-badge {
+    flex: 0 0 auto;
+    font-size: var(--sui-typography-font-sizes-xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: var(--sui-radii-full);
+    background: var(--sui-semantic-surface-default);
+    color: var(--sui-semantic-foreground-muted);
+
+    &--shabad {
+      color: var(--sui-semantic-accent-default);
+    }
+
+    &--bani {
+      color: #b97a08;
+    }
+  }
+
+  &__item-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+    font-weight: var(--sui-typography-font-weights-medium);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--sui-semantic-accent-default);
+      text-decoration: underline;
+    }
+
+    &--plain,
+    &--plain:hover {
+      color: var(--sui-semantic-foreground-default);
+      text-decoration: none;
+    }
   }
 
   @media (max-width: 640px) {
@@ -243,6 +273,7 @@
 
 .my-pothi-reader {
   max-width: 980px;
+  width: 100%;
   margin: 0 auto;
   padding: var(--sui-spacing-4) var(--sui-spacing-3);
 
@@ -258,26 +289,25 @@
   &__section {
     display: flex;
     flex-direction: column;
-    gap: var(--sui-spacing-6, 48px);
+    gap: var(--sui-spacing-6);
   }
 
-  &__item {
-    // Spacing between consecutive items in the same section comes from
-    // the dashed divider + the section's gap; no per-item border needed.
-  }
+  // Per-item spacing inside `.my-pothi-reader__section` is handled by
+  // the section's `gap` plus the inline `__item-divider` between rows,
+  // so `__item` doesn't need its own rule block.
 
   &__item-divider {
-    margin: var(--sui-spacing-2, 8px) 0;
+    margin: var(--sui-spacing-2) 0;
   }
 
   // Heavier break between the Shabads block and the Banis block.
   &__group-divider {
     display: flex;
     align-items: center;
-    gap: var(--sui-spacing-3, 16px);
-    margin: var(--sui-spacing-7, 64px) 0;
+    gap: var(--sui-spacing-3);
+    margin: var(--sui-spacing-7) 0;
 
-    > .sui-divider {
+    >.sui-divider {
       flex: 1 1 auto;
     }
   }
@@ -292,14 +322,14 @@
   }
 
   &__error {
-    color: var(--sui-semantic-feedback-danger-default, #b91c1c);
+    color: var(--sui-semantic-feedback-danger-default);
     text-align: center;
     margin: var(--sui-spacing-3) 0;
   }
 
   &__bani-name {
     margin: 0;
-    font-size: var(--sui-typography-font-sizes-lg);
+    font-size: var(--sui-typography-font-sizes-xl);
     font-weight: var(--sui-typography-font-weights-bold);
     color: var(--sui-semantic-accent-default);
     letter-spacing: 0.04em;
