@@ -11,12 +11,21 @@ interface IUseFetchAngData {
   isSehajPaathMode: boolean
 }
 
-const _getFetchedAngs = (cacheAngsData: typeof LRU, currentAng: number) => {
-  return {
-    [currentAng - 1]: cacheAngsData.get(currentAng - 1),
-    [currentAng]: cacheAngsData.get(currentAng),
-    [currentAng + 1]: cacheAngsData.get(currentAng + 1)
+// Keep every cached Baani mounted — a window around currentAng would
+// unmount earlier Baanis on forward nav, shrinking the doc above the
+// user and clamping their scroll.
+const _getFetchedAngs = (cacheAngsData: typeof LRU) => {
+  const result: Record<number, any> = {};
+  const keys = (cacheAngsData.keys as string[])
+    .map((k) => Number(k))
+    .filter((n) => !Number.isNaN(n))
+    .sort((a, b) => a - b);
+  for (const key of keys) {
+    // peek, not get — get would bump every key to MRU each render.
+    const value = cacheAngsData.peek(key);
+    if (value) result[key] = value;
   }
+  return result;
 }
 
 export const useFetchAngData = ({ ang, source, isSehajPaathMode }: IUseFetchAngData) => {
@@ -43,7 +52,7 @@ export const useFetchAngData = ({ ang, source, isSehajPaathMode }: IUseFetchAngD
         cacheAngsData.set(angToFetch, angData);
       }
 
-      setAngsDataMap(_getFetchedAngs(cacheAngsData, ang));
+      setAngsDataMap(_getFetchedAngs(cacheAngsData));
 
       if (prefetchAng) {
         dispatch({ type: SET_PREFETCH_ANG, payload: undefined });

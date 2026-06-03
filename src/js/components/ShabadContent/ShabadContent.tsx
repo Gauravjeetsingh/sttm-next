@@ -280,7 +280,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     const loadNextAng = (e: React.MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      router.push(newUrl);
+      router.push(newUrl, { scroll: false });
     };
 
     return (

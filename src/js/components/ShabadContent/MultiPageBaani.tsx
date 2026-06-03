@@ -34,7 +34,7 @@ export const MultiPageBaani: React.FC<MultiPageBaaniProps> = React.memo(({ pages
                 source: source.sourceId,
                 highlight: highlightVerseId,
               });
-              router.push(newUrl);
+              router.push(newUrl, { scroll: false });
             }}
           />
         </div>

@@ -5,7 +5,7 @@ interface IChangeHighlighedPanktiArguments {
   source: keyof typeof SOURCES
   highlight: number
   angData: any
-  history: { push: (url: string) => void }
+  history: { push: (url: string, options?: { scroll?: boolean }) => void }
 }
 
 export const changeHighlightedPankti = ({
@@ -27,7 +27,8 @@ export const changeHighlightedPankti = ({
         highlight: isLastVerseOfCurrentPage ? highlight : nextHighlightVerse
       });
 
-      history.push(newUrl);
+      // scroll:false — Baani's scrollToHighlight owns viewport movement.
+      history.push(newUrl, { scroll: false });
     }
 
     if (e.key === 'ArrowUp') {
@@ -41,7 +42,7 @@ export const changeHighlightedPankti = ({
         highlight: isFirstVerseOfCurrentPage ? highlight : nextHighlightVerse
       });
 
-      history.push(newUrl);
+      history.push(newUrl, { scroll: false });
     }
   }
 }

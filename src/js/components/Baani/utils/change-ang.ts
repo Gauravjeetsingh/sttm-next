@@ -1,10 +1,12 @@
 import { toAngURL } from '@/util';
 interface IChangeAngArgs {
-  history: { push: (url: string) => void }
+  history: { push: (url: string, options?: { scroll?: boolean }) => void }
   source: string
   ang: number
 }
 
+// scroll:false on every push — default scroll:true would yank mid-scroll
+// to the top of the first mounted Baani (an earlier ang).
 export const changeAng =
   ({ history, source, ang }: IChangeAngArgs) =>
     (inView: boolean, observedPankti: IntersectionObserverEntry) => {
@@ -20,7 +22,7 @@ export const changeAng =
         if (ang + 1 != currentAng) {
           const newUrl = toAngURL({ ang: ang + 1, source, highlight: undefined });
 
-          history.push(newUrl);
+          history.push(newUrl, { scroll: false });
         }
       }
 
@@ -29,8 +31,7 @@ export const changeAng =
           if (isObservedPanktiAppears) {
             if (ang != currentAng) {
               const newUrl = toAngURL({ ang: ang, source, highlight: undefined });
-              // We are on currently loaded ang, so we need to load new ang
-              history.push(newUrl);
+              history.push(newUrl, { scroll: false });
             }
           }
         }
