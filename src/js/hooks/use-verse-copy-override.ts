@@ -1,0 +1,83 @@
+// Hook: override ⌘C / Ctrl+C inside a verse container so it emits the
+// data-built gurbani block (gurmukhi in native unicode + the user's
+// enabled translations/transliterations/steek) instead of whatever
+// `Selection.toString()` would normally give. Also returns the
+// closure so an in-app "Copy" button can call the same builder.
+//
+// Usage:
+//   const ref = useRef<HTMLDivElement>(null);
+//   const { expandSelectionToVerses } = useVerseCopyOverride({
+//     containerRef: ref,
+//     verses,
+//     displayPrefs,
+//   });
+//   return <div ref={ref}>…</div>;
+
+import { useCallback, useEffect, RefObject } from 'react';
+import {
+  VerseBlockOptions,
+  buildVerseBlock,
+  findSelectedVerses,
+} from '@/util/shabad/verse-copy';
+
+interface UseVerseCopyOverrideArgs<T> {
+  /** Container that wraps the rendered verses. Used to scope DOM
+   *  queries and decide whether a copy event happened inside us. */
+  containerRef: RefObject<HTMLElement | null>;
+  /** Source-data verses in the same order they're rendered. */
+  verses: T[];
+  /** The user's enabled languages/sources. */
+  displayPrefs: VerseBlockOptions;
+}
+
+interface UseVerseCopyOverrideReturn {
+  /** Run the same builder as the native copy override — useful for
+   *  in-app "Copy"/"Share" buttons that produce their text via
+   *  `selectionActions` rather than through the OS clipboard. */
+  expandSelectionToVerses: (fallback: string) => string;
+}
+
+export function useVerseCopyOverride<T>({
+  containerRef,
+  verses,
+  displayPrefs,
+}: UseVerseCopyOverrideArgs<T>): UseVerseCopyOverrideReturn {
+  const expandSelectionToVerses = useCallback(
+    (fallback: string): string => {
+      if (typeof window === 'undefined') return fallback;
+      const root = containerRef.current;
+      if (!root) return fallback;
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0) return fallback;
+      const range = selection.getRangeAt(0);
+      const matched = findSelectedVerses(root, range, verses);
+      if (matched.length === 0) return fallback;
+      return matched
+        .map((v) => buildVerseBlock(v, displayPrefs))
+        .filter(Boolean)
+        .join('\n\n');
+    },
+    [containerRef, verses, displayPrefs],
+  );
+
+  useEffect(() => {
+    const handleCopy = (e: ClipboardEvent) => {
+      const root = containerRef.current;
+      if (!root) return;
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0) return;
+      const range = selection.getRangeAt(0);
+      // Only intervene when the selection sits inside this container.
+      if (!root.contains(range.commonAncestorContainer)) return;
+      const fallback = selection.toString();
+      const expanded = expandSelectionToVerses(fallback);
+      if (!expanded || expanded === fallback) return;
+      e.clipboardData?.setData('text/plain', expanded);
+      e.preventDefault();
+    };
+    document.addEventListener('copy', handleCopy);
+    return () => document.removeEventListener('copy', handleCopy);
+  }, [containerRef, expandSelectionToVerses]);
+
+  return { expandSelectionToVerses };
+}

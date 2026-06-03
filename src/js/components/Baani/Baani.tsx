@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, useImperativeHandle, forwardRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
+import { useVerseCopyOverride } from '@/hooks/use-verse-copy-override';
 import { Divider, GurbaniVerseList, useSharedTooltip, Icon } from '@sikhi-ui/core';
 
 import HighlightedSearchResult from '../Search/SearchResults/HighlightedResult';
@@ -173,6 +174,11 @@ const Baani: React.FC<BaaniProps> = (props) => {
     englishTranslationLanguages,
   });
 
+  // Scopes wrapper queries to this Baani instance so the
+  // selection-copy helper picks the right verses on pages that mount
+  // multiple Baani components (multi-shabad view, pothi reader).
+  const verseContainerRef = useRef<HTMLDivElement | null>(null);
+
   // Mahankosh state — selectedWordIndex/selectedLine use state (hover doesn't open tooltip)
   // activeWordIndex uses a ref + direct DOM manipulation to avoid re-rendering (which would destroy the tooltip's reference element)
   const [selectedWordIndex, setSelectedWordIndex] = useState(-1);
@@ -343,8 +349,33 @@ const Baani: React.FC<BaaniProps> = (props) => {
     []
   );
 
+  // Native ⌘C/Ctrl+C inside this Baani + the in-app Copy/Share buttons
+  // both flow through here, emitting the data-built gurbani block (so
+  // gurmukhi is always native unicode regardless of the chosen font).
+  const { expandSelectionToVerses } = useVerseCopyOverride({
+    containerRef: verseContainerRef,
+    verses: filteredGurbani,
+    displayPrefs: useMemo(
+      () => ({
+        translationLanguages: effectiveTranslationLanguages,
+        transliterationLanguages,
+        englishTranslationLanguages: sortedEnglishSources,
+        hindiTranslationLanguages: sortedHindiSources,
+        steekLanguages: orderedSteekLanguages,
+      }),
+      [
+        effectiveTranslationLanguages,
+        transliterationLanguages,
+        sortedEnglishSources,
+        sortedHindiSources,
+        orderedSteekLanguages,
+      ],
+    ),
+  });
+
   return (
     <>
+      <div ref={verseContainerRef} style={{ display: 'contents' }}>
       <GurbaniVerseList
         verses={filteredGurbani}
         highlight={highlight != null ? parseInt(highlight, 10) : undefined}
@@ -388,8 +419,9 @@ const Baani: React.FC<BaaniProps> = (props) => {
             icon: <Icon name="copy" className="sui-icon--sm" />,
             label: 'Copy',
             onClick: (text: string) => {
-              clickEvent({ action: ACTIONS.TEXT_SELECTION_COPY, label: `length:${text.length}` });
-              navigator.clipboard.writeText(text).then(() => {
+              const out = expandSelectionToVerses(text);
+              clickEvent({ action: ACTIONS.TEXT_SELECTION_COPY, label: `length:${out.length}` });
+              navigator.clipboard.writeText(out).then(() => {
                 import('@/util').then(({ showToast }) => showToast('Copied to clipboard'));
               });
             },
@@ -398,11 +430,12 @@ const Baani: React.FC<BaaniProps> = (props) => {
             icon: <Icon name="share" className="sui-icon--sm" />,
             label: 'Share',
             onClick: (text: string) => {
-              clickEvent({ action: ACTIONS.TEXT_SELECTION_SHARE, label: `length:${text.length}` });
+              const out = expandSelectionToVerses(text);
+              clickEvent({ action: ACTIONS.TEXT_SELECTION_SHARE, label: `length:${out.length}` });
               if (navigator.share) {
-                navigator.share({ text }).catch(() => { });
+                navigator.share({ text: out }).catch(() => { });
               } else {
-                navigator.clipboard.writeText(text).then(() => {
+                navigator.clipboard.writeText(out).then(() => {
                   import('@/util').then(({ showToast }) => showToast('Copied to clipboard'));
                 });
               }
@@ -416,6 +449,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
         }
         highlightRef={setHighlightRef}
       />
+      </div>
       {isSehajPaathMode && source && ang != null && (
         <>
           <InView onChange={prefetchAng}>
