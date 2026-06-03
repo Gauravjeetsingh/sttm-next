@@ -5,6 +5,7 @@ import SearchForm from '@/components/Search/SearchForm';
 import SearchBarGroup from '@/components/Search/SearchBarGroup';
 import { Shortcuts } from './Shortcuts';
 import HomepageBackgroundFab, { HomepageBackgroundEffect } from '@/components/HomepageBackgroundFab';
+import type { HomepageBackgroundState } from '@/features/homepageBackground/homepageBackgroundSlice';
 import { SEARCH_TYPES } from '../../constants';
 import { toSearchURL } from '../../util';
 import { pageView, clickEvent, ACTIONS } from '../../util/analytics';
@@ -35,6 +36,16 @@ interface HomeProps {
 const Home: React.FC<HomeProps> = ({ history }) => {
   const dispatch = useDispatch();
   const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
+  // When a homepage background image is active, frost the search bars
+  // so they read against the photo. Otherwise let the library's
+  // default gradient wrapper apply.
+  const isHomeBgActive = useSelector(
+    (state: { homepageBackground?: HomepageBackgroundState }) => {
+      const bg = state.homepageBackground;
+      return !!bg && bg.type !== 'default' && !!bg.value;
+    },
+  );
+  const searchWrapperVariant = isHomeBgActive ? 'frost' : undefined;
   useSyncShortcuts();
 
   const [showDoodle, setShowDoodle] = useState(false);
@@ -208,12 +219,16 @@ const Home: React.FC<HomeProps> = ({ history }) => {
                       }}
                       history={history}
                       className="search-bar-with-voice"
+                      wrapperVariant={searchWrapperVariant}
                       isShowFullResults
                     />
                   </FatehTabPanel>
 
                   <FatehTabPanel>
-                    <AskKhalisAI className='search-bar-with-voice' />
+                    <AskKhalisAI
+                      className="search-bar-with-voice"
+                      wrapperVariant={searchWrapperVariant}
+                    />
                   </FatehTabPanel>
                 </FatehTabs>
               </form>

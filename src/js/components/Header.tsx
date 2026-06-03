@@ -191,7 +191,7 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
               <TabbedSearch
                 defaultQuery={defaultQuery}
                 compact
-                plain
+                wrapperVariant="default"
                 isShowFullResults={!isShabadViewerPage}
                 // Filter UI is noisy in the global header — hide it
                 // everywhere except shabad-viewer routes (shabad, ang,

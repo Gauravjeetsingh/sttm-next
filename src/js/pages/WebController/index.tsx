@@ -372,7 +372,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
         const firstVerseId = processedVerses[0]?.verseId;
         const validatedHighlight =
           highlight !== undefined &&
-          processedVerses.some((v) => v.verseId === highlight)
+            processedVerses.some((v) => v.verseId === highlight)
             ? highlight
             : firstVerseId;
         const processed: ShabadData = {
@@ -494,7 +494,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
         const firstVerseId = processedVerses[0]?.verseId;
         const validatedHighlight =
           highlight !== undefined &&
-          processedVerses.some((v) => v.verseId === highlight)
+            processedVerses.some((v) => v.verseId === highlight)
             ? highlight
             : firstVerseId;
         const processed: ShabadData = {
@@ -766,7 +766,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
               </FatehTabPanel>
               <FatehTabPanel>
                 <div className="controller-mobile-layout__new-shabad">
-                  <SearchInput onSearch={handleSearch} plain density="compact" />
+                  <SearchInput onSearch={handleSearch} wrapperVariant="default" density="compact" />
                   {searchData && (
                     <ControllerSearch
                       searchData={searchData}
@@ -800,7 +800,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
               onClose={() => setMobileDrawer(null)}
               side="bottom"
               size="full"
-              variant="frost"
+              variant="mist"
               backdrop={false}
               className="controller-mobile-drawer"
               headerLeft={

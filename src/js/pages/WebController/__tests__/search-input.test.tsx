@@ -13,7 +13,11 @@ jest.mock('../../../components/Search/SearchForm', () => {
 
 jest.mock('../../../components/Search/SearchBarGroup', () => {
   const Mock = (props: any) => (
-    <button data-testid="submit-btn" data-plain={String(!!props.plain)} onClick={props.handleSubmit}>
+    <button
+      data-testid="submit-btn"
+      data-wrapper-variant={String(props.wrapperVariant ?? '')}
+      onClick={props.handleSubmit}
+    >
       submit
     </button>
   );
@@ -104,9 +108,9 @@ describe('SearchInput', () => {
     expect(onSearch).toHaveBeenCalledWith(expect.not.objectContaining({ isGurmukhi: true }));
   });
 
-  it('forwards the plain prop to SearchBarGroup', () => {
+  it('forwards the wrapperVariant prop to SearchBarGroup', () => {
     mockFormProps.query = 'q';
-    render(<SearchInput onSearch={() => {}} plain />);
-    expect(screen.getByTestId('submit-btn')).toHaveAttribute('data-plain', 'true');
+    render(<SearchInput onSearch={() => {}} wrapperVariant="default" />);
+    expect(screen.getByTestId('submit-btn')).toHaveAttribute('data-wrapper-variant', 'default');
   });
 });

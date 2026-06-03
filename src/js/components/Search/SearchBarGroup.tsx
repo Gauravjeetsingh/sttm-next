@@ -52,7 +52,7 @@ interface SearchBarGroupProps {
   autoDetectGurmukhi: boolean;
   handleAutoDetectGurmukhiToggle?: () => void;
   className?: string;
-  plain?: boolean;
+  wrapperVariant?: SearchBarProps['wrapperVariant'];
   enableFilters?: boolean;
   /** When true, render no filter UI at all — neither the toggle
    *  button nor the filter row. Use on surfaces (e.g. the global
@@ -85,7 +85,7 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
   autoDetectGurmukhi,
   handleAutoDetectGurmukhiToggle,
   className,
-  plain,
+  wrapperVariant,
   enableFilters,
   hideFilters,
   isShowFullResults,
@@ -216,7 +216,7 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
   return (
     <SearchBarWithVoice
       className={className}
-      plain={plain}
+      wrapperVariant={wrapperVariant}
       enableFilters={hideFilters ? false : enableFilters}
       density={density}
       values={{

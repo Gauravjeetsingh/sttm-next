@@ -74,7 +74,7 @@ export default function NextSearch() {
                 defaultRaag={raag}
                 defaultAutoDetectGurmukhi={!!autoDetectGurmukhi}
                 showFilters
-                plain
+                wrapperVariant="default"
                 submitOnChangeOf={['type', 'source', 'writer', 'raag']}
               />
 

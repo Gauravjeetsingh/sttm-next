@@ -96,7 +96,7 @@ export const BaaniSearchPanel = ({ onAddBaani }: BaaniSearchPanelProps) => {
         Add Banis
       </p>
       <SearchBar
-        plain
+        wrapperVariant="default"
         values={{ query }}
         placeholder="Search for a Bani..."
         onDropdownClose={() => setIsOpen(false)}

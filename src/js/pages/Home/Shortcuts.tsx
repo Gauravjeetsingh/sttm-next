@@ -159,39 +159,39 @@ export const Shortcuts = () => {
               }}
               renderContainer={(children, container, droppableProps) => (
                 <>
-                {container.id === 'addable' && <Divider variant="dashed" />}
-                <ShortcutTray
-                  className="shortcut-tray"
-                  titleVariant="accent"
-                  variant="default"
-                  title={container.label || ''}
-                  showAdd={false}
-                  ref={droppableProps.ref}
-                >
-                  {children}
-                  {container.id === 'addable' && (
-                    <>
-                      <LabeledButton
-                        title="Add Shabad"
-                        icon={<Icon name="plus" className="sui-icon--base" />}
-                        aria-label="Add Shabad"
-                        onClick={() => {
-                          clickEvent({ action: ACTIONS.ADD_SHABAD_MODAL_OPENED, label: 'add_shabad' });
-                          setDialogView('search-shabad');
-                        }}
-                      />
-                      <LabeledButton
-                        title="Add Bani"
-                        icon={<Icon name="plus" className="sui-icon--base" />}
-                        aria-label="Add Bani"
-                        onClick={() => {
-                          clickEvent({ action: ACTIONS.ADD_BANI_MODAL_OPENED, label: 'add_bani' });
-                          setDialogView('search-bani');
-                        }}
-                      />
-                    </>
-                  )}
-                </ShortcutTray>
+                  {container.id === 'addable' && <Divider variant="dashed" />}
+                  <ShortcutTray
+                    className="shortcut-tray"
+                    titleVariant="accent"
+                    variant="default"
+                    title={container.label || ''}
+                    showAdd={false}
+                    ref={droppableProps.ref}
+                  >
+                    {children}
+                    {container.id === 'addable' && (
+                      <>
+                        <LabeledButton
+                          title="Add Shabad"
+                          icon={<Icon name="plus" className="sui-icon--base" />}
+                          aria-label="Add Shabad"
+                          onClick={() => {
+                            clickEvent({ action: ACTIONS.ADD_SHABAD_MODAL_OPENED, label: 'add_shabad' });
+                            setDialogView('search-shabad');
+                          }}
+                        />
+                        <LabeledButton
+                          title="Add Bani"
+                          icon={<Icon name="plus" className="sui-icon--base" />}
+                          aria-label="Add Bani"
+                          onClick={() => {
+                            clickEvent({ action: ACTIONS.ADD_BANI_MODAL_OPENED, label: 'add_bani' });
+                            setDialogView('search-bani');
+                          }}
+                        />
+                      </>
+                    )}
+                  </ShortcutTray>
                 </>
               )}
               renderItem={(shortcut: any, _index, dragProps, containerId) => {

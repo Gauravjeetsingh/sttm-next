@@ -84,7 +84,7 @@ export const ShabadSearchPanel = ({ onAddShabad }: ShabadSearchPanelProps) => {
             autoDetectGurmukhi={autoDetectGurmukhi}
             handleAutoDetectGurmukhiToggle={handleAutoDetectGurmukhiToggle}
             history={noopHistory}
-            plain
+            wrapperVariant="default"
             onSuggestionSelect={handleSuggestionSelect}
           />
         )}

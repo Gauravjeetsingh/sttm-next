@@ -131,7 +131,7 @@ const SidePanelSearchContent: React.FC<{
         <SearchBarGroup
           {...searchFormProps}
           className="search-side-panel__search-bar"
-          plain
+          wrapperVariant="default"
           enableFilters
           disableDropdown
           // Stay on the shabad page and force a fresh fetch each time

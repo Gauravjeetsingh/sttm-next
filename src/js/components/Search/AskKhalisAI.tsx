@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { SearchBar, useSpeechRecognition } from '@sikhi-ui/core';
+import type { SearchBarProps } from '@sikhi-ui/core';
 import { getWriterList, getRaagList } from '@/util';
 import { SEARCH_TYPES, SOURCES, SOURCE_WRITER_FILTER, GURBANIBOT_THRESHOLD } from '@/constants';
 import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
@@ -18,7 +19,7 @@ interface Raag {
 
 interface AskKhalisAIProps {
   className?: string;
-  plain?: boolean;
+  wrapperVariant?: SearchBarProps['wrapperVariant'];
   defaultQuery?: string;
   defaultSource?: string;
   defaultWriter?: string;
@@ -27,7 +28,7 @@ interface AskKhalisAIProps {
 
 export const AskKhalisAI = ({
   className,
-  plain,
+  wrapperVariant,
   defaultQuery = '',
   defaultSource = 'all',
   defaultWriter = 'all',
@@ -150,7 +151,7 @@ export const AskKhalisAI = ({
     <SearchBar
       className={className}
       variant="chat"
-      plain={plain}
+      wrapperVariant={wrapperVariant}
       values={{ query, source, raag, writer }}
       filters={filters}
       onChange={handleChange}

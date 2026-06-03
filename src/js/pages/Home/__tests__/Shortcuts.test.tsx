@@ -59,7 +59,7 @@ jest.mock('@sikhi-ui/core', () => ({
     </div>
   ),
   Divider: ({ variant: _v }: any) => <hr />,
-  SearchBar: ({ placeholder, dropdown, onChange: _oc, onDropdownClose: _odc, plain: _p, values: _vals }: any) => (
+  SearchBar: ({ placeholder, dropdown, onChange: _oc, onDropdownClose: _odc, wrapperVariant: _wv, values: _vals }: any) => (
     <div data-testid="search-bar" data-placeholder={placeholder}>{dropdown}</div>
   ),
 }));

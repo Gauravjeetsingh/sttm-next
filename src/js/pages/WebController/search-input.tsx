@@ -16,7 +16,7 @@ interface SearchData {
 
 interface SearchInputProps {
   onSearch: (data: SearchData) => void;
-  plain?: boolean;
+  wrapperVariant?: SearchBarProps['wrapperVariant'];
   density?: SearchBarProps['density'];
 }
 
@@ -40,7 +40,7 @@ interface SearchFormRenderProps {
   handleAutoDetectGurmukhiToggle: () => void;
 }
 
-const SearchInput: React.FC<SearchInputProps> = ({ onSearch, plain, density }) => {
+const SearchInput: React.FC<SearchInputProps> = ({ onSearch, wrapperVariant, density }) => {
   return (
     <SearchForm>
       {({
@@ -80,7 +80,7 @@ const SearchInput: React.FC<SearchInputProps> = ({ onSearch, plain, density }) =
           handleReset={handleReset}
           autoDetectGurmukhi={autoDetectGurmukhi}
           handleAutoDetectGurmukhiToggle={handleAutoDetectGurmukhiToggle}
-          plain={plain}
+          wrapperVariant={wrapperVariant}
           density={density}
           disableDropdown
           preventNavigation

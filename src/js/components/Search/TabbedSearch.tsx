@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon } from '@sikhi-ui/core';
+import type { SearchBarProps } from '@sikhi-ui/core';
 import { AskKhalisAI } from './AskKhalisAI';
 import SearchForm from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
@@ -31,8 +32,10 @@ interface TabbedSearchProps {
   hideFilters?: boolean;
   /** Show full results link in autocomplete */
   isShowFullResults?: boolean;
-  /** Render search bars in plain (no border/shadow) style */
-  plain?: boolean;
+  /** Box variant for the SearchBar wrapper. `"default"` strips the
+   *  gradient/border for chrome surfaces; omit to keep the library's
+   *  gradient default. */
+  wrapperVariant?: SearchBarProps['wrapperVariant'];
   /** CSS class name */
   className?: string;
   /** Submit on filter change */
@@ -57,7 +60,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
   showFilters = false,
   hideFilters,
   isShowFullResults = false,
-  plain = false,
+  wrapperVariant,
   className,
   submitOnChangeOf,
   history,
@@ -88,7 +91,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
             {...searchFormProps}
             history={history}
             className="search-bar-with-voice"
-            plain={plain}
+            wrapperVariant={wrapperVariant}
             enableFilters={!showFilters}
             hideFilters={hideFilters}
             isShowFullResults={isShowFullResults}
@@ -133,7 +136,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
       <FatehTabPanel>
         <AskKhalisAI
           className="search-bar-with-voice"
-          plain={plain}
+          wrapperVariant={wrapperVariant}
           defaultQuery={defaultAIQuery}
           defaultSource={defaultSource}
           defaultWriter={defaultWriter}
