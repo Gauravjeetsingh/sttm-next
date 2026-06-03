@@ -2,6 +2,13 @@
   display: flex;
   justify-content: center;
   padding-top: 5vh;
+  // Promote the search page to its own stacking context so the
+  // autocomplete dropdown (z-index: 10 inside the SearchBar) paints
+  // above the shortcut tray's frost buttons — each of those uses
+  // `isolation: isolate` and would otherwise outrank the dropdown
+  // because document order makes them paint after.
+  position: relative;
+  z-index: 1;
 
   .search-form {
     display: flex;
