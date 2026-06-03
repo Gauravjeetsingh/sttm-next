@@ -37,10 +37,13 @@
     cursor: pointer;
     text-decoration: none;
     width: 100%;
+    border-radius: var(--sui-radii-md);
+    transition: background-color var(--sui-transitions-duration-normal) var(--sui-transitions-timing-ease);
 
     &:hover {
       color: inherit;
       text-decoration: none;
+      background-color: var(--sui-semantic-background-surface);
     }
 
     // Color override for the gurbani title. Size is set via the
