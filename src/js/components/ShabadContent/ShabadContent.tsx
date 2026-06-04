@@ -285,7 +285,12 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
 
     return (
       <div className="load-next-ang">
-        <PrimaryButton variant="default" size="base" onClick={loadNextAng}>
+        <PrimaryButton
+          variant="default"
+          size="base"
+          isLoading={isLoadingContent}
+          onClick={loadNextAng}
+        >
           Load next ang
         </PrimaryButton>
       </div>
@@ -339,7 +344,11 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
                 />
               )}
             </div>
-            {isLoadingContent && <div className="spinner" />}
+            {/* Hide the standalone spinner once the load-next button is on
+                screen — the button takes over the loading indicator. */}
+            {isLoadingContent && !(isMultiPage && pages && pages.length > 0) && (
+              <div className="spinner" />
+            )}
 
             {isShowFooterNav && <FootNav info={info} type={type} nav={nav} />}
 
