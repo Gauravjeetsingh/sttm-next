@@ -36,14 +36,14 @@ body.has-homepage-bg .footer {
 // Copyright text needs more contrast against the frosted footer than
 // the disabled-foreground token gives it.
 body.has-homepage-bg .footer__copyright {
-  color: #333333;
+  color: var(--sui-semantic-foreground-secondary);
 }
 
 // --- Floating action button ---
 
 .homepage-bg-fab {
   position: fixed;
-  bottom: 84px;
+  bottom: calc(#{$footer-height} + 12px);
   right: 24px;
   // Blank circular button: just hosts the icon, no filled background
   // or shadow. Icon color comes from `color` via `currentColor`.
@@ -82,7 +82,7 @@ body.has-homepage-bg .footer__copyright {
   }
 
   @include mobile {
-    bottom: 124px;
+    bottom: calc(#{$mobile-navbar-height} + 12px);
   }
 }
 
@@ -90,7 +90,7 @@ body.has-homepage-bg .footer__copyright {
 
 .homepage-bg-popup {
   position: fixed;
-  bottom: 84px;
+  bottom: calc(#{$footer-height} + 12px);
   right: 24px;
   padding: 12px;
   border-radius: var(--sui-radii-lg);
@@ -123,7 +123,7 @@ body.has-homepage-bg .footer__copyright {
   }
 
   @include mobile {
-    bottom: 196px;
+    bottom: calc(#{$mobile-navbar-height} + 12px);
   }
 
   &__close {
