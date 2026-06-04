@@ -277,7 +277,7 @@
     }
 
     &.active {
-      background-color: $sttm-blue;
+      background-color: var(--sui-semantic-accent-default);
       border-color: $sttm-dark-blue;
 
       .toggle-text {

@@ -10,8 +10,8 @@
   cursor: text;
 
   &:focus {
-    border-color: $sttm-blue;
-    box-shadow: 0 0 0 2px rgba($sttm-blue, 0.1);
+    border-color: var(--sui-semantic-accent-default);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sui-semantic-accent-default) 10%, transparent);
   }
 
   &:empty:before {
@@ -40,8 +40,8 @@
     border-color: $sttm-lighter-black;
 
     &:focus {
-      border-color: $sttm-blue;
-      box-shadow: 0 0 0 2px rgba($sttm-blue, 0.2);
+      border-color: var(--sui-semantic-accent-default);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--sui-semantic-accent-default) 20%, transparent);
     }
 
     &:empty:before {

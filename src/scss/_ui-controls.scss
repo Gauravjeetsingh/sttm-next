@@ -25,8 +25,8 @@
 
   &-ghost {
     background-color: $sttm-white;
-    border: 1px solid $sttm-blue;
-    color: $sttm-blue;
+    border: 1px solid var(--sui-semantic-accent-default);
+    color: var(--sui-semantic-accent-default);
     font-size: 1rem;
     padding: 8px;
 
@@ -36,11 +36,11 @@
     }
 
     &--activated {
-      background-color: $sttm-blue;
+      background-color: var(--sui-semantic-accent-default);
       color: $sttm-white;
 
       &:hover {
-        border: 1px solid $sttm-blue;
+        border: 1px solid var(--sui-semantic-accent-default);
         color: $sttm-white;
       }
     }

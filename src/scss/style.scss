@@ -241,7 +241,7 @@ select {
 }
 
 .angNo {
-  background-color: $sttm-blue;
+  background-color: var(--sui-semantic-accent-default);
   border-radius: 5px;
   color: $sttm-white;
   padding: 5px;

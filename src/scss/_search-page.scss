@@ -81,13 +81,13 @@
     width: 50px;
 
     &:hover {
-      background-color: $sttm-blue;
+      background-color: var(--sui-semantic-accent-default);
       border-color: transparent;
       color: $sttm-white;
     }
 
     &Active {
-      background-color: $sttm-blue;
+      background-color: var(--sui-semantic-accent-default);
       border-color: transparent;
       color: $sttm-white;
     }

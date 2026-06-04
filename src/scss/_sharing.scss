@@ -5,7 +5,7 @@
 .chevron,
 .Hour24,
 .reset {
-  fill: $sttm-blue;
+  fill: var(--sui-semantic-accent-default);
 
   &:hover {
     fill: $sttm-orange;
@@ -46,7 +46,7 @@
 
   a {
     background-color: transparent !important;
-    color: $sttm-blue;
+    color: var(--sui-semantic-accent-default);
     height: 30px;
 
   }

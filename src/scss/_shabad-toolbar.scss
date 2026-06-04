@@ -61,7 +61,7 @@
 
     &:active {
       background-color: $sttm-lighter-grey;
-      color: $sttm-blue;
+      color: var(--sui-semantic-accent-default);
     }
   }
 
@@ -78,8 +78,8 @@
   }
 
   &.enabled {
-    background-color: $sttm-blue;
-    border-color: $sttm-blue;
+    background-color: var(--sui-semantic-accent-default);
+    border-color: var(--sui-semantic-accent-default);
     color: $sttm-white;
 
     > svg {
@@ -192,7 +192,7 @@
 
         .fake-checkbox {
           background-size: 12px;
-          border: 1px solid $sttm-blue;
+          border: 1px solid var(--sui-semantic-accent-default);
           height: 16px;
           margin-right: 8px;
           width: 16px;
@@ -200,7 +200,7 @@
         }
 
         input[type="checkbox"]:checked + .fake-checkbox {
-          background-color: $sttm-blue;
+          background-color: var(--sui-semantic-accent-default);
           background-image: url('/assets/images/tick.svg');
           background-position: center;
           background-repeat: no-repeat;
@@ -262,7 +262,7 @@
   }
 
   .toggle-text {
-    color: $sttm-blue;
+    color: var(--sui-semantic-accent-default);
     font-size: 14px;
     margin-bottom: 0;
     position: relative;
@@ -276,7 +276,7 @@
 
   &.text-option {
     border-radius: 8px;
-    color: $sttm-blue;
+    color: var(--sui-semantic-accent-default);
     font-size: 16px;
     line-height: 42px;
     padding: 0 6px;
@@ -301,7 +301,7 @@
   &.icon-text-toggle {
     align-items: center;
     border-radius: 8px;
-    color: $sttm-blue;
+    color: var(--sui-semantic-accent-default);
     display: flex;
     font-size: 16px;
     justify-content: center;
@@ -340,8 +340,8 @@
 
   &--close {
     align-items: center;
-    background-color: $sttm-blue;
-    border: 2px solid $sttm-blue;
+    background-color: var(--sui-semantic-accent-default);
+    border: 2px solid var(--sui-semantic-accent-default);
     border-radius: 50%;
     color: $sttm-white;
     display: flex;
@@ -358,7 +358,7 @@
     width: 40px;
 
     &:hover {
-      border-color: $sttm-blue;
+      border-color: var(--sui-semantic-accent-default);
       color: $sttm-light-blue;
     }
   }
@@ -481,7 +481,7 @@
 
   .icon-label {
     &.enabled {
-      background-color: $sttm-blue;
+      background-color: var(--sui-semantic-accent-default);
       color: $sttm-white;
     }
   }

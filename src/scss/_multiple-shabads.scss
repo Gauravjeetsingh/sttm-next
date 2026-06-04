@@ -1,6 +1,6 @@
 .multiple-shabads-display {
   &--wrapper {
-    background: $sttm-blue;
+    background: var(--sui-semantic-accent-default);
     box-shadow: 0 0 12px -4px $sttm-black;
     display: flex;
     flex-direction: column;
@@ -68,7 +68,7 @@
         a {
           background-color: $sttm-white;
           border-radius: 15px;
-          color: $sttm-blue;
+          color: var(--sui-semantic-accent-default);
           flex: 1;
           margin: 0 0.8em;
           padding: 0 0.8em;
@@ -152,7 +152,7 @@ button.add-shabad {
 
     &:hover {
       svg {
-        fill: $sttm-blue;
+        fill: var(--sui-semantic-accent-default);
       }
     }
   }

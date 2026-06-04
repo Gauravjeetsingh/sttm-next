@@ -72,7 +72,7 @@ li.search-result {
   .english-translation-search &,
   .main-letter-search & {
     .gurbani-display {
-      color: $sttm-blue;
+      color: var(--sui-semantic-accent-default);
     }
 
     .search-highlight-word {
@@ -82,7 +82,7 @@ li.search-result {
   }
 
   .show-all-results {
-    color: $sttm-blue;
+    color: var(--sui-semantic-accent-default);
     text-align: center;
   }
 
@@ -200,7 +200,7 @@ li.search-result {
       color: inherit;
 
       &.search-highlight-word {
-        color: #01669b;
+        color: var(--sui-semantic-accent-default);
       }
     }
   }

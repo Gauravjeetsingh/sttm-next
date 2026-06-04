@@ -25,7 +25,7 @@
       }
 
       span {
-        color: $sttm-blue;
+        color: var(--sui-semantic-accent-default);
         font-weight: 700;
       }
     }
@@ -55,7 +55,7 @@
         }
 
         span {
-          color: $sttm-blue;
+          color: var(--sui-semantic-accent-default);
           font-weight: 700;
         }
       }
