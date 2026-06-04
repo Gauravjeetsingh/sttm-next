@@ -1,31 +1,50 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link'
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { FatehLinkBar, PrimaryButton, Icon } from '@sikhi-ui/core';
 
 import PageLoader from '../PageLoader';
-import BreadCrumb from '@/components/Breadcrumb';
 import Accordion from '@/components/Accordion';
 
 import { pageView } from '@/util/analytics';
 import { getTrailingParameter } from '@/util/url';
-import { TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
 
 const Stub = () => <div className="spinner" />;
 
+interface Chapter {
+  chapterID: number;
+  chapterName: string;
+  chapterContent: string;
+}
+
+interface ChaptersResponse {
+  chapters: Chapter[];
+}
+
+const languageLinks = [
+  { id: 'en', label: 'English', href: `${ROUTES.REHAT_MARYADA}/en`, as: Link },
+  { id: 'pb', label: 'Punjabi', href: `${ROUTES.REHAT_MARYADA}/pb`, as: Link },
+];
+
+const INTRO_COPY =
+  'The Sikh Rehat Maryada is a code of conduct for Sikhs. This document was preceded by the Gurdwaras Act of 1925, which laid down the definition of a Sikh. In 1915 and later in 1931, attempts were made to create a modern standard rehat ("code"). In 1950 the current Sikh Rehat Maryada was produced based upon the work of Sikh scholars, seeking to better standardise Sikh practices throughout the international community.';
+
 const RehatMaryadha = () => {
   const pathname = usePathname();
-  const getRehatId = () => getTrailingParameter() === 'pb' ? 2 : 1;
-  const [state, setState] = useState(false)
+  const getRehatId = () => (getTrailingParameter() === 'pb' ? 2 : 1);
+  const [state, setState] = useState(false);
   const [rehatId, setRehatId] = useState(getRehatId());
 
-  let url = process.env.API_URL + '/rehats/' + rehatId + '/chapters';
+  const url = `${process.env.API_URL}/rehats/${rehatId}/chapters`;
 
   useEffect(() => {
     pageView(ROUTES.REHAT_MARYADA);
-    setRehatId(getRehatId())
-  }, [pathname])
+    setRehatId(getRehatId());
+  }, [pathname]);
+
+  const activeLangId = rehatId === 2 ? 'pb' : 'en';
 
   return (
     <PageLoader url={url}>
@@ -33,56 +52,86 @@ const RehatMaryadha = () => {
         loading ? (
           <Stub />
         ) : (
-          <div className="row" id="content-root">
-            <BreadCrumb links={[{ title: TEXTS.URIS.MARYADA }]} />
-            <div className="wrapper maryada">
-              <div className="maryada__header">
-                <div>
-                  <img src="/assets/images/rehat-maryada.png" width="200" height="200" />
+          <div id="content-root" className="maryada">
+            <section className="maryada-hero">
+                <div className="maryada-hero__media">
+                  <img
+                    src="/assets/images/rehat-maryada.png"
+                    width="240"
+                    height="240"
+                    alt="Sikh Rehat Maryadha"
+                  />
                 </div>
-                <div>
-                  <h1>Sikh Rehat Maryadha</h1>
-                  <div>
-                    Available Languages:
-                    <ul className="languages">
-                      <li><Link href={`${ROUTES.REHAT_MARYADA}/en`} className={rehatId === 1 ? 'active' : ''}>English</Link></li>
-                      <li><Link href={`${ROUTES.REHAT_MARYADA}/pb`} className={rehatId === 2 ? 'active' : ''}>Punjabi</Link></li>
-                    </ul>
+                <div className="maryada-hero__body">
+                  <p className="maryada-hero__eyebrow">Code of Conduct</p>
+                  <h1 className="maryada-hero__title">Sikh Rehat Maryadha</h1>
+                  <div className="maryada-hero__lang">
+                    <span className="maryada-hero__lang-label">Available in</span>
+                    <FatehLinkBar links={languageLinks} activeId={activeLangId} />
                   </div>
                 </div>
-              </div>
-              <div className="maryada__intro">
-                <h2>Introduction</h2>
-                <p>The Sikh Rehat Maryada is a code of conduct for Sikhs. This document was preceded by the Gurdwaras Act of 1925, which laid down the definition of a Sikh. In 1915 and later in 1931, attempts were made to create a modern standard rehat (&quot;code&quot;). In 1950 the current Sikh Rehat Maryada was produced basd upon the work of Sikh scholars, seeking to better standardise Sikh practices throughout the international community.</p>
-              </div>
-              <div className="maryada__body">
-                <div className="chapters">
-                  <h2>Chapters</h2>
-                  <div>
-                    <button className="expand" onClick={() => { setState(true) }}>Expand all</button> | <button className="expand" onClick={() => { setState(false) }}>Collapse all</button>
+              </section>
+
+              <section className="maryada-intro">
+                <h2 className="maryada-section-title">Introduction</h2>
+                <p>{INTRO_COPY}</p>
+              </section>
+
+              <section className="maryada-chapters">
+                <div className="maryada-chapters__header">
+                  <div className="maryada-chapters__heading">
+                    <h2 className="maryada-section-title">Chapters</h2>
+                    <span className="maryada-chapters__count">
+                      {data.chapters.length}
+                    </span>
+                  </div>
+                  <div className="maryada-chapters__actions">
+                    <PrimaryButton
+                      variant="muted"
+                      size="sm"
+                      onClick={() => setState(true)}
+                      leftIcon={<Icon name="chevron-down-solid" className="sui-icon--sm" />}
+                    >
+                      Expand all
+                    </PrimaryButton>
+                    <PrimaryButton
+                      variant="muted"
+                      size="sm"
+                      onClick={() => setState(false)}
+                      leftIcon={<Icon name="chevron-up" className="sui-icon--sm" />}
+                    >
+                      Collapse all
+                    </PrimaryButton>
                   </div>
                 </div>
-                <ul className="accordion">
-                  {
-                    data.chapters.map(chapter => (
-                      <li key={chapter.chapterID}>
-                        <Accordion
-                          index={chapter.chapterID}
-                          title={chapter.chapterName}
-                          content={chapter.chapterContent}
-                          defaultState={state}
-                        />
-                      </li>
-                    ))
-                  }
+                <ul className="accordion maryada-chapters__list">
+                  {(data as ChaptersResponse).chapters.map((chapter: Chapter, idx: number) => (
+                    <li key={chapter.chapterID}>
+                      <Accordion
+                        index={chapter.chapterID}
+                        title={
+                          <span className="maryada-chapter-title">
+                            <span className="maryada-chapter-title__badge">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <span className="maryada-chapter-title__text">
+                              {chapter.chapterName}
+                            </span>
+                          </span>
+                        }
+                        ariaLabel={chapter.chapterName}
+                        content={chapter.chapterContent}
+                        defaultState={state}
+                      />
+                    </li>
+                  ))}
                 </ul>
-              </div>
-            </div>
+              </section>
           </div>
         )
       }
     </PageLoader>
   );
-}
+};
 
 export default RehatMaryadha;
