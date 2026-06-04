@@ -102,7 +102,7 @@ body.has-homepage-bg .footer__copyright {
     rgba(239, 242, 247, 0.6) 1.86%,
     rgba(247, 243, 239, 0.6) 100%
   );
-  border: 1px solid #eeeeee;
+  border: 1px solid var(--sui-semantic-border-muted);
   box-shadow: var(--sui-shadows-xl);
   font-family: var(--sui-typography-fonts-primary);
   z-index: 51;
@@ -167,7 +167,7 @@ body.has-homepage-bg .footer__copyright {
     box-sizing: border-box;
     width: 84px;
     height: 84px;
-    border: 1px solid #eeeeee;
+    border: 1px solid var(--sui-semantic-border-muted);
     border-radius: 10px;
     background-color: var(--sui-semantic-background-surface);
     background-size: cover;
