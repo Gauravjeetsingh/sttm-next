@@ -613,15 +613,19 @@
       flex: 0 0 auto;
       margin-top: auto;
       border-radius: 0 0 var(--sui-radii-lg) var(--sui-radii-lg);
-      padding: 24px;
+      padding: 12px;
 
       .shortcut-sidebar-wrap {
         margin: 0 auto;
+        max-width: 100%;
+        overflow-x: auto;
+        @include no-scrollbar;
       }
 
       .shortcut-sidebar {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        width: max-content;
         gap: 12px;
       }
     }
