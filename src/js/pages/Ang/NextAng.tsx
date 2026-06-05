@@ -47,7 +47,7 @@ export default function NextAng() {
     <div id="app-root">
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
-          <Layout defaultQuery={String(ang)} title={title} isAng>
+          <Layout defaultQuery={String(ang)} title={title}>
             <BaaniPageLayout>
               <Ang
                 ang={ang}

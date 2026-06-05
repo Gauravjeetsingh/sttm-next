@@ -1,7 +1,6 @@
 import { numbersRange } from '../numbers';
 import {
   SEARCH_TYPES,
-  SEARCH_TYPES_NOT_ALLOWED_KEYS,
   GURMUKHI_TO_ENGLISH_MAP,
 } from '../../constants';
 import { getHighlightingEndpoints } from './get-highlighting-endpoints';

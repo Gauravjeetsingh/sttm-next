@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { DataTable, Icon } from '@sikhi-ui/core';
+import { DataTable } from '@sikhi-ui/core';
 import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
 import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';

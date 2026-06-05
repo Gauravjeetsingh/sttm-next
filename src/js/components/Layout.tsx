@@ -47,7 +47,6 @@ interface LayoutProps {
   search?: string;
   defaultQuery?: string;
   isHome?: boolean;
-  isAng?: boolean;
   multipleShabads?: any[];
   isModalOpen?: boolean;
   modalOpened?: string;
@@ -111,7 +110,6 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
     const {
       online,
       children,
-      isAng = false,
       isHome = false,
       autoScrollMode,
       pathname = '/',

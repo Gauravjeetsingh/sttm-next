@@ -1,6 +1,5 @@
 import store from './features/store';
 import { selectItemInArray, toggleFullScreenMode as toggleFSMode } from './util';
-import { toFixedFloat } from './util';
 
 const ViewerShortcuts = {
   toggleLarivar: {

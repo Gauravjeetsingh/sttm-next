@@ -15,7 +15,6 @@ export const TYPES = _TYPES.filter((value, index) =>
 );
 
 export const SHORT_DOMAIN = 'sttm.co';
-export const MAHANKOSH_TOOLTIP_SOURCE = 'Source: Mahaan Kosh (Encyclopedia)';
 export const HUKAMNAMA_AUDIO_URL =
   '//hs.sgpc.net/uploadhukamnama/hukamnama.mp3';
 export const API_URL = 'https://audio.sikhitothemax.org/v1/';

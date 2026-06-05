@@ -55,7 +55,6 @@ import {
   SET_HINDI_TRANSLATION_LANGUAGES,
   TOGGLE_CARTOONIFIED_PAGES,
   SET_CARTOONIFIED_PAGES,
-  SET_IS_MODAL_OPEN,
   SET_MODAL_OPENED,
   SET_GURBANI_VERSES,
   TOGGLE_SHABAD_AUDIO_PLAYER,
@@ -927,14 +926,6 @@ export default function reducer(state, action) {
       return {
         ...state,
         error,
-      };
-    }
-
-    case SET_IS_MODAL_OPEN: {
-      const isModalOpen = action.payload;
-      return {
-        ...state,
-        isModalOpen
       };
     }
 

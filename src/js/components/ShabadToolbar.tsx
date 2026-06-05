@@ -19,8 +19,6 @@ import {
 } from '@/features/actions';
 import { ROUTES } from '@/routes';
 
-export const supportedMedia = ['addShabad', 'multiView', 'random', 'settings', 'print', 'copyAll', 'embed', 'copy'];
-
 const ShabadToolbar = () => {
   const dispatch = useDispatch();
   const { shabadData, handleCopyAll, handleEmbed } = useShabadContext();

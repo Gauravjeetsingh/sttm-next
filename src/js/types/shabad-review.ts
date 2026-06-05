@@ -31,11 +31,4 @@ export interface AI_Translation_Text {
   translation_text: string;
 }
 
-export interface AI_Translation_Response {
-  padArth: {
-    text: AI_Translation_Text[];
-  };
-  text: AI_Translation_Text[];
-}
-
 export type RatingType = 'accuracy' | 'readability' | 'tone' | 'appropriateness';

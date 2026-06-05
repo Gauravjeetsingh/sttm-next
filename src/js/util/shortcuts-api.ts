@@ -24,10 +24,3 @@ export async function saveShortcuts(userId: string, config: ShortcutsState): Pro
     method: 'PUT',
   });
 }
-
-export async function deleteShortcuts(userId: string): Promise<void> {
-  await apiClient(shortcutsUrl(userId), {
-    token: getToken(),
-    method: 'DELETE',
-  });
-}
