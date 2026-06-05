@@ -1,119 +1,174 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState } from 'react'
-import { connect } from 'react-redux';
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
-import { ReactSortable } from 'react-sortablejs'
-import { toMultipleShabadsURL } from '@/util/url/to-multiple-shabad-url';
-import BarsIcon from '../Icons/Bars';
-import { TEXTS } from '@/constants';
+import { ReactSortable } from 'react-sortablejs';
+import { PrimaryButton, Icon, Divider } from '@sikhi-ui/core';
 
-import { clearMultipleShabads, removeMultipleShabads, setMultiViewPanel, setMultipleShabads } from '@/features/actions';
+import { toMultipleShabadsURL } from '@/util/url/to-multiple-shabad-url';
+import { TEXTS } from '@/constants';
+import {
+  clearMultipleShabads,
+  setMultiViewPanel,
+  setMultipleShabads,
+} from '@/features/actions';
 import { IMultipleShabadsProps } from '@/types/multiple-shabads';
 import { RemoveShabadButton } from '../RemoveShabadButton';
 import { useEscapeKeyEventHandler } from '@/hooks';
 
-interface Props {
-  multipleShabads: IMultipleShabadsProps[];
-  showMultiViewPanel: boolean;
-  clearMultipleShabads: () => {};
-  setMultiViewPanel: (bool: boolean) => {};
-  setMultipleShabads: (shabad: IMultipleShabadsProps) => {}
-}
+const MultipleShabadsDisplay: React.FC = () => {
+  const dispatch = useDispatch();
+  const router = useRouter();
+  const multipleShabads = useSelector(
+    (state: { multipleShabads: IMultipleShabadsProps[] }) => state.multipleShabads,
+  );
+  const showMultiViewPanel = useSelector(
+    (state: { showMultiViewPanel: boolean }) => state.showMultiViewPanel,
+  );
 
-const MultipleShabadsDisplay = ({
-  multipleShabads,
-  showMultiViewPanel,
-  setMultipleShabads,
-  clearMultipleShabads,
-  setMultiViewPanel,
-}: Props) => {
   const [sortableState, setSortableState] = useState<IMultipleShabadsProps[]>(multipleShabads);
   const [history, setHistory] = useState<IMultipleShabadsProps[]>(multipleShabads);
-  const router = useRouter();
-  const wrapperRef = React.useRef(null);
 
-  useEscapeKeyEventHandler(() => setMultiViewPanel(false))
+  useEscapeKeyEventHandler(() => dispatch(setMultiViewPanel(false)));
 
-  const undoMultipleShabads = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault()
+  const handleClose = () => dispatch(setMultiViewPanel(false));
 
+  const handleUndo = () => {
     const setA = new Set(multipleShabads);
-    const difference = new Set(history.filter(x => !setA.has(x)));
+    const difference = new Set(history.filter((x) => !setA.has(x)));
     const undoShabad = difference.size ? difference.values().next().value : null;
-    setMultipleShabads(undoShabad)
-  }
+    if (undoShabad) dispatch(setMultipleShabads(undoShabad));
+  };
 
-  const onClear = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault()
+  const handleClear = () => {
+    dispatch(clearMultipleShabads());
+    setHistory([]);
+  };
 
-    clearMultipleShabads()
-    setHistory([])
-  }
-
-  const handleDisplayShabads = () => {
-    const shabadData = sortableState.map(shabad => [shabad.shabadId, shabad.id])
+  const handleDisplay = () => {
+    const shabadData = sortableState.map((shabad) => [shabad.shabadId, shabad.id]);
     router.push(toMultipleShabadsURL({ shabadData }));
-  }
+  };
 
-  // Update Local State {sortableState} after shabads get Updated
   useEffect(() => {
-    setSortableState(multipleShabads)
-    // Don't update history on delete
+    setSortableState(multipleShabads);
+    // Don't update history on delete — keeps it as the source of truth for "undo".
     if (multipleShabads.length > history.length) {
-      setHistory(multipleShabads)
+      setHistory(multipleShabads);
     }
-  }, [multipleShabads])
+  }, [multipleShabads]);
+
+  const canUndo = history.length > multipleShabads.length;
+  const canDisplay = sortableState.length > 0;
+  const isEmpty = multipleShabads.length === 0;
 
   return (
-    <div className="multiple-shabads-display" ref={wrapperRef} tabIndex="-1" role="dialog" data-testid="multi-view">
-      <div className={`multiple-shabads-display--wrapper ${showMultiViewPanel ? 'enable' : ''}`}>
-        <div className="multiple-shabads-display--header">
-          <h3 className="multiple-shabads-display--heading">{TEXTS.MULTIPLE_SHABADS_HEADING}</h3>
-          <p>{TEXTS.MULTIPLE_SHABADS_INTRO}</p>
-        </div>
-
-        {
-          !multipleShabads.length
-          && <div className="notification">
-            {TEXTS.MULTIPLE_SHABADS_NOTIFICATION}
+    <div
+      className="multiple-shabads-display"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="multi-view-heading"
+      data-testid="multi-view"
+    >
+      <div
+        className={`multiple-shabads-display__overlay ${showMultiViewPanel ? 'is-open' : ''}`}
+        onClick={handleClose}
+      />
+      <aside
+        className={`multiple-shabads-display__panel ${showMultiViewPanel ? 'is-open' : ''}`}
+      >
+        <header className="multiple-shabads-display__header">
+          <div className="multiple-shabads-display__header-text">
+            <h3
+              id="multi-view-heading"
+              className="multiple-shabads-display__heading"
+            >
+              {TEXTS.MULTIPLE_SHABADS_HEADING}
+            </h3>
+            <p className="multiple-shabads-display__intro">
+              {TEXTS.MULTIPLE_SHABADS_INTRO}
+            </p>
           </div>
-        }
+          <PrimaryButton
+            variant="plain"
+            mode="icon"
+            size="sm"
+            aria-label="Close"
+            onClick={handleClose}
+            className="multiple-shabads-display__close"
+          >
+            <Icon
+              name="x-circle-solid"
+              className="sui-icon--base"
+              fill="var(--sui-semantic-accent-default)"
+            />
+          </PrimaryButton>
+        </header>
 
-        <ReactSortable tag="ul" list={sortableState} setList={setSortableState}>
-          {sortableState?.map(({ verse, id, url }) => (
-            <li key={id}>
-              <BarsIcon fill="#fff" />
-              <a href={url} title={`Go to shabad: ${verse}`}>{verse}</a>
-              <RemoveShabadButton id={id} />
-            </li>
-          ))}
-        </ReactSortable>
+        <Divider variant="fade" className="multiple-shabads-display__divider" />
 
-        <div className="multiple-shabads-display--footer">
-          {
-            history.length > multipleShabads.length
-            && (<button className="btn btn-primary" onClick={undoMultipleShabads}>Undo</button>)
-          }
-          <button className="btn btn-secondary" onClick={onClear}>Clear</button>
-          <button className="btn btn-primary" disabled={sortableState.length === 0} onClick={handleDisplayShabads}>Display</button>
+        <div className="multiple-shabads-display__body">
+          {isEmpty ? (
+            <div className="multiple-shabads-display__empty">
+              <p>{TEXTS.MULTIPLE_SHABADS_NOTIFICATION}</p>
+            </div>
+          ) : (
+            <ReactSortable
+              tag="ul"
+              list={sortableState as any}
+              setList={setSortableState as any}
+              handle=".multiple-shabads-display__drag-handle"
+              animation={180}
+              className="multiple-shabads-display__list"
+            >
+              {sortableState.map(({ verse, id, url }) => (
+                <li key={id} className="multiple-shabads-display__item">
+                  <span
+                    className="multiple-shabads-display__drag-handle"
+                    aria-label="Drag to reorder"
+                  >
+                    <Icon name="hamburger" className="sui-icon--sm" />
+                  </span>
+                  <a
+                    href={url}
+                    title={`Go to shabad: ${verse}`}
+                    className="multiple-shabads-display__link"
+                  >
+                    {verse}
+                  </a>
+                  <RemoveShabadButton id={id} />
+                </li>
+              ))}
+            </ReactSortable>
+          )}
         </div>
 
-        <button title="Close" className="close" onClick={() => setMultiViewPanel(false)}>×</button>
-      </div>
+        <footer className="multiple-shabads-display__footer">
+          {canUndo && (
+            <PrimaryButton
+              variant="muted"
+              size="sm"
+              onClick={handleUndo}
+              leftIcon={<Icon name="undo" className="sui-icon--sm" />}
+            >
+              Undo
+            </PrimaryButton>
+          )}
+          <PrimaryButton variant="muted" size="sm" onClick={handleClear}>
+            Clear
+          </PrimaryButton>
+          <PrimaryButton
+            variant="default"
+            size="sm"
+            disabled={!canDisplay}
+            onClick={handleDisplay}
+          >
+            Display
+          </PrimaryButton>
+        </footer>
+      </aside>
     </div>
-  )
-}
+  );
+};
 
-const mapStateToProps = ({ multipleShabads, showMultiViewPanel }: any) => ({ multipleShabads, showMultiViewPanel })
-
-const mapDispatchToProps = {
-  removeMultipleShabads,
-  clearMultipleShabads,
-  setMultipleShabads,
-  setMultiViewPanel,
-}
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(MultipleShabadsDisplay);
+export default MultipleShabadsDisplay;
