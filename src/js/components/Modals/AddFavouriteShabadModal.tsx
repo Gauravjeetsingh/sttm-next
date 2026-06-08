@@ -32,7 +32,11 @@ const AddFavouriteShabadModal = (props: Props) => {
   const handleShabadSave = (e: FormEvent) => {
     e.preventDefault();
     clickEvent({ action: ACTIONS.FAVOURITE_MODAL_SAVED, label: `shabad:${shabadId}` });
-    create.mutate({ shabadId, comment, verseId: pankti });
+    create.mutate({
+      shabadId,
+      verseId: pankti ? Number(pankti) : undefined,
+      comment,
+    });
     handleClose();
   };
 

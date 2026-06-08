@@ -70,18 +70,18 @@ export function useSyncShortcuts() {
 
     (async () => {
       try {
-        const serverConfig = await fetchShortcuts(user.nameID);
+        const serverConfig = await fetchShortcuts();
 
         if (cancelled) return;
 
         if (!serverConfig) {
           // First-time: save local config to server
-          await saveShortcuts(user.nameID, shortcuts);
+          await saveShortcuts(shortcuts);
         } else {
           // Merge server + local, push merged to both Redux and server
           const merged = mergeShortcuts(serverConfig, shortcuts);
           dispatch(hydrateShortcuts(merged));
-          await saveShortcuts(user.nameID, merged);
+          await saveShortcuts(merged);
         }
         clickEvent({ action: ACTIONS.SHORTCUT_SYNC_SUCCEEDED, label: 'type:initial' });
       } catch (err) {
@@ -110,7 +110,7 @@ export function useSyncShortcuts() {
     }
 
     debounceRef.current = setTimeout(() => {
-      saveShortcuts(user.nameID, shortcuts)
+      saveShortcuts(shortcuts)
         .then(() => {
           clickEvent({ action: ACTIONS.SHORTCUT_SYNC_SUCCEEDED, label: 'type:save' });
         })

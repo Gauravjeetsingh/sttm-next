@@ -1,12 +1,15 @@
+// Input: a shabad row from the banidb fetch with the user's favorite
+// row already merged in via getFormattedShabads (so `verseId` + `createdAt`
+// come from the favorite, `verses`/`shabadInfo` come from banidb).
 const convertApiDataToFavoriteShabad = (apiShabadData: any) => {
-  const verseId = apiShabadData.verses.find(v=> v.verseId === apiShabadData.verse_id)
-  const favouriteShabad = {
+  const verseMatch = apiShabadData.verses?.find(
+    (v: any) => v.verseId === apiShabadData.verseId,
+  );
+  return {
     ...apiShabadData.shabadInfo,
-    ...(verseId ?? apiShabadData.verses[0]),
-      comment: apiShabadData.comment,
-      createdAt: apiShabadData.created_at,
+    ...(verseMatch ?? apiShabadData.verses?.[0]),
+    createdAt: apiShabadData.createdAt,
   };
-  return favouriteShabad;
 };
 
 export default convertApiDataToFavoriteShabad;

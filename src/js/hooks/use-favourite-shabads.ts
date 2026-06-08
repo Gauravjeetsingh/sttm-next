@@ -1,98 +1,110 @@
 import { useQuery, useMutation, useQueryClient } from 'react-query';
-import { apiClient } from '@/util/api-client';
 import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
+import { khalisUserStore } from '@/util/api/khalis-user-store';
+import type { components } from '@/util/api/khalis-user-store';
+
+type FavoriteShabad = components['schemas']['FavoriteShabad'];
 
 function getToken() {
   return window.localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN);
 }
 
-function useFavouriteShabads() {
-  const { data: favouriteShabads } = useQuery({
-    queryKey: ['favourite-shabads', getToken()],
-    queryFn: () => {
-      return apiClient(`${process.env.SP_API}/favourite-shabads`, {
-        token: getToken(),
-      }).then((data) => {
-        return data?.favouriteShabads;
-      });
+const queryKey = () => ['favourite-shabads', getToken()];
+
+function useFavouriteShabads(): FavoriteShabad[] {
+  const { data } = useQuery({
+    queryKey: queryKey(),
+    queryFn: async () => {
+      const { data: rows, error, response } = await khalisUserStore.GET('/favorite-shabads');
+      if (response.status === 401) {
+        throw new Error('Please re-authenticate.');
+      }
+      if (error) {
+        // eslint-disable-next-line no-console
+        console.log(error, 'ERROR OBJECT..');
+        return [];
+      }
+      return rows ?? [];
     },
   });
 
-  return favouriteShabads ?? [];
+  return data ?? [];
+}
+
+interface CreateInput {
+  shabadId: number;
+  verseId?: number;
+  // `comment` isn't in the OpenAPI `CreateFavoriteShabadDto` schema yet —
+  // sent best-effort. When the server schema adds it, regenerate types
+  // and the cast at the POST call below can drop.
+  comment?: string;
 }
 
 function useCreateFavouriteShabad() {
   const queryClient = useQueryClient();
   return useMutation(
-    (data: any) => {
-      return apiClient(`${process.env.SP_API}/favourite-shabads`, {
-        token: getToken(),
-        data,
+    async (input: CreateInput) => {
+      const { data, error } = await khalisUserStore.POST('/favorite-shabads', {
+        body: input as CreateInput & { shabadId: number },
       });
+      if (error) throw error;
+      return data;
     },
     {
-      onMutate: (newShabad: any) => {
-        const oldShabads =
-          queryClient.getQueryData(['favourite-shabads', getToken()]) || [];
-        if ((oldShabads as any[]).length > 0) {
-          queryClient.setQueryData(
-            ['favourite-shabads', getToken()],
-            (currentShabads: any) => [...(currentShabads || []), newShabad]
-          );
+      onMutate: (newShabad: CreateInput) => {
+        const oldShabads = (queryClient.getQueryData(queryKey()) as FavoriteShabad[]) || [];
+        if (oldShabads.length > 0) {
+          queryClient.setQueryData(queryKey(), (current: FavoriteShabad[] | undefined) => [
+            ...(current || []),
+            // Optimistic placeholder; the next invalidation replaces it with the real row.
+            { id: -1, userId: '', createdAt: new Date().toISOString(), verseId: null, ...newShabad } as FavoriteShabad,
+          ]);
         }
-
         return { oldShabads };
       },
-      onError: (err, variables, recover) =>
-        typeof recover === 'function' ? recover() : null,
+      onError: (_err, _variables, recover) => {
+        if (typeof recover === 'function') (recover as () => void)();
+      },
       onSettled: () => {
         queryClient.invalidateQueries('favourite-shabads');
       },
-    }
+    },
   );
 }
 
 function useRemoveFavouriteShabad() {
   const queryClient = useQueryClient();
   return useMutation(
-    (shabadId: number | string) =>
-      apiClient(`${process.env.SP_API}/favourite-shabads/${shabadId}`, {
-        token: getToken(),
-        method: 'DELETE',
-      }),
+    async (shabadId: number | string) => {
+      const { error } = await khalisUserStore.DELETE('/favorite-shabads/{shabadId}', {
+        params: { path: { shabadId: Number(shabadId) } },
+      });
+      if (error) throw error;
+    },
     {
       onMutate: (shabadId: number | string) => {
-        const oldShabads =
-          queryClient.getQueryData(['favourite-shabads', getToken()]) || [];
-
-        if ((oldShabads as any[]).length > 0) {
-          queryClient.setQueryData(
-            ['favourite-shabads', getToken()],
-            (currentShabads: any) =>
-              (currentShabads || []).filter(
-                (shabad: any) => shabad.shabad_id !== Number(shabadId)
-              )
+        const oldShabads = (queryClient.getQueryData(queryKey()) as FavoriteShabad[]) || [];
+        if (oldShabads.length > 0) {
+          queryClient.setQueryData(queryKey(), (current: FavoriteShabad[] | undefined) =>
+            (current || []).filter((s) => s.shabadId !== Number(shabadId)),
           );
         }
-
         return { oldShabads };
       },
-      onError: (_err, _variables, recover) =>
-        typeof recover === 'function' ? recover() : null,
-      onSettled: () => {
-        queryClient.invalidateQueries(['favourite-shabads', getToken()]);
+      onError: (_err, _variables, recover) => {
+        if (typeof recover === 'function') (recover as () => void)();
       },
-    }
+      onSettled: () => {
+        queryClient.invalidateQueries(queryKey());
+      },
+    },
   );
 }
 
 export function useFavourite(shabadId?: number) {
   const favourites = useFavouriteShabads();
-  const favouriteIds = favourites.map((shabad: any) => shabad.shabad_id);
   const isFavourite =
-    shabadId != null
-      ? !!favouriteIds.find((id: number) => id === shabadId)
-      : false;
+    shabadId != null ? favourites.some((s) => s.shabadId === shabadId) : false;
   const addFavourite = useCreateFavouriteShabad();
   const removeFavourite = useRemoveFavouriteShabad();
 
