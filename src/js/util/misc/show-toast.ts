@@ -1,46 +1,49 @@
-let activeToastClassName = '';
+import { toast, type ToastPosition, type ToastVariant } from '@sikhi-ui/core';
+
+// Legacy className strings the existing call sites pass for positioning.
+// Anything else is treated as a variant hint ('success', 'error', etc).
+const POSITION_BY_CLASS: Record<string, ToastPosition> = {
+  'toast-top-right': 'top-right',
+};
+
+const VARIANT_HINTS: ToastVariant[] = ['info', 'success', 'error', 'warning'];
+
+const classToVariant = (className: string): ToastVariant => {
+  if (VARIANT_HINTS.includes(className as ToastVariant)) return className as ToastVariant;
+  return 'info';
+};
 
 /**
- * Shows a toast
+ * Show a toast notification.
  *
- * @param {string} text to display in notification toast
- * @param {number} delay (in ms) to wait before hiding toast. Pass Infinity if you want to hide it on user action.
- * @returns {Promise} which resolves after hiding the toast.
+ * Thin shim around the `toast` API from `@sikhi-ui/core` so the
+ * existing app call sites keep working with the legacy positional
+ * className convention.
+ *
+ * @param text     Message to display.
+ * @param delay    Auto-dismiss after N ms. Pass `Infinity` to keep until
+ *                 the user clicks the close button.
+ * @param className Legacy positional/variant hint. Recognised values:
+ *                 - `'toast-top-right'` → top-right position
+ *                 - `'success' | 'error' | 'warning' | 'info'` → variant
+ *                 Empty string defaults to info + bottom-center.
  */
-export const showToast = (text: string, delay: number = 2500, className: string = ''): Promise<any> =>
-  new Promise(resolve => {
-    const $notification = document.getElementById('toast-notification');
-    $notification.innerHTML = `${text} <button role="button" aria-label="close" class="toast-notification-close-button">&times;</button>`.trim();
-
-    // Pre-existing toast might have left a positioning modifier on the
-    // notification element. Strip it before applying the new one so we
-    // don't double up classes when the previous toast hadn't dismissed.
-    if (activeToastClassName) {
-      $notification.classList.remove(activeToastClassName);
-    }
-    activeToastClassName = className;
-
-    if (className !== '') {
-      $notification.classList.add(className);
-    }
-
-    $notification.classList.remove('hidden');
-
-    const hideToast = () => {
-      $notification.classList.add('hidden');
-
-      if (className !== '') {
-        $notification.classList.remove(className);
-        activeToastClassName = '';
-      }
-      resolve();
-    };
-
-    document.querySelector(
-      '.toast-notification-close-button'
-    ).onclick = hideToast;
-
+export const showToast = (
+  text: string,
+  delay: number = 2500,
+  className: string = '',
+): Promise<void> =>
+  new Promise((resolve) => {
+    toast.show({
+      message: text,
+      duration: delay,
+      variant: classToVariant(className),
+      position: POSITION_BY_CLASS[className] ?? 'bottom-center',
+    });
+    // Match the legacy contract: the Promise resolves around the time
+    // the toast goes away. Infinity → never resolves (no caller awaits
+    // an Infinity toast today).
     if (delay !== Infinity) {
-      setTimeout(hideToast, delay);
+      setTimeout(resolve, delay + 200);
     }
   });

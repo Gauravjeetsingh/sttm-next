@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
+import { showToast } from '@/util';
 import { khalisUserStore } from '@/util/api/khalis-user-store';
 import type { components } from '@/util/api/khalis-user-store';
 
@@ -62,8 +63,16 @@ function useCreateFavouriteShabad() {
         }
         return { oldShabads };
       },
-      onError: (_err, _variables, recover) => {
+      onSuccess: () => {
+        showToast('Shabad added to your favourites.', 2500, 'success');
+      },
+      onError: (err: any, _variables, recover) => {
         if (typeof recover === 'function') (recover as () => void)();
+        const message =
+          err?.statusCode === 409
+            ? 'This shabad is already in your favourites.'
+            : "Couldn't save favourite. Please try again.";
+        showToast(message, 4000, 'error');
       },
       onSettled: () => {
         queryClient.invalidateQueries('favourite-shabads');
@@ -91,8 +100,16 @@ function useRemoveFavouriteShabad() {
         }
         return { oldShabads };
       },
-      onError: (_err, _variables, recover) => {
+      onSuccess: () => {
+        showToast('Shabad removed from your favourites.', 2500, 'success');
+      },
+      onError: (err: any, _variables, recover) => {
         if (typeof recover === 'function') (recover as () => void)();
+        const message =
+          err?.statusCode === 404
+            ? 'That shabad is no longer in your favourites.'
+            : "Couldn't remove favourite. Please try again.";
+        showToast(message, 4000, 'error');
       },
       onSettled: () => {
         queryClient.invalidateQueries(queryKey());

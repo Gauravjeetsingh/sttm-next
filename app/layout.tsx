@@ -78,7 +78,6 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <div id="toast-notification" className="toast-notification hidden"></div>
         <Providers>{children}</Providers>
 
         {/* Google Analytics - only in production */}
