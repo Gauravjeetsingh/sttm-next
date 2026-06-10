@@ -35,6 +35,10 @@ export interface PothiBani {
 export interface PothiFolder {
   id: string;
   name: string;
+  /** Constant for this slice — MyPothi folders only. Carried as a
+   *  literal so the API client + unified MyPothi page can route
+   *  mutations by `source` without per-call decisions. */
+  source: 'mypothi';
   items: PothiItem[];
   /** ms epoch — used for sort + display in the folders list. */
   createdAt: number;
@@ -70,6 +74,7 @@ const pothiSlice = createSlice({
         state.folders.push({
           id: action.payload.id,
           name: action.payload.name,
+          source: 'mypothi',
           items: [],
           createdAt: ts,
           updatedAt: ts,

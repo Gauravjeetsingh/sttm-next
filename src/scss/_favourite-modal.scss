@@ -40,6 +40,18 @@
     color: var(--sui-semantic-foreground-default);
   }
 
+  // Read-only one-liner that mirrors the staged shabad / bani title
+  // back to the user. Uses the accent token so it reads as a
+  // "highlighted" value and stays legible in dark mode.
+  &__preview {
+    margin: 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-base);
+    line-height: 1.4;
+    color: var(--sui-semantic-accent-default);
+    word-break: break-word;
+  }
+
   // Native <option> elements largely ignore custom font-family in the
   // dropdown popup (rendered by the OS), so we keep the labels in
   // Unicode Gurmukhi and let the system font handle it. Only style the

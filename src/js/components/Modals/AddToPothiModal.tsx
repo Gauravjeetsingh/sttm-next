@@ -9,6 +9,8 @@ import {
   setStagedBani,
 } from '@/features/pothi/pothiSlice';
 import type { PothiBani, PothiFolder } from '@/features/pothi/pothiSlice';
+import { addBaaniToFolder } from '@/features/folders/foldersSlice';
+import type { Folder as SgFolder, FoldersState } from '@/features/folders/foldersSlice';
 import { getShabadId } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
@@ -21,8 +23,11 @@ interface Props {
 const AddToPothiModal = (props: Props) => {
   const dispatch = useDispatch();
   const gurbaniVerses = useSelector((state: any) => state.gurbaniVerses);
-  const folders = useSelector(
+  const pothiFolders = useSelector(
     (state: any) => (state.pothi?.folders ?? []) as PothiFolder[],
+  );
+  const sgFolders = useSelector(
+    (state: { folders?: FoldersState }) => state.folders?.folders ?? [],
   );
   const stagedBani = useSelector(
     (state: any) => (state.pothi?.stagedBani ?? null) as PothiBani | null,
@@ -34,6 +39,13 @@ const AddToPothiModal = (props: Props) => {
   // - shabad mode (fallback: reads from state.gurbaniVerses, set by
   //   the verse "Add to Pothi" action)
   const isBaniMode = stagedBani !== null;
+
+  // Bani mode: a bani item can land in either source's folders.
+  // Shabad mode: SG folders are filtered out (server rejects shabad
+  // items inside `source: 'sundar-gutka'` folders).
+  const folders: (PothiFolder | SgFolder)[] = isBaniMode
+    ? [...pothiFolders, ...sgFolders]
+    : pothiFolders;
 
   const stagedVerse = gurbaniVerses?.[0];
   const shabadId = stagedVerse ? Number(getShabadId(stagedVerse)) : 0;
@@ -49,7 +61,11 @@ const AddToPothiModal = (props: Props) => {
       );
 
   const options = useMemo(() => {
-    const existing = folders.map((f) => ({ label: f.name, value: f.id }));
+    const existing = folders.map((f) => ({
+      label:
+        f.source === 'sundar-gutka' ? `${f.name} · Sundar Gutka` : f.name,
+      value: f.id,
+    }));
     return [
       ...existing,
       { label: existing.length ? '+ New Pothi…' : '+ Create your first Pothi…', value: NEW_FOLDER_VALUE },
@@ -87,16 +103,34 @@ const AddToPothiModal = (props: Props) => {
     }
 
     if (isBaniMode) {
-      dispatch(
-        addItemToPothiFolder({
-          folderId,
-          item: {
-            type: 'bani',
+      // Route by the picked folder's source. Newly-created folders
+      // (selected === NEW_FOLDER_VALUE) always come from `addPothiFolder`
+      // above, so they're mypothi-sourced — fall through to the
+      // mypothi branch.
+      const target =
+        selected !== NEW_FOLDER_VALUE
+          ? folders.find((f) => f.id === folderId)
+          : undefined;
+      if (target && target.source === 'sundar-gutka') {
+        dispatch(
+          addBaaniToFolder({
+            folderId,
             baaniId: stagedBani.baaniId,
             title: stagedBani.title,
-          },
-        }),
-      );
+          }),
+        );
+      } else {
+        dispatch(
+          addItemToPothiFolder({
+            folderId,
+            item: {
+              type: 'bani',
+              baaniId: stagedBani.baaniId,
+              title: stagedBani.title,
+            },
+          }),
+        );
+      }
       clickEvent({
         action: ACTIONS.FAVOURITE_MODAL_SAVED,
         label: `pothi:${folderId}:bani:${stagedBani.baaniId}`,

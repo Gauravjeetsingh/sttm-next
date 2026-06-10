@@ -28,17 +28,23 @@ describe('folders-api', () => {
 
   describe('fetchFolders', () => {
     it('returns the folders payload on a 200 response', async () => {
+      const serverFolder = {
+        id: 'a',
+        name: 'Daily',
+        source: 'sundar-gutka' as const,
+        items: [{ id: 'i-9', type: 'bani' as const, baaniId: 9, title: 'Anand' }],
+        createdAt: 1,
+        updatedAt: 2,
+      };
       khalisUserStore.GET.mockResolvedValue(
         ok({
           userId: 'u1',
-          folders: [{ id: 'a', name: 'Daily', baaniIds: [9] }],
+          folders: [serverFolder],
           updatedAt: '2026-05-06T00:00:00Z',
         })
       );
       const result = await fetchFolders();
-      expect(result).toEqual({
-        folders: [{ id: 'a', name: 'Daily', baaniIds: [9] }],
-      });
+      expect(result).toEqual({ folders: [serverFolder] });
       expect(khalisUserStore.GET).toHaveBeenCalledWith('/folders');
     });
 
@@ -59,32 +65,41 @@ describe('folders-api', () => {
   });
 
   describe('saveFolders', () => {
-    it('PUTs the folders payload', async () => {
+    const folder = (source: 'sundar-gutka' | 'mypothi' = 'sundar-gutka') => ({
+      id: 'a',
+      name: 'Daily',
+      source,
+      items: [{ id: 'i-9', type: 'bani' as const, baaniId: 9, title: 'Anand' }],
+      createdAt: 1,
+      updatedAt: 2,
+    });
+
+    it('PUTs the source-scoped folders payload', async () => {
       khalisUserStore.PUT.mockResolvedValue(ok({}));
-      await saveFolders({
-        folders: [{ id: 'a', name: 'Daily', baaniIds: [9, 23] }],
-      });
+      await saveFolders('sundar-gutka', [folder()]);
       expect(khalisUserStore.PUT).toHaveBeenCalledWith('/folders', {
-        body: { folders: [{ id: 'a', name: 'Daily', baaniIds: [9, 23] }] },
+        body: { source: 'sundar-gutka', folders: [folder()] },
       });
     });
 
     it('throws when the server rejects the save', async () => {
       khalisUserStore.PUT.mockResolvedValue(errored(400, 'validation failed'));
-      await expect(saveFolders({ folders: [] })).rejects.toThrow('validation failed');
+      await expect(saveFolders('mypothi', [])).rejects.toThrow('validation failed');
     });
   });
 
   describe('deleteFolders', () => {
-    it('issues a DELETE', async () => {
+    it('issues a DELETE with the source query', async () => {
       khalisUserStore.DELETE.mockResolvedValue({ data: undefined, error: undefined, response: { status: 204 } });
-      await deleteFolders();
-      expect(khalisUserStore.DELETE).toHaveBeenCalledWith('/folders');
+      await deleteFolders('sundar-gutka');
+      expect(khalisUserStore.DELETE).toHaveBeenCalledWith('/folders', {
+        params: { query: { source: 'sundar-gutka' } },
+      });
     });
 
     it('throws on server error', async () => {
       khalisUserStore.DELETE.mockResolvedValue(errored(500, 'broke'));
-      await expect(deleteFolders()).rejects.toThrow('broke');
+      await expect(deleteFolders('mypothi')).rejects.toThrow('broke');
     });
   });
 });

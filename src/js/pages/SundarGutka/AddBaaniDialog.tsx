@@ -43,12 +43,20 @@ export const AddBaaniDialog: React.FC<AddBaaniDialogProps> = ({ folderId, onClos
         />
         <ul className="sg-folder__picker-list">
           {filtered?.map((baani) => {
-            const isAdded = folder?.baaniIds.includes(baani.ID) ?? false;
+            const isAdded =
+              folder?.items.some(
+                (i) => i.type === 'bani' && i.baaniId === baani.ID,
+              ) ?? false;
             return (
               <li key={baani.ID}>
                 <button
                   className={`sg-folder__picker-item ${isAdded ? 'sg-folder__picker-item--added' : ''}`}
-                  onClick={() => folderId && (isAdded ? removeBaani(folderId, baani.ID) : addBaani(folderId, baani.ID))}
+                  onClick={() =>
+                    folderId &&
+                    (isAdded
+                      ? removeBaani(folderId, baani.ID)
+                      : addBaani(folderId, baani.ID, baani.gurmukhiUni))
+                  }
                 >
                   <span className="sg-folder__picker-gurmukhi">{baani.gurmukhiUni}</span>
                   <span className="sg-folder__picker-english">{sanitizeBaani(baani.transliteration)}</span>

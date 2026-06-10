@@ -1,9 +1,42 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
+// --- Item types ------------------------------------------------------
+//
+// Folders are now a unified shape between Sundar Gutka and MyPothi.
+// SG folders live in THIS slice and are always `source: 'sundar-gutka'`
+// with `bani`-only items. MyPothi folders live in `state.pothi.folders`
+// (see pothiSlice) and can carry shabad OR bani items.
+
+export interface BaniItem {
+  id: string;
+  type: 'bani';
+  baaniId: number;
+  title: string;
+}
+
+// Reserved for cross-source rendering — SG folders themselves never
+// hold shabad items, but consumer code that walks a unified list (e.g.
+// the MyPothi page showing SG folders too) types items as the union.
+export interface ShabadItem {
+  id: string;
+  type: 'shabad';
+  shabadId: number;
+  verseId?: number;
+  title: string;
+}
+
+export type FolderItem = ShabadItem | BaniItem;
+
+export type FolderSource = 'sundar-gutka' | 'mypothi';
+
 export interface Folder {
   id: string;
   name: string;
-  baaniIds: number[];
+  source: FolderSource;
+  items: FolderItem[];
+  /** ms epoch, client-stamped at create/edit time. */
+  createdAt: number;
+  updatedAt: number;
 }
 
 export interface FoldersState {
@@ -14,41 +47,119 @@ const initialState: FoldersState = {
   folders: [],
 };
 
+const now = () => Date.now();
+
+const findFolder = (state: FoldersState, folderId: string) =>
+  state.folders.find((f) => f.id === folderId);
+
 const foldersSlice = createSlice({
   name: 'folders',
   initialState,
   reducers: {
-    addFolder(state, action: PayloadAction<string>) {
-      state.folders.push({
-        id: crypto.randomUUID(),
-        name: action.payload,
-        baaniIds: [],
-      });
+    addFolder: {
+      reducer(state, action: PayloadAction<{ id: string; name: string }>) {
+        const ts = now();
+        state.folders.push({
+          id: action.payload.id,
+          name: action.payload.name,
+          source: 'sundar-gutka',
+          items: [],
+          createdAt: ts,
+          updatedAt: ts,
+        });
+      },
+      prepare(name: string) {
+        return { payload: { id: crypto.randomUUID(), name } };
+      },
     },
     removeFolder(state, action: PayloadAction<string>) {
       state.folders = state.folders.filter((f) => f.id !== action.payload);
     },
-    renameFolder(state, action: PayloadAction<{ folderId: string; name: string }>) {
-      const folder = state.folders.find((f) => f.id === action.payload.folderId);
-      if (folder) folder.name = action.payload.name;
+    renameFolder(
+      state,
+      action: PayloadAction<{ folderId: string; name: string }>,
+    ) {
+      const folder = findFolder(state, action.payload.folderId);
+      if (!folder) return;
+      folder.name = action.payload.name;
+      folder.updatedAt = now();
     },
-    addBaaniToFolder(state, action: PayloadAction<{ folderId: string; baaniId: number }>) {
-      const folder = state.folders.find((f) => f.id === action.payload.folderId);
-      if (folder && !folder.baaniIds.includes(action.payload.baaniId)) {
-        folder.baaniIds.push(action.payload.baaniId);
-      }
+    addBaaniToFolder: {
+      reducer(
+        state,
+        action: PayloadAction<{
+          folderId: string;
+          item: BaniItem;
+        }>,
+      ) {
+        const folder = findFolder(state, action.payload.folderId);
+        if (!folder) return;
+        // De-dup by baaniId — same as the server's silent dedup rule.
+        const dup = folder.items.some(
+          (i) => i.type === 'bani' && i.baaniId === action.payload.item.baaniId,
+        );
+        if (dup) return;
+        folder.items.push(action.payload.item);
+        folder.updatedAt = now();
+      },
+      prepare(input: { folderId: string; baaniId: number; title: string }) {
+        return {
+          payload: {
+            folderId: input.folderId,
+            item: {
+              id: crypto.randomUUID(),
+              type: 'bani' as const,
+              baaniId: input.baaniId,
+              title: input.title,
+            },
+          },
+        };
+      },
     },
-    removeBaaniFromFolder(state, action: PayloadAction<{ folderId: string; baaniId: number }>) {
-      const folder = state.folders.find((f) => f.id === action.payload.folderId);
-      if (folder) {
-        folder.baaniIds = folder.baaniIds.filter((id) => id !== action.payload.baaniId);
+    removeBaaniFromFolder(
+      state,
+      action: PayloadAction<{ folderId: string; baaniId: number }>,
+    ) {
+      const folder = findFolder(state, action.payload.folderId);
+      if (!folder) return;
+      folder.items = folder.items.filter(
+        (i) => !(i.type === 'bani' && i.baaniId === action.payload.baaniId),
+      );
+      folder.updatedAt = now();
+    },
+    reorderItemsInFolder(
+      state,
+      action: PayloadAction<{ folderId: string; itemIds: string[] }>,
+    ) {
+      const folder = findFolder(state, action.payload.folderId);
+      if (!folder) return;
+      const byId = new Map(folder.items.map((i) => [i.id, i] as const));
+      const reordered: FolderItem[] = [];
+      for (const id of action.payload.itemIds) {
+        const item = byId.get(id);
+        if (item) {
+          reordered.push(item);
+          byId.delete(id);
+        }
       }
+      // Anything missing from the supplied order is appended in its
+      // original position so we never drop data.
+      for (const item of byId.values()) reordered.push(item);
+      folder.items = reordered;
+      folder.updatedAt = now();
     },
     reorderFolders(state, action: PayloadAction<string[]>) {
-      const ordered = action.payload
-        .map((id) => state.folders.find((f) => f.id === id))
-        .filter(Boolean) as Folder[];
-      state.folders = ordered;
+      const byId = new Map(state.folders.map((f) => [f.id, f] as const));
+      const reordered: Folder[] = [];
+      for (const id of action.payload) {
+        const f = byId.get(id);
+        if (f) {
+          reordered.push(f);
+          byId.delete(id);
+        }
+      }
+      for (const f of byId.values()) reordered.push(f);
+      state.folders = reordered;
     },
     hydrateFolders(_state, action: PayloadAction<FoldersState>) {
       return action.payload;
@@ -62,6 +173,7 @@ export const {
   renameFolder,
   addBaaniToFolder,
   removeBaaniFromFolder,
+  reorderItemsInFolder,
   reorderFolders,
   hydrateFolders,
 } = foldersSlice.actions;

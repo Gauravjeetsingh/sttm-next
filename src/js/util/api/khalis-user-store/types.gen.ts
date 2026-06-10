@@ -28,12 +28,18 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get the current user's sundar gutka folders */
+        /** Get all of the current user's folders, across every source */
         get: operations["FoldersController_get"];
-        /** Replace the current user's sundar gutka folders */
+        /**
+         * Replace the current user's folders for a single source. Folders of other
+         *     sources are left untouched.
+         */
         put: operations["FoldersController_upsert"];
         post?: never;
-        /** Delete the current user's sundar gutka folders */
+        /**
+         * Delete the current user's folders for a single source. `source` is
+         *     required — there is no "delete everything" path by design.
+         */
         delete: operations["FoldersController_remove"];
         options?: never;
         head?: never;
@@ -116,16 +122,77 @@ export interface components {
              */
             error?: string;
         };
+        ShabadItemDto: {
+            /**
+             * @description Discriminator (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "shabad";
+            /**
+             * @description Shabad identifier
+             * @example 3589
+             */
+            shabadId: number;
+            /**
+             * @description Highlighted verse to deep-link (optional)
+             * @example 38951
+             */
+            verseId?: number;
+            /**
+             * @description Client-generated item identifier (UUID v4)
+             * @example 0f8fad5b-d9cb-469f-a165-70867728950e
+             */
+            id: string;
+            /**
+             * @description Display title; client renders this verbatim
+             * @example Deh Shiva
+             */
+            title: string;
+        };
+        BaniItemDto: {
+            /**
+             * @description Discriminator (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "bani";
+            /**
+             * @description Baani identifier
+             * @example 6
+             */
+            baaniId: number;
+            /**
+             * @description Client-generated item identifier (UUID v4)
+             * @example 0f8fad5b-d9cb-469f-a165-70867728950e
+             */
+            id: string;
+            /**
+             * @description Display title; client renders this verbatim
+             * @example Anand Sahib
+             */
+            title: string;
+        };
         FolderDto: {
             /**
-             * @description Baani ids contained in this folder
-             * @example [
-             *       2,
-             *       4,
-             *       6
-             *     ]
+             * @description Product surface that owns this folder
+             * @example sundar-gutka
+             * @enum {string}
              */
-            baaniIds: number[];
+            source: "sundar-gutka" | "mypothi";
+            /**
+             * @description Ordered items in this folder (drag-to-sort). A `type`-discriminated
+             *     union of shabad and baani items.
+             */
+            items: (components["schemas"]["ShabadItemDto"] | components["schemas"]["BaniItemDto"])[];
+            /**
+             * @description Creation timestamp (ms since epoch, client-stamped)
+             * @example 1717500000000
+             */
+            createdAt: number;
+            /**
+             * @description Last-modified timestamp (ms since epoch, client-stamped)
+             * @example 1717500000000
+             */
+            updatedAt: number;
             /**
              * @description Client-generated folder identifier
              * @example f-1717500000000
@@ -138,22 +205,31 @@ export interface components {
             name: string;
         };
         UserFolders: {
+            /** @description All folders for this user, across every source */
+            folders: components["schemas"]["FolderDto"][];
             /**
-             * @description Owner of the folders document
+             * @description Owner of the folders
              * @example 0f8fad5b-d9cb-469f-a165-70867728950e
              */
             userId: string;
-            /** @description The user's sundar gutka folders */
-            folders: components["schemas"]["FolderDto"][];
             /**
-             * Format: date-time
-             * @description Last modification timestamp
+             * @description Server-set last-write timestamp (ISO 8601), for "last synced" UI
              * @example 2026-06-04T12:00:00.000Z
              */
             updatedAt: string;
         };
         UpsertFoldersDto: {
-            /** @description Full replacement set of the user's sundar gutka folders */
+            /**
+             * @description Scope of the replacement — only folders of this source are replaced;
+             *     folders of other sources are left untouched.
+             * @example mypothi
+             * @enum {string}
+             */
+            source: "sundar-gutka" | "mypothi";
+            /**
+             * @description Full replacement set of the user's folders for `source`.
+             *     Every folder MUST have `folder.source === source`.
+             */
             folders: components["schemas"]["FolderDto"][];
         };
         CustomShabadDto: {
@@ -162,6 +238,11 @@ export interface components {
              * @example 3589
              */
             shabadId: number;
+            /**
+             * @description Optional verse to deep-link when the shortcut is opened
+             * @example 38951
+             */
+            verseId?: number;
             /**
              * @description Display title for the shortcut
              * @example Deh Shiva
@@ -241,6 +322,11 @@ export interface components {
              */
             verseId: number | null;
             /**
+             * @description Free-text note about the favorite (null if none)
+             * @example morning paath note
+             */
+            comment: string | null;
+            /**
              * @description Owner of the favorite
              * @example 0f8fad5b-d9cb-469f-a165-70867728950e
              */
@@ -263,6 +349,11 @@ export interface components {
              * @example 38951
              */
             verseId?: number;
+            /**
+             * @description Optional free-text note about the favorite
+             * @example morning paath note
+             */
+            comment?: string;
         };
     };
     responses: never;
@@ -350,7 +441,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserFolders"];
                 };
             };
-            /** @description Validation failed */
+            /** @description Validation failed or source mismatch */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -368,11 +459,22 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Body exceeds 256 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     FoldersController_remove: {
         parameters: {
-            query?: never;
+            query: {
+                source: "sundar-gutka" | "mypothi";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -384,6 +486,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description source query parameter is required */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
             /** @description Missing, invalid or expired bearer token */
             401: {

@@ -9,7 +9,10 @@ import { buildApiUrl } from '@sttm/banidb';
 
 import { ROUTES } from '@/routes';
 import type { PothiFolder, PothiItem } from '@/features/pothi/pothiSlice';
+import type { Folder as SgFolder, FoldersState } from '@/features/folders/foldersSlice';
 import { versesToGurbani } from '@/util/gurbani/verses-to-gurbani';
+
+type UnifiedFolder = PothiFolder | SgFolder;
 import Meta from '@/components/Meta';
 import Baani from '@/components/Baani';
 
@@ -32,12 +35,22 @@ interface BaniSection {
 
 const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
   const router = useRouter();
-  const folder = useSelector((state: any) =>
-    (state.pothi?.folders ?? []).find((f: PothiFolder) => f.id === folderId),
-  ) as PothiFolder | undefined;
+  // Folder lookup spans BOTH slices — MyPothi-owned (pothi slice) and
+  // Sundar Gutka (folders slice) — so opening "the whole Pothi" works
+  // for either source.
+  const pothiFolder = useSelector(
+    (state: any) =>
+      (state.pothi?.folders ?? []).find((f: PothiFolder) => f.id === folderId) ??
+      null,
+  ) as PothiFolder | null;
+  const sgFolder = useSelector(
+    (state: { folders?: FoldersState }) =>
+      state.folders?.folders?.find((f) => f.id === folderId) ?? null,
+  ) as SgFolder | null;
+  const folder: UnifiedFolder | undefined = pothiFolder ?? sgFolder ?? undefined;
 
   const items = useMemo<PothiItem[]>(
-    () => folder?.items ?? [],
+    () => (folder?.items as PothiItem[]) ?? [],
     [folder],
   );
   const shabadItems = useMemo(

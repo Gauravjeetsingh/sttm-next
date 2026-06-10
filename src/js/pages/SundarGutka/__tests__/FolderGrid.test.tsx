@@ -51,7 +51,17 @@ const mockDeleteFolder = jest.fn();
 jest.mock('../use-folders', () => ({
   useFolders: () => ({
     folders: [
-      { id: 'f1', name: 'Nitnem', baaniIds: [1, 9] },
+      {
+        id: 'f1',
+        name: 'Nitnem',
+        source: 'sundar-gutka',
+        items: [
+          { id: 'i-1', type: 'bani', baaniId: 1, title: 'Japji Sahib' },
+          { id: 'i-9', type: 'bani', baaniId: 9, title: 'Anand Sahib' },
+        ],
+        createdAt: 0,
+        updatedAt: 0,
+      },
     ],
     createFolder: mockCreateFolder,
     deleteFolder: mockDeleteFolder,

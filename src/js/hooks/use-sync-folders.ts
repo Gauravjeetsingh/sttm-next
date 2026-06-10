@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useGetUser } from './use-get-user';
-import { fetchFolders, saveFolders } from '@/util/folders-api';
+import { saveFolders } from '@/util/folders-api';
+import { getSharedFolders } from './folders-sync-cache';
 import {
   hydrateFolders,
   Folder,
+  FolderItem,
   FoldersState,
 } from '@/features/folders/foldersSlice';
 import { IUser } from '@/types/user';
@@ -14,10 +16,38 @@ const DEBOUNCE_MS = 500;
 
 // Mirrors the server-side validation so we drop a known-bad payload before round-tripping.
 const MAX_FOLDERS = 50;
-const MAX_BAANI_IDS_PER_FOLDER = 200;
+const MAX_ITEMS_PER_FOLDER = 500;
 const MAX_NAME_LEN = 50;
 const MAX_ID_LEN = 64;
-const MAX_PAYLOAD_BYTES = 64 * 1024;
+const MAX_TITLE_LEN = 200;
+const MAX_PAYLOAD_BYTES = 256 * 1024;
+
+// Stable per-item identity for merge / dedup. shabad items key on
+// shabadId+verseId (matching the server's silent dedup); bani items
+// key on baaniId. Falls back to the item's UUID, which only collides
+// across surfaces if two clients independently minted the same UUID
+// (effectively never).
+function itemKey(item: FolderItem): string {
+  if (item.type === 'shabad') return `s:${item.shabadId}:${item.verseId ?? ''}`;
+  return `b:${item.baaniId}`;
+}
+
+function isValidItem(item: any): item is FolderItem {
+  if (!item || typeof item.id !== 'string') return false;
+  if (item.id.length < 1 || item.id.length > MAX_ID_LEN) return false;
+  if (typeof item.title !== 'string') return false;
+  if (item.title.length < 1 || item.title.length > MAX_TITLE_LEN) return false;
+  if (item.type === 'shabad') {
+    if (!Number.isInteger(item.shabadId) || item.shabadId <= 0) return false;
+    if (item.verseId != null && (!Number.isInteger(item.verseId) || item.verseId <= 0)) return false;
+    return true;
+  }
+  if (item.type === 'bani') {
+    if (!Number.isInteger(item.baaniId) || item.baaniId <= 0) return false;
+    return true;
+  }
+  return false;
+}
 
 function isValidFoldersState(state: FoldersState): boolean {
   if (!Array.isArray(state.folders)) return false;
@@ -27,11 +57,18 @@ function isValidFoldersState(state: FoldersState): boolean {
     if (f.id.length < 1 || f.id.length > MAX_ID_LEN) return false;
     const name = (f.name ?? '').trim();
     if (name.length < 1 || name.length > MAX_NAME_LEN) return false;
-    if (!Array.isArray(f.baaniIds)) return false;
-    if (f.baaniIds.length > MAX_BAANI_IDS_PER_FOLDER) return false;
-    for (const b of f.baaniIds) {
-      if (!Number.isInteger(b) || b <= 0) return false;
+    // SG slice only mints 'sundar-gutka' folders, but a future
+    // unified-slice could carry both. Validate generically.
+    if (f.source !== 'sundar-gutka' && f.source !== 'mypothi') return false;
+    if (!Array.isArray(f.items)) return false;
+    if (f.items.length > MAX_ITEMS_PER_FOLDER) return false;
+    for (const item of f.items) {
+      if (!isValidItem(item)) return false;
+      // SG-source constraint: bani items only.
+      if (f.source === 'sundar-gutka' && item.type !== 'bani') return false;
     }
+    if (typeof f.createdAt !== 'number' || f.createdAt < 0) return false;
+    if (typeof f.updatedAt !== 'number' || f.updatedAt < f.createdAt) return false;
   }
   try {
     if (JSON.stringify(state).length > MAX_PAYLOAD_BYTES) return false;
@@ -47,9 +84,9 @@ export function isSameFoldersState(a: FoldersState, b: FoldersState): boolean {
     const x = a.folders[i];
     const y = b.folders[i];
     if (x.id !== y.id || x.name !== y.name) return false;
-    if (x.baaniIds.length !== y.baaniIds.length) return false;
-    for (let j = 0; j < x.baaniIds.length; j++) {
-      if (x.baaniIds[j] !== y.baaniIds[j]) return false;
+    if (x.items.length !== y.items.length) return false;
+    for (let j = 0; j < x.items.length; j++) {
+      if (itemKey(x.items[j]) !== itemKey(y.items[j])) return false;
     }
   }
   return true;
@@ -58,9 +95,8 @@ export function isSameFoldersState(a: FoldersState, b: FoldersState): boolean {
 export function mergeFolders(server: FoldersState, local: FoldersState): FoldersState {
   // Start from server folders; preserves server ordering.
   const merged: Folder[] = server.folders.map((f) => ({
-    id: f.id,
-    name: f.name,
-    baaniIds: [...(f.baaniIds ?? [])],
+    ...f,
+    items: [...(f.items ?? [])],
   }));
 
   const byId = new Map<string, Folder>();
@@ -75,20 +111,22 @@ export function mergeFolders(server: FoldersState, local: FoldersState): Folders
       byId.get(localFolder.id) ?? byName.get((localFolder.name ?? '').trim().toLowerCase());
 
     if (match) {
-      // Union baaniIds: server order first, then local-only IDs appended.
-      const seen = new Set(match.baaniIds);
-      for (const b of localFolder.baaniIds ?? []) {
-        if (!seen.has(b)) {
-          match.baaniIds.push(b);
-          seen.add(b);
+      // Union items: server order first, then local-only items appended.
+      // Dedup by stable key (shabadId+verseId / baaniId), matching the
+      // server's silent dedup rule.
+      const seen = new Set(match.items.map(itemKey));
+      for (const item of localFolder.items ?? []) {
+        const key = itemKey(item);
+        if (!seen.has(key)) {
+          match.items.push(item);
+          seen.add(key);
         }
       }
     } else {
       // Local-only folder: append to the merged list.
       const copy: Folder = {
-        id: localFolder.id,
-        name: localFolder.name,
-        baaniIds: [...(localFolder.baaniIds ?? [])],
+        ...localFolder,
+        items: [...(localFolder.items ?? [])],
       };
       merged.push(copy);
       byId.set(copy.id, copy);
@@ -120,14 +158,30 @@ export function useSyncFolders() {
 
     (async () => {
       try {
-        const serverState = await fetchFolders();
+        const allServerState = await getSharedFolders();
 
         if (cancelled) return;
 
-        if (!serverState) {
+        // GET returns folders across both sources; this hook only owns
+        // the Sundar Gutka subset. Filter so the merge / PUT here never
+        // touches MyPothi data.
+        const serverState =
+          allServerState == null
+            ? null
+            : {
+                folders: allServerState.folders.filter(
+                  (f) => f.source === 'sundar-gutka',
+                ),
+              };
+
+        // Treat "no SG folders saved yet" the same as a 404 — the user
+        // may have MyPothi folders on the server but no SG ones, in which
+        // case GET returns 200 with an empty filtered set and we still
+        // want the first-time save path.
+        if (!serverState || serverState.folders.length === 0) {
           // First-time: save local config to server (only if it has content + is valid).
           if (localState.folders.length > 0 && isValidFoldersState(localState)) {
-            await saveFolders(localState);
+            await saveFolders('sundar-gutka', localState.folders);
           }
         } else {
           const merged = mergeFolders(serverState, localState);
@@ -144,7 +198,7 @@ export function useSyncFolders() {
             !isSameFoldersState(merged, serverState) &&
             isValidFoldersState(merged)
           ) {
-            await saveFolders(merged);
+            await saveFolders('sundar-gutka', merged.folders);
           }
         }
         clickEvent({ action: ACTIONS.FOLDERS_SYNC_SUCCEEDED, label: 'type:initial' });
@@ -187,7 +241,7 @@ export function useSyncFolders() {
     }
 
     debounceRef.current = setTimeout(() => {
-      saveFolders(snapshot)
+      saveFolders('sundar-gutka', snapshot.folders)
         .then(() => {
           clickEvent({ action: ACTIONS.FOLDERS_SYNC_SUCCEEDED, label: 'type:save' });
         })

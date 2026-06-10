@@ -93,6 +93,37 @@
     }
   }
 
+  // Row wrapper around an `__item` + a floating action button (e.g.
+  // the "Add to Pothi" +). The item stays the main click target and
+  // keeps its existing left/right margin; the button sits at the right
+  // edge inside the same margin band.
+  &__row {
+    position: relative;
+
+    .sundar-gutka-side-panel__item {
+      flex: 1;
+      padding-right: 56px; // leave room for the floating button
+    }
+  }
+
+  &__add-pothi-btn {
+    position: absolute;
+    top: 50%;
+    right: 36px; // 24px outer margin + 12px inner gap
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: opacity var(--sui-transitions-duration-fast) var(--sui-transitions-timing-ease);
+
+    @include mobile {
+      opacity: 1;
+    }
+  }
+
+  &__row:hover &__add-pothi-btn,
+  &__row:focus-within &__add-pothi-btn {
+    opacity: 1;
+  }
+
   &__item {
     display: flex;
     flex-direction: column;
@@ -303,9 +334,6 @@
     bottom: 6px;
     right: 6px;
     opacity: 0;
-    transition: opacity 0.15s ease;
-    background: var(--sui-semantic-surface-default, rgba(255, 255, 255, 0.9));
-    border-radius: 50%;
   }
 
   &__card-wrapper:hover &__add-pothi-btn,
@@ -399,6 +427,9 @@
   text-align: left;
   width: 100%;
   font-family: var(--sui-typography-fonts-primary);
+  // Sets the inherit-color for the trailing icon (which renders with
+  // currentColor). Text spans set their own color explicitly.
+  color: var(--sui-semantic-accent-default);
 
   &:hover {
     background-color: var(--sui-semantic-background-surface);
@@ -411,6 +442,7 @@
 
 .sg-folder__picker-gurmukhi {
   flex: 1;
+  color: var(--sui-semantic-accent-default);
 }
 
 .sg-folder__picker-english {

@@ -157,9 +157,25 @@
   &__card-meta {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--sui-spacing-1);
     font-size: var(--sui-typography-font-sizes-sm);
     color: var(--sui-semantic-foreground-muted);
+  }
+
+  // Inline pill on SG-sourced folder cards so the user can tell at a
+  // glance which collection a folder belongs to. Editable from this
+  // page (mutations route to the SG slice), but bani-only.
+  &__source-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--sui-radii-full);
+    background: color-mix(in srgb, var(--sui-semantic-accent-default) 12%, transparent);
+    color: var(--sui-semantic-accent-default);
+    font-size: var(--sui-typography-font-sizes-xs);
+    font-weight: 600;
+    line-height: 1.4;
   }
 
   &__open-link {

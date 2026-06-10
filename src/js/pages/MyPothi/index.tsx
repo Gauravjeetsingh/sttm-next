@@ -20,6 +20,21 @@ import {
   reorderPothiFolders,
 } from '@/features/pothi/pothiSlice';
 import type { PothiFolder, PothiItem } from '@/features/pothi/pothiSlice';
+import {
+  removeFolder as removeSgFolder,
+  removeBaaniFromFolder,
+  reorderItemsInFolder as reorderSgItemsInFolder,
+  reorderFolders as reorderSgFolders,
+} from '@/features/folders/foldersSlice';
+import type { Folder as SgFolder, FoldersState } from '@/features/folders/foldersSlice';
+import { useSyncFolders } from '@/hooks/use-sync-folders';
+import { useSyncPothi } from '@/hooks/use-sync-pothi';
+
+// Unified row for MyPothi's mixed-source list. SG folders use
+// `source: 'sundar-gutka'`; MyPothi folders use `source: 'mypothi'`.
+// PothiFolder's typed `source: 'mypothi'` literal lines up with SgFolder's
+// `source: FolderSource`, so the union resolves cleanly.
+type UnifiedFolder = SgFolder | PothiFolder;
 
 const formatDate = (ts: number) => {
   if (!ts) return '';
@@ -43,8 +58,22 @@ const shabadHref = (item: PothiItem) => {
 
 const MyPothi: React.FC = () => {
   const dispatch = useDispatch();
-  const folders = useSelector(
+  // Mount both syncs here — the page lists folders from BOTH sources,
+  // and the user can mutate either from this view. Each hook scopes
+  // its PUT to its own `source`, so there's no overlap or race.
+  useSyncFolders();
+  useSyncPothi();
+  const pothiFolders = useSelector(
     (state: any) => (state.pothi?.folders ?? []) as PothiFolder[],
+  );
+  const sgFolders = useSelector(
+    (state: { folders?: FoldersState }) => state.folders?.folders ?? [],
+  );
+  // Mixed inline: MyPothi folders first (the page's "owned" content),
+  // then SG folders appended so the user has one combined view.
+  const folders: UnifiedFolder[] = React.useMemo(
+    () => [...pothiFolders, ...sgFolders],
+    [pothiFolders, sgFolders],
   );
 
   const [isCreateOpen, setCreateOpen] = useState(false);
@@ -58,8 +87,12 @@ const MyPothi: React.FC = () => {
     : null;
 
   const confirmDelete = () => {
-    if (!pendingDeleteId) return;
-    dispatch(removePothiFolder(pendingDeleteId));
+    if (!pendingDeleteId || !pendingDeleteFolder) return;
+    if (pendingDeleteFolder.source === 'sundar-gutka') {
+      dispatch(removeSgFolder(pendingDeleteId));
+    } else {
+      dispatch(removePothiFolder(pendingDeleteId));
+    }
     setPendingDeleteId(null);
   };
 
@@ -81,21 +114,28 @@ const MyPothi: React.FC = () => {
     setCreateOpen(false);
   };
 
-  const handleFolderReorder = (next: PothiFolder[]) => {
-    dispatch(reorderPothiFolders(next.map((f) => f.id)));
+  // Folder reorder is source-scoped — each slice owns its own order.
+  // Reorder operations dispatched here only change the relative order
+  // within a source; cross-source position (the "MyPothi above SG"
+  // grouping) is enforced by the selector ordering above.
+  const handleFolderReorder = (next: UnifiedFolder[]) => {
+    const mypothiIds = next.filter((f) => f.source === 'mypothi').map((f) => f.id);
+    const sgIds = next.filter((f) => f.source === 'sundar-gutka').map((f) => f.id);
+    dispatch(reorderPothiFolders(mypothiIds));
+    dispatch(reorderSgFolders(sgIds));
   };
 
-  const renderItemsList = (folder: PothiFolder, items: PothiItem[]) => (
-    <DraggableList<PothiItem & DraggableListItem>
-      items={items as (PothiItem & DraggableListItem)[]}
-      onReorder={(next) =>
-        dispatch(
-          reorderItemsInPothiFolder({
-            folderId: folder.id,
-            itemIds: next.map((i) => i.id),
-          }),
-        )
-      }
+  const renderItemsList = (folder: UnifiedFolder, items: UnifiedFolder['items']) => (
+    <DraggableList<UnifiedFolder['items'][number] & DraggableListItem>
+      items={items as (UnifiedFolder['items'][number] & DraggableListItem)[]}
+      onReorder={(next) => {
+        const itemIds = next.map((i) => i.id);
+        if (folder.source === 'sundar-gutka') {
+          dispatch(reorderSgItemsInFolder({ folderId: folder.id, itemIds }));
+        } else {
+          dispatch(reorderItemsInPothiFolder({ folderId: folder.id, itemIds }));
+        }
+      }}
       renderItem={(item, _i, dragProps) => {
         // Same split as the folder list — the wrapper carries the
         // sortable ref/transform, the small handle button owns the
@@ -133,12 +173,24 @@ const MyPothi: React.FC = () => {
               aria-label="Remove from Pothi"
               onClick={(e: React.MouseEvent) => {
                 e.stopPropagation();
-                dispatch(
-                  removeItemFromPothiFolder({
-                    folderId: folder.id,
-                    itemId: item.id,
-                  }),
-                );
+                if (folder.source === 'sundar-gutka') {
+                  // SG items are always banis; remove by baaniId.
+                  if (item.type === 'bani') {
+                    dispatch(
+                      removeBaaniFromFolder({
+                        folderId: folder.id,
+                        baaniId: item.baaniId,
+                      }),
+                    );
+                  }
+                } else {
+                  dispatch(
+                    removeItemFromPothiFolder({
+                      folderId: folder.id,
+                      itemId: item.id,
+                    }),
+                  );
+                }
               }}
             >
               <Icon name="x" size={16} />
@@ -186,8 +238,8 @@ const MyPothi: React.FC = () => {
           </PrimaryButton>
         </div>
       ) : (
-        <DraggableList<PothiFolder & DraggableListItem>
-          items={folders as (PothiFolder & DraggableListItem)[]}
+        <DraggableList<UnifiedFolder & DraggableListItem>
+          items={folders as (UnifiedFolder & DraggableListItem)[]}
           onReorder={handleFolderReorder}
           renderItem={(folder, _i, dragProps) => {
             const items = folder.items;
@@ -221,7 +273,7 @@ const MyPothi: React.FC = () => {
                     onClick={() => toggleExpanded(folder.id)}
                   >
                     <Icon
-                      name={isExpanded ? 'chevron-down-solid' : 'arrow-right'}
+                      name={isExpanded ? 'chevron-down-solid' : 'chevron-right-solid'}
                       size={16}
                     />
                   </PrimaryButton>
@@ -235,8 +287,18 @@ const MyPothi: React.FC = () => {
                       {folder.name}
                     </PrimaryButton>
                     <div className="my-pothi__card-meta">
-                      <span>{shabadCount} shabad{shabadCount === 1 ? '' : 's'}</span>
-                      <span>·</span>
+                      {folder.source === 'sundar-gutka' && (
+                        <>
+                          <span className="my-pothi__source-pill">Sundar Gutka</span>
+                          <span>·</span>
+                        </>
+                      )}
+                      {folder.source !== 'sundar-gutka' && (
+                        <>
+                          <span>{shabadCount} shabad{shabadCount === 1 ? '' : 's'}</span>
+                          <span>·</span>
+                        </>
+                      )}
                       <span>{baniCount} bani{baniCount === 1 ? '' : 's'}</span>
                       <span>·</span>
                       <span>Updated {formatDate(folder.updatedAt)}</span>

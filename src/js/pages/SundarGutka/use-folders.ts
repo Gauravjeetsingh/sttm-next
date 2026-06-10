@@ -25,9 +25,12 @@ export function useFolders() {
     dispatch(renameFolderAction({ folderId, name }));
   }, [dispatch]);
 
-  const addBaani = useCallback((folderId: string, baaniId: number) => {
-    dispatch(addBaaniAction({ folderId, baaniId }));
-  }, [dispatch]);
+  const addBaani = useCallback(
+    (folderId: string, baaniId: number, title: string) => {
+      dispatch(addBaaniAction({ folderId, baaniId, title }));
+    },
+    [dispatch],
+  );
 
   const removeBaani = useCallback((folderId: string, baaniId: number) => {
     dispatch(removeBaaniAction({ folderId, baaniId }));

@@ -29,7 +29,10 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
   const folder = folders.find((f) => f.id === folderId);
   if (!folder) return null;
 
-  const folderBaanies = baanies?.filter((b) => folder.baaniIds.includes(b.ID)) ?? [];
+  const folderBaaniIds = new Set(
+    folder.items.filter((i) => i.type === 'bani').map((i) => i.baaniId),
+  );
+  const folderBaanies = baanies?.filter((b) => folderBaaniIds.has(b.ID)) ?? [];
 
   const handleAddToPothi = (
     e: React.MouseEvent,
@@ -72,9 +75,10 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
           );
           const addToPothiBtn = (
             <PrimaryButton
-              variant="plain"
+              variant="muted"
               mode="icon"
               size="xs"
+              shape="circle"
               aria-label={`Add ${baani.transliteration} to a Pothi`}
               className="sg-folder-section__add-pothi-btn"
               onClick={(e: React.MouseEvent) => handleAddToPothi(e, baani)}

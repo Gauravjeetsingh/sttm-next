@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useDispatch } from 'react-redux';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile } from '@sikhi-ui/core';
 import { ROUTES } from '@/routes';
 import { sanitizeBaani } from './utils';
@@ -7,8 +8,12 @@ import { useSundarGutka } from './use-sundar-gutka';
 import { useFolders } from './use-folders';
 import { CreateFolderDialog } from './CreateFolderDialog';
 import { AddBaaniDialog } from './AddBaaniDialog';
+import { setStagedBani } from '@/features/pothi/pothiSlice';
+import { setModalOpen } from '@/features/actions';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
+  const dispatch = useDispatch();
   const { baanies, isLoading } = useSundarGutka();
 
   if (isLoading) return <div className="spinner" />;
@@ -17,18 +22,45 @@ const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
     ? baanies?.filter((b) => sanitizeBaani(b.transliteration).toLowerCase().includes(query.toLowerCase()))
     : baanies;
 
+  const handleAddToPothi = (
+    e: React.MouseEvent,
+    baani: { ID: number; gurmukhiUni: string; transliteration: string },
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dispatch(
+      setStagedBani({
+        baaniId: baani.ID,
+        title: baani.gurmukhiUni || baani.transliteration,
+      }),
+    );
+    clickEvent({ action: ACTIONS.ADD_TO_POTHI_CLICKED, label: `sundar-gutka-side-panel:bani:${baani.ID}` });
+    dispatch(setModalOpen('addToPothi'));
+  };
+
   return (
     <>
       <h3 className="sundar-gutka-side-panel__list-header">All Banis:</h3>
       <ul className="sundar-gutka-side-panel__list">
         {filtered?.map((baani) => (
-          <li key={baani.ID}>
+          <li key={baani.ID} className="sundar-gutka-side-panel__row">
             <Link
               href={`${ROUTES.SUNDAR_GUTKA}/${sanitizeBaani(baani.transliteration).split(' ').join('-')}`}
               className="sundar-gutka-side-panel__item"
             >
               {baani.gurmukhiUni}
             </Link>
+            <PrimaryButton
+              variant="muted"
+              mode="icon"
+              size="xs"
+              shape="circle"
+              aria-label={`Add ${baani.transliteration} to a Pothi`}
+              className="sundar-gutka-side-panel__add-pothi-btn"
+              onClick={(e: React.MouseEvent) => handleAddToPothi(e, baani)}
+            >
+              <Icon name="plus" className="sui-icon--sm" />
+            </PrimaryButton>
           </li>
         ))}
       </ul>
@@ -53,7 +85,10 @@ const FolderList: React.FC = () => {
         <ul className="sundar-gutka-side-panel__list">
           {folders.map((folder) => {
             const isExpanded = expandedIds.has(folder.id);
-            const folderBaanies = baanies?.filter((b) => folder.baaniIds.includes(b.ID)) ?? [];
+            const folderBaaniIds = new Set(
+              folder.items.filter((i) => i.type === 'bani').map((i) => i.baaniId),
+            );
+            const folderBaanies = baanies?.filter((b) => folderBaaniIds.has(b.ID)) ?? [];
             return (
               <li key={folder.id}>
                 <div
