@@ -86,7 +86,7 @@ const FolderList: React.FC = () => {
           {folders.map((folder) => {
             const isExpanded = expandedIds.has(folder.id);
             const folderBaaniIds = new Set(
-              folder.items.filter((i) => i.type === 'bani').map((i) => i.baaniId),
+              (folder.items ?? []).filter((i) => i.type === 'bani').map((i) => i.baaniId),
             );
             const folderBaanies = baanies?.filter((b) => folderBaaniIds.has(b.ID)) ?? [];
             return (

@@ -30,7 +30,7 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
   if (!folder) return null;
 
   const folderBaaniIds = new Set(
-    folder.items.filter((i) => i.type === 'bani').map((i) => i.baaniId),
+    (folder.items ?? []).filter((i) => i.type === 'bani').map((i) => i.baaniId),
   );
   const folderBaanies = baanies?.filter((b) => folderBaaniIds.has(b.ID)) ?? [];
 

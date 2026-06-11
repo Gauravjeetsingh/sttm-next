@@ -242,7 +242,10 @@ const MyPothi: React.FC = () => {
           items={folders as (UnifiedFolder & DraggableListItem)[]}
           onReorder={handleFolderReorder}
           renderItem={(folder, _i, dragProps) => {
-            const items = folder.items;
+            // Defensive: legacy SG folders pre-v2 had `baaniIds: number[]`
+            // (no `items`). The persist migration that converted those
+            // is no longer in place, so we have to handle them inline.
+            const items = folder.items ?? [];
             const shabadCount = items.filter((i) => i.type === 'shabad').length;
             const baniCount = items.length - shabadCount;
             const isExpanded = expandedIds.has(folder.id);
