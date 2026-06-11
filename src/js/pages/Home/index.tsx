@@ -170,6 +170,24 @@ const Home: React.FC<HomeProps> = ({ history }) => {
                   <DoodleLogo className="logo-long" />
                 )}
 
+                {showDoodle && doodleData && (
+                  doodleData.SourceLink ? (
+                    <a
+                      href={doodleData.SourceLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <p className="doodle-credit">
+                        Special thanks to {doodleData.SourceText}
+                      </p>
+                    </a>
+                  ) : (
+                    <p className="doodle-credit">
+                      Special thanks to {doodleData.SourceText}
+                    </p>
+                  )
+                )}
+
                 <FatehTabs
                   className='search-bar-container'
                   index={searchTabIndex}
@@ -237,24 +255,6 @@ const Home: React.FC<HomeProps> = ({ history }) => {
             <div className='apps-container'>
               <Shortcuts />
             </div>
-
-            {showDoodle && doodleData && (
-              doodleData.SourceLink ? (
-                <a
-                  href={doodleData.SourceLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <p className="doodle-credit">
-                    Special thanks to {doodleData.SourceText}
-                  </p>
-                </a>
-              ) : (
-                <p className="doodle-credit">
-                  Special thanks to {doodleData.SourceText}
-                </p>
-              )
-            )}
           </div>
           <HomepageBackgroundEffect />
           <HomepageBackgroundFab />

@@ -356,7 +356,10 @@ select {
 // the displayed size so it doesn't overpower the search form.
 .doodle-hero {
   display: block;
-  margin: 0 auto 36px auto;
+  // Bottom spacing moved onto the credit caption below so the hero +
+  // credit read as one visual unit. Fall back to a small gap when the
+  // credit is absent (logo-only path) so the search bar isn't flush.
+  margin: 0 auto 12px auto;
   max-width: min(360px, 70vw);
   width: 100%;
   text-decoration: none;

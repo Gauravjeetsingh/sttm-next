@@ -94,14 +94,10 @@ body.has-homepage-bg .footer__copyright {
   right: 24px;
   padding: 12px;
   border-radius: var(--sui-radii-lg);
-  // Spec gradient. Library exposes the same angle + colors at 1.0
-  // alpha as a table-header token, but no Box variant matches this
-  // 0.6-alpha translucent version, so it's inlined here.
-  background: linear-gradient(
-    93.99deg,
-    rgba(239, 242, 247, 0.6) 1.86%,
-    rgba(247, 243, 239, 0.6) 100%
-  );
+  // Translucent surface that follows the active theme — was a
+  // hardcoded warm light gradient that stayed light in dark mode.
+  // 60% alpha keeps the blurred photo backdrop visible.
+  background: color-mix(in srgb, var(--sui-semantic-background-surface) 60%, transparent);
   border: 1px solid var(--sui-semantic-border-muted);
   box-shadow: var(--sui-shadows-xl);
   font-family: var(--sui-typography-fonts-primary);

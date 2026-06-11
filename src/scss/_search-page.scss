@@ -25,7 +25,9 @@
 .doodle-credit {
   color: $sttm-dark-grey;
   font-size: 14px;
-  margin-top: 16px;
+  // Tight to the hero above (hugs as caption); breathing room below so
+  // the search bar that follows reads as a separate section.
+  margin: 0 auto 36px;
   text-align: center;
 }
 
