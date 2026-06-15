@@ -31,8 +31,11 @@
 }
 
 .shabad-content-viewer {
+  // Column so multi-shabad URLs (e.g. /shabad?id=a,b,c) stack each shabad
+  // top-to-bottom instead of laying them out as columns side-by-side.
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   flex: 1;
   min-width: 0;
   width: 100%;

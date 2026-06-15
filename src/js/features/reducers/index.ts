@@ -852,8 +852,13 @@ export default function reducer(state, action) {
 
     case SET_MULTIPLE_SHABADS: {
       const newShabad = action.payload;
+      // Legacy entries had no `type` and were shabads only; treat
+      // missing `type` as 'shabad' so shabad/bani id spaces don't collide.
+      const newType = newShabad.type ?? 'shabad';
       const multipleShabads =
-        state.multipleShabads.findIndex((e) => e.id === newShabad.id) === -1
+        state.multipleShabads.findIndex(
+          (e) => (e.type ?? 'shabad') === newType && e.id === newShabad.id,
+        ) === -1
           ? [...state.multipleShabads, newShabad]
           : [...state.multipleShabads];
 
@@ -869,9 +874,15 @@ export default function reducer(state, action) {
     }
 
     case REMOVE_MULTIPLE_SHABADS: {
-      const id = action.payload;
+      // Payload is either a raw id (legacy shabad-only callers) or
+      // `{ type, id }` so banis can be removed without colliding with
+      // a shabad sharing the same id space.
+      const payload = action.payload;
+      const targetType =
+        typeof payload === 'object' ? payload.type ?? 'shabad' : 'shabad';
+      const targetId = typeof payload === 'object' ? payload.id : payload;
       const multipleShabads = state.multipleShabads.filter(
-        (shabad) => shabad.id !== id
+        (item) => !((item.type ?? 'shabad') === targetType && item.id === targetId),
       );
 
       saveToLocalStorage(

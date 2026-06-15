@@ -106,21 +106,22 @@
     }
   }
 
-  &__add-pothi-btn {
+  // Per-row dots menu trigger — same positioning + reveal pattern as
+  // the SG folder cards. Touch users get it pinned on (driven by the
+  // `--always-visible` modifier wired from useInteractionMode).
+  &__menu-trigger {
     position: absolute;
     top: 50%;
     right: 36px; // 24px outer margin + 12px inner gap
     transform: translateY(-50%);
     opacity: 0;
+    color: var(--sui-semantic-foreground-muted);
     transition: opacity var(--sui-transitions-duration-fast) var(--sui-transitions-timing-ease);
-
-    @include mobile {
-      opacity: 1;
-    }
   }
 
-  &__row:hover &__add-pothi-btn,
-  &__row:focus-within &__add-pothi-btn {
+  &__row:hover &__menu-trigger,
+  &__row:focus-within &__menu-trigger,
+  &__menu-trigger--always-visible {
     opacity: 1;
   }
 
@@ -325,27 +326,27 @@
 
   &__badge {
     position: absolute;
-    top: 6px;
-    right: 6px;
-  }
-
-  &__add-pothi-btn {
-    position: absolute;
     bottom: 6px;
     right: 6px;
+  }
+
+  // Single dots menu replaced the three corner buttons. Sits at the
+  // top-right (primary affordance); the length badge moves to the
+  // bottom-right so the two never collide. Explicit color so the icon
+  // doesn't pick up the parent <Link>'s default blue (Icon uses
+  // currentColor).
+  &__menu-trigger {
+    position: absolute;
+    top: 6px;
+    right: 6px;
     opacity: 0;
+    color: var(--sui-semantic-foreground-muted);
   }
 
-  &__card-wrapper:hover &__add-pothi-btn,
-  &__card-wrapper:focus-within &__add-pothi-btn {
+  &__card-wrapper:hover &__menu-trigger,
+  &__card-wrapper:focus-within &__menu-trigger,
+  &__menu-trigger--always-visible {
     opacity: 1;
-  }
-
-  // Touch devices keep the button visible since there's no hover state.
-  @media (hover: none) {
-    &__add-pothi-btn {
-      opacity: 0.7;
-    }
   }
 
   &__add-card {

@@ -24,7 +24,19 @@ jest.mock('@sikhi-ui/core', () => ({
   GurmukhiKeyboard: ({ active }: any) => active ? <div data-testid="gurmukhi-keyboard" /> : null,
   Badge: ({ children }: any) => <span data-testid="badge">{children}</span>,
   Dialog: ({ children, isOpen }: any) => isOpen ? <div data-testid="dialog">{children}</div> : null,
+  PopupMenu: ({ children, items }: any) => (
+    <div data-testid="popup-menu">
+      {children}
+      {items?.map((item: any) => (
+        <button key={item.key} data-testid={`popup-item-${item.key}`} onClick={item.onClick}>
+          {item.label}
+        </button>
+      ))}
+    </div>
+  ),
   useIsMobile: () => false,
+  useInteractionMode: () => 'pointer',
+  cn: (...inputs: unknown[]) => inputs.filter(Boolean).join(' '),
 }));
 
 jest.mock('@/routes', () => ({

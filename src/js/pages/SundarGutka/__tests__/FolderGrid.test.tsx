@@ -5,13 +5,36 @@ import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 
 jest.mock('@sikhi-ui/core', () => ({
-  PrimaryButton: ({ children, onClick, className, disabled, variant: _v, mode: _m, size: _s, shape: _sh, leftIcon: _li }: any) => (
-    <button onClick={onClick} className={className} disabled={disabled}>{children}</button>
+  PrimaryButton: ({ children, onClick, className, disabled, variant: _v, mode: _m, size: _s, shape: _sh, leftIcon: _li, ...rest }: any) => (
+    <button onClick={onClick} className={className} disabled={disabled} {...rest}>{children}</button>
   ),
   Icon: ({ name }: any) => <span data-testid={`icon-${name}`} />,
   ButtonCard: ({ children, onClick, className }: any) => <div data-testid="button-card" onClick={onClick} className={className}>{children}</div>,
   Badge: ({ children }: any) => <span data-testid="badge">{children}</span>,
+  PopupMenu: ({ children, items }: any) => (
+    <div data-testid="popup-menu">
+      {children}
+      {items?.map((item: any) => (
+        <button
+          key={item.key}
+          data-testid={`popup-item-${item.key}`}
+          onClick={item.onClick}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  ),
+  Dialog: ({ children, isOpen, headerLeft, headerRight }: any) =>
+    isOpen ? (
+      <div data-testid="dialog">
+        {headerLeft}
+        {headerRight}
+        {children}
+      </div>
+    ) : null,
   useIsMobile: () => false,
+  useInteractionMode: () => 'pointer',
   cn: (...inputs: unknown[]) => inputs.filter(Boolean).join(' '),
 }));
 
@@ -65,6 +88,7 @@ jest.mock('../use-folders', () => ({
     ],
     createFolder: mockCreateFolder,
     deleteFolder: mockDeleteFolder,
+    renameFolder: jest.fn(),
     addBaani: jest.fn(),
     removeBaani: jest.fn(),
   }),

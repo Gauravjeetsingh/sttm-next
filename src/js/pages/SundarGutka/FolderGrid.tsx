@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useSelector, useDispatch } from 'react-redux';
-import { PrimaryButton, Icon, ButtonCard, Badge, cn } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, ButtonCard, Badge, cn, PopupMenu, Dialog, useInteractionMode } from '@sikhi-ui/core';
 import { useFolders } from './use-folders';
 import { useSundarGutka } from './use-sundar-gutka';
 import { sanitizeBaani } from './utils';
@@ -12,6 +12,7 @@ import { SG_BAANIS, SG_MULTIPLE_VERSION_BAANIS } from '@/constants';
 import { setSgBaaniLength, setModalOpen } from '@/features/actions';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { useMultiView } from '@/hooks';
 
 interface FolderSectionProps {
   folderId: string;
@@ -20,14 +21,36 @@ interface FolderSectionProps {
 
 const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) => {
   const dispatch = useDispatch();
-  const { folders, deleteFolder } = useFolders();
+  const interactionMode = useInteractionMode();
+  const { folders, deleteFolder, renameFolder, removeBaani } = useFolders();
   const { baanies } = useSundarGutka();
+  const { addBaniToMultiView } = useMultiView();
   const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
   const lengthLabel = SG_BAANIS.find(({ length }: any) => length === sgBaaniLength)?.name;
   const [showPicker, setShowPicker] = useState(false);
+  // Rename flow mirrors the MyPothi convention — small dialog asks for
+  // the new name, dispatches against the SG slice.
+  const [isRenameOpen, setIsRenameOpen] = useState(false);
+  const [renameDraft, setRenameDraft] = useState('');
 
   const folder = folders.find((f) => f.id === folderId);
   if (!folder) return null;
+
+  const openRename = () => {
+    setRenameDraft(folder.name);
+    setIsRenameOpen(true);
+  };
+
+  const confirmRename = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = renameDraft.trim();
+    if (!trimmed || trimmed === folder.name) {
+      setIsRenameOpen(false);
+      return;
+    }
+    renameFolder(folder.id, trimmed);
+    setIsRenameOpen(false);
+  };
 
   const folderBaaniIds = new Set(
     (folder.items ?? []).filter((i) => i.type === 'bani').map((i) => i.baaniId),
@@ -52,19 +75,56 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
     dispatch(setModalOpen('addToPothi'));
   };
 
+  const handleAddToPothiView = (
+    e: React.MouseEvent,
+    baani: { ID: number; gurmukhiUni: string; transliteration: string },
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addBaniToMultiView({
+      baaniId: baani.ID,
+      title: baani.gurmukhiUni || baani.transliteration,
+      url: `${ROUTES.SUNDAR_GUTKA}/${sanitizeBaani(baani.transliteration).split(' ').join('-')}`,
+    });
+  };
+
+  const handleRemoveBaani = (e: React.MouseEvent, baaniId: number) => {
+    // Block the Link/ButtonCard click so we don't navigate while removing.
+    e.preventDefault();
+    e.stopPropagation();
+    removeBaani(folder.id, baaniId);
+  };
+
   return (
     <div className="sg-folder-section">
       <div className="sg-folder-section__header">
         <h3 className="sg-folder-section__title">{folder.name}:</h3>
-        <PrimaryButton
-          variant="muted"
-          mode="icon"
-          size="xs"
-          aria-label="Delete folder"
-          onClick={() => deleteFolder(folderId)}
+        <PopupMenu
+          placement="bottom-end"
+          items={[
+            {
+              key: 'rename',
+              label: 'Rename',
+              onClick: openRename,
+            },
+            {
+              key: 'delete',
+              label: 'Delete',
+              danger: true,
+              onClick: () => deleteFolder(folderId),
+            },
+          ]}
         >
-          <Icon name="x" className="sui-icon--sm" />
-        </PrimaryButton>
+          <PrimaryButton
+            variant="plain"
+            mode="icon"
+            size="sm"
+            shape="circle"
+            aria-label="Folder options"
+          >
+            <Icon name="dots-vertical-circle" className="sui-icon--base" />
+          </PrimaryButton>
+        </PopupMenu>
       </div>
 
       <div className="sg-folder-section__cards">
@@ -73,24 +133,72 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
           const badge = hasMultipleVersions && lengthLabel && (
             <Badge variant="secondary" size="xxs" shape="rounded" className="sg-folder-section__badge">{lengthLabel}</Badge>
           );
-          const addToPothiBtn = (
-            <PrimaryButton
-              variant="muted"
-              mode="icon"
-              size="xs"
-              shape="circle"
-              aria-label={`Add ${baani.transliteration} to a Pothi`}
-              className="sg-folder-section__add-pothi-btn"
-              onClick={(e: React.MouseEvent) => handleAddToPothi(e, baani)}
+          // Single dots-vertical-circle popup replaces the three corner
+          // buttons. The wrapper div stops the click from bubbling up to
+          // the Link / ButtonCard *after* the PopupMenu's open-handler
+          // (which lives on its own wrapper inside) has fired.
+          const baniMenu = (
+            <div
+              className={cn(
+                'sg-folder-section__menu-trigger',
+                interactionMode === 'touch' && 'sg-folder-section__menu-trigger--always-visible',
+              )}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
             >
-              <Icon name="plus" className="sui-icon--sm" />
-            </PrimaryButton>
+              <PopupMenu
+                placement="bottom-end"
+                items={[
+                  {
+                    key: 'add-to-pothi',
+                    label: 'Add to Pothi',
+                    onClick: () =>
+                      handleAddToPothi(
+                        { preventDefault() { }, stopPropagation() { } } as React.MouseEvent,
+                        baani,
+                      ),
+                  },
+                  {
+                    key: 'add-to-pothi-view',
+                    label: 'Add to Pothi View',
+                    onClick: () =>
+                      handleAddToPothiView(
+                        { preventDefault() { }, stopPropagation() { } } as React.MouseEvent,
+                        baani,
+                      ),
+                  },
+                  {
+                    key: 'delete',
+                    label: 'Delete',
+                    danger: true,
+                    onClick: () =>
+                      handleRemoveBaani(
+                        { preventDefault() { }, stopPropagation() { } } as React.MouseEvent,
+                        baani.ID,
+                      ),
+                  },
+                ]}
+              >
+                <PrimaryButton
+                  variant="plain"
+                  mode="icon"
+                  size="xs"
+                  shape="circle"
+                  aria-label={`Options for ${baani.transliteration}`}
+                  title="Options"
+                >
+                  <Icon name="dots-vertical-circle" className="sui-icon--sm" />
+                </PrimaryButton>
+              </PopupMenu>
+            </div>
           );
           if (onBaniClick) {
             return (
               <div key={baani.ID} className="sg-folder-section__card-wrapper">
                 <ButtonCard onClick={() => onBaniClick(baani.ID)}>{baani.gurmukhiUni}</ButtonCard>
-                {addToPothiBtn}
+                {baniMenu}
                 {badge}
               </div>
             );
@@ -103,7 +211,7 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
               className="sg-folder-section__card-wrapper"
             >
               <ButtonCard>{baani.gurmukhiUni}</ButtonCard>
-              {addToPothiBtn}
+              {baniMenu}
               {badge}
             </Link>
           );
@@ -114,6 +222,61 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
       </div>
 
       <AddBaaniDialog folderId={showPicker ? folderId : null} onClose={() => setShowPicker(false)} />
+
+      <Dialog
+        isOpen={isRenameOpen}
+        onClose={() => setIsRenameOpen(false)}
+        variant="glass"
+        className="favourite-modal"
+        headerLeft={<h3>Rename Folder</h3>}
+        headerRight={
+          <PrimaryButton
+            variant="plain"
+            mode="icon"
+            size="sm"
+            aria-label="Close"
+            onClick={() => setIsRenameOpen(false)}
+          >
+            <Icon name="x" size={20} />
+          </PrimaryButton>
+        }
+      >
+        <form onSubmit={confirmRename} className="favourite-modal__form">
+          <div className="favourite-modal__field">
+            <label className="favourite-modal__label" htmlFor={`sg-rename-${folder.id}`}>
+              Folder name
+            </label>
+            <input
+              id={`sg-rename-${folder.id}`}
+              type="text"
+              className="favourite-modal__textarea"
+              value={renameDraft}
+              onChange={(e) => setRenameDraft(e.target.value)}
+              placeholder="e.g. Morning Banis"
+              autoFocus
+            />
+          </div>
+          <div className="favourite-modal__actions">
+            <PrimaryButton
+              variant="outline"
+              size="base"
+              type="button"
+              onClick={() => setIsRenameOpen(false)}
+            >
+              Cancel
+            </PrimaryButton>
+            <PrimaryButton
+              variant="default"
+              size="base"
+              type="submit"
+              disabled={!renameDraft.trim()}
+            >
+              <Icon name="check" size={18} />
+              <span>Save</span>
+            </PrimaryButton>
+          </div>
+        </form>
+      </Dialog>
     </div>
   );
 };

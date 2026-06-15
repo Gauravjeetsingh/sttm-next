@@ -5,18 +5,24 @@ import { useMultiView } from '@/hooks';
 
 type FCProps = {
   id: number | undefined
+  type?: 'shabad' | 'bani'
 }
 
-export const RemoveShabadButton: React.FC<FCProps> = ({ id }) => {
-  const { removeShabadFromMultiView } = useMultiView();
+export const RemoveShabadButton: React.FC<FCProps> = ({ id, type = 'shabad' }) => {
+  const { removeShabadFromMultiView, removeBaniFromMultiView } = useMultiView();
 
   const onRemove = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
-    if (id != null) {
+    if (id == null) return;
+    if (type === 'bani') {
+      removeBaniFromMultiView(id);
+    } else {
       removeShabadFromMultiView(id);
     }
   }
+
+  const label = type === 'bani' ? 'Remove Bani' : 'Remove Shabad';
 
   return (
     <PrimaryButton
@@ -24,8 +30,8 @@ export const RemoveShabadButton: React.FC<FCProps> = ({ id }) => {
       mode="icon"
       shape="circle"
       size="xs"
-      aria-label="Remove Shabad"
-      title="Remove Shabad"
+      aria-label={label}
+      title={label}
       className="remove-shabad"
       data-cy="delete-shabad"
       onClick={onRemove}

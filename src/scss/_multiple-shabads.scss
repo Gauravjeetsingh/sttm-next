@@ -165,6 +165,31 @@
       color: var(--sui-semantic-accent-default);
       text-decoration: none;
     }
+
+    &--plain,
+    &--plain:hover {
+      color: var(--sui-semantic-foreground-default);
+      cursor: default;
+    }
+  }
+
+  &__badge {
+    flex: 0 0 auto;
+    font-size: var(--sui-typography-font-sizes-xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: var(--sui-radii-full);
+    background: var(--sui-semantic-background-surface);
+    color: var(--sui-semantic-foreground-muted);
+
+    &--shabad {
+      color: var(--sui-semantic-accent-default);
+    }
+
+    &--bani {
+      color: #b97a08;
+    }
   }
 
   &__footer {

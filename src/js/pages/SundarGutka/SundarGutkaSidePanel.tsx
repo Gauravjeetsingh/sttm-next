@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useDispatch } from 'react-redux';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile } from '@sikhi-ui/core';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile, PopupMenu, useInteractionMode, cn } from '@sikhi-ui/core';
 import { ROUTES } from '@/routes';
 import { sanitizeBaani } from './utils';
 import { useSundarGutka } from './use-sundar-gutka';
@@ -11,10 +11,13 @@ import { AddBaaniDialog } from './AddBaaniDialog';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
 import { setModalOpen } from '@/features/actions';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { useMultiView } from '@/hooks';
 
 const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
   const dispatch = useDispatch();
   const { baanies, isLoading } = useSundarGutka();
+  const { addBaniToMultiView } = useMultiView();
+  const interactionMode = useInteractionMode();
 
   if (isLoading) return <div className="spinner" />;
 
@@ -38,6 +41,19 @@ const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
     dispatch(setModalOpen('addToPothi'));
   };
 
+  const handleAddToPothiView = (
+    e: React.MouseEvent,
+    baani: { ID: number; gurmukhiUni: string; transliteration: string },
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addBaniToMultiView({
+      baaniId: baani.ID,
+      title: baani.gurmukhiUni || baani.transliteration,
+      url: `${ROUTES.SUNDAR_GUTKA}/${sanitizeBaani(baani.transliteration).split(' ').join('-')}`,
+    });
+  };
+
   return (
     <>
       <h3 className="sundar-gutka-side-panel__list-header">All Banis:</h3>
@@ -50,17 +66,51 @@ const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
             >
               {baani.gurmukhiUni}
             </Link>
-            <PrimaryButton
-              variant="muted"
-              mode="icon"
-              size="xs"
-              shape="circle"
-              aria-label={`Add ${baani.transliteration} to a Pothi`}
-              className="sundar-gutka-side-panel__add-pothi-btn"
-              onClick={(e: React.MouseEvent) => handleAddToPothi(e, baani)}
+            <div
+              className={cn(
+                'sundar-gutka-side-panel__menu-trigger',
+                interactionMode === 'touch' && 'sundar-gutka-side-panel__menu-trigger--always-visible',
+              )}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
             >
-              <Icon name="plus" className="sui-icon--sm" />
-            </PrimaryButton>
+              <PopupMenu
+                placement="bottom-end"
+                items={[
+                  {
+                    key: 'add-to-pothi',
+                    label: 'Add to Pothi',
+                    onClick: () =>
+                      handleAddToPothi(
+                        { preventDefault() {}, stopPropagation() {} } as React.MouseEvent,
+                        baani,
+                      ),
+                  },
+                  {
+                    key: 'add-to-pothi-view',
+                    label: 'Add to Pothi View',
+                    onClick: () =>
+                      handleAddToPothiView(
+                        { preventDefault() {}, stopPropagation() {} } as React.MouseEvent,
+                        baani,
+                      ),
+                  },
+                ]}
+              >
+                <PrimaryButton
+                  variant="plain"
+                  mode="icon"
+                  size="sm"
+                  shape="circle"
+                  aria-label={`Options for ${baani.transliteration}`}
+                  title="Options"
+                >
+                  <Icon name="dots-vertical-circle" className="sui-icon--sm" />
+                </PrimaryButton>
+              </PopupMenu>
+            </div>
           </li>
         ))}
       </ul>

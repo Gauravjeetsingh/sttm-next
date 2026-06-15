@@ -20,6 +20,17 @@ import { IMultipleShabadsProps } from '@/types/multiple-shabads';
 import { RemoveShabadButton } from '../RemoveShabadButton';
 import { useEscapeKeyEventHandler } from '@/hooks';
 
+// Helpers — make the union easier to render without sprinkling
+// `type === 'bani'` checks across the JSX.
+const isBaniItem = (item: IMultipleShabadsProps): item is Extract<IMultipleShabadsProps, { type: 'bani' }> =>
+  item.type === 'bani';
+
+const itemKey = (item: IMultipleShabadsProps) =>
+  `${item.type ?? 'shabad'}:${item.id ?? ''}`;
+
+const itemLabel = (item: IMultipleShabadsProps) =>
+  isBaniItem(item) ? item.title : item.verse ?? `Shabad ${item.shabadId ?? ''}`;
+
 const MultipleShabadsDisplay: React.FC = () => {
   const dispatch = useDispatch();
   const router = useRouter();
@@ -33,7 +44,8 @@ const MultipleShabadsDisplay: React.FC = () => {
   const [sortableState, setSortableState] = useState<IMultipleShabadsProps[]>(multipleShabads);
   const [history, setHistory] = useState<IMultipleShabadsProps[]>(multipleShabads);
   // Save-as-Pothi flow — small dialog asks for a folder name, then we
-  // create the folder and push every shabad in the current view into it.
+  // create the folder and push every shabad + bani in the current view
+  // into it as the matching PothiItem type.
   const [isSaveOpen, setIsSaveOpen] = useState(false);
   const [saveName, setSaveName] = useState('');
 
@@ -44,8 +56,8 @@ const MultipleShabadsDisplay: React.FC = () => {
   const handleUndo = () => {
     const setA = new Set(multipleShabads);
     const difference = new Set(history.filter((x) => !setA.has(x)));
-    const undoShabad = difference.size ? difference.values().next().value : null;
-    if (undoShabad) dispatch(setMultipleShabads(undoShabad));
+    const undoItem = difference.size ? difference.values().next().value : null;
+    if (undoItem) dispatch(setMultipleShabads(undoItem));
   };
 
   const handleClear = () => {
@@ -53,8 +65,17 @@ const MultipleShabadsDisplay: React.FC = () => {
     setHistory([]);
   };
 
+  // The /shabad route only renders shabads — banis are excluded here.
+  // Display button label flips to "Display Shabads" when both kinds
+  // are present so it's clear to the user.
+  const shabadEntries = sortableState.filter((s) => !isBaniItem(s));
+  const baniEntries = sortableState.filter(isBaniItem);
+
   const handleDisplay = () => {
-    const shabadData = sortableState.map((shabad) => [shabad.shabadId, shabad.id]);
+    const shabadData = shabadEntries.map((shabad) => [
+      'shabadId' in shabad ? shabad.shabadId : undefined,
+      shabad.id,
+    ]);
     router.push(toMultipleShabadsURL({ shabadData }));
   };
 
@@ -69,16 +90,29 @@ const MultipleShabadsDisplay: React.FC = () => {
     if (!trimmed) return;
     const folderId = crypto.randomUUID();
     dispatch(addPothiFolder({ id: folderId, name: trimmed }));
-    sortableState.forEach((shabad) => {
-      if (shabad.shabadId == null) return;
+    sortableState.forEach((entry) => {
+      if (isBaniItem(entry)) {
+        dispatch(
+          addItemToPothiFolder({
+            folderId,
+            item: {
+              type: 'bani',
+              baaniId: entry.baaniId,
+              title: entry.title,
+            },
+          }),
+        );
+        return;
+      }
+      if (entry.shabadId == null) return;
       dispatch(
         addItemToPothiFolder({
           folderId,
           item: {
             type: 'shabad',
-            shabadId: shabad.shabadId,
-            verseId: shabad.id,
-            title: shabad.verse ?? `Shabad ${shabad.shabadId}`,
+            shabadId: entry.shabadId,
+            verseId: entry.id,
+            title: entry.verse ?? `Shabad ${entry.shabadId}`,
           },
         }),
       );
@@ -95,9 +129,10 @@ const MultipleShabadsDisplay: React.FC = () => {
   }, [multipleShabads]);
 
   const canUndo = history.length > multipleShabads.length;
-  const canDisplay = sortableState.length > 0;
+  const canDisplay = shabadEntries.length > 0;
   const canSave = sortableState.length > 0;
   const isEmpty = multipleShabads.length === 0;
+  const displayLabel = baniEntries.length > 0 ? 'Display Shabads' : 'Display';
 
   return (
     <div
@@ -161,24 +196,43 @@ const MultipleShabadsDisplay: React.FC = () => {
               animation={180}
               className="multiple-shabads-display__list"
             >
-              {sortableState.map(({ verse, id, url }) => (
-                <li key={id} className="multiple-shabads-display__item">
-                  <span
-                    className="multiple-shabads-display__drag-handle"
-                    aria-label="Drag to reorder"
-                  >
-                    <Icon name="drag" className="sui-icon--sm" />
-                  </span>
-                  <a
-                    href={url}
-                    title={`Go to shabad: ${verse}`}
-                    className="multiple-shabads-display__link"
-                  >
-                    {verse}
-                  </a>
-                  <RemoveShabadButton id={id} />
-                </li>
-              ))}
+              {sortableState.map((entry) => {
+                const label = itemLabel(entry);
+                const url = entry.url;
+                const isBani = isBaniItem(entry);
+                return (
+                  <li key={itemKey(entry)} className="multiple-shabads-display__item">
+                    <span
+                      className="multiple-shabads-display__drag-handle"
+                      aria-label="Drag to reorder"
+                    >
+                      <Icon name="drag" className="sui-icon--sm" />
+                    </span>
+                    <span
+                      className={`multiple-shabads-display__badge multiple-shabads-display__badge--${isBani ? 'bani' : 'shabad'}`}
+                    >
+                      {isBani ? 'Bani' : 'Shabad'}
+                    </span>
+                    {url ? (
+                      <a
+                        href={url}
+                        title={`Go to: ${label}`}
+                        className="multiple-shabads-display__link"
+                      >
+                        {label}
+                      </a>
+                    ) : (
+                      <span className="multiple-shabads-display__link multiple-shabads-display__link--plain">
+                        {label}
+                      </span>
+                    )}
+                    <RemoveShabadButton
+                      id={entry.id}
+                      type={isBani ? 'bani' : 'shabad'}
+                    />
+                  </li>
+                );
+              })}
             </ReactSortable>
           )}
         </div>
@@ -215,7 +269,7 @@ const MultipleShabadsDisplay: React.FC = () => {
               disabled={!canDisplay}
               onClick={handleDisplay}
             >
-              Display
+              {displayLabel}
             </PrimaryButton>
           </div>
         </footer>
