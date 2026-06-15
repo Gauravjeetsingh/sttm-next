@@ -9,6 +9,29 @@ jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
 }));
 
+jest.mock('@sikhi-ui/core', () => ({
+  PrimaryButton: ({ children, onClick, ...rest }) => {
+    const { variant, mode, size, shape, leftIcon, rightIcon, ...domRest } = rest;
+    return (
+      <button onClick={onClick} {...domRest}>
+        {leftIcon}
+        {children}
+        {rightIcon}
+      </button>
+    );
+  },
+  Icon: ({ name, size }) => <span data-icon={name} data-size={size} />,
+  Divider: () => <hr />,
+  Dialog: ({ children, isOpen, headerLeft, headerRight }) =>
+    isOpen ? (
+      <div>
+        {headerLeft}
+        {headerRight}
+        {children}
+      </div>
+    ) : null,
+}));
+
 import MultipleShabadsDisplay from "../MultipleShabadsDisplay";
 
 describe('Multiple Shabads Display', () => {

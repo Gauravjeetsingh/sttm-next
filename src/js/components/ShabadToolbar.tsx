@@ -117,11 +117,11 @@ const ShabadToolbar = () => {
     { icon: <Icon name="list" className="sui-icon--base" />, label: "Embed", visible: showAdvancedControls, onClick: handleEmbed },
     {
       icon: <Icon name={isInMultiView ? "x-circle-solid" : "plus-circle"} className="sui-icon--base" />,
-      label: isInMultiView ? "Remove Multi" : "Add to Multi",
+      label: isInMultiView ? "Remove from Pothi View" : "Add to Pothi View",
       visible: showAdvancedControls,
       onClick: handleToggleMultiViewShabad,
     },
-    { icon: <Icon name="panel-right-close" className="sui-icon--base" />, label: "Multi View", visible: showAdvancedControls, onClick: toggleMultiView },
+    { icon: <Icon name="panel-right-close" className="sui-icon--base" />, label: "Pothi View", visible: showAdvancedControls, onClick: toggleMultiView },
     {
       icon: <Icon name="heart-solid" className="sui-icon--base" />,
       label: isUserFavourite ? "Unfavourite" : "Favourite",

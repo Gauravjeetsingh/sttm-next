@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { ReactSortable } from 'react-sortablejs';
-import { PrimaryButton, Icon, Divider } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, Divider, Dialog } from '@sikhi-ui/core';
 
 import { toMultipleShabadsURL } from '@/util/url/to-multiple-shabad-url';
 import { TEXTS } from '@/constants';
@@ -12,6 +12,10 @@ import {
   setMultiViewPanel,
   setMultipleShabads,
 } from '@/features/actions';
+import {
+  addPothiFolder,
+  addItemToPothiFolder,
+} from '@/features/pothi/pothiSlice';
 import { IMultipleShabadsProps } from '@/types/multiple-shabads';
 import { RemoveShabadButton } from '../RemoveShabadButton';
 import { useEscapeKeyEventHandler } from '@/hooks';
@@ -28,6 +32,10 @@ const MultipleShabadsDisplay: React.FC = () => {
 
   const [sortableState, setSortableState] = useState<IMultipleShabadsProps[]>(multipleShabads);
   const [history, setHistory] = useState<IMultipleShabadsProps[]>(multipleShabads);
+  // Save-as-Pothi flow — small dialog asks for a folder name, then we
+  // create the folder and push every shabad in the current view into it.
+  const [isSaveOpen, setIsSaveOpen] = useState(false);
+  const [saveName, setSaveName] = useState('');
 
   useEscapeKeyEventHandler(() => dispatch(setMultiViewPanel(false)));
 
@@ -50,6 +58,34 @@ const MultipleShabadsDisplay: React.FC = () => {
     router.push(toMultipleShabadsURL({ shabadData }));
   };
 
+  const openSaveAsPothi = () => {
+    setSaveName('');
+    setIsSaveOpen(true);
+  };
+
+  const confirmSaveAsPothi = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = saveName.trim();
+    if (!trimmed) return;
+    const folderId = crypto.randomUUID();
+    dispatch(addPothiFolder({ id: folderId, name: trimmed }));
+    sortableState.forEach((shabad) => {
+      if (shabad.shabadId == null) return;
+      dispatch(
+        addItemToPothiFolder({
+          folderId,
+          item: {
+            type: 'shabad',
+            shabadId: shabad.shabadId,
+            verseId: shabad.id,
+            title: shabad.verse ?? `Shabad ${shabad.shabadId}`,
+          },
+        }),
+      );
+    });
+    setIsSaveOpen(false);
+  };
+
   useEffect(() => {
     setSortableState(multipleShabads);
     // Don't update history on delete — keeps it as the source of truth for "undo".
@@ -60,6 +96,7 @@ const MultipleShabadsDisplay: React.FC = () => {
 
   const canUndo = history.length > multipleShabads.length;
   const canDisplay = sortableState.length > 0;
+  const canSave = sortableState.length > 0;
   const isEmpty = multipleShabads.length === 0;
 
   return (
@@ -84,6 +121,9 @@ const MultipleShabadsDisplay: React.FC = () => {
               className="multiple-shabads-display__heading"
             >
               {TEXTS.MULTIPLE_SHABADS_HEADING}
+              <span className="multiple-shabads-display__heading-aka">
+                {' '}(Previously Multi View)
+              </span>
             </h3>
             <p className="multiple-shabads-display__intro">
               {TEXTS.MULTIPLE_SHABADS_INTRO}
@@ -127,7 +167,7 @@ const MultipleShabadsDisplay: React.FC = () => {
                     className="multiple-shabads-display__drag-handle"
                     aria-label="Drag to reorder"
                   >
-                    <Icon name="hamburger" className="sui-icon--sm" />
+                    <Icon name="drag" className="sui-icon--sm" />
                   </span>
                   <a
                     href={url}
@@ -144,29 +184,97 @@ const MultipleShabadsDisplay: React.FC = () => {
         </div>
 
         <footer className="multiple-shabads-display__footer">
-          {canUndo && (
+          <div className="multiple-shabads-display__footer-left">
             <PrimaryButton
-              variant="muted"
+              variant="outline"
               size="sm"
-              onClick={handleUndo}
-              leftIcon={<Icon name="undo" className="sui-icon--sm" />}
+              disabled={!canSave}
+              onClick={openSaveAsPothi}
+              leftIcon={<Icon name="pothi" className="sui-icon--sm" />}
             >
-              Undo
+              Save as Pothi
             </PrimaryButton>
-          )}
-          <PrimaryButton variant="muted" size="sm" onClick={handleClear}>
-            Clear
-          </PrimaryButton>
-          <PrimaryButton
-            variant="default"
-            size="sm"
-            disabled={!canDisplay}
-            onClick={handleDisplay}
-          >
-            Display
-          </PrimaryButton>
+          </div>
+          <div className="multiple-shabads-display__footer-right">
+            {canUndo && (
+              <PrimaryButton
+                variant="muted"
+                size="sm"
+                onClick={handleUndo}
+                leftIcon={<Icon name="undo" className="sui-icon--sm" />}
+              >
+                Undo
+              </PrimaryButton>
+            )}
+            <PrimaryButton variant="muted" size="sm" onClick={handleClear}>
+              Clear
+            </PrimaryButton>
+            <PrimaryButton
+              variant="default"
+              size="sm"
+              disabled={!canDisplay}
+              onClick={handleDisplay}
+            >
+              Display
+            </PrimaryButton>
+          </div>
         </footer>
       </aside>
+
+      <Dialog
+        isOpen={isSaveOpen}
+        onClose={() => setIsSaveOpen(false)}
+        variant="glass"
+        className="favourite-modal"
+        headerLeft={<h3>Save as Pothi</h3>}
+        headerRight={
+          <PrimaryButton
+            variant="plain"
+            mode="icon"
+            size="sm"
+            aria-label="Close"
+            onClick={() => setIsSaveOpen(false)}
+          >
+            <Icon name="x" size={20} />
+          </PrimaryButton>
+        }
+      >
+        <form onSubmit={confirmSaveAsPothi} className="favourite-modal__form">
+          <div className="favourite-modal__field">
+            <label className="favourite-modal__label" htmlFor="save-pothi-name">
+              Pothi name
+            </label>
+            <input
+              id="save-pothi-name"
+              type="text"
+              className="favourite-modal__textarea"
+              value={saveName}
+              onChange={(e) => setSaveName(e.target.value)}
+              placeholder="e.g. Morning Selection"
+              autoFocus
+            />
+          </div>
+          <div className="favourite-modal__actions">
+            <PrimaryButton
+              variant="outline"
+              size="base"
+              type="button"
+              onClick={() => setIsSaveOpen(false)}
+            >
+              Cancel
+            </PrimaryButton>
+            <PrimaryButton
+              variant="default"
+              size="base"
+              type="submit"
+              disabled={!saveName.trim()}
+            >
+              <Icon name="check" size={18} />
+              <span>Save</span>
+            </PrimaryButton>
+          </div>
+        </form>
+      </Dialog>
     </div>
   );
 };

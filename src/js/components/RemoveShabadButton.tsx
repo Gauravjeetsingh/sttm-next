@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
+import { PrimaryButton, Icon } from '@sikhi-ui/core';
 import { useMultiView } from '@/hooks';
 
 type FCProps = {
@@ -18,11 +19,18 @@ export const RemoveShabadButton: React.FC<FCProps> = ({ id }) => {
   }
 
   return (
-    <button
+    <PrimaryButton
+      variant="destructive"
+      mode="icon"
+      shape="circle"
+      size="xs"
       aria-label="Remove Shabad"
       title="Remove Shabad"
       className="remove-shabad"
       data-cy="delete-shabad"
-      onClick={onRemove}></button>
+      onClick={onRemove}
+    >
+      <Icon name="x" className="sui-icon--sm" />
+    </PrimaryButton>
   )
 }

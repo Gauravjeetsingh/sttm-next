@@ -117,7 +117,18 @@
     display: flex;
     align-items: center;
     gap: var(--sui-spacing-2);
-    padding: var(--sui-spacing-2) var(--sui-spacing-3);
+    padding: var(--sui-spacing-3);
+    cursor: pointer;
+    user-select: none;
+
+    &:hover .my-pothi__card-title {
+      color: var(--sui-semantic-accent-default);
+    }
+  }
+
+  &__card-chevron {
+    flex: 0 0 auto;
+    color: var(--sui-semantic-foreground-muted);
   }
 
   // Only the cursor + touch-action live here now; layout, padding,
@@ -140,18 +151,12 @@
     gap: 2px;
   }
 
-  // PrimaryButton centers content; the title needs to read like a
-  // heading flush with the row, so we override alignment + padding.
   &__card-title {
-    justify-content: flex-start;
-    padding: 0;
+    margin: 0;
     font-size: var(--sui-typography-font-sizes-base);
     font-weight: var(--sui-typography-font-weights-bold);
     color: var(--sui-semantic-foreground-default);
-
-    &:hover {
-      color: var(--sui-semantic-accent-default);
-    }
+    transition: color 0.15s ease;
   }
 
   &__card-meta {

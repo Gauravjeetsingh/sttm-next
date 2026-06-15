@@ -65,6 +65,12 @@
     line-height: 1.2;
   }
 
+  &__heading-aka {
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: 400;
+    color: var(--sui-semantic-foreground-tertiary);
+  }
+
   &__intro {
     margin: 0;
     font-size: var(--sui-typography-font-sizes-sm);
@@ -163,10 +169,19 @@
 
   &__footer {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
     padding: 12px 24px 24px;
     border-top: 1px solid var(--sui-semantic-border-muted);
+    flex-wrap: wrap;
+  }
+
+  &__footer-left,
+  &__footer-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 }
 
@@ -213,30 +228,3 @@ button.add-shabad {
   }
 }
 
-button.remove-shabad {
-  align-items: center;
-  background-color: $sttm-red;
-  border-radius: 50%;
-  color: $sttm-white;
-  display: inline-flex;
-  height: 1.5em;
-  justify-content: center;
-  position: relative;
-  width: 1.5em;
-
-  &::before {
-    background-color: $sttm-white;
-    content: '';
-    height: 2px;
-    width: 10px;
-  }
-
-  .share-buttons & {
-    height: 1.2em;
-    width: 1.2em;
-  }
-
-  &:hover {
-    background-color: lighten($sttm-red, 2%);
-  }
-}

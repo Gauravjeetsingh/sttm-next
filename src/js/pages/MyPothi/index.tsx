@@ -7,6 +7,7 @@ import {
   Dialog,
   DraggableList,
   Icon,
+  PopupMenu,
   PrimaryButton,
 } from '@sikhi-ui/core';
 import type { DraggableListItem } from '@sikhi-ui/core';
@@ -16,6 +17,7 @@ import {
   addPothiFolder,
   removeItemFromPothiFolder,
   removePothiFolder,
+  renamePothiFolder,
   reorderItemsInPothiFolder,
   reorderPothiFolders,
 } from '@/features/pothi/pothiSlice';
@@ -23,6 +25,7 @@ import type { PothiFolder, PothiItem } from '@/features/pothi/pothiSlice';
 import {
   removeFolder as removeSgFolder,
   removeBaaniFromFolder,
+  renameFolder as renameSgFolder,
   reorderItemsInFolder as reorderSgItemsInFolder,
   reorderFolders as reorderSgFolders,
 } from '@/features/folders/foldersSlice';
@@ -86,6 +89,19 @@ const MyPothi: React.FC = () => {
     ? folders.find((f) => f.id === pendingDeleteId)
     : null;
 
+  // Rename flow — same dialog convention as the delete-confirm above
+  // and the create-folder prompt below.
+  const [pendingRenameId, setPendingRenameId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
+  const pendingRenameFolder = pendingRenameId
+    ? folders.find((f) => f.id === pendingRenameId)
+    : null;
+
+  const openRename = (folder: UnifiedFolder) => {
+    setRenameDraft(folder.name);
+    setPendingRenameId(folder.id);
+  };
+
   const confirmDelete = () => {
     if (!pendingDeleteId || !pendingDeleteFolder) return;
     if (pendingDeleteFolder.source === 'sundar-gutka') {
@@ -94,6 +110,22 @@ const MyPothi: React.FC = () => {
       dispatch(removePothiFolder(pendingDeleteId));
     }
     setPendingDeleteId(null);
+  };
+
+  const confirmRename = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingRenameId || !pendingRenameFolder) return;
+    const trimmed = renameDraft.trim();
+    if (!trimmed || trimmed === pendingRenameFolder.name) {
+      setPendingRenameId(null);
+      return;
+    }
+    if (pendingRenameFolder.source === 'sundar-gutka') {
+      dispatch(renameSgFolder({ folderId: pendingRenameId, name: trimmed }));
+    } else {
+      dispatch(renamePothiFolder({ folderId: pendingRenameId, name: trimmed }));
+    }
+    setPendingRenameId(null);
   };
 
   const toggleExpanded = (id: string) => {
@@ -152,7 +184,7 @@ const MyPothi: React.FC = () => {
               aria-label="Drag to reorder"
               {...(handleProps as React.HTMLAttributes<HTMLButtonElement>)}
             >
-              <Icon name="dots-vertical" size={24} />
+              <Icon name="drag" size={24} />
             </PrimaryButton>
             <span className={`my-pothi__item-badge my-pothi__item-badge--${item.type}`}>
               {item.type === 'shabad' ? 'Shabad' : 'Bani'}
@@ -256,7 +288,19 @@ const MyPothi: React.FC = () => {
                 style={style}
                 className={`my-pothi__card${isExpanded ? ' my-pothi__card--expanded' : ''}`}
               >
-                <div className="my-pothi__card-row">
+                <div
+                  className="my-pothi__card-row"
+                  role="button"
+                  tabIndex={0}
+                  aria-expanded={isExpanded}
+                  onClick={() => toggleExpanded(folder.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      toggleExpanded(folder.id);
+                    }
+                  }}
+                >
                   <PrimaryButton
                     variant="plain"
                     mode="icon"
@@ -264,31 +308,17 @@ const MyPothi: React.FC = () => {
                     className="my-pothi__drag-handle"
                     aria-label="Drag to reorder"
                     {...(handleProps as React.HTMLAttributes<HTMLButtonElement>)}
+                    onClick={(e: React.MouseEvent) => e.stopPropagation()}
                   >
-                    <Icon name="dots-vertical" size={24} />
+                    <Icon name="drag" size={24} />
                   </PrimaryButton>
-                  <PrimaryButton
-                    variant="plain"
-                    mode="icon"
-                    size="sm"
-                    aria-label={isExpanded ? 'Collapse Pothi' : 'Expand Pothi'}
-                    aria-expanded={isExpanded}
-                    onClick={() => toggleExpanded(folder.id)}
-                  >
-                    <Icon
-                      name={isExpanded ? 'chevron-down-solid' : 'chevron-right-solid'}
-                      size={16}
-                    />
-                  </PrimaryButton>
+                  <Icon
+                    name={isExpanded ? 'chevron-down-solid' : 'chevron-right-solid'}
+                    size={16}
+                    className="my-pothi__card-chevron"
+                  />
                   <div className="my-pothi__card-main">
-                    <PrimaryButton
-                      variant="plain"
-                      size="sm"
-                      className="my-pothi__card-title"
-                      onClick={() => toggleExpanded(folder.id)}
-                    >
-                      {folder.name}
-                    </PrimaryButton>
+                    <h3 className="my-pothi__card-title">{folder.name}</h3>
                     <div className="my-pothi__card-meta">
                       {folder.source === 'sundar-gutka' && (
                         <>
@@ -310,34 +340,56 @@ const MyPothi: React.FC = () => {
                   {items.length > 0 ? (
                     <Link
                       href={`${ROUTES.MY_POTHI}/${folder.id}`}
-                      className="my-pothi__open-link"
                       aria-label={`Read everything in ${folder.name} continuously`}
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <span>Open whole Pothi</span>
-                      <Icon name="arrow-right" size={14} />
+                      <PrimaryButton
+                        variant="ghost"
+                        size="sm"
+                        rightIcon={<Icon name="arrow-right" size={14} />}
+                      >
+                        Open whole Pothi
+                      </PrimaryButton>
                     </Link>
                   ) : (
-                    <span
-                      className="my-pothi__open-link my-pothi__open-link--disabled"
-                      aria-disabled="true"
+                    <PrimaryButton
+                      variant="ghost"
+                      size="sm"
+                      disabled
                       title="Add shabads or banis first to read them together"
+                      rightIcon={<Icon name="arrow-right" size={14} />}
+                      onClick={(e: React.MouseEvent) => e.stopPropagation()}
                     >
-                      <span>Open whole Pothi</span>
-                      <Icon name="arrow-right" size={14} />
-                    </span>
+                      Open whole Pothi
+                    </PrimaryButton>
                   )}
-                  <PrimaryButton
-                    variant="plain"
-                    mode="icon"
-                    size="sm"
-                    aria-label="Delete Pothi"
-                    onClick={(e: React.MouseEvent) => {
-                      e.stopPropagation();
-                      setPendingDeleteId(folder.id);
-                    }}
-                  >
-                    <Icon name="x" size={16} />
-                  </PrimaryButton>
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <PopupMenu
+                      placement="bottom-end"
+                      items={[
+                        {
+                          key: 'rename',
+                          label: 'Rename',
+                          onClick: () => openRename(folder),
+                        },
+                        {
+                          key: 'delete',
+                          label: 'Delete',
+                          danger: true,
+                          onClick: () => setPendingDeleteId(folder.id),
+                        },
+                      ]}
+                    >
+                      <PrimaryButton
+                        variant="plain"
+                        mode="icon"
+                        size="sm"
+                        aria-label="Pothi options"
+                      >
+                        <Icon name="dots-vertical-circle" className="sui-icon--base" />
+                      </PrimaryButton>
+                    </PopupMenu>
+                  </div>
                 </div>
 
                 {isExpanded && (
@@ -403,6 +455,56 @@ const MyPothi: React.FC = () => {
             <PrimaryButton variant="default" size="base" type="submit">
               <Icon name="plus" size={18} />
               <span>Create</span>
+            </PrimaryButton>
+          </div>
+        </form>
+      </Dialog>
+
+      <Dialog
+        isOpen={pendingRenameId !== null}
+        onClose={() => setPendingRenameId(null)}
+        variant="glass"
+        className="favourite-modal"
+        headerLeft={<h3>Rename Pothi</h3>}
+        headerRight={
+          <PrimaryButton
+            variant="plain"
+            mode="icon"
+            size="sm"
+            aria-label="Close"
+            onClick={() => setPendingRenameId(null)}
+          >
+            <Icon name="x" size={20} />
+          </PrimaryButton>
+        }
+      >
+        <form onSubmit={confirmRename} className="favourite-modal__form">
+          <div className="favourite-modal__field">
+            <label className="favourite-modal__label" htmlFor="rename-pothi-name">
+              Pothi name
+            </label>
+            <input
+              id="rename-pothi-name"
+              type="text"
+              className="favourite-modal__textarea"
+              value={renameDraft}
+              onChange={(e) => setRenameDraft(e.target.value)}
+              placeholder="e.g. Morning Nitnem"
+              autoFocus
+            />
+          </div>
+          <div className="favourite-modal__actions">
+            <PrimaryButton
+              variant="outline"
+              size="base"
+              type="button"
+              onClick={() => setPendingRenameId(null)}
+            >
+              Cancel
+            </PrimaryButton>
+            <PrimaryButton variant="default" size="base" type="submit">
+              <Icon name="check" size={18} />
+              <span>Save</span>
             </PrimaryButton>
           </div>
         </form>
