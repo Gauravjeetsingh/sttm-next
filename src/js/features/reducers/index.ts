@@ -50,6 +50,7 @@ import {
   REMOVE_MULTIPLE_SHABADS,
   SET_MULTI_VIEW_PANEL,
   SET_SIDEBAR_OPEN,
+  SET_POTHI_TOC_OPEN,
   SET_SEARCH_PANEL_OPEN,
   SET_ENGLISH_TRANSLATION_LANGUAGES,
   SET_HINDI_TRANSLATION_LANGUAGES,
@@ -922,6 +923,13 @@ export default function reducer(state, action) {
       return {
         ...state,
         isSidebarOpen,
+      };
+    }
+
+    case SET_POTHI_TOC_OPEN: {
+      return {
+        ...state,
+        isPothiTocOpen: action.payload,
       };
     }
 

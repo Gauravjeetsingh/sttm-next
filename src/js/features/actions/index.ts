@@ -205,6 +205,12 @@ export const setMultiViewPanel = createAction(SET_MULTI_VIEW_PANEL);
 export const SET_SIDEBAR_OPEN = 'SET_SIDEBAR_OPEN';
 export const setSidebarOpen = createAction(SET_SIDEBAR_OPEN);
 
+// Pothi reader Table-of-Contents drawer. Lives in shared state so the
+// global FloatingActions row can render the open-button while the
+// MyPothi reader page owns the drawer itself.
+export const SET_POTHI_TOC_OPEN = 'SET_POTHI_TOC_OPEN';
+export const setPothiTocOpen = createAction(SET_POTHI_TOC_OPEN);
+
 export const SET_SEARCH_PANEL_OPEN = 'SET_SEARCH_PANEL_OPEN';
 export const setSearchPanelOpen = createAction(SET_SEARCH_PANEL_OPEN);
 

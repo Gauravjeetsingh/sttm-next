@@ -1,7 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { usePathname } from 'next/navigation';
 import { PrimaryButton, Icon, useFullscreen } from '@sikhi-ui/core';
-import { setAutoScrolling, setFullScreenMode as setFullScreenModeAction } from '@/features/actions';
+import {
+  setAutoScrolling,
+  setFullScreenMode as setFullScreenModeAction,
+  setPothiTocOpen,
+} from '@/features/actions';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface Props {
@@ -16,6 +21,14 @@ export const FloatingActions: React.FC<Props> = ({
   isShowScrollToTop,
 }) => {
   const dispatch = useDispatch();
+  const pathname = usePathname() ?? '';
+  const isPothiTocOpen = useSelector(
+    (state: { isPothiTocOpen?: boolean }) => state.isPothiTocOpen ?? false,
+  );
+  // Show the TOC toggle whenever the user is reading a specific Pothi
+  // (path matches `/mypothi/<id>`). The drawer itself lives on the
+  // MyPothiFolder page and reacts to `isPothiTocOpen`.
+  const isShowPothiToc = /^\/mypothi\/[^/]+/.test(pathname);
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
   const [footerOffset, setFooterOffset] = useState(0);
   const isFooterVisibleRef = useRef(false);
@@ -57,7 +70,7 @@ export const FloatingActions: React.FC<Props> = ({
     document.body.classList.toggle('fullscreen-view', isFullscreen);
   }, [isFullscreen, dispatch]);
 
-  const isShowNothing = !isShowFullScreen && !isShowScrollToTop;
+  const isShowNothing = !isShowFullScreen && !isShowScrollToTop && !isShowPothiToc;
   if (isShowNothing) return null;
 
   const handleScrollToTop = () => {
@@ -71,8 +84,25 @@ export const FloatingActions: React.FC<Props> = ({
     toggleFullscreen();
   };
 
+  const handleToggleToc = () => {
+    clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'mypothi:toc-toggle' });
+    dispatch(setPothiTocOpen(!isPothiTocOpen));
+  };
+
   return (
     <div className="floating-actions" style={footerOffset > 0 ? { bottom: footerOffset } : undefined}>
+      {isShowPothiToc && (
+        <PrimaryButton
+          mode="icon"
+          shape="circle"
+          size="sm"
+          aria-label={isPothiTocOpen ? 'Close Table of Contents' : 'Open Table of Contents'}
+          title="Table of Contents"
+          onClick={handleToggleToc}
+        >
+          <Icon name="list" className="sui-icon--base" />
+        </PrimaryButton>
+      )}
       {isShowScrollToTop && (
         <PrimaryButton
           mode="icon"

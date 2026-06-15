@@ -300,17 +300,117 @@
 
   &__header {
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
+    gap: var(--sui-spacing-1);
+    margin-bottom: var(--sui-spacing-4);
+  }
+
+  // Pothi title + shabad/bani count share a row, with the count tucked
+  // to the right edge so the title stays the primary heading.
+  &__title-row {
+    display: flex;
+    align-items: baseline;
     justify-content: space-between;
     gap: var(--sui-spacing-3);
-    margin-bottom: var(--sui-spacing-4);
+    width: 100%;
     flex-wrap: wrap;
+
+    .my-pothi__title {
+      margin: 0;
+    }
+
+    .my-pothi__subtitle {
+      flex: 0 0 auto;
+    }
   }
 
   &__section {
     display: flex;
     flex-direction: column;
     gap: var(--sui-spacing-6);
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__toc-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sui-spacing-1);
+    font-size: var(--sui-typography-font-sizes-base);
+    font-weight: var(--sui-typography-font-weights-bold);
+  }
+
+  &__toc-count {
+    font-weight: var(--sui-typography-font-weights-normal);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  &__toc-list {
+    list-style: none;
+    margin: 0;
+    padding: var(--sui-spacing-1) 0 var(--sui-spacing-2);
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  &__toc-item {
+    margin: 0;
+  }
+
+  &__toc-link {
+    display: flex;
+    align-items: center;
+    gap: var(--sui-spacing-2);
+    width: 100%;
+    padding: 6px var(--sui-spacing-3);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    color: var(--sui-semantic-foreground-default);
+    font-family: inherit;
+    font-size: var(--sui-typography-font-sizes-sm);
+    text-align: left;
+
+    &:hover {
+      background: var(--sui-semantic-surface-subtle);
+      color: var(--sui-semantic-accent-default);
+    }
+  }
+
+  &__toc-index {
+    flex: 0 0 auto;
+    min-width: 24px;
+    color: var(--sui-semantic-foreground-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__toc-badge {
+    flex: 0 0 auto;
+    font-size: var(--sui-typography-font-sizes-xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: var(--sui-radii-full);
+    background: var(--sui-semantic-background-surface);
+    color: var(--sui-semantic-foreground-muted);
+
+    &--shabad {
+      color: var(--sui-semantic-accent-default);
+    }
+
+    &--bani {
+      color: #b97a08;
+    }
+  }
+
+  &__toc-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   // Per-item spacing inside `.my-pothi-reader__section` is handled by
