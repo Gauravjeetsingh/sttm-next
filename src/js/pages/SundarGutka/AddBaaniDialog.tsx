@@ -44,7 +44,7 @@ export const AddBaaniDialog: React.FC<AddBaaniDialogProps> = ({ folderId, onClos
         <ul className="sg-folder__picker-list">
           {filtered?.map((baani) => {
             const isAdded =
-              folder?.items.some(
+              folder?.items?.some(
                 (i) => i.type === 'bani' && i.baaniId === baani.ID,
               ) ?? false;
             return (
