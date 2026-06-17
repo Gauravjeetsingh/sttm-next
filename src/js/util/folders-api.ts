@@ -4,23 +4,46 @@ import { Folder, FolderSource, FoldersState } from '@/features/folders/foldersSl
 
 type ServerFolder = components['schemas']['FolderDto'];
 
-const toServerFolder = (f: Folder): ServerFolder => ({
-  id: f.id,
-  name: f.name,
-  source: f.source,
-  items: f.items,
-  createdAt: f.createdAt,
-  updatedAt: f.updatedAt,
-});
+// `isPublic` is part of the v2.x backend but isn't in the
+// types.gen yet (regenerated on the next `gen:user-store-types`).
+// Cast through a wider shape until that lands.
+type ServerFolderWithPublic = ServerFolder & { isPublic?: boolean };
 
-const fromServerFolder = (f: ServerFolder): Folder => ({
-  id: f.id,
-  name: f.name,
-  source: f.source,
-  items: f.items as Folder['items'],
-  createdAt: f.createdAt,
-  updatedAt: f.updatedAt,
-});
+const toServerFolder = (f: Folder): ServerFolder => {
+  const body: ServerFolderWithPublic = {
+    id: f.id,
+    name: f.name,
+    source: f.source,
+    items: f.items,
+    createdAt: f.createdAt,
+    updatedAt: f.updatedAt,
+  };
+  // Public sharing applies to folders of any source, so send `isPublic`
+  // for SG and mypothi alike. Only emit it when truthy to keep payloads
+  // lean and let the server default the rest to false.
+  if (f.isPublic) {
+    body.isPublic = true;
+  }
+  return body as ServerFolder;
+};
+
+const fromServerFolder = (f: ServerFolder): Folder => {
+  const wide = f as ServerFolderWithPublic;
+  const base: Folder = {
+    id: f.id,
+    name: f.name,
+    source: f.source,
+    items: f.items as Folder['items'],
+    createdAt: f.createdAt,
+    updatedAt: f.updatedAt,
+  };
+  // Only surface `isPublic` if the server actually sent it — older
+  // payloads + non-shared folders shouldn't sprout a spurious `false`.
+  if (typeof wide.isPublic === 'boolean') {
+    base.isPublic = wide.isPublic;
+  }
+  return base;
+};
 
 const errorMessage = (error: any, fallback: string): string => {
   if (!error) return fallback;
@@ -38,7 +61,7 @@ export async function fetchFolders(): Promise<FoldersState | null> {
   if (error || !data) {
     throw new Error(errorMessage(error, 'fetchFolders failed'));
   }
-  return { folders: data.folders.map(fromServerFolder) };
+  return { folders: data.folders.map(fromServerFolder), ownerId: data.userId };
 }
 
 // PUT is source-scoped — the server replaces only this source's folders;

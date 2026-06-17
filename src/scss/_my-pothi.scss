@@ -183,6 +183,15 @@
     line-height: 1.4;
   }
 
+  // Layout, radius and sizing come from <Badge size="xs" shape="pill">.
+  // The library has no success variant, so we only tint it green here so it
+  // reads as an at-a-glance status, not a brand badge.
+  &__public-pill {
+    gap: 4px;
+    background: color-mix(in srgb, var(--sui-semantic-feedback-success-default, #16a34a) 14%, transparent);
+    color: var(--sui-semantic-feedback-success-default, #16a34a);
+  }
+
   &__open-link {
     display: inline-flex;
     align-items: center;
@@ -304,6 +313,15 @@
     align-items: flex-start;
     gap: var(--sui-spacing-1);
     margin-bottom: var(--sui-spacing-4);
+  }
+
+  // Slot on the right of the reader header — used by the public reader
+  // for the "Save to my Pothis" CTA. Empty on the owner's reader.
+  &__actions {
+    margin-top: var(--sui-spacing-2);
+    display: flex;
+    align-items: center;
+    gap: var(--sui-spacing-2);
   }
 
   // Pothi title + shabad/bani count share a row, with the count tucked

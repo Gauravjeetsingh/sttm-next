@@ -37,10 +37,18 @@ export interface Folder {
   /** ms epoch, client-stamped at create/edit time. */
   createdAt: number;
   updatedAt: number;
+  /** Sharing flag — only meaningful for `source: 'mypothi'` folders.
+   *  SG folders cannot be public (server rejects with 400). Optional
+   *  so legacy rows hydrate cleanly with `undefined`. */
+  isPublic?: boolean;
 }
 
 export interface FoldersState {
   folders: Folder[];
+  /** Owner's khalis-user-store user id, surfaced by `GET /folders`. Needed
+   *  to build public share links, which are keyed by (ownerId, folderId).
+   *  Optional — absent until the first server sync. */
+  ownerId?: string;
 }
 
 const initialState: FoldersState = {
@@ -161,6 +169,18 @@ const foldersSlice = createSlice({
       for (const f of byId.values()) reordered.push(f);
       state.folders = reordered;
     },
+    // Public sharing applies to folders of any source — SG folders are
+    // shareable via their link just like mypothi ones. Mirrors
+    // pothiSlice's setPothiFolderPublic. Bumping updatedAt trips the sync.
+    setFolderPublic(
+      state,
+      action: PayloadAction<{ folderId: string; isPublic: boolean }>,
+    ) {
+      const folder = findFolder(state, action.payload.folderId);
+      if (!folder) return;
+      folder.isPublic = action.payload.isPublic;
+      folder.updatedAt = now();
+    },
     hydrateFolders(_state, action: PayloadAction<FoldersState>) {
       return action.payload;
     },
@@ -175,6 +195,7 @@ export const {
   removeBaaniFromFolder,
   reorderItemsInFolder,
   reorderFolders,
+  setFolderPublic,
   hydrateFolders,
 } = foldersSlice.actions;
 

@@ -2,13 +2,13 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
-import { Divider, Drawer, Icon, PrimaryButton, useIsMobile } from '@sikhi-ui/core';
+import { Divider, Icon, PrimaryButton } from '@sikhi-ui/core';
 import { buildApiUrl } from '@sttm/banidb';
-import { setPothiTocOpen } from '@/features/actions';
 
 import { ROUTES } from '@/routes';
+import { PothiToc, tocId } from '@/components/PothiToc';
 import type { PothiFolder, PothiItem } from '@/features/pothi/pothiSlice';
 import type { Folder as SgFolder, FoldersState } from '@/features/folders/foldersSlice';
 import { versesToGurbani } from '@/util/gurbani/verses-to-gurbani';
@@ -92,32 +92,6 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
   const [shabadsById, setShabadsById] = useState<Record<string, ShabadSection> | null>(null);
   const [banisById, setBanisById] = useState<Record<string, BaniSection> | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  // Table of Contents lives in a right-side Drawer. The toggle button
-  // is rendered by the global FloatingActions row alongside scroll-to-top;
-  // open state lives in Redux so the two pieces stay in sync.
-  // Mobile: full-width drawer with a backdrop; desktop: 320px overlay.
-  const dispatch = useDispatch();
-  const isMobile = useIsMobile();
-  const isTocOpen = useSelector(
-    (state: { isPothiTocOpen?: boolean }) => state.isPothiTocOpen ?? false,
-  );
-  const closeToc = () => dispatch(setPothiTocOpen(false));
-  // Close the drawer on unmount / folder change so a stale-open flag
-  // doesn't bleed into the next page.
-  useEffect(() => {
-    return () => {
-      dispatch(setPothiTocOpen(false));
-    };
-  }, [dispatch]);
-
-  const tocId = (id: string) => `toc-${id}`;
-  const handleTocJump = (id: string) => {
-    const el = document.getElementById(tocId(id));
-    if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    closeToc();
-  };
 
   const shabadCount = shabadItems.length;
   const baniCount = baniItems.length;
@@ -369,60 +343,7 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
         </section>
       )}
 
-      {!isLoading && !isEmpty && items.length > 1 && (
-        <Drawer
-          isOpen={isTocOpen}
-          onClose={closeToc}
-          side="right"
-          size={isMobile ? 'full' : 'sm'}
-          backdrop={isMobile}
-          className="my-pothi-reader__toc-drawer"
-          headerLeft={
-            <span className="my-pothi-reader__toc-title">
-              Contents
-              <span className="my-pothi-reader__toc-count">({items.length})</span>
-            </span>
-          }
-          headerRight={
-            <PrimaryButton
-              variant="plain"
-              mode="icon"
-              size="sm"
-              aria-label="Close Table of Contents"
-              onClick={closeToc}
-            >
-              <Icon name="x" size={18} />
-            </PrimaryButton>
-          }
-        >
-            <ol id="my-pothi-toc-list" className="my-pothi-reader__toc-list">
-              {items.map((item, idx) => {
-                const label =
-                  item.title ||
-                  (item.type === 'shabad'
-                    ? `Shabad ${item.shabadId}`
-                    : `Bani ${item.baaniId}`);
-                return (
-                  <li key={item.id} className="my-pothi-reader__toc-item">
-                    <button
-                      type="button"
-                      className="my-pothi-reader__toc-link"
-                      onClick={() => handleTocJump(item.id)}
-                    >
-                      <span className="my-pothi-reader__toc-index">{idx + 1}.</span>
-                      <span
-                        className={`my-pothi-reader__toc-badge my-pothi-reader__toc-badge--${item.type}`}
-                      >
-                        {item.type === 'shabad' ? 'Shabad' : 'Bani'}
-                      </span>
-                      <span className="my-pothi-reader__toc-label">{label}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-        </Drawer>
-      )}
+      {!isLoading && !isEmpty && <PothiToc items={items} />}
     </div>
   );
 };

@@ -25,10 +25,14 @@ export const FloatingActions: React.FC<Props> = ({
   const isPothiTocOpen = useSelector(
     (state: { isPothiTocOpen?: boolean }) => state.isPothiTocOpen ?? false,
   );
-  // Show the TOC toggle whenever the user is reading a specific Pothi
-  // (path matches `/mypothi/<id>`). The drawer itself lives on the
-  // MyPothiFolder page and reacts to `isPothiTocOpen`.
-  const isShowPothiToc = /^\/mypothi\/[^/]+/.test(pathname);
+  // Show the TOC toggle whenever the user is reading a specific Pothi —
+  // either their own (`/mypothi/<id>`) or a shared one
+  // (`/public/pothi/<ownerId>/<folderId>`). The drawer itself lives on
+  // the reader page (MyPothiFolder / PublicPothiFolder) and reacts to
+  // `isPothiTocOpen`.
+  const isShowPothiToc =
+    /^\/mypothi\/[^/]+/.test(pathname) ||
+    /^\/public\/pothi\/[^/]+\/[^/]+/.test(pathname);
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
   const [footerOffset, setFooterOffset] = useState(0);
   const isFooterVisibleRef = useRef(false);

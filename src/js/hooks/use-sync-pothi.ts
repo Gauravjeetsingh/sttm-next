@@ -5,6 +5,7 @@ import { saveFolders } from '@/util/folders-api';
 import { getSharedFolders } from './folders-sync-cache';
 import {
   hydratePothi,
+  setPothiOwnerId,
   PothiFolder,
   PothiItem,
   PothiState,
@@ -80,6 +81,9 @@ export function isSamePothiState(a: PothiState, b: PothiState): boolean {
     const x = a.folders[i];
     const y = b.folders[i];
     if (x.id !== y.id || x.name !== y.name) return false;
+    // `isPublic` flips drive a PUT even with no other folder change,
+    // so include it in the equality check.
+    if ((x.isPublic ?? false) !== (y.isPublic ?? false)) return false;
     if (x.items.length !== y.items.length) return false;
     for (let j = 0; j < x.items.length; j++) {
       if (itemKey(x.items[j]) !== itemKey(y.items[j])) return false;
@@ -91,14 +95,22 @@ export function isSamePothiState(a: PothiState, b: PothiState): boolean {
 // Convert FolderItem (foldersSlice union) → PothiItem (pothiSlice union).
 // Same structural shape; the two types only diverge by which slice
 // declares them. Cast keeps the boundaries clean.
-const toPothiFolder = (f: Folder): PothiFolder => ({
-  id: f.id,
-  name: f.name,
-  source: 'mypothi',
-  items: f.items as unknown as PothiItem[],
-  createdAt: f.createdAt,
-  updatedAt: f.updatedAt,
-});
+const toPothiFolder = (f: Folder): PothiFolder => {
+  const out: PothiFolder = {
+    id: f.id,
+    name: f.name,
+    source: 'mypothi',
+    items: f.items as unknown as PothiItem[],
+    createdAt: f.createdAt,
+    updatedAt: f.updatedAt,
+  };
+  // Carry `isPublic` only when the server actually surfaced it, so we
+  // don't fabricate a false where the field never existed.
+  if (typeof f.isPublic === 'boolean') {
+    out.isPublic = f.isPublic;
+  }
+  return out;
+};
 
 export function mergePothi(server: PothiState, local: PothiState): PothiState {
   const merged: PothiFolder[] = server.folders.map((f) => ({
@@ -126,6 +138,9 @@ export function mergePothi(server: PothiState, local: PothiState): PothiState {
           seen.add(key);
         }
       }
+      // Server `isPublic` wins on initial-sync conflict — sharing
+      // status is owned by the server, not a draft on the device.
+      match.isPublic = match.isPublic ?? localFolder.isPublic ?? false;
     } else {
       const copy: PothiFolder = {
         ...localFolder,
@@ -165,6 +180,12 @@ export function useSyncPothi() {
 
         if (cancelled) return;
 
+        // Capture the owner id regardless of which branch runs below, so
+        // public share links can be built even when the user has no synced
+        // mypothi folders yet. Dispatched after any hydratePothi (which
+        // replaces the whole state) so it isn't clobbered.
+        const ownerId = allServerState?.ownerId;
+
         const serverState: PothiState | null =
           allServerState == null
             ? null
@@ -189,6 +210,7 @@ export function useSyncPothi() {
                 ...f,
                 source: 'mypothi',
                 items: f.items as unknown as FolderItem[],
+                isPublic: f.isPublic ?? false,
               })),
             );
           }
@@ -215,6 +237,9 @@ export function useSyncPothi() {
               })),
             );
           }
+        }
+        if (ownerId) {
+          dispatch(setPothiOwnerId(ownerId));
         }
         clickEvent({ action: ACTIONS.FOLDERS_SYNC_SUCCEEDED, label: 'pothi,type:initial' });
       } catch (err) {

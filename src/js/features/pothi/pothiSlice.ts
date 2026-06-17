@@ -43,10 +43,19 @@ export interface PothiFolder {
   /** ms epoch — used for sort + display in the folders list. */
   createdAt: number;
   updatedAt: number;
+  /** Sharing flag — when true, the folder is reachable anonymously
+   *  via /public/pothi/{ownerId}/{id}. SG folders cannot be public
+   *  (server enforces with a 400). Optional + defaults to false so
+   *  legacy rows hydrate cleanly. */
+  isPublic?: boolean;
 }
 
 export interface PothiState {
   folders: PothiFolder[];
+  /** Owner's user id from `GET /folders`. Public share links are keyed by
+   *  (ownerId, folderId), so we keep it here to build them. Optional —
+   *  populated on the first server sync. */
+  ownerId?: string;
   // Transient: holds a bani about to be added via AddToPothiModal. The
   // modal switches into "bani mode" when this is non-null; cleared on
   // close. Lives on pothi (which is persisted) but resets on every
@@ -78,6 +87,7 @@ const pothiSlice = createSlice({
           items: [],
           createdAt: ts,
           updatedAt: ts,
+          isPublic: false,
         });
       },
       // Callers can pass `name` and get an auto-generated id, or
@@ -102,6 +112,15 @@ const pothiSlice = createSlice({
       const folder = findFolder(state, action.payload.folderId);
       if (!folder) return;
       folder.name = action.payload.name;
+      folder.updatedAt = now();
+    },
+    setPothiFolderPublic(
+      state,
+      action: PayloadAction<{ folderId: string; isPublic: boolean }>,
+    ) {
+      const folder = findFolder(state, action.payload.folderId);
+      if (!folder) return;
+      folder.isPublic = action.payload.isPublic;
       folder.updatedAt = now();
     },
     addItemToPothiFolder: {
@@ -191,6 +210,20 @@ const pothiSlice = createSlice({
     setStagedBani(state, action: PayloadAction<PothiBani | null>) {
       state.stagedBani = action.payload;
     },
+    // Set after a server sync so share links can be built. Kept separate
+    // from hydratePothi so it survives the empty-server branch (user has
+    // no synced mypothi folders yet) and any later folder mutations.
+    setPothiOwnerId(state, action: PayloadAction<string>) {
+      state.ownerId = action.payload;
+    },
+    // Insert an already-built folder — e.g. a clone just saved from a
+    // public share link — so the reader page finds it immediately instead
+    // of waiting for the next server resync. Dedupes by id so a later sync
+    // merge never doubles it.
+    addClonedPothiFolder(state, action: PayloadAction<PothiFolder>) {
+      if (state.folders.some((f) => f.id === action.payload.id)) return;
+      state.folders.unshift(action.payload);
+    },
     hydratePothi(_state, action: PayloadAction<PothiState>) {
       return action.payload;
     },
@@ -201,11 +234,14 @@ export const {
   addPothiFolder,
   removePothiFolder,
   renamePothiFolder,
+  setPothiFolderPublic,
   addItemToPothiFolder,
   removeItemFromPothiFolder,
   reorderItemsInPothiFolder,
   reorderPothiFolders,
   setStagedBani,
+  setPothiOwnerId,
+  addClonedPothiFolder,
   hydratePothi,
 } = pothiSlice.actions;
 

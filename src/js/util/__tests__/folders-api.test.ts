@@ -44,7 +44,8 @@ describe('folders-api', () => {
         })
       );
       const result = await fetchFolders();
-      expect(result).toEqual({ folders: [serverFolder] });
+      // `ownerId` (the server's userId) rides along so share links can be built.
+      expect(result).toEqual({ folders: [serverFolder], ownerId: 'u1' });
       expect(khalisUserStore.GET).toHaveBeenCalledWith('/folders');
     });
 

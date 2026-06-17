@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useDispatch, useSelector } from 'react-redux';
 import {
+  Badge,
   Dialog,
   DraggableList,
   Icon,
@@ -20,7 +21,9 @@ import {
   renamePothiFolder,
   reorderItemsInPothiFolder,
   reorderPothiFolders,
+  setPothiFolderPublic,
 } from '@/features/pothi/pothiSlice';
+import { showToast, copyToClipboard } from '@/util';
 import type { PothiFolder, PothiItem } from '@/features/pothi/pothiSlice';
 import {
   removeFolder as removeSgFolder,
@@ -28,10 +31,13 @@ import {
   renameFolder as renameSgFolder,
   reorderItemsInFolder as reorderSgItemsInFolder,
   reorderFolders as reorderSgFolders,
+  setFolderPublic as setSgFolderPublic,
 } from '@/features/folders/foldersSlice';
 import type { Folder as SgFolder, FoldersState } from '@/features/folders/foldersSlice';
 import { useSyncFolders } from '@/hooks/use-sync-folders';
 import { useSyncPothi } from '@/hooks/use-sync-pothi';
+import { useGetUser } from '@/hooks';
+import { IUser } from '@/types/user';
 
 // Unified row for MyPothi's mixed-source list. SG folders use
 // `source: 'sundar-gutka'`; MyPothi folders use `source: 'mypothi'`.
@@ -71,6 +77,14 @@ const MyPothi: React.FC = () => {
   );
   const sgFolders = useSelector(
     (state: { folders?: FoldersState }) => state.folders?.folders ?? [],
+  );
+  // Public sharing requires a signed-in owner: the share link is keyed by
+  // the server-assigned owner id, which only exists once the user's pothis
+  // are synced. Logged-out users get no share controls.
+  const { user } = useGetUser<IUser>();
+  const isSignedIn = !!user?.nameID;
+  const pothiOwnerId = useSelector(
+    (state: any) => state.pothi?.ownerId as string | undefined,
   );
   // Mixed inline: MyPothi folders first (the page's "owned" content),
   // then SG folders appended so the user has one combined view.
@@ -126,6 +140,53 @@ const MyPothi: React.FC = () => {
       dispatch(renamePothiFolder({ folderId: pendingRenameId, name: trimmed }));
     }
     setPendingRenameId(null);
+  };
+
+  // --- Sharing -------------------------------------------------------
+  // `isPublic` rides the existing /folders PUT (toggling it bumps
+  // updatedAt, which trips the sync). Folders of either source are
+  // shareable; each source's flag lives in its own slice.
+  const handleToggleShare = (folder: UnifiedFolder) => {
+    // Guard the action too, not just the menu — public sharing is a
+    // signed-in-only capability.
+    if (!isSignedIn) {
+      showToast('Sign in to share a Pothi publicly.');
+      return;
+    }
+    const next = !(folder.isPublic ?? false);
+    dispatch(
+      folder.source === 'mypothi'
+        ? setPothiFolderPublic({ folderId: folder.id, isPublic: next })
+        : setSgFolderPublic({ folderId: folder.id, isPublic: next }),
+    );
+    showToast(
+      next
+        ? 'Pothi is now public. Anyone with the link can read it.'
+        : 'Sharing turned off. The link will stop working.',
+    );
+  };
+
+  // Share links are keyed by (ownerId, folderId) — folder ids are only
+  // unique per user, so the public route needs both segments.
+  const buildShareUrl = (ownerId: string, folderId: string) => {
+    if (typeof window === 'undefined') return '';
+    return `${window.location.origin}${ROUTES.PUBLIC_POTHI}/${ownerId}/${folderId}`;
+  };
+
+  const handleCopyShareLink = async (folder: UnifiedFolder) => {
+    if (!pothiOwnerId) {
+      // ownerId lands on the first server sync; until then we can't build
+      // a working link.
+      showToast('Still syncing your Pothis — try again in a moment.');
+      return;
+    }
+    const url = buildShareUrl(pothiOwnerId, folder.id);
+    try {
+      await copyToClipboard(url);
+      showToast('Link copied to clipboard.');
+    } catch {
+      showToast('Could not copy. Long-press the link to copy manually.');
+    }
   };
 
   const toggleExpanded = (id: string) => {
@@ -326,6 +387,19 @@ const MyPothi: React.FC = () => {
                           <span>·</span>
                         </>
                       )}
+                      {folder.isPublic && (
+                        <>
+                          <Badge
+                            size="xs"
+                            shape="pill"
+                            className="my-pothi__public-pill"
+                          >
+                            <Icon name="check" size={10} />
+                            Public
+                          </Badge>
+                          <span>·</span>
+                        </>
+                      )}
                       {folder.source !== 'sundar-gutka' && (
                         <>
                           <span>{shabadCount} shabad{shabadCount === 1 ? '' : 's'}</span>
@@ -372,6 +446,30 @@ const MyPothi: React.FC = () => {
                           label: 'Rename',
                           onClick: () => openRename(folder),
                         },
+                        // Sharing applies to folders of any source.
+                        // Signed-in only: a public link needs the owner
+                        // id, which only exists once folders are synced.
+                        ...(isSignedIn
+                          ? [
+                              {
+                                key: 'share',
+                                label: folder.isPublic
+                                  ? 'Stop sharing'
+                                  : 'Share publicly',
+                                onClick: () => handleToggleShare(folder),
+                              },
+                              ...(folder.isPublic
+                                ? [
+                                    {
+                                      key: 'copy-link',
+                                      label: 'Copy link',
+                                      onClick: () =>
+                                        handleCopyShareLink(folder),
+                                    },
+                                  ]
+                                : []),
+                            ]
+                          : []),
                         {
                           key: 'delete',
                           label: 'Delete',
