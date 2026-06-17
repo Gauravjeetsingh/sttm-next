@@ -5,13 +5,13 @@ import Link from 'next/link';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Badge,
-  Dialog,
   DraggableList,
   Icon,
   PopupMenu,
   PrimaryButton,
 } from '@sikhi-ui/core';
 import type { DraggableListItem } from '@sikhi-ui/core';
+import { NameInputDialog, ConfirmDeleteDialog } from './dialogs';
 
 import { ROUTES } from '@/routes';
 import {
@@ -19,6 +19,7 @@ import {
   removeItemFromPothiFolder,
   removePothiFolder,
   renamePothiFolder,
+  renamePothiItem,
   reorderItemsInPothiFolder,
   reorderPothiFolders,
   setPothiFolderPublic,
@@ -29,11 +30,12 @@ import {
   removeFolder as removeSgFolder,
   removeBaaniFromFolder,
   renameFolder as renameSgFolder,
+  renameFolderItem as renameSgFolderItem,
   reorderItemsInFolder as reorderSgItemsInFolder,
   reorderFolders as reorderSgFolders,
   setFolderPublic as setSgFolderPublic,
 } from '@/features/folders/foldersSlice';
-import type { Folder as SgFolder, FoldersState } from '@/features/folders/foldersSlice';
+import type { Folder as SgFolder, FoldersState, FolderSource } from '@/features/folders/foldersSlice';
 import { useSyncFolders } from '@/hooks/use-sync-folders';
 import { useSyncPothi } from '@/hooks/use-sync-pothi';
 import { useGetUser } from '@/hooks';
@@ -140,6 +142,37 @@ const MyPothi: React.FC = () => {
       dispatch(renamePothiFolder({ folderId: pendingRenameId, name: trimmed }));
     }
     setPendingRenameId(null);
+  };
+
+  // Per-item custom-name flow — same dialog convention as folder rename.
+  // Tracks which item (and its owning folder/source) is being renamed.
+  const [pendingItemRename, setPendingItemRename] = useState<{
+    folderId: string;
+    itemId: string;
+    source: FolderSource;
+  } | null>(null);
+  const [itemNameDraft, setItemNameDraft] = useState('');
+
+  const openItemRename = (folder: UnifiedFolder, item: UnifiedFolder['items'][number]) => {
+    setItemNameDraft(item.name ?? '');
+    setPendingItemRename({
+      folderId: folder.id,
+      itemId: item.id,
+      source: folder.source,
+    });
+  };
+
+  const confirmItemRename = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingItemRename) return;
+    const { folderId, itemId, source } = pendingItemRename;
+    const name = itemNameDraft.trim();
+    dispatch(
+      source === 'sundar-gutka'
+        ? renameSgFolderItem({ folderId, itemId, name })
+        : renamePothiItem({ folderId, itemId, name }),
+    );
+    setPendingItemRename(null);
   };
 
   // --- Sharing -------------------------------------------------------
@@ -252,42 +285,59 @@ const MyPothi: React.FC = () => {
             </span>
             {href ? (
               <Link href={href} className="my-pothi__item-title">
-                {item.title}
+                {item.name || item.title}
               </Link>
             ) : (
               <span className="my-pothi__item-title my-pothi__item-title--plain">
-                {item.title}
+                {item.name || item.title}
               </span>
             )}
-            <PrimaryButton
-              variant="plain"
-              mode="icon"
-              size="sm"
-              aria-label="Remove from Pothi"
-              onClick={(e: React.MouseEvent) => {
-                e.stopPropagation();
-                if (folder.source === 'sundar-gutka') {
-                  // SG items are always banis; remove by baaniId.
-                  if (item.type === 'bani') {
-                    dispatch(
-                      removeBaaniFromFolder({
-                        folderId: folder.id,
-                        baaniId: item.baaniId,
-                      }),
-                    );
-                  }
-                } else {
-                  dispatch(
-                    removeItemFromPothiFolder({
-                      folderId: folder.id,
-                      itemId: item.id,
-                    }),
-                  );
-                }
-              }}
-            >
-              <Icon name="x" size={16} />
-            </PrimaryButton>
+            <div onClick={(e) => e.stopPropagation()}>
+              <PopupMenu
+                placement="bottom-end"
+                items={[
+                  {
+                    key: 'rename',
+                    label: 'Set a custom name',
+                    onClick: () => openItemRename(folder, item),
+                  },
+                  {
+                    key: 'remove',
+                    label: 'Remove from Pothi',
+                    danger: true,
+                    onClick: () => {
+                      if (folder.source === 'sundar-gutka') {
+                        // SG items are always banis; remove by baaniId.
+                        if (item.type === 'bani') {
+                          dispatch(
+                            removeBaaniFromFolder({
+                              folderId: folder.id,
+                              baaniId: item.baaniId,
+                            }),
+                          );
+                        }
+                      } else {
+                        dispatch(
+                          removeItemFromPothiFolder({
+                            folderId: folder.id,
+                            itemId: item.id,
+                          }),
+                        );
+                      }
+                    },
+                  },
+                ]}
+              >
+                <PrimaryButton
+                  variant="plain"
+                  mode="icon"
+                  size="sm"
+                  aria-label="Item options"
+                >
+                  <Icon name="dots-vertical" className="sui-icon--base" />
+                </PrimaryButton>
+              </PopupMenu>
+            </div>
           </div>
         );
       }}
@@ -508,149 +558,55 @@ const MyPothi: React.FC = () => {
         />
       )}
 
-      <Dialog
+      <NameInputDialog
         isOpen={isCreateOpen}
+        title="New Pothi"
+        label="Pothi name"
+        inputId="new-pothi-name"
+        placeholder="e.g. Morning Nitnem"
+        value={newName}
+        onChange={setNewName}
         onClose={() => setCreateOpen(false)}
-        variant="glass"
-        className="favourite-modal"
-        headerLeft={<h3>New Pothi</h3>}
-        headerRight={
-          <PrimaryButton
-            variant="plain"
-            mode="icon"
-            size="sm"
-            aria-label="Close"
-            onClick={() => setCreateOpen(false)}
-          >
-            <Icon name="x" size={20} />
-          </PrimaryButton>
-        }
-      >
-        <form onSubmit={handleCreate} className="favourite-modal__form">
-          <div className="favourite-modal__field">
-            <label className="favourite-modal__label" htmlFor="new-pothi-name">
-              Pothi name
-            </label>
-            <input
-              id="new-pothi-name"
-              type="text"
-              className="favourite-modal__textarea"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              placeholder="e.g. Morning Nitnem"
-              autoFocus
-            />
-          </div>
-          <div className="favourite-modal__actions">
-            <PrimaryButton
-              variant="outline"
-              size="base"
-              type="button"
-              onClick={() => setCreateOpen(false)}
-            >
-              Cancel
-            </PrimaryButton>
-            <PrimaryButton variant="default" size="base" type="submit">
-              <Icon name="plus" size={18} />
-              <span>Create</span>
-            </PrimaryButton>
-          </div>
-        </form>
-      </Dialog>
+        onSubmit={handleCreate}
+        submitLabel="Create"
+        submitIcon="plus"
+      />
 
-      <Dialog
+      <NameInputDialog
         isOpen={pendingRenameId !== null}
+        title="Rename Pothi"
+        label="Pothi name"
+        inputId="rename-pothi-name"
+        placeholder="e.g. Morning Nitnem"
+        value={renameDraft}
+        onChange={setRenameDraft}
         onClose={() => setPendingRenameId(null)}
-        variant="glass"
-        className="favourite-modal"
-        headerLeft={<h3>Rename Pothi</h3>}
-        headerRight={
-          <PrimaryButton
-            variant="plain"
-            mode="icon"
-            size="sm"
-            aria-label="Close"
-            onClick={() => setPendingRenameId(null)}
-          >
-            <Icon name="x" size={20} />
-          </PrimaryButton>
-        }
-      >
-        <form onSubmit={confirmRename} className="favourite-modal__form">
-          <div className="favourite-modal__field">
-            <label className="favourite-modal__label" htmlFor="rename-pothi-name">
-              Pothi name
-            </label>
-            <input
-              id="rename-pothi-name"
-              type="text"
-              className="favourite-modal__textarea"
-              value={renameDraft}
-              onChange={(e) => setRenameDraft(e.target.value)}
-              placeholder="e.g. Morning Nitnem"
-              autoFocus
-            />
-          </div>
-          <div className="favourite-modal__actions">
-            <PrimaryButton
-              variant="outline"
-              size="base"
-              type="button"
-              onClick={() => setPendingRenameId(null)}
-            >
-              Cancel
-            </PrimaryButton>
-            <PrimaryButton variant="default" size="base" type="submit">
-              <Icon name="check" size={18} />
-              <span>Save</span>
-            </PrimaryButton>
-          </div>
-        </form>
-      </Dialog>
+        onSubmit={confirmRename}
+        submitLabel="Save"
+        submitIcon="check"
+      />
 
-      <Dialog
+      <NameInputDialog
+        isOpen={pendingItemRename !== null}
+        title="Set a custom name"
+        label="Custom name"
+        inputId="rename-item-name"
+        placeholder="Leave blank to use the original title"
+        maxLength={200}
+        value={itemNameDraft}
+        onChange={setItemNameDraft}
+        onClose={() => setPendingItemRename(null)}
+        onSubmit={confirmItemRename}
+        submitLabel="Save"
+        submitIcon="check"
+      />
+
+      <ConfirmDeleteDialog
         isOpen={pendingDeleteId !== null}
+        name={pendingDeleteFolder?.name}
         onClose={() => setPendingDeleteId(null)}
-        variant="glass"
-        className="favourite-modal"
-        headerLeft={<h3>Delete Pothi</h3>}
-        headerRight={
-          <PrimaryButton
-            variant="plain"
-            mode="icon"
-            size="sm"
-            aria-label="Close"
-            onClick={() => setPendingDeleteId(null)}
-          >
-            <Icon name="x" size={20} />
-          </PrimaryButton>
-        }
-      >
-        <div className="favourite-modal__form">
-          <p className="favourite-modal__preview">
-            Delete &quot;{pendingDeleteFolder?.name}&quot;? This can&apos;t be undone.
-          </p>
-          <div className="favourite-modal__actions">
-            <PrimaryButton
-              variant="outline"
-              size="base"
-              type="button"
-              onClick={() => setPendingDeleteId(null)}
-            >
-              Cancel
-            </PrimaryButton>
-            <PrimaryButton
-              variant="destructive"
-              size="base"
-              type="button"
-              onClick={confirmDelete}
-            >
-              <Icon name="x" size={18} />
-              <span>Delete</span>
-            </PrimaryButton>
-          </div>
-        </div>
-      </Dialog>
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 };

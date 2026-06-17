@@ -76,6 +76,7 @@ export const PothiToc: React.FC<Props> = ({ items }) => {
       <ol id="my-pothi-toc-list" className="my-pothi-reader__toc-list">
         {items.map((item, idx) => {
           const label =
+            item.name ||
             item.title ||
             (item.type === 'shabad'
               ? `Shabad ${item.shabadId}`
@@ -102,5 +103,3 @@ export const PothiToc: React.FC<Props> = ({ items }) => {
     </Drawer>
   );
 };
-
-export default PothiToc;

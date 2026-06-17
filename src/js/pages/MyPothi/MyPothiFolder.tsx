@@ -304,7 +304,7 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
             const section = banisById?.[String(item.baaniId)];
             if (!section) return divider;
             const name =
-              section.baniInfo?.baniName || item.title || 'Bani';
+              item.name || section.baniInfo?.baniName || item.title || 'Bani';
             return (
               <React.Fragment key={item.id}>
                 {divider}

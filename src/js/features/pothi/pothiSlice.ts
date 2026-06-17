@@ -13,6 +13,8 @@ export interface PothiShabadItem {
   shabadId: number;
   verseId?: number;
   title: string;
+  /** Optional user-set custom name; overrides `title` in the UI. */
+  name?: string;
 }
 
 export interface PothiBaniItem {
@@ -20,6 +22,8 @@ export interface PothiBaniItem {
   type: 'bani';
   baaniId: number;
   title: string;
+  /** Optional user-set custom name; overrides `title` in the UI. */
+  name?: string;
 }
 
 export type PothiItem = PothiShabadItem | PothiBaniItem;
@@ -173,6 +177,21 @@ const pothiSlice = createSlice({
       folder.items = folder.items.filter((i) => i.id !== action.payload.itemId);
       folder.updatedAt = now();
     },
+    // Set/clear a custom display name for one item. An empty name clears it
+    // (falls back to the item's title in the UI).
+    renamePothiItem(
+      state,
+      action: PayloadAction<{ folderId: string; itemId: string; name: string }>,
+    ) {
+      const folder = findFolder(state, action.payload.folderId);
+      if (!folder) return;
+      const item = folder.items.find((i) => i.id === action.payload.itemId);
+      if (!item) return;
+      const trimmed = action.payload.name.trim();
+      if (trimmed) item.name = trimmed;
+      else delete item.name;
+      folder.updatedAt = now();
+    },
     reorderItemsInPothiFolder(
       state,
       action: PayloadAction<{ folderId: string; itemIds: string[] }>,
@@ -237,6 +256,7 @@ export const {
   setPothiFolderPublic,
   addItemToPothiFolder,
   removeItemFromPothiFolder,
+  renamePothiItem,
   reorderItemsInPothiFolder,
   reorderPothiFolders,
   setStagedBani,

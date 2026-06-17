@@ -148,6 +148,11 @@ export interface components {
              * @example Deh Shiva
              */
             title: string;
+            /**
+             * @description Optional user-set custom name; overrides `title` in the UI when present
+             * @example Morning ardaas shabad
+             */
+            name?: string;
         };
         BaniItemDto: {
             /**
@@ -170,6 +175,11 @@ export interface components {
              * @example Anand Sahib
              */
             title: string;
+            /**
+             * @description Optional user-set custom name; overrides `title` in the UI when present
+             * @example Evening Anand Sahib
+             */
+            name?: string;
         };
         FolderDto: {
             /**

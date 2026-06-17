@@ -3,11 +3,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
-import { Dialog, Divider, Icon, PrimaryButton } from '@sikhi-ui/core';
+import { Divider, Icon, PrimaryButton } from '@sikhi-ui/core';
 import { buildApiUrl } from '@sttm/banidb';
 
 import { ROUTES } from '@/routes';
 import { PothiToc, tocId } from '@/components/PothiToc';
+import { NameInputDialog } from '@/components/dialogs/NameInputDialog';
 import {
   addClonedPothiFolder,
   type PothiFolder,
@@ -413,7 +414,7 @@ const PublicPothiFolder: React.FC<Props> = ({ ownerId, folderId }) => {
 
             const section = banisById?.[String(item.baaniId)];
             if (!section) return divider;
-            const name = section.baniInfo?.baniName || item.title || 'Bani';
+            const name = item.name || section.baniInfo?.baniName || item.title || 'Bani';
             return (
               <React.Fragment key={item.id}>
                 {divider}
@@ -451,63 +452,23 @@ const PublicPothiFolder: React.FC<Props> = ({ ownerId, folderId }) => {
 
       {!isContentLoading && !isEmpty && <PothiToc items={items} />}
 
-      <Dialog
+      <NameInputDialog
         isOpen={isSaveOpen}
-        onClose={() => !saveBusy && setSaveOpen(false)}
-        variant="glass"
-        className="favourite-modal"
-        headerLeft={<h3>Save to my Pothis</h3>}
-        headerRight={
-          <PrimaryButton
-            variant="plain"
-            mode="icon"
-            size="sm"
-            aria-label="Close"
-            onClick={() => setSaveOpen(false)}
-            disabled={saveBusy}
-          >
-            <Icon name="x" size={20} />
-          </PrimaryButton>
-        }
-      >
-        <form onSubmit={handleConfirmSave} className="favourite-modal__form">
-          <div className="favourite-modal__field">
-            <label className="favourite-modal__label" htmlFor="save-pothi-name">
-              Pothi name
-            </label>
-            <input
-              id="save-pothi-name"
-              type="text"
-              className="favourite-modal__textarea"
-              value={saveName}
-              onChange={(e) => setSaveName(e.target.value)}
-              placeholder="e.g. Morning Nitnem"
-              maxLength={50}
-              autoFocus
-            />
-          </div>
-          <div className="favourite-modal__actions">
-            <PrimaryButton
-              variant="outline"
-              size="base"
-              type="button"
-              onClick={() => setSaveOpen(false)}
-              disabled={saveBusy}
-            >
-              Cancel
-            </PrimaryButton>
-            <PrimaryButton
-              variant="default"
-              size="base"
-              type="submit"
-              disabled={saveBusy || saveName.trim().length === 0}
-            >
-              <Icon name="check" size={18} />
-              <span>{saveBusy ? 'Saving…' : 'Save'}</span>
-            </PrimaryButton>
-          </div>
-        </form>
-      </Dialog>
+        title="Save to my Pothis"
+        label="Pothi name"
+        inputId="save-pothi-name"
+        placeholder="e.g. Morning Nitnem"
+        maxLength={50}
+        value={saveName}
+        onChange={setSaveName}
+        onClose={() => setSaveOpen(false)}
+        onSubmit={handleConfirmSave}
+        submitLabel="Save"
+        busyLabel="Saving…"
+        submitIcon="check"
+        busy={saveBusy}
+        requireValue
+      />
     </div>
   );
 };

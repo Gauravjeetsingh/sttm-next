@@ -12,6 +12,8 @@ export interface BaniItem {
   type: 'bani';
   baaniId: number;
   title: string;
+  /** Optional user-set custom name; overrides `title` in the UI. */
+  name?: string;
 }
 
 // Reserved for cross-source rendering — SG folders themselves never
@@ -23,6 +25,8 @@ export interface ShabadItem {
   shabadId: number;
   verseId?: number;
   title: string;
+  /** Optional user-set custom name; overrides `title` in the UI. */
+  name?: string;
 }
 
 export type FolderItem = ShabadItem | BaniItem;
@@ -135,6 +139,21 @@ const foldersSlice = createSlice({
       );
       folder.updatedAt = now();
     },
+    // Set/clear a custom display name for one item. An empty name clears it
+    // (falls back to the item's title in the UI).
+    renameFolderItem(
+      state,
+      action: PayloadAction<{ folderId: string; itemId: string; name: string }>,
+    ) {
+      const folder = findFolder(state, action.payload.folderId);
+      if (!folder) return;
+      const item = folder.items.find((i) => i.id === action.payload.itemId);
+      if (!item) return;
+      const trimmed = action.payload.name.trim();
+      if (trimmed) item.name = trimmed;
+      else delete item.name;
+      folder.updatedAt = now();
+    },
     reorderItemsInFolder(
       state,
       action: PayloadAction<{ folderId: string; itemIds: string[] }>,
@@ -193,6 +212,7 @@ export const {
   renameFolder,
   addBaaniToFolder,
   removeBaaniFromFolder,
+  renameFolderItem,
   reorderItemsInFolder,
   reorderFolders,
   setFolderPublic,
