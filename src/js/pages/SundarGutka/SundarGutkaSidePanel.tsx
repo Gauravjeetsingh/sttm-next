@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useDispatch } from 'react-redux';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile, PopupMenu, useInteractionMode, cn } from '@sikhi-ui/core';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile, PopupMenu, useInteractionMode, cn, Skeleton } from '@sikhi-ui/core';
 import { ROUTES } from '@/routes';
 import { sanitizeBaani } from './utils';
 import { useSundarGutka } from './use-sundar-gutka';
@@ -19,7 +19,13 @@ const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
   const { addBaniToMultiView } = useMultiView();
   const interactionMode = useInteractionMode();
 
-  if (isLoading) return <div className="spinner" />;
+  if (isLoading) {
+    return (
+      <div className="sundar-gutka-side-panel__skeleton" aria-hidden="true">
+        <Skeleton variant="rounded" count={30} height={24} gap={24} />
+      </div>
+    );
+  }
 
   const filtered = query
     ? baanies?.filter((b) => sanitizeBaani(b.transliteration).toLowerCase().includes(query.toLowerCase()))

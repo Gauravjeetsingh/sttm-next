@@ -273,6 +273,15 @@
 }
 
 // Folders container
+// Loading placeholders that stand in for the folder grid / bani list.
+.sg-skeleton {
+  padding: var(--sui-spacing-4) var(--sui-spacing-3);
+}
+
+.sundar-gutka-side-panel__skeleton {
+  padding: var(--sui-spacing-2);
+}
+
 .sg-folders {
   display: flex;
   flex-direction: column;

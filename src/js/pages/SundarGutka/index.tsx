@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { Skeleton } from '@sikhi-ui/core';
 import SmartBanner from '@/components/SmartBanner';
+import { FolderGridSkeleton } from './FolderGridSkeleton';
 import { RenderShabads } from '@/components/RenderShabads';
 import { FolderGrid } from './FolderGrid';
 import { useSundarGutka } from './use-sundar-gutka';
@@ -41,7 +43,13 @@ const SundarGutka: React.FC = () => {
     <>
       <SmartBanner key="sundarGutka" title="Sundar Gutka" />
       {isLoading ? (
-        <div className="spinner" />
+        isSundarGutkaHome ? (
+          <FolderGridSkeleton />
+        ) : (
+          <div className="sg-skeleton" aria-hidden="true">
+            <Skeleton variant="text" count={8} />
+          </div>
+        )
       ) : isSundarGutkaHome ? (
         <FolderGrid />
       ) : (
