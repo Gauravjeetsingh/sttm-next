@@ -46,6 +46,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/folders/{folderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a single folder by id (any source). Idempotent. */
+        delete: operations["FoldersController_removeFolder"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/shortcuts": {
         parameters: {
             query?: never;
@@ -153,6 +170,11 @@ export interface components {
              * @example Morning ardaas shabad
              */
             name?: string;
+            /**
+             * @description Cached preview of the opening verses (unicode), stored so the list can show a snippet without re-fetching
+             * @example ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥
+             */
+            preview?: string;
         };
         BaniItemDto: {
             /**
@@ -180,6 +202,11 @@ export interface components {
              * @example Evening Anand Sahib
              */
             name?: string;
+            /**
+             * @description Cached preview of the opening verses (unicode), stored so the list can show a snippet without re-fetching
+             * @example ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥
+             */
+            preview?: string;
         };
         FolderDto: {
             /**
@@ -505,6 +532,34 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
+            };
+            /** @description Missing, invalid or expired bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    FoldersController_removeFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                folderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Missing, invalid or expired bearer token */
             401: {

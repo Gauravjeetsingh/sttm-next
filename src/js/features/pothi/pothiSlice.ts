@@ -15,6 +15,8 @@ export interface PothiShabadItem {
   title: string;
   /** Optional user-set custom name; overrides `title` in the UI. */
   name?: string;
+  /** Cached opening-verses snippet (unicode); shown in the list w/o a fetch. */
+  preview?: string;
 }
 
 export interface PothiBaniItem {
@@ -24,6 +26,8 @@ export interface PothiBaniItem {
   title: string;
   /** Optional user-set custom name; overrides `title` in the UI. */
   name?: string;
+  /** Cached opening-verses snippet (unicode); shown in the list w/o a fetch. */
+  preview?: string;
 }
 
 export type PothiItem = PothiShabadItem | PothiBaniItem;

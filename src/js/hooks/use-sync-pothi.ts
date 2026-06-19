@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useGetUser } from './use-get-user';
 import { saveFolders } from '@/util/folders-api';
 import { getSharedFolders } from './folders-sync-cache';
+import { consumeFolderSaveSkip } from './folders-sync-control';
 import {
   hydratePothi,
   setPothiOwnerId,
@@ -268,6 +269,10 @@ export function useSyncPothi() {
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
     }
+
+    // A targeted op (e.g. delete-one-folder) already synced this change to the
+    // server, so skip the redundant whole-source replace it would trigger.
+    if (consumeFolderSaveSkip('mypothi')) return;
 
     const snapshot: PothiState = pothi ?? { folders: [], stagedBani: null };
     if (!isValidPothiState(snapshot)) {

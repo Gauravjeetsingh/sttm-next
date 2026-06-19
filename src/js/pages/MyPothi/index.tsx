@@ -12,6 +12,7 @@ import {
 } from '@sikhi-ui/core';
 import type { DraggableListItem } from '@sikhi-ui/core';
 import { NameInputDialog, ConfirmDeleteDialog } from './dialogs';
+import { PothiItemPreview } from './PothiItemPreview';
 
 import { ROUTES } from '@/routes';
 import {
@@ -38,6 +39,8 @@ import {
 import type { Folder as SgFolder, FoldersState, FolderSource } from '@/features/folders/foldersSlice';
 import { useSyncFolders } from '@/hooks/use-sync-folders';
 import { useSyncPothi } from '@/hooks/use-sync-pothi';
+import { deleteFolder } from '@/util/folders-api';
+import { skipNextFolderSave } from '@/hooks/folders-sync-control';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 
@@ -60,8 +63,12 @@ const formatDate = (ts: number) => {
   }
 };
 
-const shabadHref = (item: PothiItem) => {
-  if (item.type !== 'shabad') return null;
+const itemHref = (item: PothiItem | SgFolder['items'][number]) => {
+  // Banis open in the Sundar Gutka reader; its route accepts the baaniId
+  // directly (baaniNameToIdMapper matches on id as well as name).
+  if (item.type === 'bani') {
+    return `${ROUTES.SUNDAR_GUTKA}/${item.baaniId}`;
+  }
   return item.verseId
     ? `${ROUTES.SHABAD}?id=${item.shabadId}&highlight=${item.verseId}`
     : `${ROUTES.SHABAD}?id=${item.shabadId}`;
@@ -120,12 +127,25 @@ const MyPothi: React.FC = () => {
 
   const confirmDelete = () => {
     if (!pendingDeleteId || !pendingDeleteFolder) return;
-    if (pendingDeleteFolder.source === 'sundar-gutka') {
-      dispatch(removeSgFolder(pendingDeleteId));
-    } else {
-      dispatch(removePothiFolder(pendingDeleteId));
-    }
+    const { source } = pendingDeleteFolder;
+    const id = pendingDeleteId;
     setPendingDeleteId(null);
+
+    // Signed-in: delete just this folder on the server and suppress the
+    // whole-source re-upload the Redux removal would otherwise trigger.
+    // (Logged-out pothis are local-only, so no server call.)
+    if (isSignedIn) {
+      skipNextFolderSave(source);
+      deleteFolder(id).catch((err) => {
+        console.error('Failed to delete folder:', err);
+      });
+    }
+
+    if (source === 'sundar-gutka') {
+      dispatch(removeSgFolder(id));
+    } else {
+      dispatch(removePothiFolder(id));
+    }
   };
 
   const confirmRename = (e: React.FormEvent) => {
@@ -267,7 +287,7 @@ const MyPothi: React.FC = () => {
         // sortable ref/transform, the small handle button owns the
         // listeners so taps on the link/remove still register.
         const { style, ref, ...handleProps } = dragProps;
-        const href = shabadHref(item);
+        const href = itemHref(item);
         return (
           <div ref={ref} style={style} className="my-pothi__item">
             <PrimaryButton
@@ -283,15 +303,18 @@ const MyPothi: React.FC = () => {
             <span className={`my-pothi__item-badge my-pothi__item-badge--${item.type}`}>
               {item.type === 'shabad' ? 'Shabad' : 'Bani'}
             </span>
-            {href ? (
-              <Link href={href} className="my-pothi__item-title">
-                {item.name || item.title}
-              </Link>
-            ) : (
-              <span className="my-pothi__item-title my-pothi__item-title--plain">
-                {item.name || item.title}
-              </span>
-            )}
+            <div className="my-pothi__item-main">
+              {href ? (
+                <Link href={href} className="my-pothi__item-title">
+                  {item.name || item.title}
+                </Link>
+              ) : (
+                <span className="my-pothi__item-title my-pothi__item-title--plain">
+                  {item.name || item.title}
+                </span>
+              )}
+              <PothiItemPreview item={item} />
+            </div>
             <div onClick={(e) => e.stopPropagation()}>
               <PopupMenu
                 placement="bottom-end"

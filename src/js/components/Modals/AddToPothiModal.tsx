@@ -1,6 +1,7 @@
 import React, { FormEvent, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Dialog, Icon, PrimaryButton, SimpleSelect } from '@sikhi-ui/core';
+import { buildApiUrl } from '@sttm/banidb';
 
 import { setModalOpen } from '@/features/actions';
 import {
@@ -11,7 +12,8 @@ import {
 import type { PothiBani, PothiFolder } from '@/features/pothi/pothiSlice';
 import { addBaaniToFolder } from '@/features/folders/foldersSlice';
 import type { Folder as SgFolder, FoldersState } from '@/features/folders/foldersSlice';
-import { getShabadId } from '@/util';
+import { getShabadId, showToast } from '@/util';
+import { buildVersePreview, versesFromResponse } from '@/pages/MyPothi/build-verse-preview';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 const NEW_FOLDER_VALUE = '__new__';
@@ -76,6 +78,7 @@ const AddToPothiModal = (props: Props) => {
     folders[0]?.id ?? NEW_FOLDER_VALUE,
   );
   const [newName, setNewName] = useState<string>('');
+  const [saving, setSaving] = useState(false);
 
   const handleClose = () => {
     // Always clear the staged bani so a reload (or the next shabad-mode
@@ -84,8 +87,28 @@ const AddToPothiModal = (props: Props) => {
     dispatch(setModalOpen(''));
   };
 
-  const handleSave = (e: FormEvent) => {
+  // The modal only holds the single clicked verse, not the full shabad/bani,
+  // so fetch the opening verses once at add time to build the stored preview.
+  // Best-effort: a failure just means the row shows the title with no snippet.
+  const fetchVersePreview = async (
+    url: string,
+    itemTitle: string,
+  ): Promise<string> => {
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      return buildVersePreview(versesFromResponse(data), itemTitle);
+    } catch {
+      return '';
+    }
+  };
+
+  const shabadPreviewUrl = (id: number): string =>
+    encodeURI(buildApiUrl({ id, API_URL: process.env.API_URL }));
+
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     let folderId = selected;
 
     if (selected === NEW_FOLDER_VALUE) {
@@ -101,56 +124,95 @@ const AddToPothiModal = (props: Props) => {
       handleClose();
       return;
     }
+    if (!isBaniMode && !shabadId) {
+      handleClose();
+      return;
+    }
 
-    if (isBaniMode) {
-      // Route by the picked folder's source. Newly-created folders
-      // (selected === NEW_FOLDER_VALUE) always come from `addPothiFolder`
-      // above, so they're mypothi-sourced — fall through to the
-      // mypothi branch.
-      const target =
-        selected !== NEW_FOLDER_VALUE
-          ? folders.find((f) => f.id === folderId)
-          : undefined;
-      if (target && target.source === 'sundar-gutka') {
-        dispatch(
-          addBaaniToFolder({
-            folderId,
-            baaniId: stagedBani.baaniId,
-            title: stagedBani.title,
-          }),
+    // Whether the item is already in the target folder, so the toast can say
+    // so instead of claiming a fresh add. A just-created folder never has it.
+    const targetFolder = folders.find((f) => f.id === folderId);
+    const alreadyIn = !!targetFolder?.items.some((i) =>
+      isBaniMode
+        ? i.type === 'bani' && i.baaniId === stagedBani?.baaniId
+        : i.type === 'shabad' &&
+          i.shabadId === shabadId &&
+          (i.verseId ?? null) === (verseId ?? null),
+    );
+
+    setSaving(true);
+    try {
+      if (isBaniMode) {
+        // Route by the picked folder's source. Newly-created folders always
+        // come from `addPothiFolder` above, so they're mypothi-sourced.
+        const preview = await fetchVersePreview(
+          `${process.env.BANIS_API_URL}/${stagedBani.baaniId}`,
+          stagedBani.title,
         );
+        if (targetFolder && targetFolder.source === 'sundar-gutka') {
+          dispatch(
+            addBaaniToFolder({
+              folderId,
+              baaniId: stagedBani.baaniId,
+              title: stagedBani.title,
+              ...(preview ? { preview } : {}),
+            }),
+          );
+        } else {
+          dispatch(
+            addItemToPothiFolder({
+              folderId,
+              item: {
+                type: 'bani',
+                baaniId: stagedBani.baaniId,
+                title: stagedBani.title,
+                ...(preview ? { preview } : {}),
+              },
+            }),
+          );
+        }
+        clickEvent({
+          action: ACTIONS.FAVOURITE_MODAL_SAVED,
+          label: `pothi:${folderId}:bani:${stagedBani.baaniId}`,
+        });
       } else {
+        // Only the clicked verse is in hand, so fetch the full shabad to build
+        // the preview snippet.
+        const preview = await fetchVersePreview(
+          shabadPreviewUrl(shabadId),
+          title,
+        );
         dispatch(
           addItemToPothiFolder({
             folderId,
             item: {
-              type: 'bani',
-              baaniId: stagedBani.baaniId,
-              title: stagedBani.title,
+              type: 'shabad',
+              shabadId,
+              verseId,
+              title,
+              ...(preview ? { preview } : {}),
             },
           }),
         );
+        clickEvent({
+          action: ACTIONS.FAVOURITE_MODAL_SAVED,
+          label: `pothi:${folderId}:shabad:${shabadId}`,
+        });
       }
-      clickEvent({
-        action: ACTIONS.FAVOURITE_MODAL_SAVED,
-        label: `pothi:${folderId}:bani:${stagedBani.baaniId}`,
-      });
-    } else {
-      if (!shabadId) {
-        handleClose();
-        return;
-      }
-      dispatch(
-        addItemToPothiFolder({
-          folderId,
-          item: { type: 'shabad', shabadId, verseId, title },
-        }),
-      );
-      clickEvent({
-        action: ACTIONS.FAVOURITE_MODAL_SAVED,
-        label: `pothi:${folderId}:shabad:${shabadId}`,
-      });
+    } finally {
+      setSaving(false);
     }
+
+    const folderName =
+      selected === NEW_FOLDER_VALUE
+        ? newName.trim()
+        : (targetFolder?.name ?? 'your Pothi');
+    const itemKind = isBaniMode ? 'Bani' : 'Shabad';
+    showToast(
+      alreadyIn
+        ? `${itemKind} is already in ${folderName}`
+        : `${itemKind} added to ${folderName}`,
+    );
     handleClose();
   };
 
@@ -210,12 +272,23 @@ const AddToPothiModal = (props: Props) => {
         )}
 
         <div className="favourite-modal__actions">
-          <PrimaryButton variant="outline" size="base" type="button" onClick={handleClose}>
+          <PrimaryButton
+            variant="outline"
+            size="base"
+            type="button"
+            onClick={handleClose}
+            disabled={saving}
+          >
             Cancel
           </PrimaryButton>
-          <PrimaryButton variant="default" size="base" type="submit">
+          <PrimaryButton
+            variant="default"
+            size="base"
+            type="submit"
+            disabled={saving}
+          >
             <Icon name="plus" size={18} />
-            <span>Save</span>
+            <span>{saving ? 'Saving…' : 'Save'}</span>
           </PrimaryButton>
         </div>
       </form>

@@ -14,6 +14,8 @@ export interface BaniItem {
   title: string;
   /** Optional user-set custom name; overrides `title` in the UI. */
   name?: string;
+  /** Cached opening-verses snippet (unicode); shown in the list w/o a fetch. */
+  preview?: string;
 }
 
 // Reserved for cross-source rendering — SG folders themselves never
@@ -27,6 +29,8 @@ export interface ShabadItem {
   title: string;
   /** Optional user-set custom name; overrides `title` in the UI. */
   name?: string;
+  /** Cached opening-verses snippet (unicode); shown in the list w/o a fetch. */
+  preview?: string;
 }
 
 export type FolderItem = ShabadItem | BaniItem;
@@ -114,7 +118,12 @@ const foldersSlice = createSlice({
         folder.items.push(action.payload.item);
         folder.updatedAt = now();
       },
-      prepare(input: { folderId: string; baaniId: number; title: string }) {
+      prepare(input: {
+        folderId: string;
+        baaniId: number;
+        title: string;
+        preview?: string;
+      }) {
         return {
           payload: {
             folderId: input.folderId,
@@ -123,6 +132,7 @@ const foldersSlice = createSlice({
               type: 'bani' as const,
               baaniId: input.baaniId,
               title: input.title,
+              ...(input.preview ? { preview: input.preview } : {}),
             },
           },
         };

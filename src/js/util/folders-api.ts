@@ -87,3 +87,14 @@ export async function deleteFolders(source: FolderSource): Promise<void> {
     throw new Error(errorMessage(error, 'deleteFolders failed'));
   }
 }
+
+// Delete a single folder by id — lets the client drop one folder without
+// re-uploading the whole source. Idempotent server-side (204 even if absent).
+export async function deleteFolder(folderId: string): Promise<void> {
+  const { error } = await khalisUserStore.DELETE('/folders/{folderId}', {
+    params: { path: { folderId } },
+  });
+  if (error) {
+    throw new Error(errorMessage(error, 'deleteFolder failed'));
+  }
+}
