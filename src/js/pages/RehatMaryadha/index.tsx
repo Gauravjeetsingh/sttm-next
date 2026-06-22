@@ -1,11 +1,10 @@
-/* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FatehLinkBar, PrimaryButton, Icon } from '@sikhi-ui/core';
+import parse from 'html-react-parser';
+import { FatehLinkBar, PrimaryButton, Icon, Accordion, AccordionItem } from '@sikhi-ui/core';
 
 import PageLoader from '../PageLoader';
-import Accordion from '@/components/Accordion';
 
 import { pageView } from '@/util/analytics';
 import { getTrailingParameter } from '@/util/url';
@@ -34,8 +33,17 @@ const INTRO_COPY =
 const RehatMaryadha = () => {
   const pathname = usePathname();
   const getRehatId = () => (getTrailingParameter() === 'pb' ? 2 : 1);
-  const [state, setState] = useState(false);
+  // Open chapters by id — controlled so Expand all / Collapse all work.
+  const [openIds, setOpenIds] = useState<Set<number>>(new Set());
   const [rehatId, setRehatId] = useState(getRehatId());
+
+  const toggleChapter = (id: number) =>
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   const url = `${process.env.API_URL}/rehats/${rehatId}/chapters`;
 
@@ -89,7 +97,15 @@ const RehatMaryadha = () => {
                     <PrimaryButton
                       variant="muted"
                       size="sm"
-                      onClick={() => setState(true)}
+                      onClick={() =>
+                        setOpenIds(
+                          new Set(
+                            (data as ChaptersResponse).chapters.map(
+                              (c) => c.chapterID,
+                            ),
+                          ),
+                        )
+                      }
                       leftIcon={<Icon name="chevron-down-solid" className="sui-icon--sm" />}
                     >
                       Expand all
@@ -97,35 +113,35 @@ const RehatMaryadha = () => {
                     <PrimaryButton
                       variant="muted"
                       size="sm"
-                      onClick={() => setState(false)}
+                      onClick={() => setOpenIds(new Set())}
                       leftIcon={<Icon name="chevron-up" className="sui-icon--sm" />}
                     >
                       Collapse all
                     </PrimaryButton>
                   </div>
                 </div>
-                <ul className="accordion maryada-chapters__list">
+                <Accordion className="maryada-chapters__list">
                   {(data as ChaptersResponse).chapters.map((chapter: Chapter, idx: number) => (
-                    <li key={chapter.chapterID}>
-                      <Accordion
-                        index={chapter.chapterID}
-                        title={
-                          <span className="maryada-chapter-title">
-                            <span className="maryada-chapter-title__badge">
-                              {String(idx + 1).padStart(2, '0')}
-                            </span>
-                            <span className="maryada-chapter-title__text">
-                              {chapter.chapterName}
-                            </span>
+                    <AccordionItem
+                      key={chapter.chapterID}
+                      open={openIds.has(chapter.chapterID)}
+                      onToggle={() => toggleChapter(chapter.chapterID)}
+                      headerLabel={chapter.chapterName}
+                      title={
+                        <span className="maryada-chapter-title">
+                          <span className="maryada-chapter-title__badge">
+                            {String(idx + 1).padStart(2, '0')}
                           </span>
-                        }
-                        ariaLabel={chapter.chapterName}
-                        content={chapter.chapterContent}
-                        defaultState={state}
-                      />
-                    </li>
+                          <span className="maryada-chapter-title__text">
+                            {chapter.chapterName}
+                          </span>
+                        </span>
+                      }
+                    >
+                      <div>{parse(chapter.chapterContent)}</div>
+                    </AccordionItem>
                   ))}
-                </ul>
+                </Accordion>
               </section>
           </div>
         )

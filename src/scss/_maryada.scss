@@ -167,54 +167,14 @@
     }
   }
 
-  // ---- Accordion override (scoped to .maryada so we don't bleed) -------
-  // 3-class selector so we win over the global `.accordion__item:not(.custom)`
-  // rule in _accordion.scss, which loads later than _maryada.scss.
-  .maryada-chapters__list .accordion__item {
-    background-color: var(--sui-semantic-background-surface);
-    border: 1px solid var(--sui-semantic-border-muted);
-    border-radius: var(--sui-radii-lg);
-    padding: 0;
-    margin: 0;
-    transition:
-      border-color var(--sui-transitions-duration-normal) var(--sui-transitions-timing-ease),
-      box-shadow var(--sui-transitions-duration-normal) var(--sui-transitions-timing-ease),
-      transform var(--sui-transitions-duration-normal) var(--sui-transitions-timing-ease);
+  // ---- Accordion HTML-payload typography -------------------------------
+  // The accordion shell/header/panel come from the library <Accordion>; this
+  // only styles the rich HTML the rehats API returns inside each panel.
+  .maryada-chapters__list .sui-accordion-item__content {
+    line-height: 1.75;
 
-    &:hover {
-      border-color: color-mix(in srgb, var(--sui-semantic-accent-default) 30%, transparent);
-      box-shadow: var(--sui-shadows-md);
-    }
-
-    > h4 {
-      margin: 0;
-    }
-
-    .title {
-      width: 100%;
-      align-items: center;
-      gap: 16px;
-      padding: 18px 24px;
-      background: transparent;
-      border: 0;
-      cursor: pointer;
-      color: var(--sui-semantic-foreground-default);
-      text-align: left;
-
-      &:hover {
-        color: var(--sui-semantic-accent-default);
-      }
-    }
-
-    .content {
-      padding: 18px 24px 24px;
-      font-size: var(--sui-typography-font-sizes-base);
-      line-height: 1.75;
-      color: var(--sui-semantic-foreground-secondary);
-      border-top: 1px solid var(--sui-semantic-border-muted);
-
-      // Typography for HTML payload from the API.
-      > * + * {
+    // Typography for HTML payload from the API.
+    > * + * {
         margin-top: 14px;
       }
 
@@ -296,7 +256,6 @@
         border: 0;
         border-top: 1px solid var(--sui-semantic-border-muted);
       }
-    }
   }
 
   .maryada-chapters__list .maryada-chapter-title {
