@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import Checkboxes, { Collection as CollectionProps } from '@/components/Checkboxes';
 import ClickableListItem from './ClickableListItem';
 import Times from '../Icons/Times';
-import Accordion from '../Accordion';
 import { ADVANCED_SETTINGS, HEADER_SETTINGS, KEYBOARD_SHORTCUTS, QUICK_SETTINGS, RESET_SETTING } from './ControlSettings';
 import { AlignLeftIcon, MinusIcon, PlusIcon, SplitViewIcon, GlobeIcon, LarivaarIcon, MicrophoneIcon, DarkModeIcon, VishraamIcon, SteekIcon, AkhandPaathIcon, AutoPlayIcon, LarivaarAssistIcon, AlignCenterIcon, ParagraphIcon, VishraamStyleIcon, CartoonIcon, AudioPlayerIcon, MahaanKoshTooltipIcon } from "../Icons/CustomIcons";
 import {
@@ -146,7 +145,7 @@ const ControlsSettings = (props: any) => {
         )
     }
   }
-  const bakeSettings = (settingsObj: any, elementIndex: number) => {
+  const bakeSettings = (settingsObj: any, _elementIndex: number) => {
     switch (settingsObj.type) {
       case 'header':
         return (
@@ -161,15 +160,15 @@ const ControlsSettings = (props: any) => {
           </>
         )
       case 'collapsible_item':
-        return <Accordion
-          ariaLabel={settingsObj.label}
-          title={(<span className="settings-item active-setting">
-            <span className="settings-action-icon">{renderIcon(settingsObj.label)}</span>
-            <span className="settings-text">{settingsObj.label}</span>
-          </span>)}
-          content={<Checkboxes collections={settingsObj.collections} />}
-          index={elementIndex}
-        />
+        return (
+          <div className="settings-collapsible">
+            <span className="settings-item active-setting">
+              <span className="settings-action-icon">{renderIcon(settingsObj.label)}</span>
+              <span className="settings-text">{settingsObj.label}</span>
+            </span>
+            <Checkboxes collections={settingsObj.collections} />
+          </div>
+        )
       case 'icon-toggle':
         return (
           <>
@@ -204,15 +203,15 @@ const ControlsSettings = (props: any) => {
           </button>
         )
       case 'collapsible_formatting_item':
-        return <Accordion
-          ariaLabel={settingsObj.label}
-          title={(<div className="settings-item active-setting">
-            <span className="settings-action-icon">{renderIcon(settingsObj.label)}</span>
-            <span className="settings-text">{settingsObj.label}</span>
-          </div>)}
-          content={<ClickableListItem controlsList={settingsObj} />}
-          index={elementIndex}
-        />
+        return (
+          <div className="settings-collapsible">
+            <div className="settings-item active-setting">
+              <span className="settings-action-icon">{renderIcon(settingsObj.label)}</span>
+              <span className="settings-text">{settingsObj.label}</span>
+            </div>
+            <ClickableListItem controlsList={settingsObj} />
+          </div>
+        )
       case 'label-options':
         return (
           <div className="settings-item">

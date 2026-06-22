@@ -48,6 +48,20 @@ $panel-width-560: 65vw;
     transform: translateX(0);
   }
 
+  // Settings now render inside a centered <Dialog>, not the old slide-in
+  // panel — so this wrapper just sizes/scrolls the content; the Dialog owns
+  // the surface, backdrop and positioning.
+  &-dialog-body {
+    display: flex;
+    flex-direction: column;
+    width: min(420px, 86vw);
+    max-height: 78vh;
+
+    [role='dialog'] {
+      overflow-y: auto;
+    }
+  }
+
   &-header {
     align-items: center;
     background-color: var(--sui-semantic-accent-default);

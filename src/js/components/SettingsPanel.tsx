@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { connect, useSelector } from 'react-redux';
+import { Dialog } from '@sikhi-ui/core';
 import ControlsSettings from './ControlsSettings/ControlsSettings';
 import {
   setFontSize,
@@ -49,17 +50,19 @@ const SettingsPanel = (props: any) => {
   const showSettingsPanel = useSelector((state: any) => state.showSettingsPanel);
 
   return (
-    <div
-      ref={settingsRef}
-      className={`settings-panel ${showSettingsPanel ? 'settings-show' : ''}`}
+    <Dialog
+      isOpen={showSettingsPanel}
+      onClose={() => props.closeSettingsPanel()}
+      variant="glass"
+      className="settings-panel-dialog"
     >
-      {showSettingsPanel && (
+      <div ref={settingsRef} className="settings-dialog-body">
         <ControlsSettings
           settingsRef={settingsRef}
           {...props}
         />
-      )}
-    </div>
+      </div>
+    </Dialog>
   );
 };
 
