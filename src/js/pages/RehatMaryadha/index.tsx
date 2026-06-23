@@ -60,7 +60,7 @@ const RehatMaryadha = () => {
         loading ? (
           <Stub />
         ) : (
-          <div id="content-root" className="maryada">
+          <div className="maryada">
             <section className="maryada-hero">
                 <div className="maryada-hero__media">
                   <img

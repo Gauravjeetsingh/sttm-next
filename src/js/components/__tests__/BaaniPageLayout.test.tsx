@@ -15,12 +15,8 @@ jest.mock('@sikhi-ui/core', () => ({
   SideLabeledButton: ({ label, onClick }: any) => (
     <button data-testid="show-results-btn" onClick={onClick}>{label}</button>
   ),
-  useOverlap: () => 0,
 }));
 
-jest.mock('@/components/FloatingMergedControls', () => () => (
-  <div data-testid="floating-merged-controls" />
-));
 jest.mock('@/components/AutoScrollControl', () => () => (
   <div data-testid="auto-scroll-control" />
 ));
@@ -31,9 +27,14 @@ jest.mock('@/components/ReviewTranslationsBanner', () => () => (
 jest.mock('@/components/Search/SearchSidePanel', () => () => (
   <div data-testid="search-side-panel" />
 ));
-jest.mock('@/components/ShabadToolbar', () => () => (
-  <div data-testid="shabad-toolbar" />
-));
+jest.mock('@/components/ShabadSettings', () => ({
+  ShabadSettings: () => <div data-testid="shabad-settings" />,
+  Meanings: () => <div data-testid="meanings" />,
+  Display: () => <div data-testid="display" />,
+  ReadingMode: () => <div data-testid="reading-mode" />,
+  AudioControls: () => <div data-testid="audio-controls" />,
+  Others: () => <div data-testid="others" />,
+}));
 jest.mock('@/components/ShabadMeta', () => () => (
   <div data-testid="shabad-meta" />
 ));
@@ -76,9 +77,9 @@ describe('BaaniPageLayout', () => {
     expect(screen.getByTestId('search-side-panel')).toBeInTheDocument();
   });
 
-  it('renders ShabadToolbar', () => {
+  it('renders ShabadSettings', () => {
     renderLayout();
-    expect(screen.getByTestId('shabad-toolbar')).toBeInTheDocument();
+    expect(screen.getByTestId('shabad-settings')).toBeInTheDocument();
   });
 
   it('renders ShabadMeta by default', () => {

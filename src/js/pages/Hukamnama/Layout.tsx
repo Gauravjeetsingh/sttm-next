@@ -34,17 +34,15 @@ const Layout = ({ data }) => {
       image={BalpreetSingh}
     />
   ) : (
-      <div className="row" id="content-root">
-        <ShabadContent
-          gurbani={shabad.verses}
-          info={shabad.shabadInfo}
-          nav={{ ...shabad.nav, current: shabad.expandedDate }}
-          random={false}
-          type='hukamnama'
-          source={shabad.shabadInfo.source}
-        />
-      </div>
-    );
+    <ShabadContent
+      gurbani={shabad.verses}
+      info={shabad.shabadInfo}
+      nav={{ ...shabad.nav, current: shabad.expandedDate }}
+      random={false}
+      type='hukamnama'
+      source={shabad.shabadInfo.source}
+    />
+  );
 };
 
 Layout.propTypes = {

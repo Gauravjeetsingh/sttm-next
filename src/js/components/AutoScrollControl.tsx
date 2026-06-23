@@ -37,6 +37,13 @@ const engine = {
   mountedInstances: 0,
 };
 
+// Read/write the shared engine speed so other surfaces (e.g. the settings
+// Audio Controls panel) can drive auto-scroll speed without owning the engine.
+export const getAutoScrollSpeed = () => engine.speed;
+export const setAutoScrollSpeed = (speed: number) => {
+  engine.speed = speed;
+};
+
 const recomputeMaxScroll = () => {
   engine.maxScroll =
     document.documentElement.scrollHeight - window.innerHeight;

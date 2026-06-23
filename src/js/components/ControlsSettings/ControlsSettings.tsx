@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import Checkboxes, { Collection as CollectionProps } from '@/components/Checkboxes';
 import ClickableListItem from './ClickableListItem';
 import Times from '../Icons/Times';
-import { ADVANCED_SETTINGS, HEADER_SETTINGS, KEYBOARD_SHORTCUTS, QUICK_SETTINGS, RESET_SETTING } from './ControlSettings';
+import { HEADER_SETTINGS, KEYBOARD_SHORTCUTS, QUICK_SETTINGS, RESET_SETTING } from './ControlSettings';
 import { AlignLeftIcon, MinusIcon, PlusIcon, SplitViewIcon, GlobeIcon, LarivaarIcon, MicrophoneIcon, DarkModeIcon, VishraamIcon, SteekIcon, AkhandPaathIcon, AutoPlayIcon, LarivaarAssistIcon, AlignCenterIcon, ParagraphIcon, VishraamStyleIcon, CartoonIcon, AudioPlayerIcon, MahaanKoshTooltipIcon } from "../Icons/CustomIcons";
 import {
   FONT_OPTIONS,
@@ -17,7 +17,6 @@ const ControlsSettings = (props: any) => {
   const wrapperRef = React.useRef(null);
   const headerSettings = HEADER_SETTINGS(props);
   const quickSettings = QUICK_SETTINGS(props);
-  const advancedSettings = ADVANCED_SETTINGS(props);
   const resetSetting = RESET_SETTING(props);
   const keyboardShortcuts = KEYBOARD_SHORTCUTS();
   const {
@@ -335,25 +334,7 @@ const ControlsSettings = (props: any) => {
       </div>
       {!showKeyboardShortcutsPanel ?
         (<div className="settings-advance">
-          <div className="settings-item">
-            <span className="settings-heading">Fonts &amp; Sizes</span>
-          </div>
           <div className="settings-items pt-0">
-            <>
-              {advancedSettings.map((element: any, i: any) => {
-                if (element.type) {
-                  return (
-                    <div
-                      data-cy={element.label}
-                      key={`settings-${i}`}
-                      className={`settings-item font-item ${element.type}`}>
-                      {bakeSettings(element, i)}
-                    </div>
-                  )
-                }
-                return null;
-              })}
-            </>
             <div className="settings-item font-item">
               <button className="settings-reset-button" onClick={resetSetting.action}>{resetSetting.label}</button>
             </div>

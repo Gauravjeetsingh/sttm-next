@@ -19,8 +19,8 @@ jest.mock('next/navigation', () => ({
 jest.mock('react-date-picker', () => () => <div>react calendar</div>)
 
 // Avoid dragging the linked @sikhi-ui/core (its own React copy) into the
-// snapshot test. The new ShabadAudioPlayer uses Box / PrimaryButton /
-// ProgressBar from that package, which would otherwise blow up with
+// snapshot test. MetaAudioPlayer uses CircularProgress / PrimaryButton / Icon
+// from that package, which would otherwise blow up with
 // "Cannot read properties of null (reading 'useRef')" because of the
 // dual-React-instance situation jest hits with linked packages.
 jest.mock('@sikhi-ui/core', () => ({
@@ -31,8 +31,11 @@ jest.mock('@sikhi-ui/core', () => ({
   PrimaryButton: ({ children, onClick, 'aria-label': ariaLabel }) => (
     <button onClick={onClick} aria-label={ariaLabel}>{children}</button>
   ),
-  ProgressBar: ({ value, max }) => (
-    <div data-testid="progress-bar" data-value={value} data-max={max} />
+  CircularProgress: ({ children, value }) => (
+    <div data-testid="circular-progress" data-value={value}>{children}</div>
+  ),
+  ProgressBar: ({ value, min, max }) => (
+    <div data-testid="progress-bar" data-value={value} data-min={min} data-max={max} />
   ),
 }));
 

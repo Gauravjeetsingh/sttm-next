@@ -3,6 +3,13 @@ import { connect, useSelector } from 'react-redux';
 import { Dialog } from '@sikhi-ui/core';
 import ControlsSettings from './ControlsSettings/ControlsSettings';
 import {
+  Meanings,
+  Display,
+  ReadingMode,
+  AudioControls,
+  Others,
+} from '@/components/ShabadSettings';
+import {
   setFontSize,
   setTranslationFontSize,
   setTransliterationFontSize,
@@ -57,6 +64,11 @@ const SettingsPanel = (props: any) => {
       className="settings-panel-dialog"
     >
       <div ref={settingsRef} className="settings-dialog-body">
+        <Meanings />
+        <Display />
+        <ReadingMode />
+        <AudioControls />
+        <Others />
         <ControlsSettings
           settingsRef={settingsRef}
           {...props}

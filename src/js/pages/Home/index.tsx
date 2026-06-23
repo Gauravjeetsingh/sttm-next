@@ -117,144 +117,142 @@ const Home: React.FC<HomeProps> = ({ history }) => {
         handleAutoDetectGurmukhiToggle,
       }: any) => (
         <>
-          <div className="row" id="content-root">
-            <div
-              className={
-                showDoodle ? 'search-page doodle-logo-page' : 'search-page'
-              }
+          <div
+            className={
+              showDoodle ? 'search-page doodle-logo-page' : 'search-page'
+            }
+          >
+            <form
+              className="search-form"
+              action={action}
+              onSubmit={onSubmit({
+                handleSubmit,
+                query,
+                type,
+                source,
+                writer,
+                raag,
+                autoDetectGurmukhi,
+              })}
             >
-              <form
-                className="search-form"
-                action={action}
-                onSubmit={onSubmit({
-                  handleSubmit,
-                  query,
-                  type,
-                  source,
-                  writer,
-                  raag,
-                  autoDetectGurmukhi,
-                })}
-              >
 
-                {showDoodle && doodleData?.Image ? (
-                  // Day's hero — the doodle artwork replaces the
-                  // static SikhiToTheMax wordmark when an entry is
-                  // active for today. Wrapped in <a> only when the
-                  // doodle ships a click-through Link.
-                  doodleData.Link ? (
-                    <a
-                      href={doodleData.Link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="doodle-hero"
-                    >
-                      <img
-                        src={doodleData.Image}
-                        alt={doodleData.Description || "Today's doodle"}
-                        width={doodleData.Width}
-                        height={doodleData.Height}
-                        className="doodle-hero__img"
-                      />
-                    </a>
-                  ) : (
+              {showDoodle && doodleData?.Image ? (
+                // Day's hero — the doodle artwork replaces the
+                // static SikhiToTheMax wordmark when an entry is
+                // active for today. Wrapped in <a> only when the
+                // doodle ships a click-through Link.
+                doodleData.Link ? (
+                  <a
+                    href={doodleData.Link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="doodle-hero"
+                  >
                     <img
                       src={doodleData.Image}
                       alt={doodleData.Description || "Today's doodle"}
                       width={doodleData.Width}
                       height={doodleData.Height}
-                      className="doodle-hero doodle-hero__img"
+                      className="doodle-hero__img"
                     />
-                  )
+                  </a>
                 ) : (
-                  <DoodleLogo className="logo-long" />
-                )}
+                  <img
+                    src={doodleData.Image}
+                    alt={doodleData.Description || "Today's doodle"}
+                    width={doodleData.Width}
+                    height={doodleData.Height}
+                    className="doodle-hero doodle-hero__img"
+                  />
+                )
+              ) : (
+                <DoodleLogo className="logo-long" />
+              )}
 
-                {showDoodle && doodleData && (
-                  doodleData.SourceLink ? (
-                    <a
-                      href={doodleData.SourceLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <p className="doodle-credit">
-                        Special thanks to {doodleData.SourceText}
-                      </p>
-                    </a>
-                  ) : (
+              {showDoodle && doodleData && (
+                doodleData.SourceLink ? (
+                  <a
+                    href={doodleData.SourceLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <p className="doodle-credit">
                       Special thanks to {doodleData.SourceText}
                     </p>
-                  )
-                )}
+                  </a>
+                ) : (
+                  <p className="doodle-credit">
+                    Special thanks to {doodleData.SourceText}
+                  </p>
+                )
+              )}
 
-                <FatehTabs
-                  className='search-bar-container'
-                  index={searchTabIndex}
-                  onChange={(i: number) => {
-                    if (i === 1) clickEvent({ action: ACTIONS.ASK_TAB_SELECTED, label: `from_tab:${searchTabIndex}` });
-                    dispatch(setSearchTabIndex(i));
-                  }}
-                >
-                  <div className="search-tab-header">
-                    <FatehTabList>
-                      <FatehTab>Search Gurbani</FatehTab>
-                      <FatehTab>Ask Khalis AI</FatehTab>
-                    </FatehTabList>
-                    <a
-                      href="https://support.khalisfoundation.org/support/solutions"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="search-help-link"
-                      aria-label="Help & Support"
-                      onClick={() => clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'help_support' })}
-                    >
-                      <Icon name="question-circle-solid" className="sui-icon--base" />
-                    </a>
-                  </div>
+              <FatehTabs
+                className='search-bar-container'
+                index={searchTabIndex}
+                onChange={(i: number) => {
+                  if (i === 1) clickEvent({ action: ACTIONS.ASK_TAB_SELECTED, label: `from_tab:${searchTabIndex}` });
+                  dispatch(setSearchTabIndex(i));
+                }}
+              >
+                <div className="search-tab-header">
+                  <FatehTabList>
+                    <FatehTab>Search Gurbani</FatehTab>
+                    <FatehTab>Ask Khalis AI</FatehTab>
+                  </FatehTabList>
+                  <a
+                    href="https://support.khalisfoundation.org/support/solutions"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="search-help-link"
+                    aria-label="Help & Support"
+                    onClick={() => clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'help_support' })}
+                  >
+                    <Icon name="question-circle-solid" className="sui-icon--base" />
+                  </a>
+                </div>
 
-                  <FatehTabPanel>
-                    <SearchBarGroup
-                      {...{
-                        query,
-                        type,
-                        source,
-                        writer,
-                        writers,
-                        raag,
-                        raags,
-                        placeholder,
-                        isShowKeyboard,
-                        setQueryAs,
-                        handleSearchSourceChange,
-                        handleSearchTypeChange,
-                        handleSearchWriterChange,
-                        handleSearchRaagChange,
-                        handleSubmit,
-                        handleReset,
-                        autoDetectGurmukhi,
-                        handleAutoDetectGurmukhiToggle,
-                      }}
-                      history={history}
-                      className="search-bar-with-voice"
-                      wrapperVariant={searchWrapperVariant}
-                      isShowFullResults
-                    />
-                  </FatehTabPanel>
+                <FatehTabPanel>
+                  <SearchBarGroup
+                    {...{
+                      query,
+                      type,
+                      source,
+                      writer,
+                      writers,
+                      raag,
+                      raags,
+                      placeholder,
+                      isShowKeyboard,
+                      setQueryAs,
+                      handleSearchSourceChange,
+                      handleSearchTypeChange,
+                      handleSearchWriterChange,
+                      handleSearchRaagChange,
+                      handleSubmit,
+                      handleReset,
+                      autoDetectGurmukhi,
+                      handleAutoDetectGurmukhiToggle,
+                    }}
+                    history={history}
+                    className="search-bar-with-voice"
+                    wrapperVariant={searchWrapperVariant}
+                    isShowFullResults
+                  />
+                </FatehTabPanel>
 
-                  <FatehTabPanel>
-                    <AskKhalisAI
-                      className="search-bar-with-voice"
-                      wrapperVariant={searchWrapperVariant}
-                    />
-                  </FatehTabPanel>
-                </FatehTabs>
-              </form>
-            </div>
+                <FatehTabPanel>
+                  <AskKhalisAI
+                    className="search-bar-with-voice"
+                    wrapperVariant={searchWrapperVariant}
+                  />
+                </FatehTabPanel>
+              </FatehTabs>
+            </form>
+          </div>
 
-            <div className='apps-container'>
-              <Shortcuts />
-            </div>
+          <div className='apps-container'>
+            <Shortcuts />
           </div>
           <HomepageBackgroundEffect />
           <HomepageBackgroundFab />

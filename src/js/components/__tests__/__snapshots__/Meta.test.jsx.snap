@@ -7,28 +7,35 @@ exports[`<Meta /> <Meta type="ang" /> renders correctly 1`] = `
     id="metadata"
   >
     <div
-      class="meta"
+      class="meta-audio"
     >
-      <p
-        class="meta-info"
+      <div
+        class="meta-audio__main"
       >
-        In 
-        <a
-          href="/ang?ang=1&source=G"
+        <div
+          class="meta-audio__text"
         >
-          Sri Guru Granth Sahib Ji
-        </a>
-        , 
-        Raag Saarang
-         on 
-        <a
-          href="/ang?ang=1211&source=G"
-        >
-          Ang
-          : 
-          1211
-        </a>
-      </p>
+          <span
+            class="meta-audio__title"
+          >
+            <a
+              href="/ang?ang=1&source=G"
+            >
+              Sri Guru Granth Sahib Ji
+            </a>
+            , 
+            Raag Saarang
+             on 
+            <a
+              href="/ang?ang=1211&source=G"
+            >
+              Ang
+              : 
+              1211
+            </a>
+          </span>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -127,96 +134,54 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
           </div>
         </div>
       </div>
-      <p
-        class="meta-info"
-      >
-        In 
-        <a
-          href="/ang?ang=1&source=G"
-        >
-          Sri Guru Granth Sahib Ji
-        </a>
-        , 
-        Raag Saarang
-         on 
-        <a
-          href="/ang?ang=1211&source=G"
-        >
-          Ang
-          : 
-          1211
-        </a>
-      </p>
     </div>
     <div
-      class="hukamnama-audio hukamnama-audio--shown"
+      class="meta-audio"
     >
       <div
-        class="shabad-audio-player"
-        data-testid="box"
+        class="meta-audio__main"
       >
-        <button
-          aria-label="Close audio player"
-        >
-          <span
-            data-name="x-circle-solid"
-            data-testid="icon"
-          />
-        </button>
         <div
-          class="shabad-audio-player__row"
+          data-testid="circular-progress"
+          data-value="0"
         >
-          <h3
-            class="shabad-audio-player__title"
+          <button
+            aria-label="Play"
           >
-            Listen to Hukamnama
-          </h3>
-          <div
-            class="shabad-audio-player__controls"
-          >
-            <button
-              aria-label="Skip back 10 seconds"
-            >
-              <span
-                data-name="skip-back-solid"
-                data-testid="icon"
-              />
-            </button>
-            <button
-              aria-label="Play"
-            >
-              <span
-                data-name="play-solid"
-                data-testid="icon"
-              />
-            </button>
-            <button
-              aria-label="Skip forward 10 seconds"
-            >
-              <span
-                data-name="skip-forward-solid"
-                data-testid="icon"
-              />
-            </button>
-          </div>
+            <span
+              data-name="play-solid"
+              data-testid="icon"
+            />
+          </button>
+        </div>
+        <div
+          class="meta-audio__text"
+        >
           <span
-            class="shabad-audio-player__time"
+            class="meta-audio__title"
           >
-            0:00
-             / 
-            0:00
+            <a
+              href="/ang?ang=1&source=G"
+            >
+              Sri Guru Granth Sahib Ji
+            </a>
+            , 
+            Raag Saarang
+             on 
+            <a
+              href="/ang?ang=1211&source=G"
+            >
+              Ang
+              : 
+              1211
+            </a>
           </span>
         </div>
-        <div
-          class="shabad-audio-player__scrubber"
-        >
-          <div
-            data-max="0"
-            data-testid="progress-bar"
-            data-value="0"
-          />
-        </div>
       </div>
+      <audio
+        preload="metadata"
+        src="//hs.sgpc.net/uploadhukamnama/hukamnama.mp3"
+      />
     </div>
   </div>
 </div>
@@ -229,28 +194,35 @@ exports[`<Meta /> <Meta type="shabad" /> renders correctly 1`] = `
     id="metadata"
   >
     <div
-      class="meta"
+      class="meta-audio"
     >
-      <p
-        class="meta-info"
+      <div
+        class="meta-audio__main"
       >
-        In 
-        <a
-          href="/ang?ang=1&source=G"
+        <div
+          class="meta-audio__text"
         >
-          Sri Guru Granth Sahib Ji
-        </a>
-        , 
-        Raag Saarang
-         on 
-        <a
-          href="/ang?ang=1211&source=G"
-        >
-          Ang
-          : 
-          1211
-        </a>
-      </p>
+          <span
+            class="meta-audio__title"
+          >
+            <a
+              href="/ang?ang=1&source=G"
+            >
+              Sri Guru Granth Sahib Ji
+            </a>
+            , 
+            Raag Saarang
+             on 
+            <a
+              href="/ang?ang=1211&source=G"
+            >
+              Ang
+              : 
+              1211
+            </a>
+          </span>
+        </div>
+      </div>
     </div>
   </div>
 </div>

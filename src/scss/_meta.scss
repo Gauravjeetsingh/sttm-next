@@ -11,29 +11,8 @@
     display: none;
   }
 
-  & .hukamnama-audio {
-    bottom: 50px;
-    left: 50%;
-    max-width: 800px;
-    position: fixed;
-    transform: translateX(-50%) scaleY(0);
-    transform-origin: bottom bottom;
-    transition: 0.2s ease-in all;
-    width: 100%;
-    z-index: 1;
-
-    @include mobile {
-      bottom: 124px;
-      width: calc(100% - 32px);
-    }
-  }
-
-  & .hukamnama-audio--hidden {
-    transform: translateX(-50%) scaleY(0);
-  }
-
-  & .hukamnama-audio--shown {
-    transform: translateX(-50%) scaleY(1);
+  &.metadata-hukamnama {
+    flex-direction: column;
   }
 }
 
@@ -44,27 +23,52 @@
   flex-grow: 1;
   color: var(--sui-semantic-foreground-default);
   margin-top: 24px;
+}
 
-  .meta-info {
-    font-family: var(--sui-typography-fonts-primary);
-    font-size: var(--sui-typography-font-sizes-sm);
-    font-weight: var(--sui-typography-font-weights-normal);
+.meta-audio {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+  color: var(--sui-semantic-foreground-default);
 
-    strong,
-    a {
-      font-weight: var(--sui-typography-font-weights-bold);
-      color: var(--sui-semantic-accent-default);
+  &__main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__progress {
+    width: 100%;
+
+    .meta-audio__knob {
+      width: 8px;
+      height: 8px;
+      min-width: 8px;
+      min-height: 8px;
     }
   }
 
-}
+  &__ring &__btn {
+    border-radius: 9999px;
+  }
 
-.meta__writer-link {
-  color: var(--sui-semantic-accent-default);
-  text-decoration: none;
-  font-weight: var(--sui-typography-font-weights-semibold);
+  &__text {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-normal);
+    font-size: var(--sui-typography-font-sizes-xs);
+    line-height: var(--sui-typography-line-heights-sm);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    color: var(--sui-semantic-accent-default);
 
-  &:hover {
-    text-decoration: underline;
+    a {
+      color: inherit;
+      text-decoration: underline;
+    }
   }
 }
+

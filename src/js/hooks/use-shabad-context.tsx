@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { useSelector } from 'react-redux';
 
 import {
   getShabadId,
@@ -10,7 +11,8 @@ import {
   ACTIONS,
   errorEvent,
 } from '@/util';
-import { TEXTS, SHABAD_CONTENT_CLASSNAME } from '@/constants';
+import { buildVerseBlock } from '@/util/shabad/verse-copy';
+import { TEXTS } from '@/constants';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
@@ -78,9 +80,31 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     DEFAULT_REVIEW_ELIGIBILITY,
   );
 
+  const translationLanguages = useSelector((state: { translationLanguages: string[] }) => state.translationLanguages);
+  const transliterationLanguages = useSelector((state: { transliterationLanguages: string[] }) => state.transliterationLanguages);
+  const englishTranslationLanguages = useSelector((state: { englishTranslationLanguages: string[] }) => state.englishTranslationLanguages);
+  const hindiTranslationLanguages = useSelector((state: { hindiTranslationLanguages: string[] }) => state.hindiTranslationLanguages);
+  const steekLanguages = useSelector((state: { steekLanguages: string[] }) => state.steekLanguages);
+
+  // Build the copy text from the source data (gurmukhi as native unicode +
+  // the user's enabled translations/transliterations/steek) rather than
+  // scraping the DOM — DOM text is font-coupled ASCII for legacy fonts
+  // (Anmol Lipi, Gurbani Akhar, …), which would copy as latin characters.
   const handleCopyAll = useCallback(() => {
-    const text =
-      document.querySelector(`.${SHABAD_CONTENT_CLASSNAME}`)?.textContent?.trim() ?? '';
+    const verses = shabadData?.gurbani ?? [];
+    const text = verses
+      .map((verse) =>
+        buildVerseBlock(verse, {
+          translationLanguages,
+          transliterationLanguages,
+          englishTranslationLanguages,
+          hindiTranslationLanguages,
+          steekLanguages,
+        }),
+      )
+      .filter(Boolean)
+      .join('\n\n')
+      .trim();
     if (!text) {
       errorEvent({ action: 'copy-all-failure', label: 'empty' });
       return;
@@ -91,7 +115,14 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       .catch(({ message: label = '' } = {}) =>
         errorEvent({ action: 'copy-all-failure', label }),
       );
-  }, []);
+  }, [
+    shabadData,
+    translationLanguages,
+    transliterationLanguages,
+    englishTranslationLanguages,
+    hindiTranslationLanguages,
+    steekLanguages,
+  ]);
 
   const handleEmbed = useCallback(() => {
     if (!shabadData) return;

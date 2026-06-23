@@ -181,13 +181,11 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
       </div>
     ) : (
       <>
-        <div className="content-root">
-          <GenericError
-            title={TEXTS.OFFLINE}
-            description={TEXTS.OFFLINE_DESCRIPTION}
-            image={SachKaur}
-          />
-        </div>
+        <GenericError
+          title={TEXTS.OFFLINE}
+          description={TEXTS.OFFLINE_DESCRIPTION}
+          image={SachKaur}
+        />
         <MobileNavBar />
         <Footer />
       </>

@@ -122,19 +122,17 @@ const Ang: React.FC<IAngProps> = ({
 
 
   return (
-    <div className="row" id="content-root">
-      <ShabadContent
-        type="ang"
-        isMultiPage={isSehajPaathMode}
-        isLoadingContent={isLoadingAng}
-        gurbani={gurbani}
-        pages={pages}
-        highlight={highlight || 1}
-        nav={nav}
-        info={info}
-        navArrows={navArrows}
-      />
-    </div>
+    <ShabadContent
+      type="ang"
+      isMultiPage={isSehajPaathMode}
+      isLoadingContent={isLoadingAng}
+      gurbani={gurbani}
+      pages={pages}
+      highlight={highlight || 1}
+      nav={nav}
+      info={info}
+      navArrows={navArrows}
+    />
   )
 }
 

@@ -1,22 +1,19 @@
 import React, { useCallback } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { toggleShabadAudioPlayer } from '@/features/actions';
 
 import {
   toAngURL,
   toNavURL,
-  toSearchURL,
   getSourceId,
   getWriter,
-  getWriterId,
   getRaag,
   clickEvent,
   ACTIONS,
 } from '@/util';
 import { useShabadAudio } from '@/hooks';
-import ShabadAudioPlayer from './ShabadAudioPlayer';
+import MetaAudioPlayer from './MetaAudioPlayer';
 import HukamnamaMeta from './HukamnamaMeta';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
@@ -44,12 +41,38 @@ const Meta: React.FC<MetaProps> = ({
 }) => {
   const router = useRouter();
   const showShabadAudioPlayer = useSelector((state: any) => state.showShabadAudioPlayer);
-  const dispatch = useDispatch();
   const { isShabadPlayable, shabadURL } = useShabadAudio(type, info);
 
   const wrapperRef = React.useRef<HTMLDivElement>(null);
 
   const isHukamnama = type === 'hukamnama';
+
+  // Two-row text for the audio player (replaces the old .meta-info line):
+  // row 1 — source / raag / ang with hyperlinks; row 2 — the author link.
+  const sourceId = getSourceId(info);
+  const raag = getRaag(info);
+  const hasRaag = raag && raag['english'] && raag['english'] !== 'null';
+  const writer = getWriter(info);
+  const angLabel = sourceId === 'G' ? 'Ang' : 'Pannaa';
+
+  const audioTitle = (
+    <>
+      <Link href={toAngURL({ ang: 1, source: sourceId })}>
+        {info.source.english}
+      </Link>
+      {hasRaag && <>{', '}{raag['english']}</>}
+      {info.source.pageNo !== null && (
+        <>
+          {' on '}
+          <Link href={toAngURL({ ang: info.source.pageNo, source: sourceId })}>
+            {angLabel}{': '}{info.source.pageNo}
+          </Link>
+        </>
+      )}
+    </>
+  );
+
+  const audioAuthor = writer && writer['english'] ? writer['english'] : undefined;
 
   const goToParticularHukamnama = useCallback((dateStr: string) => {
     const date = new Date(dateStr);
@@ -61,75 +84,26 @@ const Meta: React.FC<MetaProps> = ({
   }, [type, info, router]);
 
   const todayDate = new Date(new Date().toDateString());
-  const hukamnamaDate = new Date(nav.current as string);
 
   return (
     <div ref={wrapperRef} id="metadata" className={`metadata-${type}`}>
-      <div className="meta">
-        {isHukamnama && (
+      {isHukamnama && (
+        <div className="meta">
           <HukamnamaMeta
             currentDate={nav.current}
             shabadId={info.shabadId}
             todayDate={todayDate}
             onDateChange={goToParticularHukamnama}
           />
-        )}
-        <p className="meta-info">
-          {'In '}
-          <Link href={toAngURL({ ang: 1, source: getSourceId(info) })}>
-            {info.source.english}
-          </Link>
-          {getRaag(info) &&
-            getRaag(info)['english'] &&
-            getRaag(info)['english'] !== 'null' && (
-              <>{', '}{getRaag(info)['english']}</>
-            )}
-          {info.source.pageNo !== null && (
-            <>
-              {' on '}
-              <Link
-                href={toAngURL({
-                  ang: info.source.pageNo,
-                  source: getSourceId(info),
-                })}
-              >
-                {getSourceId(info) == 'G' ? 'Ang' : 'Pannaa'}
-                {': '}
-                {info.source.pageNo}
-              </Link>
-            </>
-          )}
-          {getWriter(info) && getWriter(info)['english'] && (
-            <>{', authored by '}
-              <Link
-                href={toSearchURL({ query: '', type: 0, source: 'all', writer: String(getWriterId(info)) })}
-                className="meta__writer-link"
-              >
-                {getWriter(info)['english']}
-              </Link>
-            </>
-          )}
-        </p>
-      </div>
-
-      {isShabadPlayable && showShabadAudioPlayer && (
-        <div
-          className="hukamnama-audio hukamnama-audio--shown"
-        >
-          <ShabadAudioPlayer
-            src={shabadURL}
-            title={
-              isHukamnama
-                ? hukamnamaDate.toDateString() === todayDate.toDateString()
-                  ? `Listen to Today's Hukamnama`
-                  : `Listen to Hukamnama`
-                : 'Shabad player'
-            }
-            footerText={!isHukamnama ? 'Courtesy: Baru Sahib' : undefined}
-            onClose={() => dispatch(toggleShabadAudioPlayer())}
-          />
         </div>
       )}
+
+      <MetaAudioPlayer
+        src={shabadURL}
+        title={audioTitle}
+        author={audioAuthor}
+        showPlayer={isShabadPlayable && showShabadAudioPlayer}
+      />
     </div>
   );
 };
