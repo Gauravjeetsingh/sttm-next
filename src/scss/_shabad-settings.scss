@@ -134,3 +134,158 @@
     color: var(--sui-semantic-foreground-muted);
   }
 }
+
+// Override the library .sui-dialog default max-width (684px) to 840px.
+.settings-panel-dialog.sui-dialog {
+  max-width: min(840px, 92vw);
+}
+
+// Settings dialog: header / scrollable body / footer, capped at 504px.
+.settings-panel-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 504px;
+  width: 100%;
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-medium);
+    font-size: var(--sui-typography-font-sizes-base);
+    line-height: 1.5;
+    letter-spacing: 0.005em;
+    vertical-align: middle;
+    color: var(--sui-semantic-foreground-tertiary);
+  }
+
+  // Let the body flex within the capped height so only it scrolls.
+  .sui-dialog__body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+// Two-column layout: SectionNav on the left, scrollable sections on the right.
+.settings-dialog-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 24px;
+}
+
+.settings-dialog-nav {
+  flex-shrink: 0;
+  width: 220px;
+  overflow-y: auto;
+  transition: width var(--sui-transitions-duration-normal)
+    var(--sui-transitions-timing-ease);
+
+  // Collapsed: a narrow rail with the 36px square items centered.
+  &.sui-section-nav--collapsed {
+    width: 56px;
+    align-items: center;
+  }
+}
+
+.settings-dialog-body {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  // Transparent track, thin handle.
+  scrollbar-width: thin;
+  scrollbar-color: var(--sui-semantic-border-muted) transparent;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--sui-semantic-border-muted);
+    border-radius: 9999px;
+  }
+
+  // The panels carry a top margin for the old stacked layout; the body gap
+  // handles spacing here.
+  .meanings-settings,
+  .display-settings,
+  .reading-mode-settings,
+  .audio-controls-settings,
+  .others-settings,
+  .keyboard-shortcuts-settings {
+    margin-top: 0;
+  }
+}
+
+.settings-dialog-footer {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+}
+
+.keyboard-shortcuts-settings {
+  width: 100%;
+
+  &__heading {
+    margin: 0 0 12px;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__label {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  &__keys {
+    display: flex;
+    gap: 4px;
+  }
+
+  &__key {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-xs);
+    color: var(--sui-semantic-foreground-muted);
+    background: var(--sui-semantic-background-glass);
+    border: 1px solid var(--sui-semantic-border-muted);
+    border-radius: var(--sui-radii-sm);
+    padding: 2px 8px;
+  }
+}

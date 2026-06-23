@@ -76,28 +76,6 @@ export interface ISettingActions {
   gurbani?: Array<IShabad | { shabad: IShabad }>,
 }
 
-export const HEADER_SETTINGS = ({
-  toggleSettingsPanel,
-  toggleKeyboardShortcutsPanel,
-  showSettingsPanel,
-  showKeyboardShortcutsPanel
-}: ISettingActions) => {
-  return [
-    {
-      type: 'header',
-      label: showKeyboardShortcutsPanel ? 'Shortcuts' : 'Settings',
-      value: showSettingsPanel,
-      action: showKeyboardShortcutsPanel
-        ? () => {
-            toggleKeyboardShortcutsPanel(), toggleSettingsPanel();
-          }
-        : () => {
-            toggleSettingsPanel();
-          },
-    },
-  ];
-}
-
 export const KEYBOARD_SHORTCUTS = () =>{
   return [
     {
@@ -196,19 +174,6 @@ export const KEYBOARD_SHORTCUTS = () =>{
       shortcut: ['(cmd)ctrl+/'],
     },
 ]
-}
-
-// All quick-settings options moved to the ShabadSettings panels
-// (Meanings / Display / ReadingMode / AudioControls / Others) — nothing renders
-// under Quick Settings now.
-export const QUICK_SETTINGS = (_props?: ISettingActions) => {
-  return [];
-}
-
-// Font size / line height / translation & transliteration size controls moved
-// to the Display settings panel — nothing renders under Advanced now.
-export const ADVANCED_SETTINGS = (_props?: ISettingActions) => {
-  return [];
 }
 
 export const RESET_SETTING = ({
