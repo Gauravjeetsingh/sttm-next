@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Toggle, ProgressBar } from '@sikhi-ui/core';
+import { Toggle, Range } from '@sikhi-ui/core';
 
 import { toggleShabadAudioPlayer, toggleAutoScrollMode } from '@/features/actions';
 import { getAutoScrollSpeed, setAutoScrollSpeed } from '@/components/AutoScrollControl';
@@ -31,24 +31,30 @@ export const AudioControls: React.FC<AudioControlsProps> = ({ className }) => {
 
   return (
     <div className={['audio-controls-settings', className].filter(Boolean).join(' ')}>
+      <h4 className="audio-controls-settings__heading">Audio Controls</h4>
       <section className="audio-controls-settings__group">
         <Toggle
           label="Audio Player"
+          labelPosition="left"
+          size="md"
           checked={showShabadAudioPlayer}
           onChange={() => dispatch(toggleShabadAudioPlayer())}
         />
         <Toggle
           label="Auto Scroll"
+          labelPosition="left"
+          size="md"
           checked={autoScrollMode}
           onChange={() => dispatch(toggleAutoScrollMode())}
         />
         <div className="audio-controls-settings__row">
           <span className="audio-controls-settings__label">Auto Scroll Speed</span>
-          <ProgressBar
+          <Range
             value={speed}
             min={MIN_SPEED}
             max={MAX_SPEED}
             step={1}
+            visualStep={20}
             onChange={handleSpeedChange}
             aria-label="Auto scroll speed"
           />

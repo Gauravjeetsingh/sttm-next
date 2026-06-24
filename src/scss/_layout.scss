@@ -61,6 +61,9 @@
     }
 
     @include mobile {
+      // Clears the fixed MobileNavBar (72px = $mobile-navbar-height).
+      // NOTE: MobileNavBar is currently commented out in Layout.tsx — this
+      // padding is kept for when it's re-enabled.
       padding-bottom: 72px;
     }
 

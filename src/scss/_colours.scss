@@ -59,6 +59,10 @@ $sttm-salmon: #ff9770;
 // Layout
 $header-height: 72px;
 $footer-height: 73px;
+// Height reserved for the fixed MobileNavBar. NOTE: MobileNavBar is currently
+// commented out in Layout.tsx; this drives bottom padding/offsets in
+// _layout.scss, _floating-controls.scss, _homepage-background.scss and
+// _sundar-gutka.scss — kept for when it's re-enabled.
 $mobile-navbar-height: 72px;
 $content-max-width: 625px;
 $content-max-width-larger: 660px;

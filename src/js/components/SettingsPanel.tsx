@@ -5,6 +5,7 @@ import {
   BottomSheet,
   PrimaryButton,
   Icon,
+  Divider,
   SectionNav,
   SectionNavToggle,
   useIsMobile,
@@ -17,6 +18,7 @@ import {
   AudioControls,
   Others,
   KeyboardShortcuts,
+  SettingsBottomBar,
 } from '@/components/ShabadSettings';
 import {
   setFontSize,
@@ -86,6 +88,8 @@ const SettingsPanel = (props: any) => {
   const bodyRef = useRef<HTMLDivElement>(null);
   const [activeKey, setActiveKey] = useState<string>(SECTIONS[0].key);
   const [collapsed, setCollapsed] = useState(false);
+  // Section to scroll to when the panel opens (set by the bottom bar buttons).
+  const [targetSection, setTargetSection] = useState<string | null>(null);
 
   const close = () => props.closeSettingsPanel();
 
@@ -127,23 +131,59 @@ const SettingsPanel = (props: any) => {
     setActiveKey(key);
   }, []);
 
+  // Bottom bar: open the panel scrolled to a section (Meanings / Display).
+  const openSection = useCallback(
+    (section: string) => {
+      setTargetSection(section);
+      if (!showSettingsPanel) props.toggleSettingsPanel();
+    },
+    [showSettingsPanel, props],
+  );
+
+  // Bottom bar: All Options just toggles the panel, regardless of section.
+  const toggleAll = useCallback(() => {
+    setTargetSection(null);
+    props.toggleSettingsPanel();
+  }, [props]);
+
+  // When the panel opens with a target section, scroll to it.
+  useEffect(() => {
+    if (!showSettingsPanel || !targetSection) return undefined;
+    const id = requestAnimationFrame(() => handleSelect(targetSection));
+    return () => cancelAnimationFrame(id);
+  }, [showSettingsPanel, targetSection, handleSelect]);
+
   const navItems = SECTIONS.map((section) => ({
     key: section.key,
     label: section.label,
     icon: <Icon name={section.icon} size={24} />,
   }));
 
-  const sections = SECTIONS.map(({ key, Component }) => (
-    <section key={key} id={`section-${key}`} className="settings-dialog-section">
-      <Component />
-    </section>
-  ));
+  const sections = SECTIONS.flatMap(({ key, Component }, i) => {
+    const node = (
+      <section key={key} id={`section-${key}`} className="settings-dialog-section">
+        <Component />
+      </section>
+    );
+    // Divider between consecutive sections (not before the first).
+    return i === 0
+      ? [node]
+      : [
+          <Divider key={`divider-${key}`} className="settings-dialog-divider" />,
+          node,
+        ];
+  });
 
   const resetFooter = (
     <div className="settings-dialog-footer">
-      <button className="settings-reset-button" onClick={resetSetting.action}>
+      <PrimaryButton
+        variant="cloudy"
+        size="sm"
+        className="settings-reset-button"
+        onClick={resetSetting.action}
+      >
         {resetSetting.label}
-      </button>
+      </PrimaryButton>
     </div>
   );
 
@@ -151,38 +191,41 @@ const SettingsPanel = (props: any) => {
   // the scroll area, so they don't scroll with the body).
   if (isMobile) {
     return (
-      <BottomSheet
-        open={showSettingsPanel}
-        onOpenChange={(next) => {
-          if (!next) close();
-        }}
-        className="settings-bottom-sheet"
-      >
-        <div className="settings-sheet">
-          <div className="settings-sheet__pills">
-            {navItems.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className={[
-                  'settings-sheet__pill',
-                  activeKey === item.key ? 'settings-sheet__pill--active' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                aria-current={activeKey === item.key ? 'true' : undefined}
-                onClick={() => handleSelect(item.key)}
-              >
-                {item.label}
-              </button>
-            ))}
+      <>
+        <SettingsBottomBar onOpenSection={openSection} onToggle={toggleAll} />
+        <BottomSheet
+          open={showSettingsPanel}
+          onOpenChange={(next) => {
+            if (!next) close();
+          }}
+          className="settings-bottom-sheet"
+        >
+          <div className="settings-sheet">
+            <div className="settings-sheet__pills">
+              {navItems.map((item) => {
+                const active = activeKey === item.key;
+                return (
+                  <PrimaryButton
+                    key={item.key}
+                    variant={active ? 'cloudy' : 'plain'}
+                    size="sm"
+                    className="settings-sheet__pill"
+                    leftIcon={item.icon}
+                    aria-current={active ? 'true' : undefined}
+                    onClick={() => handleSelect(item.key)}
+                  >
+                    {item.label}
+                  </PrimaryButton>
+                );
+              })}
+            </div>
+            <div ref={bodyRef} className="settings-sheet__scroll">
+              {sections}
+            </div>
+            {resetFooter}
           </div>
-          <div ref={bodyRef} className="settings-sheet__scroll">
-            {sections}
-          </div>
-          {resetFooter}
-        </div>
-      </BottomSheet>
+        </BottomSheet>
+      </>
     );
   }
 

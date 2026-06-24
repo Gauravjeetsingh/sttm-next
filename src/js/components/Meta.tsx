@@ -12,7 +12,9 @@ import {
   clickEvent,
   ACTIONS,
 } from '@/util';
+import { useIsMobile } from '@sikhi-ui/core';
 import { useShabadAudio } from '@/hooks';
+import { ShabadActions } from '@/components/ShabadSettings';
 import MetaAudioPlayer from './MetaAudioPlayer';
 import HukamnamaMeta from './HukamnamaMeta';
 
@@ -40,6 +42,7 @@ const Meta: React.FC<MetaProps> = ({
   nav = {},
 }) => {
   const router = useRouter();
+  const isMobile = useIsMobile();
   const showShabadAudioPlayer = useSelector((state: any) => state.showShabadAudioPlayer);
   const { isShabadPlayable, shabadURL } = useShabadAudio(type, info);
 
@@ -103,6 +106,7 @@ const Meta: React.FC<MetaProps> = ({
         title={audioTitle}
         author={audioAuthor}
         showPlayer={isShabadPlayable && showShabadAudioPlayer}
+        actions={isMobile ? <ShabadActions mode="menu" /> : undefined}
       />
     </div>
   );

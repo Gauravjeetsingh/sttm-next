@@ -1,0 +1,49 @@
+'use client';
+
+import React from 'react';
+import { PrimaryButton, Icon } from '@sikhi-ui/core';
+
+interface SettingsBottomBarProps {
+  /** Open the panel scrolled to a section (Meanings / Display). */
+  onOpenSection: (section: string) => void;
+  /** Toggle the panel open/closed (All Options). */
+  onToggle: () => void;
+}
+
+// Fixed glass bar at the bottom of the screen with quick access to the
+// Meanings / Display sections and an All Options toggle for the settings drawer.
+export const SettingsBottomBar: React.FC<SettingsBottomBarProps> = ({
+  onOpenSection,
+  onToggle,
+}) => (
+  <div className="settings-bottom-bar">
+    <PrimaryButton
+      variant="plain"
+      size="sm"
+      shape="rounded-sm"
+      leftIcon={<Icon name="meanings" size={24} />}
+      onClick={() => onOpenSection('meanings')}
+    >
+      Meanings
+    </PrimaryButton>
+    <PrimaryButton
+      variant="plain"
+      size="sm"
+      shape="rounded-sm"
+      leftIcon={<Icon name="font-style" size={24} />}
+      onClick={() => onOpenSection('display')}
+    >
+      Display
+    </PrimaryButton>
+    <div className="settings-bottom-bar__divider" aria-hidden="true" />
+    <PrimaryButton
+      variant="plain"
+      size="sm"
+      shape="rounded-sm"
+      leftIcon={<Icon name="config" size={24} />}
+      onClick={onToggle}
+    >
+      All Options
+    </PrimaryButton>
+  </div>
+);

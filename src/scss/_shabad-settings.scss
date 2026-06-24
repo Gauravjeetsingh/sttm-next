@@ -16,14 +16,19 @@
   // library Tooltip). Cap height for tall panels and drop the panels'
   // stacked-layout top margin.
   &__popup {
-    max-height: 70vh;
-    overflow-y: auto;
 
     .meanings-settings,
     .display-settings {
       margin-top: 0;
     }
   }
+}
+
+// Shabad action icon buttons (favourite / print / copy / share).
+.shabad-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 // Temporary placement below the settings bar while the panel is built out.
@@ -40,31 +45,102 @@
     gap: 12px;
   }
 
+  // Translation language blocks grouped horizontally; cascade to the next row
+  // on smaller screens.
+  &__langs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  // Checkboxes laid out in a single wrapping row (e.g. transliterations).
+  &__inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
   &__lang {
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
 
-  // Per-language translation sources, indented under their parent language.
+  // Uppercase category label (Punjabi / English / Spanish / Hindi).
+  &__category {
+    margin: 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-medium);
+    font-size: 11px;
+    line-height: 1.5;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #666666;
+  }
+
+  // Per-language translation sources, listed under the category heading.
   &__children {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding-left: 24px;
+
+    // Cap each source checkbox so long labels wrap instead of widening the
+    // column.
+    .sui-checkbox {
+      max-width: 144px;
+    }
   }
 
   &__heading {
     margin: 0;
     font-family: var(--sui-typography-fonts-primary);
     font-size: var(--sui-typography-font-sizes-sm);
-    font-weight: var(--sui-typography-font-weights-semibold);
-    color: var(--sui-semantic-foreground-default);
+    font-weight: var(--sui-typography-font-weights-medium);
+    line-height: 1;
+    color: var(--sui-semantic-accent-default);
+  }
+
+  // Divider between sections — #E3E7ED == accent-muted token.
+  &__divider.sui-divider {
+    border-top-color: var(--sui-semantic-accent-muted);
+  }
+
+  // Mahankosh toggle label.
+  &__mahankosh .sui-toggle__label {
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-medium);
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: 1.5;
+    letter-spacing: 0.005em;
+    color: var(--sui-semantic-accent-default);
+  }
+
+  // Selected translation items, shown as removable badges (subtle variant)
+  // above the checklist.
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__badge-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--sui-semantic-foreground-muted);
+    cursor: pointer;
   }
 }
 
 // Temporary placement below the settings bar while the panel is built out.
 .display-settings {
+  // Gurbani highlight orange used by the Larivaar / Vishraam sample swatches.
+  // No design token maps to this value, so it lives here as a single source.
+  --gurbani-highlight: #d28423;
+
   display: flex;
   gap: 24px;
   margin-top: 24px;
@@ -77,24 +153,218 @@
     flex: 1;
   }
 
+  // Gurmukhi hugs its cards (two 156px columns); Text Style takes the rest.
+  &__section:first-child {
+    flex: 0 0 auto;
+  }
+
+  // Vertical rule between the Gurmukhi and Text Style sections.
+  &__divider.sui-divider {
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 0;
+    height: auto;
+    border-top: none;
+    border-left: 1px solid var(--sui-semantic-accent-muted);
+  }
+
+  // Gurmukhi controls wrapped in fixed cards, in a wrapping row. Capped to two
+  // columns so the section stays content-width.
+  &__blocks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 156px;
+  }
+
+  // Larivaar card holds a header (label + toggle) above the gurmukhi samples.
+  &__block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__larivaar-samples {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: 1;
+  }
+
+  &__larivaar-sample--joined {
+    color: var(--gurbani-highlight);
+  }
+
+  &__larivaar-sample--spaced {
+    color: var(--sui-semantic-foreground-tertiary);
+  }
+
+  // Vishraam Style picker: two gurmukhi swatches with a tick on the selected.
+  &__vishraam-styles {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__vishraam-option {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: 1;
+  }
+
+  &__vishraam-sample {
+    padding: 0 4px;
+    border-radius: 2px;
+  }
+
+  &__vishraam-sample--colored-words {
+    color: var(--gurbani-highlight);
+  }
+
+  &__vishraam-sample--gradient-bg {
+    color: var(--sui-semantic-foreground-tertiary);
+    background: linear-gradient(269.66deg,
+        color-mix(in srgb, var(--gurbani-highlight) 40%, transparent) 0.15%,
+        transparent 99.58%);
+  }
+
+  &__vishraam-tick {
+    flex-shrink: 0;
+    color: var(--sui-semantic-accent-default);
+
+    // Always rendered so the swatch row keeps a fixed width; only its
+    // visibility flips, so selecting a style doesn't shift the layout.
+    &--hidden {
+      visibility: hidden;
+    }
+  }
+
+  &__block {
+    box-sizing: border-box;
+    width: 156px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--sui-semantic-background-page);
+    border: 1px solid var(--sui-semantic-border-muted);
+    border-radius: var(--sui-radii-md);
+
+    // Vishraam Style: label above the swatches instead of a right-aligned toggle.
+    &--stacked {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      height: auto;
+      min-height: 60px;
+      gap: 4px;
+    }
+
+    // Larivaar / Larivaar Assist: header (label + toggle) above the samples;
+    // grows past 60px to fit them.
+    &--larivaar {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      height: auto;
+      min-height: 60px;
+      gap: 6px;
+    }
+  }
+
+  &__block-label {
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-medium);
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: 1.5;
+    letter-spacing: 0.005em;
+    color: var(--sui-semantic-accent-default);
+  }
+
   &__heading {
     margin: 0;
     font-family: var(--sui-typography-fonts-primary);
     font-size: var(--sui-typography-font-sizes-sm);
-    font-weight: var(--sui-typography-font-weights-semibold);
-    color: var(--sui-semantic-foreground-default);
+    font-weight: var(--sui-typography-font-weights-medium);
+    line-height: 1;
+    color: var(--sui-semantic-accent-default);
   }
 
   &__row {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
     gap: 12px;
+    height: 36px;
+
+    // Control side (range / select) gets a fixed width so labels line up.
+    .sui-range,
+    .sui-simple-select-wrapper {
+      flex: 0 0 160px;
+      width: 160px;
+    }
   }
 
+  // Coupled icon-button pairs (align toggle, size steppers) sit flush so the
+  // shared edge reads as a single segmented control.
+  &__align,
+  &__stepper {
+    display: flex;
+    align-items: center;
+  }
+
+  // Matches &__heading.
   &__label {
     font-family: var(--sui-typography-fonts-primary);
-    font-size: var(--sui-typography-font-sizes-xs);
-    color: var(--sui-semantic-foreground-muted);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-medium);
+    line-height: 1;
+    color: var(--sui-semantic-accent-default);
+  }
+}
+
+// Section headings — same treatment as the Display / Meanings panel headings.
+.reading-mode-settings__heading,
+.audio-controls-settings__heading,
+.others-settings__heading {
+  margin: 0 0 12px;
+  font-family: var(--sui-typography-fonts-primary);
+  font-size: var(--sui-typography-font-sizes-sm);
+  font-weight: var(--sui-typography-font-weights-medium);
+  line-height: 1;
+  color: var(--sui-semantic-accent-default);
+}
+
+// In these panels the toggles span the row (label left, toggle pinned right).
+.reading-mode-settings,
+.audio-controls-settings,
+.others-settings {
+  .sui-toggle {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  // All labels here read like the panel heading (.meanings-settings__heading):
+  // primary / 14px / medium / accent. (Checked toggle labels are already accent.)
+  .sui-toggle__label {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-medium);
+    line-height: 1;
+    color: var(--sui-semantic-accent-default);
   }
 }
 
@@ -124,14 +394,24 @@
 
   &__row {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
     gap: 12px;
+
+    // Control side (range / select) sits on the right at a fixed width.
+    .sui-range,
+    .sui-simple-select-wrapper {
+      flex: 0 0 160px;
+      width: 160px;
+    }
   }
 
   &__label {
     font-family: var(--sui-typography-fonts-primary);
-    font-size: var(--sui-typography-font-sizes-xs);
-    color: var(--sui-semantic-foreground-muted);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-medium);
+    line-height: 1;
+    color: var(--sui-semantic-accent-default);
   }
 }
 
@@ -171,6 +451,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    padding: 12px;
   }
 }
 
@@ -186,12 +467,11 @@
   flex-shrink: 0;
   width: 220px;
   overflow-y: auto;
-  transition: width var(--sui-transitions-duration-normal)
-    var(--sui-transitions-timing-ease);
+  transition: width var(--sui-transitions-duration-normal) var(--sui-transitions-timing-ease);
 
-  // Collapsed: a narrow rail with the 36px square items centered.
+  // Collapsed: a narrow rail with the square items centered.
   &.sui-section-nav--collapsed {
-    width: 56px;
+    width: 36px;
     align-items: center;
   }
 }
@@ -234,6 +514,13 @@
   }
 }
 
+// Rule between settings sections (desktop body + mobile sheet), centred in the
+// 24px flex gap.
+.settings-dialog-divider.sui-divider {
+  flex-shrink: 0;
+  border-top-color: var(--sui-semantic-accent-muted);
+}
+
 .settings-dialog-footer {
   flex-shrink: 0;
   display: flex;
@@ -248,8 +535,9 @@
     margin: 0 0 12px;
     font-family: var(--sui-typography-fonts-primary);
     font-size: var(--sui-typography-font-sizes-sm);
-    font-weight: var(--sui-typography-font-weights-semibold);
-    color: var(--sui-semantic-foreground-default);
+    font-weight: var(--sui-typography-font-weights-medium);
+    line-height: 1;
+    color: var(--sui-semantic-accent-default);
   }
 
   &__list {
@@ -321,31 +609,24 @@
     }
   }
 
-  &__pill {
+  // Library PrimaryButton (cloudy = selected, plain = unselected). 36px from
+  // size="sm"; only the full-round shape isn't a button shape, so set it here.
+  &__pill.sui-button {
     flex-shrink: 0;
-    white-space: nowrap;
-    padding: 6px 12px;
-    border-radius: 9999px;
-    border: 1px solid var(--sui-semantic-border-muted);
-    background: var(--sui-semantic-background-surface-alt);
-    color: var(--sui-semantic-foreground-tertiary);
-    font-family: var(--sui-typography-fonts-primary);
-    font-size: var(--sui-typography-font-sizes-sm);
-    font-weight: var(--sui-typography-font-weights-medium);
-    cursor: pointer;
-    transition: background-color var(--sui-transitions-duration-normal)
-        var(--sui-transitions-timing-ease),
-      color var(--sui-transitions-duration-normal) var(--sui-transitions-timing-ease),
-      border-color var(--sui-transitions-duration-normal) var(--sui-transitions-timing-ease);
+    border: none;
+    border-radius: var(--sui-radii-full);
 
-    &--active {
-      background: var(--sui-semantic-accent-default);
-      border-color: var(--sui-semantic-accent-default);
-      color: #ffffff;
+    // Selection is shown by the cloudy fill, so drop the focus ring that the
+    // pill picks up on tap.
+    &:focus-visible {
+      outline: none;
     }
   }
 
   &__scroll {
+    // Positioned so section `offsetTop` (used by the scroll-spy / scroll-to)
+    // is measured relative to this container, not a further-out ancestor.
+    position: relative;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -382,5 +663,63 @@
 
   .settings-dialog-footer {
     padding: 12px 24px;
+  }
+
+  // Mobile: the Display panel stacks Gurmukhi above Text Style, and the
+  // Gurmukhi cards lay out two per row (flexing to fit any viewport width).
+  .display-settings {
+    flex-direction: column;
+  }
+
+  .display-settings__blocks {
+    max-width: none;
+  }
+
+  .display-settings__block {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 calc(50% - 6px);
+  }
+
+  // The section rule turns horizontal once the sections stack.
+  .display-settings__divider.sui-divider {
+    width: auto;
+    height: 0;
+    border-left: none;
+    border-top: 1px solid var(--sui-semantic-accent-muted);
+  }
+}
+
+// Fixed glass bar at the bottom of the (mobile) screen — quick access to the
+// Meanings / Display sections and the All Options settings drawer toggle.
+.settings-bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 24px;
+  background: var(--sui-semantic-background-glass);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-top: 1px solid var(--sui-semantic-border-muted);
+  border-top-left-radius: var(--sui-radii-6xl);
+  border-top-right-radius: var(--sui-radii-6xl);
+
+  // Buttons: icon + text in accent at 80% opacity.
+  .sui-button {
+    color: color-mix(in srgb, var(--sui-semantic-accent-default) 80%, transparent);
+  }
+
+  // Vertical divider between the Meanings/Display buttons and All Options.
+  &__divider {
+    align-self: stretch;
+    width: 1px;
+    background: #0000001a;
   }
 }

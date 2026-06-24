@@ -10,6 +10,8 @@ interface MetaAudioPlayerProps {
   author?: React.ReactNode;
   /** Render the play/pause ring + seek bar (the text rows always show). */
   showPlayer?: boolean;
+  /** Optional node rendered at the right of the meta info row (e.g. actions). */
+  actions?: React.ReactNode;
 }
 
 // Compact shabad audio player: a play/pause button ringed by a circular
@@ -20,6 +22,7 @@ const MetaAudioPlayer: React.FC<MetaAudioPlayerProps> = ({
   title,
   author,
   showPlayer = false,
+  actions,
 }) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -90,6 +93,8 @@ const MetaAudioPlayer: React.FC<MetaAudioPlayerProps> = ({
           <span className="meta-audio__title">{title}</span>
           {author != null && <span className="meta-audio__author">{author}</span>}
         </div>
+
+        {actions != null && <div className="meta-audio__actions">{actions}</div>}
       </div>
 
       {showPlayer && isPlaying && (

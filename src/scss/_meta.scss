@@ -38,6 +38,13 @@
     gap: 12px;
   }
 
+  // Actions (e.g. the mobile 3-dot menu) pinned to the right of the meta row.
+  &__actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+  }
+
   &__progress {
     width: 100%;
 

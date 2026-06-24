@@ -37,6 +37,7 @@ jest.mock('@sikhi-ui/core', () => ({
   ProgressBar: ({ value, min, max }) => (
     <div data-testid="progress-bar" data-value={value} data-min={min} data-max={max} />
   ),
+  useIsMobile: () => false,
 }));
 
 describe('<Meta />', () => {

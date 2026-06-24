@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Toggle, Range, SimpleSelect } from '@sikhi-ui/core';
+import { Toggle, Range, SimpleSelect, Icon, PrimaryButton, Divider } from '@sikhi-ui/core';
 
 import {
   toggleLarivaarOption,
@@ -23,6 +23,9 @@ interface DisplayProps {
 }
 
 const fontOptions = Object.entries(FONT_OPTIONS).map(([value, label]) => ({ value, label }));
+
+// Step used by the −/+ text-size controls.
+const SIZE_STEP = 4;
 
 const VISRAAM_STYLE_LABELS: Record<string, string> = {
   'colored-words': 'Colored Words',
@@ -52,34 +55,71 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
     <div className={['display-settings', className].filter(Boolean).join(' ')}>
       <section className="display-settings__section">
         <h4 className="display-settings__heading">Gurmukhi</h4>
-        <Toggle
-          label="Larivaar"
-          checked={larivaar}
-          onChange={() => dispatch(toggleLarivaarOption())}
-        />
-        <Toggle
-          label="Larivaar Assist"
-          checked={larivaarAssist}
-          onChange={() => dispatch(toggleLarivaarAssistOption())}
-        />
-        <Toggle
-          label="Vishraam"
-          checked={visraams}
-          onChange={() => dispatch(toggleVisraams())}
-        />
-        <div className="display-settings__row">
-          <label className="display-settings__label" htmlFor="display-vishraam-style">
-            Vishraam Style
-          </label>
-          <SimpleSelect
-            id="display-vishraam-style"
-            variant="bordered"
-            options={visraamStyleOptions}
-            value={visraamStyle}
-            onChange={(e) => dispatch(setVisraamStyle(e.target.value))}
-          />
+        <div className="display-settings__blocks">
+          <div className="display-settings__block display-settings__block--larivaar">
+            <div className="display-settings__block-header">
+              <span className="display-settings__block-label">Larivaar</span>
+              <Toggle checked={larivaar} onChange={() => dispatch(toggleLarivaarOption())} />
+            </div>
+            <div className="display-settings__larivaar-samples">
+              <span className="display-settings__larivaar-sample--joined">ਲਵ</span>
+              <span className="display-settings__larivaar-sample--spaced">ਲ ਵ</span>
+            </div>
+          </div>
+          <div className="display-settings__block display-settings__block--larivaar">
+            <div className="display-settings__block-header">
+              <span className="display-settings__block-label">Larivaar Assist</span>
+              <Toggle
+                checked={larivaarAssist}
+                onChange={() => dispatch(toggleLarivaarAssistOption())}
+              />
+            </div>
+            <div className="display-settings__larivaar-samples">
+              <span>
+                <span className="display-settings__larivaar-sample--spaced">ਲ</span>
+                <span className="display-settings__larivaar-sample--joined">ਵ</span>
+              </span>
+            </div>
+          </div>
+          <div className="display-settings__block">
+            <span className="display-settings__block-label">Vishraam</span>
+            <Toggle checked={visraams} onChange={() => dispatch(toggleVisraams())} />
+          </div>
+          <div className="display-settings__block display-settings__block--stacked">
+            <span className="display-settings__block-label">Vishraam Style</span>
+            <div className="display-settings__vishraam-styles">
+              {visraamStyleOptions.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className="display-settings__vishraam-option"
+                  aria-pressed={visraamStyle === opt.value}
+                  aria-label={opt.label}
+                  onClick={() => dispatch(setVisraamStyle(opt.value))}
+                >
+                  <span
+                    className={`display-settings__vishraam-sample display-settings__vishraam-sample--${opt.value}`}
+                  >
+                    ਲਵ
+                  </span>
+                  <Icon
+                    name="check"
+                    size={12}
+                    className={[
+                      'display-settings__vishraam-tick',
+                      visraamStyle === opt.value ? '' : 'display-settings__vishraam-tick--hidden',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
+
+      <Divider className="display-settings__divider" />
 
       <section className="display-settings__section">
         <h4 className="display-settings__heading">Text Style</h4>
@@ -91,6 +131,7 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
           <SimpleSelect
             id="display-font-style"
             variant="bordered"
+            shape="rounded"
             options={fontOptions}
             value={fontFamily}
             onChange={(e) => dispatch(changeFont(e.target.value))}
@@ -109,47 +150,71 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
           />
         </div>
 
-        <Toggle
-          label="Center align"
-          checked={centerAlignGurbani}
-          onChange={() => dispatch(toggleCenterAlignOption())}
-        />
-
         <div className="display-settings__row">
-          <span className="display-settings__label">Gurbani Text Size</span>
-          <Range
-            value={fontSize}
-            min={16}
-            max={48}
-            step={4}
-            onChange={(value) => dispatch(setFontSize(value))}
-            aria-label="Gurbani text size"
-          />
+          <span className="display-settings__label">Align</span>
+          <div className="display-settings__align">
+            <PrimaryButton
+              variant={centerAlignGurbani ? 'plain' : 'light'}
+              mode="icon"
+              position="left"
+              size="sm"
+              aria-pressed={!centerAlignGurbani}
+              aria-label="Left align"
+              onClick={() => {
+                if (centerAlignGurbani) dispatch(toggleCenterAlignOption());
+              }}
+            >
+              <Icon name="text-align-left" />
+            </PrimaryButton>
+            <PrimaryButton
+              variant={centerAlignGurbani ? 'light' : 'plain'}
+              mode="icon"
+              position="right"
+              size="sm"
+              aria-pressed={centerAlignGurbani}
+              aria-label="Center align"
+              onClick={() => {
+                if (!centerAlignGurbani) dispatch(toggleCenterAlignOption());
+              }}
+            >
+              <Icon name="text-align-center" />
+            </PrimaryButton>
+          </div>
         </div>
 
-        <div className="display-settings__row">
-          <span className="display-settings__label">Translation Size</span>
-          <Range
-            value={translationFontSize}
-            min={12}
-            max={36}
-            step={4}
-            onChange={(value) => dispatch(setTranslationFontSize(value))}
-            aria-label="Translation size"
-          />
-        </div>
-
-        <div className="display-settings__row">
-          <span className="display-settings__label">Transliteration Size</span>
-          <Range
-            value={transliterationFontSize}
-            min={12}
-            max={36}
-            step={4}
-            onChange={(value) => dispatch(setTransliterationFontSize(value))}
-            aria-label="Transliteration size"
-          />
-        </div>
+        {[
+          { label: 'Gurbani Text Size', value: fontSize, min: 16, max: 48, set: setFontSize },
+          { label: 'Translation Size', value: translationFontSize, min: 12, max: 36, set: setTranslationFontSize },
+          { label: 'Transliteration Size', value: transliterationFontSize, min: 12, max: 36, set: setTransliterationFontSize },
+        ].map(({ label, value, min, max, set }) => (
+          <div key={label} className="display-settings__row">
+            <span className="display-settings__label">{label}</span>
+            <div className="display-settings__stepper">
+              <PrimaryButton
+                variant="light"
+                mode="icon"
+                position="left"
+                size="sm"
+                aria-label={`Decrease ${label}`}
+                disabled={value <= min}
+                onClick={() => dispatch(set(Math.max(min, value - SIZE_STEP)))}
+              >
+                <Icon name="minus" />
+              </PrimaryButton>
+              <PrimaryButton
+                variant="light"
+                mode="icon"
+                position="right"
+                size="sm"
+                aria-label={`Increase ${label}`}
+                disabled={value >= max}
+                onClick={() => dispatch(set(Math.min(max, value + SIZE_STEP)))}
+              >
+                <Icon name="plus" />
+              </PrimaryButton>
+            </div>
+          </div>
+        ))}
       </section>
     </div>
   );

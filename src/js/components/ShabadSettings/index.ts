@@ -5,3 +5,5 @@ export { ReadingMode } from './ReadingMode';
 export { AudioControls } from './AudioControls';
 export { Others } from './Others';
 export { KeyboardShortcuts } from './KeyboardShortcuts';
+export { SettingsBottomBar } from './SettingsBottomBar';
+export { ShabadActions } from './ShabadActions';

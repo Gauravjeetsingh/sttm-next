@@ -34,7 +34,7 @@ import {
   isFalsy,
 } from '../util';
 import { AddFavouriteShabadModal, AddToPothiModal } from './Modals';
-import { MobileNavBar } from './MobileNavBar';
+// import { MobileNavBar } from './MobileNavBar';
 import { ROUTES } from '@/routes';
 
 interface LayoutProps {
@@ -176,7 +176,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
           isShowSettings={isShowSettings}
         />
 
-        <MobileNavBar />
+        {/* <MobileNavBar /> */}
         <Footer />
       </div>
     ) : (
@@ -186,7 +186,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
           description={TEXTS.OFFLINE_DESCRIPTION}
           image={SachKaur}
         />
-        <MobileNavBar />
+        {/* <MobileNavBar /> */}
         <Footer />
       </>
     );
