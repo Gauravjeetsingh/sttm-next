@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ShabadCard, PrimaryButton, Icon } from '@sikhi-ui/core';
+import { ShabadCard, PrimaryButton, Icon } from '@sikhi-ui/core';
 import { setSearchPanelOpen } from '@/features/actions';
 import { setSearchTabIndex, setRequestFiltersOpenInPanel } from '@/features/search/searchSlice';
 import { SEARCH_TYPES, GURBANIBOT_THRESHOLD } from '@/constants';
@@ -384,16 +384,27 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
         >
           {searchTabIndex === 1 ? 'Hide Answers' : 'Hide Results'}
         </PrimaryButton>
-        <FatehTabs
-          className="search-side-panel__tabs"
-          index={searchTabIndex}
-          onChange={(i: number) => { clickEvent({ action: ACTIONS.SIDE_PANEL_TAB_CHANGED, label: i === 0 ? 'search_gurbani' : 'ask_khalis_ai' }); dispatch(setSearchTabIndex(i)); }}
-        >
-          <FatehTabList>
-            <FatehTab>Search Gurbani</FatehTab>
-            <FatehTab>Ask Khalis AI</FatehTab>
-          </FatehTabList>
-          <FatehTabPanel>
+        {/* The rail (desktop) / header buttons (mobile) switch between the
+            Search and Ask Khalis AI panels via `searchTabIndex`. */}
+        <div className="search-side-panel__tab-panel">
+          {searchTabIndex === 1 ? (
+            <>
+              <AskKhalisAI
+                defaultQuery={isAISearch ? urlQuery : ''}
+                defaultSource={urlSource}
+              />
+              <AIAnswerCard query={isAISearch ? urlQuery : undefined} hideUntilReady={aiResultsLoading} />
+              {isAISearch && urlQuery && (
+                <AISidePanelResults
+                  onLoadingChange={setAiResultsLoading}
+                  query={urlQuery}
+                  source={urlSource}
+                  currentShabadId={currentShabadId}
+                  currentHighlight={currentHighlight}
+                />
+              )}
+            </>
+          ) : (
             <SearchForm
               defaultQuery={!isAISearch && defaultQuery ? defaultQuery : ''}
               defaultSource={DEFAULT_SEARCH_SOURCE}
@@ -410,26 +421,8 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                 />
               )}
             </SearchForm>
-          </FatehTabPanel>
-          <FatehTabPanel>
-            <AskKhalisAI
-              defaultQuery={isAISearch ? urlQuery : ''}
-              defaultSource={urlSource}
-            />
-            <AIAnswerCard query={isAISearch ? urlQuery : undefined} hideUntilReady={aiResultsLoading} />
-            {isAISearch && urlQuery && (
-              <>
-              <AISidePanelResults
-                onLoadingChange={setAiResultsLoading}
-                query={urlQuery}
-                source={urlSource}
-                currentShabadId={currentShabadId}
-                currentHighlight={currentHighlight}
-              />
-              </>
-            )}
-          </FatehTabPanel>
-        </FatehTabs>
+          )}
+        </div>
       </div>
     </aside>
   );

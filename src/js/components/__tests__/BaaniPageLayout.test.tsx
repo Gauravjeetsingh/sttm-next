@@ -12,9 +12,28 @@ jest.mock('next/navigation', () => ({
 
 jest.mock('@sikhi-ui/core', () => ({
   Icon: ({ name }: any) => <span data-testid={`icon-${name}`} />,
-  SideLabeledButton: ({ label, onClick }: any) => (
-    <button data-testid="show-results-btn" onClick={onClick}>{label}</button>
+  SideNav: ({ items, onSelect, activeKey }: any) => (
+    <nav data-testid="side-nav">
+      {items.map((it: any) => (
+        <button
+          key={it.key}
+          data-testid={`rail-${it.key}`}
+          data-active={it.key === activeKey}
+          onClick={() => onSelect(it.key)}
+        >
+          {it.label}
+        </button>
+      ))}
+    </nav>
   ),
+  useIsMobile: () => false,
+}));
+
+jest.mock('@/pages/SundarGutka/SundarGutkaSidePanel', () => ({
+  SundarGutkaSidePanel: () => <div data-testid="sundar-gutka-side-panel" />,
+}));
+jest.mock('@/pages/BaniIndex/BaniIndexSidePanel', () => ({
+  BaniIndexSidePanel: () => <div data-testid="bani-index-side-panel" />,
 }));
 
 jest.mock('@/components/AutoScrollControl', () => () => (
@@ -98,14 +117,22 @@ describe('BaaniPageLayout', () => {
     expect(screen.getByText('Content')).toBeInTheDocument();
   });
 
-  it('shows Show Results button when search panel is closed', () => {
-    renderLayout({}, { isSearchPanelOpen: false });
-    expect(screen.getByTestId('show-results-btn')).toBeInTheDocument();
+  it('renders the side-nav rail with all panel items', () => {
+    renderLayout();
+    expect(screen.getByTestId('side-nav')).toBeInTheDocument();
+    ['search', 'khalis-ai', 'gutka', 'index'].forEach((key) => {
+      expect(screen.getByTestId(`rail-${key}`)).toBeInTheDocument();
+    });
   });
 
-  it('hides Show Results button when search panel is open', () => {
-    renderLayout({}, { isSearchPanelOpen: true });
-    expect(screen.queryByTestId('show-results-btn')).not.toBeInTheDocument();
+  it('renders the Gutka panel when railSidePanel is gutka', () => {
+    renderLayout({}, { search: { railSidePanel: 'gutka' } });
+    expect(screen.getByTestId('sundar-gutka-side-panel')).toBeInTheDocument();
+  });
+
+  it('renders the Index panel when railSidePanel is index', () => {
+    renderLayout({}, { search: { railSidePanel: 'index' } });
+    expect(screen.getByTestId('bani-index-side-panel')).toBeInTheDocument();
   });
 
   it('renders SettingsPanel', () => {

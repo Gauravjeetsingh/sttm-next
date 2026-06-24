@@ -8,6 +8,42 @@
   min-height: 0;
 }
 
+// Vertical rail (desktop) that switches the side-panel content
+// (Search / Khalis AI / Gutka / Index).
+.shabad-rail.sui-side-nav {
+  flex-shrink: 0;
+  align-self: stretch;
+  border-right: 1px solid var(--sui-semantic-border-muted);
+}
+
+// Bani Index side panel (rail → Index): a compact vertical list of granths.
+.bani-index-side-panel {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 320px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  &__title {
+    margin: 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-lg);
+    font-weight: var(--sui-typography-font-weights-medium);
+    line-height: 1;
+    color: var(--sui-semantic-accent-default);
+  }
+
+  &__links {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
 .shabad-page-content {
   flex: 1;
   min-width: 0;
@@ -19,16 +55,10 @@
   position: relative;
 
   @include tablet {
-    padding-top: 84px;
+    padding-top: 36px;
   }
 }
 
-.show-results-btn {
-  position: absolute;
-  left: 24px;
-  top: 120px;
-  z-index: 1;
-}
 
 .shabad-content-viewer {
   // Column so multi-shabad URLs (e.g. /shabad?id=a,b,c) stack each shabad

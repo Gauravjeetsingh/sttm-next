@@ -544,3 +544,10 @@
     width: 100%;
   }
 }
+
+// Mobile-only Search / Ask Khalis AI buttons (replace the desktop rail).
+.header-shabad-panels {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

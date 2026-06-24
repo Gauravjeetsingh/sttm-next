@@ -79,24 +79,14 @@
     }
   }
 
-  &__tabs {
+  // The active panel (Search or Ask Khalis AI) — the rail/header switch
+  // between them, so there's no in-panel tab strip anymore.
+  &__tab-panel {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    flex: 1;
+    min-height: 0;
     overflow: hidden;
-
-    .sui-fateh-tabs {
-      margin-bottom: 12px;
-      padding: 0 24px;
-    }
-
-    .sui-fateh-tabs__panel {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      overflow: hidden;
-      min-height: 0;
-    }
   }
 
   &__results {

@@ -58,7 +58,8 @@ jest.mock('@sikhi-ui/core', () => {
   const PopupMenu = ({ children, items }: any) => (
     <div data-testid="popup-menu">{children}</div>
   );
-  return { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, Adorner, Indicator, useTheme, PopupMenu };
+  const useIsMobile = () => false;
+  return { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, Adorner, Indicator, useTheme, PopupMenu, useIsMobile };
 });
 
 jest.mock('@/features/actions', () => ({

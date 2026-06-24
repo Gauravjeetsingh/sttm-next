@@ -3,8 +3,10 @@
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
-import { Icon, SideLabeledButton } from '@sikhi-ui/core';
+import { Icon, SideNav, useIsMobile } from '@sikhi-ui/core';
 import SearchSidePanel from '@/components/Search/SearchSidePanel';
+import { SundarGutkaSidePanel } from '@/pages/SundarGutka/SundarGutkaSidePanel';
+import { BaniIndexSidePanel } from '@/pages/BaniIndex/BaniIndexSidePanel';
 import { ShabadSettings } from '@/components/ShabadSettings';
 import ShabadMeta from '@/components/ShabadMeta';
 import ReviewTranslationsBanner from '@/components/ReviewTranslationsBanner';
@@ -13,8 +15,20 @@ import ProgressBar from '@/components/ProgressBar';
 import AutoScrollControl from '@/components/AutoScrollControl';
 import { ShabadProvider } from '@/hooks';
 import { setSearchPanelOpen } from '@/features/actions';
+import { setSearchTabIndex, setRailSidePanel, RailSidePanel } from '@/features/search/searchSlice';
 import { isShowAutoScrollRoute } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+
+// Side panels reachable from the shabad-page rail. Search / Khalis AI reuse the
+// existing SearchSidePanel (its two tabs); Gutka / Index are their own panels.
+type RailKey = 'search' | 'khalis-ai' | 'gutka' | 'index';
+
+const RAIL_ITEMS: { key: RailKey; label: string; icon: React.ReactNode }[] = [
+  { key: 'search', label: 'Search', icon: <Icon name="search" size={24} /> },
+  { key: 'khalis-ai', label: 'Khalis AI', icon: <Icon name="asterisk-waves" size={24} /> },
+  { key: 'gutka', label: 'Gutka', icon: <Icon name="sundar-gutka" size={24} /> },
+  { key: 'index', label: 'Index', icon: <Icon name="bani-index" size={24} /> },
+];
 
 interface BaaniPageLayoutProps {
   children: React.ReactNode;
@@ -29,26 +43,73 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
 }) => {
   const dispatch = useDispatch();
   const pathname = usePathname();
+  const isMobile = useIsMobile();
   const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
+  const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
+  const railSidePanel = useSelector((state: any) => state.search?.railSidePanel ?? null) as RailSidePanel;
   const autoScrollMode = useSelector((state: any) => state.autoScrollMode);
   const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
+
+  // Which rail item is highlighted: a Gutka/Index panel wins, else the open
+  // search panel maps to its active tab.
+  const activeRailKey: RailKey | undefined =
+    railSidePanel === 'gutka'
+      ? 'gutka'
+      : railSidePanel === 'index'
+        ? 'index'
+        : isSearchPanelOpen
+          ? searchTabIndex === 1 ? 'khalis-ai' : 'search'
+          : undefined;
+
+  const openRailPanel = (key: RailKey) => {
+    switch (key) {
+      case 'search':
+        dispatch(setRailSidePanel(null));
+        dispatch(setSearchTabIndex(0));
+        dispatch(setSearchPanelOpen(true));
+        break;
+      case 'khalis-ai':
+        dispatch(setRailSidePanel(null));
+        dispatch(setSearchTabIndex(1));
+        dispatch(setSearchPanelOpen(true));
+        break;
+      case 'gutka':
+        dispatch(setSearchPanelOpen(false));
+        dispatch(setRailSidePanel('gutka'));
+        break;
+      case 'index':
+        dispatch(setSearchPanelOpen(false));
+        dispatch(setRailSidePanel('index'));
+        break;
+    }
+  };
+
+  const handleRailSelect = (key: string) => {
+    clickEvent({ action: ACTIONS.SHOW_RESULTS_CLICKED, label: `rail:${key}` });
+    // Clicking the active item closes the open panel.
+    if (key === activeRailKey) {
+      dispatch(setSearchPanelOpen(false));
+      dispatch(setRailSidePanel(null));
+      return;
+    }
+    openRailPanel(key as RailKey);
+  };
 
   return (
     <ShabadProvider>
       <div className="shabad-page-layout">
+        {!isMobile && (
+          <SideNav
+            className="shabad-rail"
+            items={RAIL_ITEMS}
+            activeKey={activeRailKey}
+            onSelect={handleRailSelect}
+          />
+        )}
         <SearchSidePanel defaultQuery={defaultQuery} />
+        {railSidePanel === 'gutka' && <SundarGutkaSidePanel />}
+        {railSidePanel === 'index' && <BaniIndexSidePanel />}
         <div className="shabad-page-content">
-          {!isSearchPanelOpen && (
-            <SideLabeledButton
-              className="show-results-btn"
-              label="Show Results"
-              icon={<Icon name="panel-right-close" />}
-              direction="right"
-              variant="filled"
-              size="sm"
-              onClick={() => { clickEvent({ action: ACTIONS.SHOW_RESULTS_CLICKED, label: 'show_results' }); dispatch(setSearchPanelOpen(true)); }}
-            />
-          )}
           <ShabadSettings />
           {showMeta && <ShabadMeta />}
           <ReviewTranslationsBanner />

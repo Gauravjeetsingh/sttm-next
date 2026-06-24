@@ -5,10 +5,22 @@
   display: flex;
   padding: 0;
   margin: 0;
+  margin-top: var(--sui-spacing-4);
   width: 100%;
+
+  @include mobile {
+    margin-top: 0;
+  }
 
   &:empty {
     display: none;
+  }
+
+  // Match the centred content column width (see .shabad-content-viewer).
+  &.metadata-shabad {
+    max-width: calc($content-max-width + 120px);
+    margin-left: auto;
+    margin-right: auto;
   }
 
   &.metadata-hukamnama {
@@ -29,7 +41,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 24px;
+  width: 100%;
   color: var(--sui-semantic-foreground-default);
 
   &__main {
@@ -78,4 +90,3 @@
     }
   }
 }
-

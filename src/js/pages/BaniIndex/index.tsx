@@ -6,7 +6,7 @@ import { pageView } from '../../util/analytics';
 import { TEXTS } from '../../constants';
 import { ROUTES } from '@/routes';
 
-const baniLinks = [
+export const baniLinks = [
   { href: `${ROUTES.BANI_INDEX}/sri-guru-granth-sahib`, src: '/assets/images/sggs-icon-sm.png', title: 'Sri Guru Granth Sahib Ji' },
   { href: `${ROUTES.BANI_INDEX}/sri-dasam-granth-sahib`, src: '/assets/images/sdgs-icon-sm.png', title: 'Sri Dasam Granth Sahib' },
   { href: `${ROUTES.BANI_INDEX}/bhai-nand-lal-vaaran`, src: '/assets/images/bnl-icon-sm.png', title: 'Bhai Nand Lal Ji Vaaran' },

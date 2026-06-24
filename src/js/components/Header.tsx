@@ -2,10 +2,10 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
-import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme, PopupMenu } from '@sikhi-ui/core';
+import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme, PopupMenu, useIsMobile } from '@sikhi-ui/core';
 
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
-import { setRequestFiltersOpenInPanel } from '@/features/search/searchSlice';
+import { setRequestFiltersOpenInPanel, setSearchTabIndex, setRailSidePanel } from '@/features/search/searchSlice';
 import { ROUTES } from '@/routes';
 import { isShowFullscreenRoute } from '@/util';
 import TabbedSearch from './Search/TabbedSearch';
@@ -128,9 +128,19 @@ const HeaderActions: React.FC = () => {
 
 export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode = false, defaultQuery = '' }) => {
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
   const isSidebarOpen = useSelector((state: { isSidebarOpen: boolean }) => state.isSidebarOpen);
   const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
   const pathname = usePathname();
+
+  // Mobile replacement for the desktop shabad-page rail: open the side panel
+  // straight to the Search or Ask Khalis AI tab.
+  const openPanelTab = (tabIndex: number, label: string) => {
+    clickEvent({ action: ACTIONS.HEADER_SEARCH_PANEL_OPENED, label });
+    dispatch(setRailSidePanel(null));
+    dispatch(setSearchTabIndex(tabIndex));
+    dispatch(setSearchPanelOpen(true));
+  };
   // Any page that renders a shabad/bani viewer (shabad, ang, hukamnama,
   // sundar-gutka bani reading) — header search routes clicks into the
   // side panel and exposes filters on these routes.
@@ -204,6 +214,28 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
         )}
       </div>
       <div className="header-section header-section--right">
+        {isMobile && isShabadViewerPage && !isSearchPanelOpen && (
+          <div className="header-shabad-panels">
+            <PrimaryButton
+              variant="plain"
+              mode="icon"
+              size="sm"
+              aria-label="Search"
+              onClick={() => openPanelTab(0, 'header_search')}
+            >
+              <Icon name="search" className="sui-icon--sm" />
+            </PrimaryButton>
+            <PrimaryButton
+              variant="plain"
+              mode="icon"
+              size="sm"
+              aria-label="Ask Khalis AI"
+              onClick={() => openPanelTab(1, 'header_ask_khalis_ai')}
+            >
+              <Icon name="asterisk-waves" className="sui-icon--sm" />
+            </PrimaryButton>
+          </div>
+        )}
         <HeaderActions />
         {!isSidebarOpen && (
           <SideLabeledButton
