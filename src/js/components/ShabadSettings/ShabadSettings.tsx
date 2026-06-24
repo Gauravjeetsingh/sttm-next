@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useDispatch } from 'react-redux';
-import { PrimaryButton, Icon, Tooltip } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, Tooltip, PopupMenu, useIsMobile } from '@sikhi-ui/core';
 
 import { Meanings } from './Meanings';
 import { Display } from './Display';
@@ -28,6 +28,7 @@ interface ShabadSettingsProps {
 // icon action buttons (favourite / print / copy / share) on the right.
 export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => {
   const dispatch = useDispatch();
+  const isMobile = useIsMobile();
   const { shabadData, handleCopyAll } = useShabadContext();
   const { user } = useGetUser();
 
@@ -132,19 +133,41 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
       </div>
 
       <div className="shabad-settings__right">
-        {iconButtons.map(({ name, label, onClick }) => (
-          <PrimaryButton
-            key={label}
-            variant="light"
-            mode="icon"
-            size="sm"
-            shape="rounded-md"
-            aria-label={label}
-            onClick={onClick}
+        {isMobile ? (
+          <PopupMenu
+            placement="bottom-end"
+            items={iconButtons.map(({ name, label, onClick }) => ({
+              key: label,
+              label,
+              icon: <Icon name={name} className="sui-icon--sm" />,
+              onClick,
+            }))}
           >
-            <Icon name={name} className="sui-icon--sm" />
-          </PrimaryButton>
-        ))}
+            <PrimaryButton
+              variant="light"
+              mode="icon"
+              size="sm"
+              shape="circle"
+              aria-label="More actions"
+            >
+              <Icon name="dots-vertical" className="sui-icon--sm" />
+            </PrimaryButton>
+          </PopupMenu>
+        ) : (
+          iconButtons.map(({ name, label, onClick }) => (
+            <PrimaryButton
+              key={label}
+              variant="light"
+              mode="icon"
+              size="sm"
+              shape="rounded-md"
+              aria-label={label}
+              onClick={onClick}
+            >
+              <Icon name={name} className="sui-icon--sm" />
+            </PrimaryButton>
+          ))
+        )}
       </div>
     </div>
   );

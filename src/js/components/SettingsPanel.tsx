@@ -1,6 +1,14 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { connect, useSelector } from 'react-redux';
-import { Dialog, PrimaryButton, Icon, SectionNav, SectionNavToggle } from '@sikhi-ui/core';
+import {
+  Dialog,
+  BottomSheet,
+  PrimaryButton,
+  Icon,
+  SectionNav,
+  SectionNavToggle,
+  useIsMobile,
+} from '@sikhi-ui/core';
 import { RESET_SETTING } from './ControlsSettings/ControlSettings';
 import {
   Meanings,
@@ -73,17 +81,20 @@ const SECTIONS: SettingsSection[] = [
 
 const SettingsPanel = (props: any) => {
   const showSettingsPanel = useSelector((state: any) => state.showSettingsPanel);
+  const isMobile = useIsMobile();
   const resetSetting = RESET_SETTING(props);
   const bodyRef = useRef<HTMLDivElement>(null);
   const [activeKey, setActiveKey] = useState<string>(SECTIONS[0].key);
   const [collapsed, setCollapsed] = useState(false);
 
+  const close = () => props.closeSettingsPanel();
+
   // Scroll-spy: highlight the section whose top has reached the top of the
-  // scroll container.
+  // scroll container (the right column on desktop, the sheet body on mobile).
   useEffect(() => {
-    if (!showSettingsPanel) return;
+    if (!showSettingsPanel) return undefined;
     const root = bodyRef.current;
-    if (!root) return;
+    if (!root) return undefined;
 
     let raf = 0;
     const update = () => {
@@ -105,7 +116,7 @@ const SettingsPanel = (props: any) => {
       root.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [showSettingsPanel]);
+  }, [showSettingsPanel, isMobile]);
 
   const handleSelect = useCallback((key: string) => {
     const root = bodyRef.current;
@@ -122,10 +133,64 @@ const SettingsPanel = (props: any) => {
     icon: <Icon name={section.icon} size={24} />,
   }));
 
+  const sections = SECTIONS.map(({ key, Component }) => (
+    <section key={key} id={`section-${key}`} className="settings-dialog-section">
+      <Component />
+    </section>
+  ));
+
+  const resetFooter = (
+    <div className="settings-dialog-footer">
+      <button className="settings-reset-button" onClick={resetSetting.action}>
+        {resetSetting.label}
+      </button>
+    </div>
+  );
+
+  // Mobile: a bottom sheet with a sticky pills nav on top (pills sit outside
+  // the scroll area, so they don't scroll with the body).
+  if (isMobile) {
+    return (
+      <BottomSheet
+        open={showSettingsPanel}
+        onOpenChange={(next) => {
+          if (!next) close();
+        }}
+        className="settings-bottom-sheet"
+      >
+        <div className="settings-sheet">
+          <div className="settings-sheet__pills">
+            {navItems.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={[
+                  'settings-sheet__pill',
+                  activeKey === item.key ? 'settings-sheet__pill--active' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                aria-current={activeKey === item.key ? 'true' : undefined}
+                onClick={() => handleSelect(item.key)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <div ref={bodyRef} className="settings-sheet__scroll">
+            {sections}
+          </div>
+          {resetFooter}
+        </div>
+      </BottomSheet>
+    );
+  }
+
+  // Desktop: a dialog with the SectionNav rail on the left.
   return (
     <Dialog
       isOpen={showSettingsPanel}
-      onClose={() => props.closeSettingsPanel()}
+      onClose={close}
       variant="glass"
       className="settings-panel-dialog"
       headerLeft={
@@ -143,7 +208,7 @@ const SettingsPanel = (props: any) => {
           mode="icon"
           size="sm"
           aria-label="Close settings"
-          onClick={() => props.closeSettingsPanel()}
+          onClick={close}
         >
           <Icon name="x" size={20} />
         </PrimaryButton>
@@ -158,18 +223,10 @@ const SettingsPanel = (props: any) => {
           onSelect={handleSelect}
         />
         <div ref={bodyRef} className="settings-dialog-body">
-          {SECTIONS.map(({ key, Component }) => (
-            <section key={key} id={`section-${key}`} className="settings-dialog-section">
-              <Component />
-            </section>
-          ))}
+          {sections}
         </div>
       </div>
-      <div className="settings-dialog-footer">
-        <button className="settings-reset-button" onClick={resetSetting.action}>
-          {resetSetting.label}
-        </button>
-      </div>
+      {resetFooter}
     </Dialog>
   );
 };
