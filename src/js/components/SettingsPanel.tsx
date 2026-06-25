@@ -180,9 +180,10 @@ const SettingsPanel = (props: any) => {
         variant="cloudy"
         size="sm"
         className="settings-reset-button"
+        leftIcon={<Icon name="redo" className="sui-icon--sm" />}
         onClick={resetSetting.action}
       >
-        {resetSetting.label}
+        Reset
       </PrimaryButton>
     </div>
   );

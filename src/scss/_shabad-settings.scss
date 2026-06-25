@@ -34,6 +34,17 @@
   }
 }
 
+// Pad the glass content panel for the shabad-settings popups only. The tooltip
+// is portaled to <body>, so this is scoped via :has() on its content wrapper.
+.sui-tooltip__content:has(.shabad-settings__popup) {
+  padding: 18px;
+
+  .sui-tooltip__close {
+    top: 12px;
+    right: 12px;
+  }
+}
+
 // Shabad action icon buttons (favourite / print / copy / share).
 .shabad-actions {
   display: flex;

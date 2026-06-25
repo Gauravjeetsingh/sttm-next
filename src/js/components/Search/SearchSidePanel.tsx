@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ShabadCard, PrimaryButton, Icon } from '@sikhi-ui/core';
-import { setSearchPanelOpen } from '@/features/actions';
-import { setSearchTabIndex, setRequestFiltersOpenInPanel } from '@/features/search/searchSlice';
+import { ShabadCard } from '@sikhi-ui/core';
+import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { SEARCH_TYPES, GURBANIBOT_THRESHOLD } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
@@ -374,18 +373,9 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   return (
     <aside className={`search-side-panel ${tabModifier} ${isOpen ? 'search-side-panel--open' : ''}`}>
       <div className="search-side-panel__inner">
-        <PrimaryButton
-          variant="ghost"
-          size="xs"
-          className="search-side-panel__close"
-          aria-label="Close search panel"
-          onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_CLOSED, label: 'hide_results' }); dispatch(setSearchPanelOpen(false)); dispatch(setRequestFiltersOpenInPanel(false)); }}
-          rightIcon={<Icon name="panel-left-close" className="sui-icon--base" />}
-        >
-          {searchTabIndex === 1 ? 'Hide Answers' : 'Hide Results'}
-        </PrimaryButton>
         {/* The rail (desktop) / header buttons (mobile) switch between the
-            Search and Ask Khalis AI panels via `searchTabIndex`. */}
+            Search and Ask Khalis AI panels via `searchTabIndex`, and the rail
+            closes the panel. */}
         <div className="search-side-panel__tab-panel">
           {searchTabIndex === 1 ? (
             <>

@@ -26,8 +26,9 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
         <div className="shabad-settings__left">
           <Tooltip
             trigger="click"
-            position="bottom"
+            position="bottom-start"
             showClose
+            showArrow={false}
             maxWidth={560}
             content={
               <div className="shabad-settings__popup">
@@ -47,8 +48,9 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
 
           <Tooltip
             trigger="click"
-            position="bottom"
+            position="bottom-start"
             showClose
+            showArrow={false}
             maxWidth={560}
             content={
               <div className="shabad-settings__popup">
