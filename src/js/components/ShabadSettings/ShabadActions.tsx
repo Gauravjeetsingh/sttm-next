@@ -105,7 +105,7 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
       {actions.map(({ name, label, onClick }) => (
         <PrimaryButton
           key={label}
-          variant="light"
+          variant="outline"
           mode="icon"
           size="sm"
           shape="rounded-md"

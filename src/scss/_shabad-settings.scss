@@ -16,6 +16,12 @@
     gap: 12px;
   }
 
+  // Settings buttons + action icons in accent-default at 80% (#113979CC).
+  // Icons inherit currentColor, so this covers both text and icon.
+  .sui-button {
+    color: color-mix(in srgb, var(--sui-semantic-accent-default) 80%, transparent);
+  }
+
   // Wrapper inside the Tooltip's glass panel (positioning/glass handled by the
   // library Tooltip). Cap height for tall panels and drop the panels'
   // stacked-layout top margin.
@@ -33,6 +39,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
+
+  // Accent-default at 80% (#113979CC); icons inherit currentColor.
+  .sui-button {
+    color: color-mix(in srgb, var(--sui-semantic-accent-default) 80%, transparent);
+  }
 }
 
 // Temporary placement below the settings bar while the panel is built out.
@@ -448,6 +459,11 @@
     color: var(--sui-semantic-foreground-tertiary);
   }
 
+  .sui-dialog__header {
+    padding: 18px;
+    padding-bottom: 0;
+  }
+
   // Let the body flex within the capped height so only it scrolls.
   .sui-dialog__body {
     flex: 1;
@@ -455,7 +471,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    padding: 12px;
+    padding: 18px;
   }
 }
 
