@@ -551,3 +551,37 @@
   align-items: center;
   gap: 4px;
 }
+
+// Dedicated mobile header for shabad-viewer pages: back button left,
+// Search / Khalis AI / Menu labeled buttons right.
+.shabad-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 18px;
+
+  &__left,
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  // Back arrow in accent-default (icon inherits currentColor).
+  &__back {
+    color: var(--sui-semantic-accent-default);
+  }
+
+  // Labeled-button captions: Baloo Paaji 2 / 400 / 9px / lh 100% / accent.
+  // (font-family, weight and centring already match the library default.)
+  .sui-labeled-button__title {
+    font-family: var(--sui-typography-fonts-primary);
+    font-weight: var(--sui-typography-font-weights-normal);
+    line-height: var(--sui-typography-line-heights-xs);
+    color: color-mix(in srgb, var(--sui-semantic-accent-default) 70%, transparent);
+    white-space: nowrap;
+    gap: 0;
+  }
+}

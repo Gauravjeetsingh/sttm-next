@@ -9,11 +9,16 @@
 }
 
 // Vertical rail (desktop) that switches the side-panel content
-// (Search / Khalis AI / Gutka / Index).
+// (Search / Khalis AI / Gutka / Index). Hidden on tablet and below — those
+// breakpoints reach Search / Ask Khalis AI from the header instead.
 .shabad-rail.sui-side-nav {
   flex-shrink: 0;
   align-self: stretch;
   border-right: 1px solid var(--sui-semantic-border-muted);
+
+  @include tablet {
+    display: none;
+  }
 }
 
 // Bani Index side panel (rail → Index): a compact vertical list of granths.

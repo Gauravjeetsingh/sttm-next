@@ -1,6 +1,8 @@
 import React from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useIsMobile } from '@sikhi-ui/core';
 import { Header } from './Header';
+import ShabadHeader from './ShabadHeader';
 import Footer from './Footer';
 import Banner from './Banner/Banner';
 import GenericError, { SachKaur, BalpreetSingh } from './GenericError';
@@ -155,11 +157,17 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
           <AddToPothiModal isModalOpen={isAddToPothiModalOpen} />
         )}
         <div className="layout__main">
-          <Header
-            isHome={isHome}
-            defaultQuery={this.props.defaultQuery}
-            {...props}
-          />
+          {/* Mobile shabad-viewer pages get a dedicated header; desktop and all
+              other pages keep the global Header. */}
+          {isShowFullScreen && this.props.isMobile ? (
+            <ShabadHeader />
+          ) : (
+            <Header
+              isHome={isHome}
+              defaultQuery={this.props.defaultQuery}
+              {...props}
+            />
+          )}
 
           {this.state.error ? (
             <GenericError {...this.state.errorProps} />
@@ -296,9 +304,10 @@ interface LayoutWithRouterProps {
 const LayoutWithRouter: React.FC<LayoutWithRouterProps> = (props) => {
   const router = useRouter();
   const pathname = usePathname();
+  const isMobile = useIsMobile();
   const searchParams = useSearchParams();
   const search = searchParams.toString() ? `?${searchParams.toString()}` : '';
-  return <ConnectedLayout {...props} router={router} pathname={pathname} search={search} />;
+  return <ConnectedLayout {...props} router={router} pathname={pathname} search={search} isMobile={isMobile} />;
 };
 
 export default LayoutWithRouter;
