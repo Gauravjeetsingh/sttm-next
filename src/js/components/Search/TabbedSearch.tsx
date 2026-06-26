@@ -36,6 +36,8 @@ interface TabbedSearchProps {
    *  gradient/border for chrome surfaces; omit to keep the library's
    *  gradient default. */
   wrapperVariant?: SearchBarProps['wrapperVariant'];
+  /** Layout variant for the underlying SearchBar (e.g. "inline"). */
+  variant?: SearchBarProps['variant'];
   /** CSS class name */
   className?: string;
   /** Submit on filter change */
@@ -61,6 +63,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
   hideFilters,
   isShowFullResults = false,
   wrapperVariant,
+  variant,
   className,
   submitOnChangeOf,
   history,
@@ -92,6 +95,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
             history={history}
             className="search-bar-with-voice"
             wrapperVariant={wrapperVariant}
+            variant={variant}
             enableFilters={!showFilters}
             hideFilters={hideFilters}
             isShowFullResults={isShowFullResults}

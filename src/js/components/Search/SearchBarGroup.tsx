@@ -63,6 +63,7 @@ interface SearchBarGroupProps {
   disableDropdown?: boolean;
   preventNavigation?: boolean;
   density?: SearchBarProps['density'];
+  variant?: SearchBarProps['variant'];
 }
 
 const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
@@ -93,6 +94,7 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
   disableDropdown,
   preventNavigation,
   density,
+  variant,
 }) => {
   const router = useRouter();
   const autocompleteRef = useRef<SearchAutocompleteHandle>(null);
@@ -217,6 +219,7 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
     <SearchBarWithVoice
       className={className}
       wrapperVariant={wrapperVariant}
+      variant={variant}
       enableFilters={hideFilters ? false : enableFilters}
       density={density}
       values={{

@@ -5,7 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme, PopupMenu, useIsMobile } from '@sikhi-ui/core';
 
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
-import { setRequestFiltersOpenInPanel, setSearchTabIndex, setRailSidePanel } from '@/features/search/searchSlice';
+import { setSearchTabIndex, setRailSidePanel } from '@/features/search/searchSlice';
 import { ROUTES } from '@/routes';
 import { isShowFullscreenRoute } from '@/util';
 import TabbedSearch from './Search/TabbedSearch';
@@ -184,32 +184,18 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
           <SyncPlayer namespaceString={syncNamespace} />
         ) : (
           showHeaderSearch && !(isShabadViewerPage && isSearchPanelOpen) && (
-            <div
-              onClick={isShabadViewerPage ? (e) => {
-                // Filter-button clicks should land the user in the side
-                // panel with filters expanded. Everything else just opens
-                // the panel as before.
-                const isFilterClick = !!(e.target as HTMLElement)
-                  ?.closest?.('.sui-search-bar__filter-btn');
-                if (isFilterClick) {
-                  dispatch(setRequestFiltersOpenInPanel(true));
-                }
-                clickEvent({ action: ACTIONS.HEADER_SEARCH_PANEL_OPENED, label: isFilterClick ? 'header_filters' : 'header_search' });
-                dispatch(setSearchPanelOpen(true));
-              } : undefined}
-            >
-              <TabbedSearch
-                defaultQuery={defaultQuery}
-                compact
-                wrapperVariant="default"
-                isShowFullResults={!isShabadViewerPage}
-                // Filter UI is noisy in the global header — hide it
-                // everywhere except shabad-viewer routes (shabad, ang,
-                // hukamnama, sundar-gutka bani), where readers can
-                // refine the already-open side-panel search.
-                hideFilters={!isShabadViewerPage}
-              />
-            </div>
+            // The inline header search is self-contained — it searches and
+            // navigates on its own, so it no longer opens the side panel.
+            <TabbedSearch
+              defaultQuery={defaultQuery}
+              compact
+              variant="inline"
+              wrapperVariant="default"
+              isShowFullResults={!isShabadViewerPage}
+              // Filters show on shabad-viewer routes (in the inline popup);
+              // hidden on other chrome surfaces where they'd be noise.
+              hideFilters={!isShabadViewerPage}
+            />
           )
         )}
       </div>

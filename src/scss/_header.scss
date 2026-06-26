@@ -59,7 +59,9 @@
   &-search {
     flex: 1;
 
-    .sui-search-bar {
+    // The inline variant manages its own padding (see library); strip the
+    // library default only for non-inline bars.
+    .sui-search-bar:not(.sui-search-bar--inline) {
       padding: 0;
     }
   }

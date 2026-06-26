@@ -51,9 +51,9 @@
   align-items: center;
   gap: 12px;
 
-  // Accent-default at 80% (#113979CC); icons inherit currentColor.
+  // The 4 action icons: accent-default at 50% (icons inherit currentColor).
   .sui-button {
-    color: color-mix(in srgb, var(--sui-semantic-accent-default) 80%, transparent);
+    color: color-mix(in srgb, var(--sui-semantic-accent-default) 50%, transparent);
   }
 }
 

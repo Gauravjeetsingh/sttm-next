@@ -20,11 +20,9 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
     <div
       class="header-search"
     >
-      <div>
-        <div
-          data-testid="tabbed-search"
-        />
-      </div>
+      <div
+        data-testid="tabbed-search"
+      />
     </div>
     <div
       class="header-section header-section--right"
@@ -124,11 +122,9 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
     <div
       class="header-search"
     >
-      <div>
-        <div
-          data-testid="tabbed-search"
-        />
-      </div>
+      <div
+        data-testid="tabbed-search"
+      />
     </div>
     <div
       class="header-section header-section--right"
