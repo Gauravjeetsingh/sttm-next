@@ -255,7 +255,8 @@ const Home: React.FC<HomeProps> = ({ history }) => {
             <Shortcuts />
           </div>
           <HomepageBackgroundEffect />
-          <HomepageBackgroundFab />
+          {/* Change-background feature hidden for now. */}
+          {/* <HomepageBackgroundFab /> */}
         </>
       )
       }
