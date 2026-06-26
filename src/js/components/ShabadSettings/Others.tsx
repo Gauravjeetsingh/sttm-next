@@ -3,10 +3,9 @@
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
-import { Toggle, SimpleSelect } from '@sikhi-ui/core';
+import { Toggle, SimpleSelect, useTheme } from '@sikhi-ui/core';
 
 import {
-  toggleDarkMode,
   toggleParagraphMode,
   setSgBaaniLength,
 } from '@/features/actions';
@@ -26,7 +25,10 @@ export const Others: React.FC<OthersProps> = ({ className }) => {
   const pathname = usePathname() ?? '/';
   const isSundarGutkaRoute = pathname.includes('sundar-gutka');
 
-  const darkMode = useSelector((state: { darkMode: boolean }) => state.darkMode);
+  // Dark mode drives the library theme (same as the header toggle).
+  const { resolvedThemeKey, setTheme } = useTheme();
+  const isDarkMode = resolvedThemeKey.includes('dark');
+
   const paragraphMode = useSelector((state: { paragraphMode: boolean }) => state.paragraphMode);
   const sgBaaniLength = useSelector((state: { sgBaaniLength: string }) => state.sgBaaniLength);
 
@@ -70,8 +72,8 @@ export const Others: React.FC<OthersProps> = ({ className }) => {
           label="Dark Mode"
           labelPosition="left"
           size="md"
-          checked={darkMode}
-          onChange={() => dispatch(toggleDarkMode())}
+          checked={isDarkMode}
+          onChange={() => setTheme(isDarkMode ? 'khalis-blue-light' : 'khalis-blue-dark')}
         />
       </section>
     </div>

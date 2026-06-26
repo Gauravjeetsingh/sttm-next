@@ -3,6 +3,7 @@ import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useIsMobile } from '@sikhi-ui/core';
 import { Header } from './Header';
 import ShabadHeader from './ShabadHeader';
+import ThemeBridge from './ThemeBridge';
 import Footer from './Footer';
 import Banner from './Banner/Banner';
 import GenericError, { SachKaur, BalpreetSingh } from './GenericError';
@@ -14,7 +15,6 @@ import {
 import { connect } from 'react-redux';
 import throttle from 'lodash.throttle';
 import {
-  DARK_MODE_CLASS_NAME,
   ONLINE_COLOR,
   OFFLINE_COLOR,
 } from '../../../common/constants';
@@ -157,6 +157,8 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
           <AddToPothiModal isModalOpen={isAddToPothiModalOpen} />
         )}
         <div className="layout__main">
+          {/* Syncs the library theme with the legacy darkMode flag + shortcut. */}
+          <ThemeBridge />
           {/* Mobile shabad-viewer pages get a dedicated header; desktop and all
               other pages keep the global Header. */}
           {isShowFullScreen && this.props.isMobile ? (
@@ -189,6 +191,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
       </div>
     ) : (
       <>
+        <ThemeBridge />
         <GenericError
           title={TEXTS.OFFLINE}
           description={TEXTS.OFFLINE_DESCRIPTION}
@@ -197,12 +200,6 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
         {/* <MobileNavBar /> */}
         <Footer />
       </>
-    );
-  }
-
-  updateTheme() {
-    document.body.classList[this.props.darkMode ? 'add' : 'remove'](
-      DARK_MODE_CLASS_NAME
     );
   }
 
@@ -236,7 +233,6 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
     window.addEventListener('scroll', this.onScroll, { passive: true });
 
     document.title = this.props.title;
-    this.updateTheme();
     addVisraamClass();
 
   }
@@ -266,11 +262,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
 
   onOffline = () => this.props.setOnlineMode(false);
 
-  componentDidUpdate(prevProps: LayoutProps, prevState: LayoutState) {
-    if (prevProps.darkMode !== this.props.darkMode) {
-      this.updateTheme();
-    }
-
+  componentDidUpdate(_prevProps: LayoutProps, prevState: LayoutState) {
     if (prevState.error !== null && this.state.error !== null) {
       this.setState({ error: null });
     }

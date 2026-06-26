@@ -164,6 +164,9 @@ export const initialState = {
     LOCAL_STORAGE_KEY_FOR_DARK_MODE,
     DEFAULT_DARK_MODE
   ),
+  // Bumped by the dark-mode keyboard shortcut; ThemeBridge turns it into a
+  // theme switch (see ThemeBridge).
+  themeToggleNonce: 0,
   mahaanKoshTooltip: getBooleanFromLocalStorage(
     LOCAL_STORAGE_KEY_FOR_MAHAAN_KOSH_TOOLTIP,
     DEFAULT_MAHAAN_KOSH_TOOLTIP

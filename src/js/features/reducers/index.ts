@@ -99,7 +99,6 @@ import {
   saveToLocalStorage,
   clickEvent,
 } from '@/util';
-import { DARK_MODE_COOKIE } from '../../../../common/constants';
 
 export default function reducer(state, action) {
   switch (action.type) {
@@ -209,18 +208,17 @@ export default function reducer(state, action) {
         showKeyboardShortcutsPanel,
       };
     }
+    // Dark mode is owned by the library theme now. The keyboard shortcut still
+    // dispatches this; it just bumps a nonce that ThemeBridge turns into a
+    // setTheme() call (which then mirrors back into `darkMode` via SET_DARK_MODE).
     case TOGGLE_DARK_MODE: {
-      const darkMode = !state.darkMode;
       clickEvent({
         action: TOGGLE_DARK_MODE,
-        label: darkMode ? 1 : 0,
+        label: 'shortcut',
       });
-
-      saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_DARK_MODE, darkMode);
-      document.cookie = `${DARK_MODE_COOKIE}=${darkMode ? 1 : 0};`;
       return {
         ...state,
-        darkMode,
+        themeToggleNonce: (state.themeToggleNonce || 0) + 1,
       };
     }
 
@@ -235,7 +233,6 @@ export default function reducer(state, action) {
         LOCAL_STORAGE_KEY_FOR_MAHAAN_KOSH_TOOLTIP,
         mahaanKoshTooltip
       );
-      //document.cookie = `${DARK_MODE_COOKIE}=${darkMode ? 1 : 0};`;
       return {
         ...state,
         mahaanKoshTooltip,
