@@ -70,6 +70,8 @@
 
   &__ring &__btn {
     border-radius: 9999px;
+    // Play/pause icon in accent-default (icon inherits currentColor).
+    color: var(--sui-semantic-accent-default);
   }
 
   &__text {
