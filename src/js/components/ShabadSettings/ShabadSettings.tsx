@@ -29,7 +29,7 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
             position="bottom-start"
             showClose
             showArrow={false}
-            maxWidth={560}
+            maxWidth={600}
             content={
               <div className="shabad-settings__popup">
                 <Meanings />
