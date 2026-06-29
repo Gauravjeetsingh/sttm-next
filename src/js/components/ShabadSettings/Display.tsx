@@ -66,25 +66,30 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
               <span className="display-settings__larivaar-sample--spaced">ਲ ਵ</span>
             </div>
           </div>
-          <div className="display-settings__block display-settings__block--larivaar">
-            <div className="display-settings__block-header">
-              <span className="display-settings__block-label">Larivaar Assist</span>
-              <Toggle
-                checked={larivaarAssist}
-                onChange={() => dispatch(toggleLarivaarAssistOption())}
-              />
+          {/* Larivaar Assist only applies when Larivaar is on. */}
+          {larivaar && (
+            <div className="display-settings__block display-settings__block--larivaar">
+              <div className="display-settings__block-header">
+                <span className="display-settings__block-label">Larivaar Assist</span>
+                <Toggle
+                  checked={larivaarAssist}
+                  onChange={() => dispatch(toggleLarivaarAssistOption())}
+                />
+              </div>
+              <div className="display-settings__larivaar-samples">
+                <span>
+                  <span className="display-settings__larivaar-sample--spaced">ਲ</span>
+                  <span className="display-settings__larivaar-sample--joined">ਵ</span>
+                </span>
+              </div>
             </div>
-            <div className="display-settings__larivaar-samples">
-              <span>
-                <span className="display-settings__larivaar-sample--spaced">ਲ</span>
-                <span className="display-settings__larivaar-sample--joined">ਵ</span>
-              </span>
-            </div>
-          </div>
+          )}
           <div className="display-settings__block">
             <span className="display-settings__block-label">Vishraam</span>
             <Toggle checked={visraams} onChange={() => dispatch(toggleVisraams())} />
           </div>
+          {/* Vishraam Style only applies when Vishraam is on. */}
+          {visraams && (
           <div className="display-settings__block display-settings__block--stacked">
             <span className="display-settings__block-label">Vishraam Style</span>
             <div className="display-settings__vishraam-styles">
@@ -116,6 +121,7 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
               ))}
             </div>
           </div>
+          )}
         </div>
       </section>
 
