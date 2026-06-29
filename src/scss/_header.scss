@@ -562,7 +562,15 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 12px 18px;
+  height: $header-height;
+  box-sizing: border-box;
+  padding: 0 18px;
+  // Pinned above the full-screen search overlay so the back button stays
+  // reachable to close it.
+  position: sticky;
+  top: 0;
+  z-index: 1001;
+  background: var(--sui-semantic-background-surface-alt);
 
   &__left,
   &__right {

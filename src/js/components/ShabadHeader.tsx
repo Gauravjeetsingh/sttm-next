@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { PrimaryButton, LabeledButton, Icon } from '@sikhi-ui/core';
 
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
@@ -14,12 +14,27 @@ import { clickEvent, ACTIONS } from '@/util/analytics';
 export const ShabadHeader: React.FC = () => {
   const router = useRouter();
   const dispatch = useDispatch();
+  const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
+  const railSidePanel = useSelector((state: { search?: { railSidePanel?: string | null } }) => state.search?.railSidePanel ?? null);
 
   const openPanelTab = (tabIndex: number, label: string) => {
     clickEvent({ action: ACTIONS.HEADER_SEARCH_PANEL_OPENED, label });
     dispatch(setRailSidePanel(null));
     dispatch(setSearchTabIndex(tabIndex));
     dispatch(setSearchPanelOpen(true));
+  };
+
+  // Back closes an open side panel first; otherwise navigates back.
+  const handleBack = () => {
+    if (isSearchPanelOpen) {
+      dispatch(setSearchPanelOpen(false));
+      return;
+    }
+    if (railSidePanel) {
+      dispatch(setRailSidePanel(null));
+      return;
+    }
+    router.back();
   };
 
   return (
@@ -31,7 +46,7 @@ export const ShabadHeader: React.FC = () => {
           size="xs"
           className="shabad-header__back"
           aria-label="Back"
-          onClick={() => router.back()}
+          onClick={handleBack}
         >
           <Icon name="left-arrow" className="sui-icon--base" />
         </PrimaryButton>

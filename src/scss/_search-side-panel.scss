@@ -146,11 +146,13 @@
   }
 
   @include tablet {
+    // Full-width overlay that starts BELOW the header (which is pinned), so the
+    // header — and its back button — stay visible to close the panel.
     position: fixed;
     left: 0;
-    top: 0;
+    top: $header-height;
     width: 100%;
-    height: 100%;
+    height: calc(100dvh - #{$header-height});
     z-index: 1000;
     background: var(--sui-semantic-background-page);
     transform: translateX(-100%);

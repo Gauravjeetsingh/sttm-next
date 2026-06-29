@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ShabadCard } from '@sikhi-ui/core';
+import { ShabadCard, useScrollLock, useMediaQuery } from '@sikhi-ui/core';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { SEARCH_TYPES, GURBANIBOT_THRESHOLD } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
@@ -360,6 +360,10 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const isAISearch = parseInt(urlType, 10) === SEARCH_TYPES.ASK_A_QUESTION;
   const [aiResultsLoading, setAiResultsLoading] = useState(true);
   const dispatch = useDispatch();
+  // On tablet/mobile the panel is a full-screen overlay (see SCSS @include
+  // tablet, max-width 1024px) — lock the page scroll behind it while it's open.
+  const isOverlay = useMediaQuery('(max-width: 1024px)');
+  useScrollLock(isOpen && isOverlay);
 
   // Auto-switch to AI tab when coming from AI search
   useEffect(() => {
