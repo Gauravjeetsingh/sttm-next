@@ -14,7 +14,9 @@
     position: fixed;
     right: 0;
     top: 0;
-    z-index: 20;
+    // Full-screen menu overlay — must sit above all page chrome (header 1001,
+    // search overlay 1000, floating actions, bottom bar) so it covers them.
+    z-index: 1100;
   }
 }
 
