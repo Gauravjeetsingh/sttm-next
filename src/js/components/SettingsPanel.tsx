@@ -199,6 +199,7 @@ const SettingsPanel = (props: any) => {
           onOpenChange={(next) => {
             if (!next) close();
           }}
+          maxHeight="66vh"
           className="settings-bottom-sheet"
         >
           <div className="settings-sheet">

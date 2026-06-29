@@ -652,6 +652,11 @@
     &:focus-visible {
       outline: none;
     }
+
+    // Unselected (plain) pill text — nearest token to #525252.
+    &.sui-button--plain {
+      color: var(--sui-semantic-foreground-muted);
+    }
   }
 
   &__scroll {
