@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { connect, useSelector } from 'react-redux';
 import {
   Dialog,
@@ -9,6 +9,7 @@ import {
   SectionNav,
   SectionNavToggle,
   useIsMobile,
+  useScrollSpy,
 } from '@sikhi-ui/core';
 import { RESET_SETTING } from './ControlsSettings/ControlSettings';
 import {
@@ -81,55 +82,26 @@ const SECTIONS: SettingsSection[] = [
   { key: 'keyboard-shortcuts', label: 'Keyboard Shortcuts', icon: 'keyboard', Component: KeyboardShortcuts },
 ];
 
+const SECTION_KEYS = SECTIONS.map((s) => s.key);
+
 const SettingsPanel = (props: any) => {
   const showSettingsPanel = useSelector((state: any) => state.showSettingsPanel);
   const isMobile = useIsMobile();
   const resetSetting = RESET_SETTING(props);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const [activeKey, setActiveKey] = useState<string>(SECTIONS[0].key);
   const [collapsed, setCollapsed] = useState(false);
   // Section to scroll to when the panel opens (set by the bottom bar buttons).
   const [targetSection, setTargetSection] = useState<string | null>(null);
 
+  // Active-section tracking: highlights the section at the top of the scroll
+  // container, keeps the mobile pill in view, and scrolls to a section on tap
+  // (without the spy fighting the smooth scroll). `scrollRef` → the scroll
+  // container; `navRef` → the mobile pills strip (active pill via aria-current).
+  const { activeKey, scrollRef, navRef, scrollToKey } = useScrollSpy({
+    keys: SECTION_KEYS,
+    enabled: showSettingsPanel,
+  });
+
   const close = () => props.closeSettingsPanel();
-
-  // Scroll-spy: highlight the section whose top has reached the top of the
-  // scroll container (the right column on desktop, the sheet body on mobile).
-  useEffect(() => {
-    if (!showSettingsPanel) return undefined;
-    const root = bodyRef.current;
-    if (!root) return undefined;
-
-    let raf = 0;
-    const update = () => {
-      const scrollTop = root.scrollTop;
-      let current = SECTIONS[0].key;
-      for (const section of SECTIONS) {
-        const el = root.querySelector<HTMLElement>(`#section-${section.key}`);
-        if (el && el.offsetTop <= scrollTop + 24) current = section.key;
-      }
-      setActiveKey(current);
-    };
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(update);
-    };
-    update();
-    root.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      root.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, [showSettingsPanel, isMobile]);
-
-  const handleSelect = useCallback((key: string) => {
-    const root = bodyRef.current;
-    const el = root?.querySelector<HTMLElement>(`#section-${key}`);
-    if (root && el) {
-      root.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
-    }
-    setActiveKey(key);
-  }, []);
 
   // Bottom bar: open the panel scrolled to a section (Meanings / Display).
   const openSection = useCallback(
@@ -149,9 +121,9 @@ const SettingsPanel = (props: any) => {
   // When the panel opens with a target section, scroll to it.
   useEffect(() => {
     if (!showSettingsPanel || !targetSection) return undefined;
-    const id = requestAnimationFrame(() => handleSelect(targetSection));
+    const id = requestAnimationFrame(() => scrollToKey(targetSection));
     return () => cancelAnimationFrame(id);
-  }, [showSettingsPanel, targetSection, handleSelect]);
+  }, [showSettingsPanel, targetSection, scrollToKey]);
 
   const navItems = SECTIONS.map((section) => ({
     key: section.key,
@@ -203,7 +175,7 @@ const SettingsPanel = (props: any) => {
           className="settings-bottom-sheet"
         >
           <div className="settings-sheet">
-            <div className="settings-sheet__pills">
+            <div ref={navRef} className="settings-sheet__pills">
               {navItems.map((item) => {
                 const active = activeKey === item.key;
                 return (
@@ -214,14 +186,14 @@ const SettingsPanel = (props: any) => {
                     className="settings-sheet__pill"
                     leftIcon={item.icon}
                     aria-current={active ? 'true' : undefined}
-                    onClick={() => handleSelect(item.key)}
+                    onClick={() => scrollToKey(item.key)}
                   >
                     {item.label}
                   </PrimaryButton>
                 );
               })}
             </div>
-            <div ref={bodyRef} className="settings-sheet__scroll">
+            <div ref={scrollRef} className="settings-sheet__scroll">
               {sections}
             </div>
             {resetFooter}
@@ -265,9 +237,9 @@ const SettingsPanel = (props: any) => {
           items={navItems}
           activeKey={activeKey}
           collapsed={collapsed}
-          onSelect={handleSelect}
+          onSelect={scrollToKey}
         />
-        <div ref={bodyRef} className="settings-dialog-body">
+        <div ref={scrollRef} className="settings-dialog-body">
           {sections}
         </div>
       </div>
