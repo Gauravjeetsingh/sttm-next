@@ -9,6 +9,32 @@
   margin-left: auto;
   margin-right: auto;
 
+  // Always sticky so the controls stay reachable while reading, but the card
+  // treatment — padding, surface, radius, shadow — only kicks in once the bar
+  // is actually pinned (`--stuck`, toggled by an IntersectionObserver sentinel
+  // in ShabadSettings). At the top of the page it stays a plain inline row.
+  // Scoped to `:not(:empty)` because on mobile the bar has no children (those
+  // controls live in the bottom bar) — no empty floating pill there.
+  &:not(:empty) {
+    position: sticky;
+    top: 24px;
+    z-index: 60;
+    transition: padding 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  &:not(:empty).shabad-settings--stuck {
+    padding: 12px;
+    border-radius: var(--sui-radii-lg);
+    background: var(--sui-semantic-background-surface-alt);
+    box-shadow: var(--sui-shadows-sm);
+  }
+
+  // Zero-height stuck-detection marker rendered just before the bar.
+  &__sentinel {
+    height: 0;
+    pointer-events: none;
+  }
+
   &__left,
   &__right {
     display: flex;

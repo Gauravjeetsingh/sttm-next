@@ -35,6 +35,7 @@ export const DEFAULT_IS_AUTOSCROLLING = false;
 export const DEFAULT_PARAGRAPH_MODE = false;
 export const DEFAULT_CENTER_ALIGN_GURBANI = false;
 export const DEFAULT_VISRAAMS = false;
+export const DEFAULT_IMMERSIVE_READING = false;
 export const DEFAULT_VISRAAM_SOURCE = 'sttm';
 export const DEFAULT_VISRAAM_STYLE = VISRAAM.TYPES['colored-words'];
 export const DEFAULT_SEHAJ_PAATH_MODE = false;

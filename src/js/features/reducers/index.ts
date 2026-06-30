@@ -11,6 +11,7 @@ import {
   TOGGLE_READING_MODE,
   TOGGLE_SPLIT_VIEW_OPTION,
   TOGGLE_VISRAAMS,
+  TOGGLE_IMMERSIVE_READING,
   TOGGLE_SEHAJ_PAATH_MODE,
   TOGGLE_SETTINGS_PANEL,
   TOGGLE_KEYBOARD_SHORTCUTS_PANEL,
@@ -72,6 +73,7 @@ import {
   LOCAL_STORAGE_KEY_FOR_AUTO_SCROLL_MODE,
   LOCAL_STORAGE_KEY_FOR_PARAGRAPH_MODE,
   LOCAL_STORAGE_KEY_FOR_VISRAAMS,
+  LOCAL_STORAGE_KEY_FOR_IMMERSIVE_READING,
   LOCAL_STORAGE_KEY_FOR_VISRAAM_SOURCE,
   LOCAL_STORAGE_KEY_FOR_VISRAAMS_STYLE,
   LOCAL_STORAGE_KEY_FOR_FONT_SIZE,
@@ -363,6 +365,20 @@ export default function reducer(state, action) {
       return {
         ...state,
         visraams,
+      };
+    }
+    case TOGGLE_IMMERSIVE_READING: {
+      const immersiveReading = !state.immersiveReading;
+      clickEvent({
+        action: TOGGLE_IMMERSIVE_READING,
+        label: immersiveReading ? 1 : 0,
+      });
+
+      saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_IMMERSIVE_READING, immersiveReading);
+
+      return {
+        ...state,
+        immersiveReading,
       };
     }
     case SET_VISRAAM_SOURCE: {

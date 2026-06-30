@@ -10,6 +10,7 @@ import {
   toggleCartoonifiedPages,
   toggleReadingMode,
   toggleSehajPaathMode,
+  toggleImmersiveReading,
   setReadingMode,
   setSehajPaathMode,
   setSplitView,
@@ -33,6 +34,9 @@ export const ReadingMode: React.FC<ReadingModeProps> = ({ className }) => {
   );
   const readingMode = useSelector((state: { readingMode: boolean }) => state.readingMode);
   const sehajPaathMode = useSelector((state: { sehajPaathMode: boolean }) => state.sehajPaathMode);
+  const immersiveReading = useSelector(
+    (state: { immersiveReading: boolean }) => state.immersiveReading,
+  );
 
   const handleReading = () => {
     dispatch(toggleReadingMode());
@@ -81,6 +85,13 @@ export const ReadingMode: React.FC<ReadingModeProps> = ({ className }) => {
             onChange={handleReading}
           />
         )}
+        <Toggle
+          label="Immersive Mode"
+          labelPosition="left"
+          size="md"
+          checked={immersiveReading}
+          onChange={() => dispatch(toggleImmersiveReading())}
+        />
       </section>
     </div>
   );

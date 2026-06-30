@@ -2,12 +2,16 @@
 
 import React from 'react';
 import { useDispatch } from 'react-redux';
-import { PrimaryButton, Icon, Tooltip, useIsMobile } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, Tooltip, useIsMobile, useStuck } from '@sikhi-ui/core';
 
 import { Meanings } from './Meanings';
 import { Display } from './Display';
 import { ShabadActions } from './ShabadActions';
 import { toggleSettingsPanel } from '@/features/actions';
+
+// Sticky `top` for the bar — keep in sync with `.shabad-settings` in
+// _shabad-settings.scss so the stuck detection fires at the right point.
+const STICKY_TOP = 24;
 
 interface ShabadSettingsProps {
   className?: string;
@@ -18,10 +22,20 @@ interface ShabadSettingsProps {
 export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => {
   const dispatch = useDispatch();
   const isMobile = useIsMobile();
+  // The bar only carries controls (and sticks) on desktop, so only watch the
+  // stuck state there.
+  const { sentinelRef, stuck } = useStuck({ enabled: !isMobile, topOffset: STICKY_TOP });
 
   return (
-    <div className={['shabad-settings', className].filter(Boolean).join(' ')}>
-      {/* Left buttons hidden on mobile — moved to the bottom settings bar. */}
+    <>
+      {/* Zero-height marker that leaves the viewport when the bar pins. */}
+      <div ref={sentinelRef} className="shabad-settings__sentinel" aria-hidden="true" />
+      <div
+        className={['shabad-settings', stuck && 'shabad-settings--stuck', className]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        {/* Left buttons hidden on mobile — moved to the bottom settings bar. */}
       {!isMobile && (
         <div className="shabad-settings__left">
           <Tooltip
@@ -87,6 +101,7 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
           <ShabadActions mode="icons" />
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 };

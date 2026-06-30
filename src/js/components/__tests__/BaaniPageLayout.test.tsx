@@ -65,6 +65,7 @@ jest.mock('@/components/ProgressBar', () => () => (
 ));
 jest.mock('@/hooks', () => ({
   ShabadProvider: ({ children }: any) => <div data-testid="shabad-provider">{children}</div>,
+  useImmersiveReading: jest.fn(),
 }));
 
 import BaaniPageLayout from '../BaaniPageLayout';

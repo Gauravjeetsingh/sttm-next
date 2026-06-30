@@ -28,6 +28,7 @@ export const LOCAL_STORAGE_KEY_FOR_DARK_MODE = 'darkMode';
 export const LOCAL_STORAGE_KEY_FOR_MAHAAN_KOSH_TOOLTIP = 'mahaanKoshTooltip';
 export const LOCAL_STORAGE_KEY_FOR_AUTO_SCROLL_MODE = 'autoScrollMode';
 export const LOCAL_STORAGE_KEY_FOR_VISRAAMS = 'visraams';
+export const LOCAL_STORAGE_KEY_FOR_IMMERSIVE_READING = 'immersiveReading';
 export const LOCAL_STORAGE_KEY_FOR_VISRAAM_SOURCE = 'visraamSource';
 export const LOCAL_STORAGE_KEY_FOR_VISRAAMS_STYLE = 'visraamStyle';
 export const LOCAL_STORAGE_KEY_FOR_PREVIOUSLY_READ_ANG = 'previouslyReadAng';

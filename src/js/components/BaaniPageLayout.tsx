@@ -13,7 +13,7 @@ import ReviewTranslationsBanner from '@/components/ReviewTranslationsBanner';
 import SettingsPanel from '@/components/SettingsPanel';
 import ProgressBar from '@/components/ProgressBar';
 import AutoScrollControl from '@/components/AutoScrollControl';
-import { ShabadProvider } from '@/hooks';
+import { ShabadProvider, useImmersiveReading } from '@/hooks';
 import { setSearchPanelOpen } from '@/features/actions';
 import { setSearchTabIndex, setRailSidePanel, RailSidePanel } from '@/features/search/searchSlice';
 import { isShowAutoScrollRoute } from '@/util';
@@ -49,6 +49,11 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   const railSidePanel = useSelector((state: any) => state.search?.railSidePanel ?? null) as RailSidePanel;
   const autoScrollMode = useSelector((state: any) => state.autoScrollMode);
   const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
+  const immersiveReading = useSelector((state: any) => state.immersiveReading);
+
+  // Hide-on-scroll reading mode: slides the chrome away on scroll-down and
+  // back on scroll-up (no-op while the setting is off).
+  useImmersiveReading(immersiveReading);
 
   // Which rail item is highlighted: a Gutka/Index panel wins, else the open
   // search panel maps to its active tab.

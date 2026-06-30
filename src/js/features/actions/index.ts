@@ -64,6 +64,9 @@ export const toggleMahaanKoshTooltip = createAction(TOGGLE_MAHAAN_KOSH_TOOLTIP);
 export const TOGGLE_VISRAAMS = 'TOGGLE_VISRAAMS';
 export const toggleVisraams = createAction(TOGGLE_VISRAAMS);
 
+export const TOGGLE_IMMERSIVE_READING = 'TOGGLE_IMMERSIVE_READING';
+export const toggleImmersiveReading = createAction(TOGGLE_IMMERSIVE_READING);
+
 export const TOGGLE_AUTO_SCROLL_MODE = 'TOGGLE_AUTO_SCROLL_MODE';
 
 export const toggleAutoScrollMode = createAction(TOGGLE_AUTO_SCROLL_MODE);
