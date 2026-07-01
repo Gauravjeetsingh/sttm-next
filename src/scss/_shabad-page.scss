@@ -13,7 +13,13 @@
 // breakpoints reach Search / Ask Khalis AI from the header instead.
 .shabad-rail.sui-side-nav {
   flex-shrink: 0;
-  align-self: stretch;
+  // Pin the rail to the top so it stays in view while the shabad scrolls
+  // (align-self: flex-start so it doesn't stretch to the full column height,
+  // which would defeat sticky).
+  align-self: flex-start;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
   border-right: 1px solid var(--sui-semantic-border-muted);
 
   @include tablet {
