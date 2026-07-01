@@ -27,6 +27,7 @@ jest.mock('@sikhi-ui/core', () => ({
     </nav>
   ),
   useIsMobile: () => false,
+  cn: (...args: unknown[]) => args.filter(Boolean).join(' '),
 }));
 
 jest.mock('@/pages/SundarGutka/SundarGutkaSidePanel', () => ({

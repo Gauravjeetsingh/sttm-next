@@ -3,7 +3,7 @@
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
-import { Icon, SideNav, useIsMobile } from '@sikhi-ui/core';
+import { Icon, SideNav, useIsMobile, cn } from '@sikhi-ui/core';
 import SearchSidePanel from '@/components/Search/SearchSidePanel';
 import { SundarGutkaSidePanel } from '@/pages/SundarGutka/SundarGutkaSidePanel';
 import { BaniIndexSidePanel } from '@/pages/BaniIndex/BaniIndexSidePanel';
@@ -112,8 +112,28 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
           />
         )}
         <SearchSidePanel defaultQuery={defaultQuery} />
-        {railSidePanel === 'gutka' && <SundarGutkaSidePanel />}
-        {railSidePanel === 'index' && <BaniIndexSidePanel />}
+        {/* Always mounted so they can slide open (width animation), matching
+            the Search / Khalis-AI panel. */}
+        <div
+          className={cn(
+            'rail-side-panel rail-side-panel--gutka',
+            railSidePanel === 'gutka' && 'rail-side-panel--open',
+          )}
+        >
+          <div className="rail-side-panel__inner">
+            <SundarGutkaSidePanel />
+          </div>
+        </div>
+        <div
+          className={cn(
+            'rail-side-panel rail-side-panel--index',
+            railSidePanel === 'index' && 'rail-side-panel--open',
+          )}
+        >
+          <div className="rail-side-panel__inner">
+            <BaniIndexSidePanel />
+          </div>
+        </div>
         <div className="shabad-page-content">
           <ShabadSettings />
           {showMeta && <ShabadMeta />}
