@@ -156,9 +156,6 @@ const MultipleShabadsDisplay: React.FC = () => {
               className="multiple-shabads-display__heading"
             >
               {TEXTS.MULTIPLE_SHABADS_HEADING}
-              <span className="multiple-shabads-display__heading-aka">
-                {' '}(Previously Multi View)
-              </span>
             </h3>
             <p className="multiple-shabads-display__intro">
               {TEXTS.MULTIPLE_SHABADS_INTRO}

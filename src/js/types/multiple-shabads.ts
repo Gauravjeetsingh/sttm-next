@@ -1,4 +1,4 @@
-// Item shape used by the Pothi View panel (legacy name: Multi View).
+// Item shape used by the Multi View panel.
 // Started as shabad-only; now a discriminated union so the same panel
 // can hold banis too. `id` is the stable identity used to de-dup +
 // remove — for shabads that's the highlight verseId, for banis the

@@ -96,14 +96,14 @@ exports[`Shortcuts renders overflow — many shortcuts with custom shabads and b
       Bani Controller
     </button>
     <button
-      aria-label="Pothi View"
+      aria-label="Multi View"
       data-testid="labeled-btn"
     >
       <span
         data-name="list"
         data-testid="icon"
       />
-      Pothi View
+      Multi View
     </button>
     <button
       aria-label="My Pothi"
@@ -275,14 +275,14 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
       Bani Controller
     </button>
     <button
-      aria-label="Pothi View"
+      aria-label="Multi View"
       data-testid="labeled-btn"
     >
       <span
         data-name="list"
         data-testid="icon"
       />
-      Pothi View
+      Multi View
     </button>
     <button
       aria-label="My Pothi"
@@ -524,14 +524,14 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
       Bani Controller
     </button>
     <button
-      aria-label="Pothi View"
+      aria-label="Multi View"
       data-testid="labeled-btn"
     >
       <span
         data-name="list"
         data-testid="icon"
       />
-      Pothi View
+      Multi View
     </button>
     <button
       aria-label="My Pothi"
@@ -729,14 +729,14 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
       Bani Controller
     </button>
     <button
-      aria-label="Pothi View"
+      aria-label="Multi View"
       data-testid="labeled-btn"
     >
       <span
         data-name="list"
         data-testid="icon"
       />
-      Pothi View
+      Multi View
     </button>
     <button
       aria-label="My Pothi"
@@ -1070,14 +1070,14 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
               </button>
             </div>
             <button
-              aria-label="Pothi View"
+              aria-label="Multi View"
               data-testid="labeled-btn"
             >
               <span
                 data-name="list"
                 data-testid="icon"
               />
-              Pothi View
+              Multi View
             </button>
           </div>
           <div
@@ -1225,14 +1225,14 @@ exports[`Shortcuts renders the default tray layout 1`] = `
       Bani Controller
     </button>
     <button
-      aria-label="Pothi View"
+      aria-label="Multi View"
       data-testid="labeled-btn"
     >
       <span
         data-name="list"
         data-testid="icon"
       />
-      Pothi View
+      Multi View
     </button>
     <button
       aria-label="My Pothi"

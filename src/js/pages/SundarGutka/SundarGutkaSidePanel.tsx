@@ -95,8 +95,8 @@ const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
                       ),
                   },
                   {
-                    key: 'add-to-pothi-view',
-                    label: 'Add to Pothi View',
+                    key: 'add-to-multi-view',
+                    label: 'Add to Multi View',
                     onClick: () =>
                       handleAddToPothiView(
                         { preventDefault() {}, stopPropagation() {} } as React.MouseEvent,

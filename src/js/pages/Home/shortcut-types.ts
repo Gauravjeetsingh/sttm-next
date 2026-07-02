@@ -130,7 +130,7 @@ const PREDEFINED_SHORTCUTS: ShortcutDefinition[] = [
     id: 'multi-view',
     category: 'predefined',
     icon: 'list',
-    getTitle: () => 'Pothi View',
+    getTitle: () => 'Multi View',
     getAction: (_history, { dispatch, showMultiViewPanel }) => {
       dispatch(setMultiViewPanel(!showMultiViewPanel));
     },

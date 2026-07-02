@@ -126,7 +126,7 @@ export const SearchAutocomplete = forwardRef<SearchAutocompleteHandle, SearchAut
   };
 
   const handleShowFullResults = () => {
-    history.push(toSearchURL({
+    router.push(toSearchURL({
       ...searchOptions,
       query: value,
     }));
