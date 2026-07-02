@@ -783,10 +783,10 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
         <div
           class="shortcut-tray"
           data-testid="shortcut-tray"
-          data-title="CURRENT SHORTCUT TRAY:"
+          data-title="ADD TO SHORTCUT TRAY:"
         >
           <span>
-            CURRENT SHORTCUT TRAY:
+            ADD TO SHORTCUT TRAY:
           </span>
           <div
             data-testid="adorner"
@@ -798,7 +798,65 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
                 data-testid="primary-btn"
               >
                 <span
-                  data-name="x-circle-solid"
+                  data-name="plus-circle-solid"
+                  data-testid="icon"
+                />
+              </button>
+            </div>
+            <button
+              aria-label="Sehaj Path"
+              data-testid="labeled-btn"
+            >
+              <span
+                data-name="pothi"
+                data-testid="icon"
+              />
+              Sehaj Path
+            </button>
+          </div>
+          <button
+            aria-label="Add Shabad"
+            data-testid="labeled-btn"
+          >
+            <span
+              data-name="plus"
+              data-testid="icon"
+            />
+            Add Shabad
+          </button>
+          <button
+            aria-label="Add Bani"
+            data-testid="labeled-btn"
+          >
+            <span
+              data-name="plus"
+              data-testid="icon"
+            />
+            Add Bani
+          </button>
+        </div>
+      </div>
+      <div>
+        <hr />
+        <div
+          class="shortcut-tray"
+          data-testid="shortcut-tray"
+          data-title="EDIT CURRENT SHORTCUTS"
+        >
+          <span>
+            EDIT CURRENT SHORTCUTS
+          </span>
+          <div
+            data-testid="adorner"
+          >
+            <div
+              data-testid="adorner-action"
+            >
+              <button
+                data-testid="primary-btn"
+              >
+                <span
+                  data-name="minus-circle-solid"
                   data-testid="icon"
                 />
               </button>
@@ -824,7 +882,7 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
                 data-testid="primary-btn"
               >
                 <span
-                  data-name="x-circle-solid"
+                  data-name="minus-circle-solid"
                   data-testid="icon"
                 />
               </button>
@@ -850,7 +908,7 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
                 data-testid="primary-btn"
               >
                 <span
-                  data-name="x-circle-solid"
+                  data-name="minus-circle-solid"
                   data-testid="icon"
                 />
               </button>
@@ -876,7 +934,7 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
                 data-testid="primary-btn"
               >
                 <span
-                  data-name="x-circle-solid"
+                  data-name="minus-circle-solid"
                   data-testid="icon"
                 />
               </button>
@@ -902,7 +960,7 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
                 data-testid="primary-btn"
               >
                 <span
-                  data-name="x-circle-solid"
+                  data-name="minus-circle-solid"
                   data-testid="icon"
                 />
               </button>
@@ -928,7 +986,7 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
                 data-testid="primary-btn"
               >
                 <span
-                  data-name="x-circle-solid"
+                  data-name="minus-circle-solid"
                   data-testid="icon"
                 />
               </button>
@@ -954,7 +1012,7 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
                 data-testid="primary-btn"
               >
                 <span
-                  data-name="x-circle-solid"
+                  data-name="minus-circle-solid"
                   data-testid="icon"
                 />
               </button>
@@ -980,7 +1038,7 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
                 data-testid="primary-btn"
               >
                 <span
-                  data-name="x-circle-solid"
+                  data-name="minus-circle-solid"
                   data-testid="icon"
                 />
               </button>
@@ -1006,7 +1064,7 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
                 data-testid="primary-btn"
               >
                 <span
-                  data-name="x-circle-solid"
+                  data-name="minus-circle-solid"
                   data-testid="icon"
                 />
               </button>
@@ -1032,7 +1090,7 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
                 data-testid="primary-btn"
               >
                 <span
-                  data-name="x-circle-solid"
+                  data-name="minus-circle-solid"
                   data-testid="icon"
                 />
               </button>
@@ -1058,7 +1116,7 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
                 data-testid="primary-btn"
               >
                 <span
-                  data-name="x-circle-solid"
+                  data-name="minus-circle-solid"
                   data-testid="icon"
                 />
               </button>
@@ -1074,64 +1132,6 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
               My Favorites
             </button>
           </div>
-        </div>
-      </div>
-      <div>
-        <hr />
-        <div
-          class="shortcut-tray"
-          data-testid="shortcut-tray"
-          data-title="ADD TO SHORTCUT TRAY:"
-        >
-          <span>
-            ADD TO SHORTCUT TRAY:
-          </span>
-          <div
-            data-testid="adorner"
-          >
-            <div
-              data-testid="adorner-action"
-            >
-              <button
-                data-testid="primary-btn"
-              >
-                <span
-                  data-name="plus-circle-solid"
-                  data-testid="icon"
-                />
-              </button>
-            </div>
-            <button
-              aria-label="Sehaj Paath Ang 1"
-              data-testid="labeled-btn"
-            >
-              <span
-                data-name="pothi"
-                data-testid="icon"
-              />
-              Sehaj Paath Ang 1
-            </button>
-          </div>
-          <button
-            aria-label="Add Shabad"
-            data-testid="labeled-btn"
-          >
-            <span
-              data-name="plus"
-              data-testid="icon"
-            />
-            Add Shabad
-          </button>
-          <button
-            aria-label="Add Bani"
-            data-testid="labeled-btn"
-          >
-            <span
-              data-name="plus"
-              data-testid="icon"
-            />
-            Add Bani
-          </button>
         </div>
       </div>
     </div>

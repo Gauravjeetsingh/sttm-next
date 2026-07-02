@@ -58,6 +58,10 @@ export interface ShortcutDefinition {
   category: ShortcutCategory;
   icon: IconProps['name'];
   getTitle: () => string;
+  /** Optional label for the edit dialog when it should differ from the tray
+   *  label (e.g. the last-ang shortcut reads "Sehaj Path" here but "Ang N" on
+   *  the home tray). Falls back to getTitle(). */
+  getEditTitle?: () => string;
   getAction: (
     history: { push: (path: string) => void },
     deps: { dispatch: (action: unknown) => void; showMultiViewPanel?: boolean }
@@ -194,6 +198,8 @@ const EVENT_SHORTCUTS: ShortcutDefinition[] = [
       const ang = readAng() || 1;
       return TEXTS.SEHAJ_PAATH(String(ang));
     },
+    // Home tray shows "Ang N"; the edit dialog shows "Sehaj Path".
+    getEditTitle: () => 'Sehaj Path',
     getAction: (history) => {
       const ang = readAng() || 1;
       clickEvent({

@@ -66,6 +66,11 @@ export const Shortcuts = () => {
     clickEvent({ action: ACTIONS.SHORTCUT_TRAY_LOADED, label: `count:${trayShortcuts.length}` });
   }, []);
 
+  // Label used inside the edit dialog — some shortcuts read differently there
+  // than on the tray (e.g. last-ang is "Sehaj Path" here, "Ang N" on the tray).
+  const dialogTitle = (shortcut: ShortcutDefinition) =>
+    shortcut.getEditTitle?.() ?? shortcut.getTitle();
+
   const runAction = (shortcut: ShortcutDefinition) => {
     clickEvent({ action: ACTIONS.SHORTCUT_CLICKED, label: `id:${shortcut.id}` });
     shortcut.getAction(router, { dispatch, showMultiViewPanel });
@@ -148,8 +153,8 @@ export const Shortcuts = () => {
             <DraggableGroup
               ref={draggableGroupRef}
               containers={[
-                { id: 'enabled', items: containerMap.enabled, label: 'CURRENT SHORTCUT TRAY:' },
                 { id: 'addable', items: containerMap.addable, label: 'ADD TO SHORTCUT TRAY:' },
+                { id: 'enabled', items: containerMap.enabled, label: 'EDIT CURRENT SHORTCUTS' },
               ]}
               onReorder={(result) => {
                 setContainerMap(result as Record<string, any[]>);
@@ -157,7 +162,7 @@ export const Shortcuts = () => {
               }}
               renderContainer={(children, container, droppableProps) => (
                 <>
-                  {container.id === 'addable' && <Divider variant="dashed" />}
+                  {container.id === 'enabled' && <Divider variant="dashed" />}
                   <ShortcutTray
                     className="shortcut-tray"
                     titleVariant="accent"
@@ -214,18 +219,18 @@ export const Shortcuts = () => {
                         }}
                       >
                         <Icon
-                          name={isEnabled ? 'x-circle-solid' : 'plus-circle-solid'}
+                          name={isEnabled ? 'minus-circle-solid' : 'plus-circle-solid'}
                           className="sui-icon--base"
-                          fill="var(--sui-semantic-accent-default)"
+                          fill={isEnabled ? 'var(--sui-colors-error)' : 'var(--sui-semantic-accent-default)'}
                         />
                       </PrimaryButton>
                     }
                     {...dragProps}
                   >
                     <LabeledButton
-                      title={shortcut.getTitle()}
+                      title={dialogTitle(shortcut)}
                       icon={<Icon name={shortcut.icon as IconProps["name"]} className="sui-icon--base" />}
-                      aria-label={shortcut.getTitle()}
+                      aria-label={dialogTitle(shortcut)}
                       onClick={() => {
                         if (isEnabled) {
                           clickEvent({ action: ACTIONS.SHORTCUT_REMOVED, label: `id:${shortcut.id}` });
@@ -241,9 +246,9 @@ export const Shortcuts = () => {
               }}
               renderOverlay={(shortcut: any) => (
                 <LabeledButton
-                  title={shortcut.getTitle()}
+                  title={dialogTitle(shortcut)}
                   icon={<Icon name={shortcut.icon as IconProps["name"]} className="sui-icon--base" />}
-                  aria-label={shortcut.getTitle()}
+                  aria-label={dialogTitle(shortcut)}
                 />
               )}
             />
