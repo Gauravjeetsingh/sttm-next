@@ -8,7 +8,9 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--sui-transitions-duration-normal) var(--sui-transitions-timing-ease);
-    z-index: 0;
+    // Sit above page content (e.g. the homepage .search-page's z-index:1) so
+    // the panel actually covers it. Matches the search side-panel overlay.
+    z-index: 1000;
 
     &.is-open {
       opacity: 1;
@@ -30,7 +32,7 @@
     box-shadow: 8px 0 32px -12px color-mix(in srgb, var(--sui-semantic-foreground-default) 30%, transparent);
     transform: translateX(-100%);
     transition: transform var(--sui-transitions-duration-slow) var(--sui-transitions-timing-ease);
-    z-index: 1;
+    z-index: 1001;
 
     @include mobile {
       width: 100vw;
