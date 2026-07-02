@@ -103,10 +103,19 @@ export const Shortcuts = () => {
 
   return (
     <>
-      <ShortcutTray variant="default" className='shortcut-tray' title='SHORTCUTS' onAdd={() => {
-        clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPENED, label: 'home_tray' });
-        setIsAddDialogOpen(true);
-      }}>
+      <ShortcutTray
+        variant="default"
+        className='shortcut-tray'
+        title='SHORTCUTS'
+        onAdd={() => {
+          clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPENED, label: 'home_tray' });
+          setIsAddDialogOpen(true);
+        }}
+        onEdit={() => {
+          clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPENED, label: 'home_tray_edit' });
+          setIsAddDialogOpen(true);
+        }}
+      >
         {trayShortcuts.map((shortcut) => {
           return (
             <LabeledButton
