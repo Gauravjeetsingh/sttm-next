@@ -275,6 +275,9 @@ export const toggleCenterAlignOption = () => (dispatch, getState) => {
   dispatch(setCenterAlignOption(!state.centerAlignGurbani));
 };
 
+export const SET_RIGHT_ALIGN_OPTION = 'SET_RIGHT_ALIGN_OPTION';
+export const setRightAlignOption = createAction(SET_RIGHT_ALIGN_OPTION);
+
 export const closeSettingsPanel = () => (dispatch) => {
   dispatch(setSettingsPanel(false));
   dispatch(setKeyboardShortcutsPanel(false));

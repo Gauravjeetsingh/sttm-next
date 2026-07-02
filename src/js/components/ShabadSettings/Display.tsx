@@ -9,7 +9,8 @@ import {
   toggleLarivaarAssistOption,
   toggleVisraams,
   setVisraamStyle,
-  toggleCenterAlignOption,
+  setCenterAlignOption,
+  setRightAlignOption,
   changeFont,
   setLineHeight,
   setFontSize,
@@ -45,6 +46,8 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
   const visraams = useSelector((state: { visraams: boolean }) => state.visraams);
   const visraamStyle = useSelector((state: { visraamStyle: string }) => state.visraamStyle);
   const centerAlignGurbani = useSelector((state: { centerAlignGurbani: boolean }) => state.centerAlignGurbani);
+  const rightAlignGurbani = useSelector((state: { rightAlignGurbani: boolean }) => state.rightAlignGurbani);
+  const align = rightAlignGurbani ? 'right' : centerAlignGurbani ? 'center' : 'left';
   const fontFamily = useSelector((state: { fontFamily: string }) => state.fontFamily);
   const lineHeight = useSelector((state: { lineHeight: number }) => state.lineHeight);
   const fontSize = useSelector((state: { fontSize: number }) => state.fontSize);
@@ -56,10 +59,15 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
       <section className="display-settings__section">
         <h4 className="display-settings__heading">Gurmukhi</h4>
         <div className="display-settings__blocks">
-          <div className="display-settings__block display-settings__block--larivaar">
+          <div
+            className="display-settings__block display-settings__block--larivaar display-settings__block--clickable"
+            onClick={() => dispatch(toggleLarivaarOption())}
+          >
             <div className="display-settings__block-header">
               <span className="display-settings__block-label">Larivaar</span>
-              <Toggle checked={larivaar} onChange={() => dispatch(toggleLarivaarOption())} />
+              <span onClick={(e) => e.stopPropagation()}>
+                <Toggle checked={larivaar} onChange={() => dispatch(toggleLarivaarOption())} />
+              </span>
             </div>
             <div className="display-settings__larivaar-samples">
               <span className="display-settings__larivaar-sample--joined">ਲਵ</span>
@@ -68,13 +76,18 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
           </div>
           {/* Larivaar Assist only applies when Larivaar is on. */}
           {larivaar && (
-            <div className="display-settings__block display-settings__block--larivaar">
+            <div
+              className="display-settings__block display-settings__block--larivaar display-settings__block--clickable"
+              onClick={() => dispatch(toggleLarivaarAssistOption())}
+            >
               <div className="display-settings__block-header">
                 <span className="display-settings__block-label">Larivaar Assist</span>
-                <Toggle
-                  checked={larivaarAssist}
-                  onChange={() => dispatch(toggleLarivaarAssistOption())}
-                />
+                <span onClick={(e) => e.stopPropagation()}>
+                  <Toggle
+                    checked={larivaarAssist}
+                    onChange={() => dispatch(toggleLarivaarAssistOption())}
+                  />
+                </span>
               </div>
               <div className="display-settings__larivaar-samples">
                 <span>
@@ -84,9 +97,14 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
               </div>
             </div>
           )}
-          <div className="display-settings__block">
+          <div
+            className="display-settings__block display-settings__block--clickable"
+            onClick={() => dispatch(toggleVisraams())}
+          >
             <span className="display-settings__block-label">Vishraam</span>
-            <Toggle checked={visraams} onChange={() => dispatch(toggleVisraams())} />
+            <span onClick={(e) => e.stopPropagation()}>
+              <Toggle checked={visraams} onChange={() => dispatch(toggleVisraams())} />
+            </span>
           </div>
           {/* Vishraam Style only applies when Vishraam is on. */}
           {visraams && (
@@ -160,30 +178,40 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
           <span className="display-settings__label">Align</span>
           <div className="display-settings__align">
             <PrimaryButton
-              variant={centerAlignGurbani ? 'plain' : 'light'}
+              variant={align === 'left' ? 'light' : 'plain'}
               mode="icon"
               position="left"
               size="sm"
-              aria-pressed={!centerAlignGurbani}
+              aria-pressed={align === 'left'}
               aria-label="Left align"
               onClick={() => {
-                if (centerAlignGurbani) dispatch(toggleCenterAlignOption());
+                dispatch(setCenterAlignOption(false));
+                dispatch(setRightAlignOption(false));
               }}
             >
               <Icon name="text-align-left" />
             </PrimaryButton>
             <PrimaryButton
-              variant={centerAlignGurbani ? 'light' : 'plain'}
+              variant={align === 'center' ? 'light' : 'plain'}
+              mode="icon"
+              position="middle"
+              size="sm"
+              aria-pressed={align === 'center'}
+              aria-label="Center align"
+              onClick={() => dispatch(setCenterAlignOption(true))}
+            >
+              <Icon name="text-align-center" />
+            </PrimaryButton>
+            <PrimaryButton
+              variant={align === 'right' ? 'light' : 'plain'}
               mode="icon"
               position="right"
               size="sm"
-              aria-pressed={centerAlignGurbani}
-              aria-label="Center align"
-              onClick={() => {
-                if (!centerAlignGurbani) dispatch(toggleCenterAlignOption());
-              }}
+              aria-pressed={align === 'right'}
+              aria-label="Right align"
+              onClick={() => dispatch(setRightAlignOption(true))}
             >
-              <Icon name="text-align-center" />
+              <Icon name="text-align-right" />
             </PrimaryButton>
           </div>
         </div>

@@ -22,6 +22,7 @@ import {
   SET_VISRAAM_SOURCE,
   SET_VISRAAM_STYLE,
   SET_CENTER_ALIGN_OPTION,
+  SET_RIGHT_ALIGN_OPTION,
   SET_UNICODE,
   SET_FONT_SIZE,
   SET_TRANSLATION_FONT_SIZE,
@@ -85,6 +86,7 @@ import {
   LOCAL_STORAGE_KEY_FOR_STEEK_LANGUAGES,
   LOCAL_STORAGE_KEY_FOR_TRANSLITERATION_LANGUAGES,
   LOCAL_STORAGE_KEY_FOR_CENTER_ALIGN_VIEW,
+  LOCAL_STORAGE_KEY_FOR_RIGHT_ALIGN_VIEW,
   LOCAL_STORAGE_KEY_FOR_SEHAJ_PAATH_MODE,
   LOCAL_STORAGE_KEY_FOR_SG_BAANI_LENGTH,
   LOCAL_STORAGE_KEY_FOR_MULTIPLE_SHABADS,
@@ -858,8 +860,32 @@ export default function reducer(state, action) {
         LOCAL_STORAGE_KEY_FOR_CENTER_ALIGN_VIEW,
         centerAlignGurbani
       );
+      // Center and right alignment are mutually exclusive.
+      const rightAlignGurbani = centerAlignGurbani ? false : state.rightAlignGurbani;
+      if (centerAlignGurbani) {
+        saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_RIGHT_ALIGN_VIEW, false);
+      }
       return {
         ...state,
+        centerAlignGurbani,
+        rightAlignGurbani,
+      };
+    }
+    case SET_RIGHT_ALIGN_OPTION: {
+      const rightAlignGurbani = action.payload;
+
+      saveToLocalStorage(
+        LOCAL_STORAGE_KEY_FOR_RIGHT_ALIGN_VIEW,
+        rightAlignGurbani
+      );
+      // Center and right alignment are mutually exclusive.
+      const centerAlignGurbani = rightAlignGurbani ? false : state.centerAlignGurbani;
+      if (rightAlignGurbani) {
+        saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_CENTER_ALIGN_VIEW, false);
+      }
+      return {
+        ...state,
+        rightAlignGurbani,
         centerAlignGurbani,
       };
     }

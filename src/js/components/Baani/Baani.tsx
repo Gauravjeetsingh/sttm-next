@@ -154,6 +154,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
   // Redux state
   const dispatch = useDispatch();
   const isMahaanKoshTooltipEnabled = useSelector((state: any) => state.mahaanKoshTooltip);
+  const rightAlignGurbani = useSelector((state: any) => state.rightAlignGurbani);
   const larivaarAssistColor = useSelector(getLarivaarAssistColor);
   const isDarkMode = useSelector((state: any) => state.darkMode);
 
@@ -393,6 +394,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
         translationFontSize={translationFontSize / 16}
         transliterationFontSize={transliterationFontSize / 16}
         centerAlign={centerAlignGurbani || showFullScreen}
+        rightAlign={rightAlignGurbani}
         isReadingMode={isReadingMode}
         isParagraphMode={isParagraphMode}
         transliterationLanguages={transliterationLanguages}

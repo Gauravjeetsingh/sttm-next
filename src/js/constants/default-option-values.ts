@@ -34,6 +34,7 @@ export const DEFAULT_AUTO_SCROLL_MODE = false;
 export const DEFAULT_IS_AUTOSCROLLING = false;
 export const DEFAULT_PARAGRAPH_MODE = false;
 export const DEFAULT_CENTER_ALIGN_GURBANI = false;
+export const DEFAULT_RIGHT_ALIGN_GURBANI = false;
 export const DEFAULT_VISRAAMS = false;
 export const DEFAULT_IMMERSIVE_READING = false;
 export const DEFAULT_VISRAAM_SOURCE = 'sttm';

@@ -315,6 +315,11 @@
     border: 1px solid var(--sui-semantic-border-muted);
     border-radius: var(--sui-radii-md);
 
+    // The whole block toggles its setting (see Display.tsx).
+    &--clickable {
+      cursor: pointer;
+    }
+
     // Vishraam Style: label above the swatches instead of a right-aligned toggle.
     &--stacked {
       flex-direction: column;
@@ -376,6 +381,12 @@
   &__stepper {
     display: flex;
     align-items: center;
+  }
+
+  // All align icons in accent-default (the mynaui icons are stroke-based, so
+  // colour via `color`/currentColor, not `fill`).
+  &__align .sui-button svg {
+    color: var(--sui-semantic-accent-default);
   }
 
   // Matches &__heading.
