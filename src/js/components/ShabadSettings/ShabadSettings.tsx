@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { useDispatch } from 'react-redux';
+import React, { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { PrimaryButton, Icon, Tooltip, useIsMobile, useStuck } from '@sikhi-ui/core';
 
 import { Meanings } from './Meanings';
@@ -25,6 +25,9 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
   // The bar only carries controls (and sticks) on desktop, so only watch the
   // stuck state there.
   const { sentinelRef, stuck } = useStuck({ enabled: !isMobile, topOffset: STICKY_TOP });
+  // Highlight the trigger button while its popup / panel is open.
+  const [openPopup, setOpenPopup] = useState<'meanings' | 'display' | null>(null);
+  const showSettingsPanel = useSelector((state: { showSettingsPanel: boolean }) => state.showSettingsPanel);
 
   return (
     <>
@@ -44,6 +47,7 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
             showClose
             showArrow={false}
             maxWidth={600}
+            onOpenChange={(o) => setOpenPopup(o ? 'meanings' : null)}
             content={
               <div className="shabad-settings__popup">
                 <Meanings />
@@ -54,6 +58,7 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
               variant="outline"
               size="sm"
               shape="rounded-sm"
+              className={openPopup === 'meanings' ? 'shabad-settings__btn--open' : undefined}
               leftIcon={<Icon name="meanings" size={24} />}
             >
               Meanings
@@ -66,6 +71,7 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
             showClose
             showArrow={false}
             maxWidth={560}
+            onOpenChange={(o) => setOpenPopup(o ? 'display' : null)}
             content={
               <div className="shabad-settings__popup">
                 <Display />
@@ -76,6 +82,7 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
               variant="outline"
               size="sm"
               shape="rounded-sm"
+              className={openPopup === 'display' ? 'shabad-settings__btn--open' : undefined}
               leftIcon={<Icon name="font-style" size={24} />}
             >
               Display
@@ -86,6 +93,7 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
             variant="outline"
             size="sm"
             shape="rounded-sm"
+            className={showSettingsPanel ? 'shabad-settings__btn--open' : undefined}
             leftIcon={<Icon name="config" size={24} />}
             onClick={() => dispatch(toggleSettingsPanel())}
           >

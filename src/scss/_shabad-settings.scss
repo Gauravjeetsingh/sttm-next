@@ -48,6 +48,14 @@
     color: color-mix(in srgb, var(--sui-semantic-accent-default) 80%, transparent);
   }
 
+  // Trigger whose popup / panel is open — filled highlight surface (bg == border
+  // so the outline disappears into the fill). Uses the light-button raised
+  // surface token, so it adapts to dark mode automatically.
+  .sui-button.shabad-settings__btn--open {
+    background-color: var(--sui-atom-button-light-background-hover);
+    border-color: var(--sui-atom-button-light-background-hover);
+  }
+
   // Wrapper inside the Tooltip's glass panel (positioning/glass handled by the
   // library Tooltip). Cap height for tall panels and drop the panels'
   // stacked-layout top margin.
