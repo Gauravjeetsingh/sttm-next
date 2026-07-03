@@ -15,6 +15,14 @@ jest.mock('@sikhi-ui/core', () => ({
   Toggle: ({ label, checked, onChange }: any) => (
     <input type="checkbox" aria-label={label} checked={checked} onChange={onChange} />
   ),
+  Range: ({ 'aria-label': ariaLabel, value }: any) => (
+    <input type="range" aria-label={ariaLabel} value={value} readOnly />
+  ),
+}));
+
+jest.mock('@/components/AutoScrollControl', () => ({
+  getAutoScrollSpeed: () => 20,
+  setAutoScrollSpeed: jest.fn(),
 }));
 
 // saveToLocalStorage / analytics defer through rAF; run it synchronously and
@@ -31,10 +39,10 @@ beforeAll(() => {
 
 const baseState = {
   splitView: false,
-  showCartoonifiedPages: false,
   readingMode: false,
   sehajPaathMode: false,
   immersiveReading: false,
+  autoScrollMode: false,
 };
 
 const renderReadingMode = (overrides: Partial<typeof baseState> = {}) => {
@@ -50,8 +58,8 @@ const renderReadingMode = (overrides: Partial<typeof baseState> = {}) => {
 describe('ReadingMode — Immersive Mode toggle', () => {
   it('renders the Immersive Mode toggle in the Reading Modes group', () => {
     renderReadingMode();
-    // getByText throws if the heading is missing, so reaching here asserts it.
-    expect(screen.getByText('Reading Modes').tagName).toBe('H4');
+    // The section title now comes from the SettingsPanel wrapper; the component
+    // just renders the toggles.
     const toggle = screen.getByLabelText('Immersive Mode') as HTMLInputElement;
     expect(toggle.checked).toBe(false);
   });

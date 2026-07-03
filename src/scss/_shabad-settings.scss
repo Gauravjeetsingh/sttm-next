@@ -440,20 +440,10 @@
 }
 
 // Temporary placement below the settings bar while the panel is built out.
-.reading-mode-settings {
-  margin-top: 24px;
-  width: 100%;
-
-  &__group {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-}
-
 // Temporary placement below the settings bar while the panel is built out.
 .audio-controls-settings,
-.others-settings {
+.others-settings,
+.reading-mode-settings {
   margin-top: 24px;
   width: 100%;
 
@@ -588,6 +578,23 @@
   .keyboard-shortcuts-settings {
     margin-top: 0;
   }
+}
+
+// Per-section title (from the SECTIONS label) — sits above each section's
+// content, more prominent than the in-section sub-headings.
+.settings-dialog-section__title {
+  margin: 0 0 16px;
+  font-family: var(--sui-typography-fonts-primary);
+  font-size: var(--sui-typography-font-sizes-base);
+  font-weight: var(--sui-typography-font-weights-semibold);
+  line-height: 1.2;
+  color: var(--sui-semantic-accent-default);
+}
+
+// The title controls the top spacing; the section wrappers' own (bar-relative)
+// top margin isn't needed inside the dialog.
+.settings-dialog-section > *:not(.settings-dialog-section__title) {
+  margin-top: 0;
 }
 
 // Rule between settings sections (desktop body + mobile sheet), centred in the

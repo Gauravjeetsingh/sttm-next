@@ -19,7 +19,6 @@ import {
   ReadingMode,
   AudioControls,
   Others,
-  KeyboardShortcuts,
   SettingsBottomBar,
 } from '@/components/ShabadSettings';
 import {
@@ -81,7 +80,6 @@ const SECTIONS: SettingsSection[] = [
   { key: 'reading-modes', label: 'Reading Modes', icon: 'book-home', Component: ReadingMode },
   { key: 'audio-controls', label: 'Audio Controls', icon: 'headphones', Component: AudioControls },
   { key: 'other-settings', label: 'Other Settings', icon: 'config', Component: Others },
-  { key: 'keyboard-shortcuts', label: 'Keyboard Shortcuts', icon: 'keyboard', Component: KeyboardShortcuts },
 ];
 
 const SECTION_KEYS = SECTIONS.map((s) => s.key);
@@ -133,9 +131,10 @@ const SettingsPanel = (props: any) => {
     icon: <Icon name={section.icon} className={section.iconClassName} />,
   }));
 
-  const sections = SECTIONS.flatMap(({ key, Component }, i) => {
+  const sections = SECTIONS.flatMap(({ key, label, Component }, i) => {
     const node = (
       <section key={key} id={`section-${key}`} className="settings-dialog-section">
+        <h3 className="settings-dialog-section__title">{label}</h3>
         <Component />
       </section>
     );

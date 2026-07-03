@@ -7,6 +7,7 @@ import { Toggle, SimpleSelect, useTheme } from '@sikhi-ui/core';
 
 import {
   toggleParagraphMode,
+  toggleCartoonifiedPages,
   setSgBaaniLength,
 } from '@/features/actions';
 import { SG_BAANIS, DEFAULT_SG_BAANI_LENGTH } from '@/constants';
@@ -31,6 +32,9 @@ export const Others: React.FC<OthersProps> = ({ className }) => {
 
   const paragraphMode = useSelector((state: { paragraphMode: boolean }) => state.paragraphMode);
   const sgBaaniLength = useSelector((state: { sgBaaniLength: string }) => state.sgBaaniLength);
+  const showCartoonifiedPages = useSelector(
+    (state: { showCartoonifiedPages: boolean }) => state.showCartoonifiedPages,
+  );
 
   const currentBaani = SG_BAANIS.find((b) => b.length === sgBaaniLength);
 
@@ -41,7 +45,6 @@ export const Others: React.FC<OthersProps> = ({ className }) => {
 
   return (
     <div className={['others-settings', className].filter(Boolean).join(' ')}>
-      <h4 className="others-settings__heading">Other Settings</h4>
       <section className="others-settings__group">
         {isSundarGutkaRoute && (
           <div className="others-settings__row">
@@ -67,6 +70,14 @@ export const Others: React.FC<OthersProps> = ({ className }) => {
             onChange={() => dispatch(toggleParagraphMode())}
           />
         )}
+
+        <Toggle
+          label="Cartoon Images"
+          labelPosition="left"
+          size="md"
+          checked={showCartoonifiedPages}
+          onChange={() => dispatch(toggleCartoonifiedPages())}
+        />
 
         <Toggle
           label="Dark Mode"
