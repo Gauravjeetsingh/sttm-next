@@ -4,6 +4,7 @@ import {
   Dialog,
   BottomSheet,
   PrimaryButton,
+  CloseButton,
   Icon,
   Divider,
   SectionNav,
@@ -221,17 +222,7 @@ const SettingsPanel = (props: any) => {
           <h3 className="settings-panel-dialog__title">Settings</h3>
         </div>
       }
-      headerRight={
-        <PrimaryButton
-          variant="plain"
-          mode="icon"
-          size="sm"
-          aria-label="Close settings"
-          onClick={close}
-        >
-          <Icon name="x" size={20} />
-        </PrimaryButton>
-      }
+      headerRight={<CloseButton label="Close settings" onClick={close} />}
     >
       <div className="settings-dialog-layout">
         <SectionNav
