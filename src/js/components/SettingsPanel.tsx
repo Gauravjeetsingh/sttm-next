@@ -215,6 +215,7 @@ const SettingsPanel = (props: any) => {
           <SectionNavToggle
             collapsed={collapsed}
             onToggle={() => setCollapsed((c) => !c)}
+            icon={<Icon name="hamburger-right" />}
           />
           <h3 className="settings-panel-dialog__title">Settings</h3>
         </div>
