@@ -70,12 +70,13 @@ interface SettingsSection {
   key: string;
   label: string;
   icon: IconName;
+  iconClassName?: string;
   Component: React.FC<{ className?: string }>;
 }
 
 const SECTIONS: SettingsSection[] = [
   { key: 'meanings', label: 'Meanings', icon: 'meanings', Component: Meanings },
-  { key: 'display', label: 'Display', icon: 'font-style', Component: Display },
+  { key: 'display', label: 'Display', icon: 'font-style', iconClassName: 'sui-icon--sm', Component: Display },
   { key: 'reading-modes', label: 'Reading Modes', icon: 'book-home', Component: ReadingMode },
   { key: 'audio-controls', label: 'Audio Controls', icon: 'headphones', Component: AudioControls },
   { key: 'other-settings', label: 'Other Settings', icon: 'config', Component: Others },
@@ -128,7 +129,7 @@ const SettingsPanel = (props: any) => {
   const navItems = SECTIONS.map((section) => ({
     key: section.key,
     label: section.label,
-    icon: <Icon name={section.icon} size={24} />,
+    icon: <Icon name={section.icon} className={section.iconClassName} />,
   }));
 
   const sections = SECTIONS.flatMap(({ key, Component }, i) => {
@@ -141,9 +142,9 @@ const SettingsPanel = (props: any) => {
     return i === 0
       ? [node]
       : [
-          <Divider key={`divider-${key}`} className="settings-dialog-divider" />,
-          node,
-        ];
+        <Divider key={`divider-${key}`} className="settings-dialog-divider" />,
+        node,
+      ];
   });
 
   const resetFooter = (

@@ -108,37 +108,37 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
           </div>
           {/* Vishraam Style only applies when Vishraam is on. */}
           {visraams && (
-          <div className="display-settings__block display-settings__block--stacked">
-            <span className="display-settings__block-label">Vishraam Style</span>
-            <div className="display-settings__vishraam-styles">
-              {visraamStyleOptions.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className="display-settings__vishraam-option"
-                  aria-pressed={visraamStyle === opt.value}
-                  aria-label={opt.label}
-                  onClick={() => dispatch(setVisraamStyle(opt.value))}
-                >
-                  <span
-                    className={`display-settings__vishraam-sample display-settings__vishraam-sample--${opt.value}`}
+            <div className="display-settings__block display-settings__block--stacked">
+              <span className="display-settings__block-label">Vishraam Style</span>
+              <div className="display-settings__vishraam-styles">
+                {visraamStyleOptions.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className="display-settings__vishraam-option"
+                    aria-pressed={visraamStyle === opt.value}
+                    aria-label={opt.label}
+                    onClick={() => dispatch(setVisraamStyle(opt.value))}
                   >
-                    ਲਵ
-                  </span>
-                  <Icon
-                    name="check"
-                    size={12}
-                    className={[
-                      'display-settings__vishraam-tick',
-                      visraamStyle === opt.value ? '' : 'display-settings__vishraam-tick--hidden',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                  />
-                </button>
-              ))}
+                    <span
+                      className={`display-settings__vishraam-sample display-settings__vishraam-sample--${opt.value}`}
+                    >
+                      ਲਵ
+                    </span>
+                    <Icon
+                      name="check"
+                      size={12}
+                      className={[
+                        'display-settings__vishraam-tick',
+                        visraamStyle === opt.value ? '' : 'display-settings__vishraam-tick--hidden',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                    />
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
           )}
         </div>
       </section>
