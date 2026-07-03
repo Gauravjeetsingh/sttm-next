@@ -32,8 +32,15 @@ interface MeaningsProps {
 const TRANSLATION_ORDER = ['punjabi', 'english', 'hindi', 'spanish'];
 
 const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const sourceLabel = (key: string) =>
-  (TEXTS.TRANSLATION_SOURCES as Record<string, string>)[key] ?? key;
+const sourceLabel = (key: string, lang?: string) => {
+  const base = (TEXTS.TRANSLATION_SOURCES as Record<string, string>)[key] ?? key;
+  // BaniDB appears under both English and Punjabi — disambiguate the label.
+  if (key === 'BaniDB') {
+    if (lang === 'english') return `${base} (EN)`;
+    if (lang === 'punjabi') return `${base} (PB)`;
+  }
+  return base;
+};
 
 interface ChildGroup {
   options: string[];
@@ -93,7 +100,7 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
       child.checked.forEach((source) => {
         selectedTranslations.push({
           key: `${lang}:${source}`,
-          label: sourceLabel(source),
+          label: sourceLabel(source, lang),
           onRemove: () => toggleTranslationSource(lang, child, source),
         });
       });
@@ -141,7 +148,7 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
                   child.options.map((source) => (
                     <Checkbox
                       key={source}
-                      label={sourceLabel(source)}
+                      label={sourceLabel(source, lang)}
                       checked={child.checked.includes(source)}
                       onChange={() => toggleTranslationSource(lang, child, source)}
                     />
