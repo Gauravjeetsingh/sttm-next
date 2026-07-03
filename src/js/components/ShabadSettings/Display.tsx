@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Toggle, Range, SimpleSelect, Icon, PrimaryButton, Divider } from '@sikhi-ui/core';
+import { Toggle, Range, SimpleSelect, Icon, PrimaryButton, Divider, Checkbox } from '@sikhi-ui/core';
 
 import {
   toggleLarivaarOption,
@@ -112,30 +112,19 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
               <span className="display-settings__block-label">Vishraam Style</span>
               <div className="display-settings__vishraam-styles">
                 {visraamStyleOptions.map((opt) => (
-                  <button
+                  <Checkbox
                     key={opt.value}
-                    type="button"
-                    className="display-settings__vishraam-option"
-                    aria-pressed={visraamStyle === opt.value}
+                    checked={visraamStyle === opt.value}
+                    onChange={() => dispatch(setVisraamStyle(opt.value))}
                     aria-label={opt.label}
-                    onClick={() => dispatch(setVisraamStyle(opt.value))}
-                  >
-                    <span
-                      className={`display-settings__vishraam-sample display-settings__vishraam-sample--${opt.value}`}
-                    >
-                      ਲਵ
-                    </span>
-                    <Icon
-                      name="check"
-                      size={12}
-                      className={[
-                        'display-settings__vishraam-tick',
-                        visraamStyle === opt.value ? '' : 'display-settings__vishraam-tick--hidden',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                    />
-                  </button>
+                    label={
+                      <span
+                        className={`display-settings__vishraam-sample display-settings__vishraam-sample--${opt.value}`}
+                      >
+                        ਲਵ
+                      </span>
+                    }
+                  />
                 ))}
               </div>
             </div>

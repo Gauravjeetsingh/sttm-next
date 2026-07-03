@@ -16,7 +16,6 @@ import {
 import { selectItemInArray } from '@/util';
 import { hasTranslationSource } from '@/util/api/shabad';
 import {
-  TRANSLATION_LANGUAGES,
   TRANSLITERATION_LANGUAGES,
   STEEK_LANGUAGES,
   ENGLISH_TRANSLATION_LANGUAGES,
@@ -135,35 +134,35 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
           </div>
         )}
         <div className="meanings-settings__langs">
-        {TRANSLATION_ORDER.map((lang) => {
-          const child = translationChildren[lang];
-          // Hide a language with no available sources (e.g. English when the
-          // shabad has none).
-          if (child && child.options.length === 0) return null;
-          return (
-            <div key={lang} className="meanings-settings__lang">
-              <h5 className="meanings-settings__category">{lang}</h5>
-              <div className="meanings-settings__children">
-                {child ? (
-                  child.options.map((source) => (
+          {TRANSLATION_ORDER.map((lang) => {
+            const child = translationChildren[lang];
+            // Hide a language with no available sources (e.g. English when the
+            // shabad has none).
+            if (child && child.options.length === 0) return null;
+            return (
+              <div key={lang} className="meanings-settings__lang">
+                <h5 className="meanings-settings__category">{lang}</h5>
+                <div className="meanings-settings__children">
+                  {child ? (
+                    child.options.map((source) => (
+                      <Checkbox
+                        key={source}
+                        label={sourceLabel(source, lang)}
+                        checked={child.checked.includes(source)}
+                        onChange={() => toggleTranslationSource(lang, child, source)}
+                      />
+                    ))
+                  ) : (
                     <Checkbox
-                      key={source}
-                      label={sourceLabel(source, lang)}
-                      checked={child.checked.includes(source)}
-                      onChange={() => toggleTranslationSource(lang, child, source)}
+                      label="Spanish"
+                      checked={translationLanguages.includes(lang)}
+                      onChange={() => toggleLanguage(lang)}
                     />
-                  ))
-                ) : (
-                  <Checkbox
-                    label="Spanish"
-                    checked={translationLanguages.includes(lang)}
-                    onChange={() => toggleLanguage(lang)}
-                  />
-                )}
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
         </div>
       </section>
 

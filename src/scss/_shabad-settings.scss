@@ -263,24 +263,13 @@
     color: var(--sui-semantic-foreground-tertiary);
   }
 
-  // Vishraam Style picker: two gurmukhi swatches with a tick on the selected.
+  // Vishraam Style picker: horizontal gurmukhi swatches, each a checkbox (like
+  // the Meanings sources) so the selection reads clearly.
   &__vishraam-styles {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 12px;
-  }
-
-  &__vishraam-option {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    font-family: var(--sui-typography-fonts-primary);
-    font-size: var(--sui-typography-font-sizes-sm);
-    line-height: 1;
   }
 
   &__vishraam-sample {
@@ -297,17 +286,6 @@
     background: linear-gradient(269.66deg,
         color-mix(in srgb, var(--gurbani-highlight) 40%, transparent) 0.15%,
         transparent 99.58%);
-  }
-
-  &__vishraam-tick {
-    flex-shrink: 0;
-    color: var(--sui-semantic-accent-default);
-
-    // Always rendered so the swatch row keeps a fixed width; only its
-    // visibility flips, so selecting a style doesn't shift the layout.
-    &--hidden {
-      visibility: hidden;
-    }
   }
 
   &__block {
