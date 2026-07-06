@@ -683,18 +683,16 @@
   display: flex;
   flex-direction: column;
 
+  // The pills strip (a library ScrollRow — it provides overflow/scroll + the
+  // edge arrows); here just the spacing and divider.
   &__pills {
-    flex-shrink: 0;
-    display: flex;
     gap: 12px;
     padding: 12px 24px;
-    overflow-x: auto;
     border-bottom: 1px solid var(--sui-semantic-border-muted);
-    scrollbar-width: none;
+  }
 
-    &::-webkit-scrollbar {
-      display: none;
-    }
+  &__pills-wrap {
+    flex-shrink: 0;
   }
 
   // Library PrimaryButton (cloudy = selected, plain = unselected). 36px from

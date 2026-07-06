@@ -37,6 +37,11 @@ export const ShabadHeader: React.FC = () => {
     router.back();
   };
 
+  // Hidden in fullscreen (Present) mode for a distraction-free reading area
+  // (same redux signal the main Header and settings bottom bar hide on).
+  const fullScreenMode = useSelector((state: { fullScreenMode: boolean }) => state.fullScreenMode);
+  if (fullScreenMode) return null;
+
   return (
     <header className="shabad-header">
       <div className="shabad-header__left">

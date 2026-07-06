@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useSelector } from 'react-redux';
 import { PrimaryButton, Icon } from '@sikhi-ui/core';
 
 interface SettingsBottomBarProps {
@@ -15,8 +16,14 @@ interface SettingsBottomBarProps {
 export const SettingsBottomBar: React.FC<SettingsBottomBarProps> = ({
   onOpenSection,
   onToggle,
-}) => (
-  <div className="settings-bottom-bar">
+}) => {
+  // Hidden in fullscreen (Present) reading mode for a distraction-free screen —
+  // the same redux signal the Header hides itself on.
+  const fullScreenMode = useSelector((state: { fullScreenMode: boolean }) => state.fullScreenMode);
+  if (fullScreenMode) return null;
+
+  return (
+    <div className="settings-bottom-bar">
     <PrimaryButton
       variant="plain"
       size="sm"
@@ -46,4 +53,5 @@ export const SettingsBottomBar: React.FC<SettingsBottomBarProps> = ({
       All Options
     </PrimaryButton>
   </div>
-);
+  );
+};

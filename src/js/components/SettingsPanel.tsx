@@ -9,6 +9,7 @@ import {
   Divider,
   SectionNav,
   SectionNavToggle,
+  ScrollRow,
   useIsMobile,
   useScrollSpy,
 } from '@sikhi-ui/core';
@@ -127,6 +128,7 @@ const SettingsPanel = (props: any) => {
     return () => cancelAnimationFrame(id);
   }, [showSettingsPanel, targetSection, scrollToKey]);
 
+
   const navItems = SECTIONS.map((section) => ({
     key: section.key,
     label: section.label,
@@ -178,7 +180,13 @@ const SettingsPanel = (props: any) => {
           className="settings-bottom-sheet"
         >
           <div className="settings-sheet">
-            <div ref={navRef} className="settings-sheet__pills">
+            <ScrollRow
+              className="settings-sheet__pills"
+              wrapperClassName="settings-sheet__pills-wrap"
+              scrollRef={navRef}
+              scrollLeftLabel="Scroll sections left"
+              scrollRightLabel="Scroll sections right"
+            >
               {navItems.map((item) => {
                 const active = activeKey === item.key;
                 return (
@@ -195,7 +203,7 @@ const SettingsPanel = (props: any) => {
                   </PrimaryButton>
                 );
               })}
-            </div>
+            </ScrollRow>
             <div ref={scrollRef} className="settings-sheet__scroll">
               {sections}
             </div>
