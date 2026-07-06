@@ -7,3 +7,4 @@ export { Others } from './Others';
 export { KeyboardShortcuts } from './KeyboardShortcuts';
 export { SettingsBottomBar } from './SettingsBottomBar';
 export { ShabadActions } from './ShabadActions';
+export { Actions } from './Actions';

@@ -575,6 +575,33 @@
   margin-top: 0;
 }
 
+// Actions section: one-off actions as rows — label left, icon button right
+// (like the toggle rows in the other panels).
+.actions-settings {
+  width: 100%;
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__label {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-medium);
+    line-height: 1;
+    color: var(--sui-semantic-accent-default);
+  }
+}
+
 // Rule between settings sections (desktop body + mobile sheet), centred in the
 // 24px flex gap.
 .settings-dialog-divider.sui-divider {

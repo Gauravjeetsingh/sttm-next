@@ -19,6 +19,7 @@ import {
   ReadingMode,
   AudioControls,
   Others,
+  Actions,
   SettingsBottomBar,
 } from '@/components/ShabadSettings';
 import {
@@ -80,6 +81,7 @@ const SECTIONS: SettingsSection[] = [
   { key: 'reading-modes', label: 'Reading Modes', icon: 'book-home', Component: ReadingMode },
   { key: 'audio-controls', label: 'Audio Controls', icon: 'headphones', Component: AudioControls },
   { key: 'other-settings', label: 'Other Settings', icon: 'config', Component: Others },
+  { key: 'actions', label: 'Actions', icon: 'mouse-pointer-click', Component: Actions },
 ];
 
 const SECTION_KEYS = SECTIONS.map((s) => s.key);
