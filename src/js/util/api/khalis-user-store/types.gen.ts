@@ -175,6 +175,8 @@ export interface components {
              * @example ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥
              */
             preview?: string;
+            /** @description Whether the item is pinned to the top of the folder */
+            pinned?: boolean;
         };
         BaniItemDto: {
             /**
@@ -207,6 +209,8 @@ export interface components {
              * @example ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥
              */
             preview?: string;
+            /** @description Whether the item is pinned to the top of the folder */
+            pinned?: boolean;
         };
         FolderDto: {
             /**
@@ -240,6 +244,8 @@ export interface components {
              * @example Morning Nitnem
              */
             name: string;
+            /** @description Whether the folder is pinned to the top of the list */
+            pinned?: boolean;
         };
         UserFolders: {
             /** @description All folders for this user, across every source */

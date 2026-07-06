@@ -16,6 +16,8 @@ export interface BaniItem {
   name?: string;
   /** Cached opening-verses snippet (unicode); shown in the list w/o a fetch. */
   preview?: string;
+  /** Pinned to the top (MyPothi only; typed here for the shared unified list). */
+  pinned?: boolean;
 }
 
 // Reserved for cross-source rendering — SG folders themselves never
@@ -31,6 +33,8 @@ export interface ShabadItem {
   name?: string;
   /** Cached opening-verses snippet (unicode); shown in the list w/o a fetch. */
   preview?: string;
+  /** Pinned to the top (MyPothi only; typed here for the shared unified list). */
+  pinned?: boolean;
 }
 
 export type FolderItem = ShabadItem | BaniItem;
@@ -49,6 +53,8 @@ export interface Folder {
    *  SG folders cannot be public (server rejects with 400). Optional
    *  so legacy rows hydrate cleanly with `undefined`. */
   isPublic?: boolean;
+  /** Pinned to the top (MyPothi only; typed here for the shared unified list). */
+  pinned?: boolean;
 }
 
 export interface FoldersState {

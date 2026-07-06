@@ -17,6 +17,8 @@ export interface PothiShabadItem {
   name?: string;
   /** Cached opening-verses snippet (unicode); shown in the list w/o a fetch. */
   preview?: string;
+  /** Pinned to the top of the folder (kept at the front of `items`). */
+  pinned?: boolean;
 }
 
 export interface PothiBaniItem {
@@ -28,6 +30,8 @@ export interface PothiBaniItem {
   name?: string;
   /** Cached opening-verses snippet (unicode); shown in the list w/o a fetch. */
   preview?: string;
+  /** Pinned to the top of the folder (kept at the front of `items`). */
+  pinned?: boolean;
 }
 
 export type PothiItem = PothiShabadItem | PothiBaniItem;
@@ -56,6 +60,8 @@ export interface PothiFolder {
    *  (server enforces with a 400). Optional + defaults to false so
    *  legacy rows hydrate cleanly. */
   isPublic?: boolean;
+  /** Pinned to the top of the folder list (kept at the front of `folders`). */
+  pinned?: boolean;
 }
 
 export interface PothiState {
@@ -80,6 +86,12 @@ const now = () => Date.now();
 
 const findFolder = (state: PothiState, folderId: string) =>
   state.folders.find((f) => f.id === folderId);
+
+// Pinned entries kept at the front, each group's relative order preserved.
+const pinnedFirst = <T extends { pinned?: boolean }>(arr: T[]): T[] => [
+  ...arr.filter((x) => x.pinned),
+  ...arr.filter((x) => !x.pinned),
+];
 
 const pothiSlice = createSlice({
   name: 'pothi',
@@ -196,6 +208,21 @@ const pothiSlice = createSlice({
       else delete item.name;
       folder.updatedAt = now();
     },
+    // Pin/unpin an item; pinned items are kept at the front of `items` so they
+    // lead the list, the reader, and the TOC (all share this order).
+    togglePothiItemPin(
+      state,
+      action: PayloadAction<{ folderId: string; itemId: string }>,
+    ) {
+      const folder = findFolder(state, action.payload.folderId);
+      if (!folder) return;
+      const item = folder.items.find((i) => i.id === action.payload.itemId);
+      if (!item) return;
+      if (item.pinned) delete item.pinned;
+      else item.pinned = true;
+      folder.items = pinnedFirst(folder.items);
+      folder.updatedAt = now();
+    },
     reorderItemsInPothiFolder(
       state,
       action: PayloadAction<{ folderId: string; itemIds: string[] }>,
@@ -214,7 +241,8 @@ const pothiSlice = createSlice({
         }
       }
       for (const item of byId.values()) reordered.push(item);
-      folder.items = reordered;
+      // Keep pinned items at the front regardless of where they were dropped.
+      folder.items = pinnedFirst(reordered);
       folder.updatedAt = now();
     },
     reorderPothiFolders(state, action: PayloadAction<string[]>) {
@@ -228,7 +256,18 @@ const pothiSlice = createSlice({
         }
       }
       for (const f of byId.values()) reordered.push(f);
-      state.folders = reordered;
+      // Pinned folders stay at the front regardless of where they were dropped.
+      state.folders = pinnedFirst(reordered);
+    },
+    // Pin/unpin a whole folder; pinned folders are kept at the front of the
+    // list so they show first.
+    togglePothiFolderPin(state, action: PayloadAction<string>) {
+      const folder = findFolder(state, action.payload);
+      if (!folder) return;
+      if (folder.pinned) delete folder.pinned;
+      else folder.pinned = true;
+      folder.updatedAt = now();
+      state.folders = pinnedFirst(state.folders);
     },
     setStagedBani(state, action: PayloadAction<PothiBani | null>) {
       state.stagedBani = action.payload;
@@ -261,6 +300,8 @@ export const {
   addItemToPothiFolder,
   removeItemFromPothiFolder,
   renamePothiItem,
+  togglePothiItemPin,
+  togglePothiFolderPin,
   reorderItemsInPothiFolder,
   reorderPothiFolders,
   setStagedBani,

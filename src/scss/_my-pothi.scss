@@ -153,10 +153,21 @@
 
   &__card-title {
     margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
     font-size: var(--sui-typography-font-sizes-base);
     font-weight: var(--sui-typography-font-weights-bold);
     color: var(--sui-semantic-foreground-default);
     transition: color 0.15s ease;
+  }
+
+  &__card-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__card-meta {
@@ -234,6 +245,18 @@
     &:last-child {
       border-bottom: 0;
     }
+  }
+
+  // Pinned marker shown in the row.
+  &__item-pin {
+    flex-shrink: 0;
+    color: var(--sui-semantic-accent-default);
+  }
+
+  // Pinned marker after a pinned folder's title.
+  &__card-pin {
+    flex-shrink: 0;
+    color: var(--sui-semantic-accent-default);
   }
 
   // Layout/padding come from <PrimaryButton variant="plain" mode="icon">.

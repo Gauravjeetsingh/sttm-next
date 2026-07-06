@@ -85,9 +85,14 @@ export function isSamePothiState(a: PothiState, b: PothiState): boolean {
     // `isPublic` flips drive a PUT even with no other folder change,
     // so include it in the equality check.
     if ((x.isPublic ?? false) !== (y.isPublic ?? false)) return false;
+    // Same for a folder-level pin toggle.
+    if ((x.pinned ?? false) !== (y.pinned ?? false)) return false;
     if (x.items.length !== y.items.length) return false;
     for (let j = 0; j < x.items.length; j++) {
       if (itemKey(x.items[j]) !== itemKey(y.items[j])) return false;
+      // A pin toggle can leave array order unchanged (e.g. the first item),
+      // so compare the flag explicitly to still trigger a save.
+      if (!!x.items[j].pinned !== !!y.items[j].pinned) return false;
     }
   }
   return true;
@@ -131,17 +136,28 @@ export function mergePothi(server: PothiState, local: PothiState): PothiState {
       byId.get(localFolder.id) ?? byName.get((localFolder.name ?? '').trim().toLowerCase());
 
     if (match) {
-      const seen = new Set(match.items.map(itemKey));
+      const serverByKey = new Map(match.items.map((it) => [itemKey(it), it] as const));
       for (const item of localFolder.items ?? []) {
         const key = itemKey(item);
-        if (!seen.has(key)) {
+        const existing = serverByKey.get(key);
+        if (existing) {
+          // Carry a local (not-yet-synced) pin onto the server copy.
+          if (item.pinned) existing.pinned = true;
+        } else {
           match.items.push(item);
-          seen.add(key);
+          serverByKey.set(key, item);
         }
       }
+      // Keep pinned items at the front after merging.
+      match.items = [
+        ...match.items.filter((i) => i.pinned),
+        ...match.items.filter((i) => !i.pinned),
+      ];
       // Server `isPublic` wins on initial-sync conflict — sharing
       // status is owned by the server, not a draft on the device.
       match.isPublic = match.isPublic ?? localFolder.isPublic ?? false;
+      // Carry a local (not-yet-synced) folder pin onto the server copy.
+      if (localFolder.pinned) match.pinned = true;
     } else {
       const copy: PothiFolder = {
         ...localFolder,
@@ -153,7 +169,12 @@ export function mergePothi(server: PothiState, local: PothiState): PothiState {
     }
   }
 
-  return { folders: merged, stagedBani: server.stagedBani ?? null };
+  // Pinned folders lead the list after merging.
+  const orderedFolders = [
+    ...merged.filter((f) => f.pinned),
+    ...merged.filter((f) => !f.pinned),
+  ];
+  return { folders: orderedFolders, stagedBani: server.stagedBani ?? null };
 }
 
 export function useSyncPothi() {

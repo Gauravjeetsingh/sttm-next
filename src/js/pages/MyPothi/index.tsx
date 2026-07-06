@@ -21,6 +21,8 @@ import {
   removePothiFolder,
   renamePothiFolder,
   renamePothiItem,
+  togglePothiItemPin,
+  togglePothiFolderPin,
   reorderItemsInPothiFolder,
   reorderPothiFolders,
   setPothiFolderPublic,
@@ -289,7 +291,11 @@ const MyPothi: React.FC = () => {
         const { style, ref, ...handleProps } = dragProps;
         const href = itemHref(item);
         return (
-          <div ref={ref} style={style} className="my-pothi__item">
+          <div
+            ref={ref}
+            style={style}
+            className={`my-pothi__item${item.pinned ? ' my-pothi__item--pinned' : ''}`}
+          >
             <PrimaryButton
               variant="plain"
               mode="icon"
@@ -303,6 +309,9 @@ const MyPothi: React.FC = () => {
             <span className={`my-pothi__item-badge my-pothi__item-badge--${item.type}`}>
               {item.type === 'shabad' ? 'Shabad' : 'Bani'}
             </span>
+            {item.pinned && (
+              <Icon name="pin-solid" className="my-pothi__item-pin sui-icon--sm" aria-label="Pinned" />
+            )}
             <div className="my-pothi__item-main">
               {href ? (
                 <Link href={href} className="my-pothi__item-title">
@@ -319,6 +328,24 @@ const MyPothi: React.FC = () => {
               <PopupMenu
                 placement="bottom-end"
                 items={[
+                  ...(folder.source !== 'sundar-gutka'
+                    ? [
+                      {
+                        key: 'pin',
+                        label: item.pinned ? 'Unpin' : 'Pin to top',
+                        icon: (
+                          <Icon
+                            name={item.pinned ? 'pin-solid' : 'pin'}
+                            className="sui-icon--sm"
+                          />
+                        ),
+                        onClick: () =>
+                          dispatch(
+                            togglePothiItemPin({ folderId: folder.id, itemId: item.id }),
+                          ),
+                      },
+                    ]
+                    : []),
                   {
                     key: 'rename',
                     label: 'Set a custom name',
@@ -420,7 +447,7 @@ const MyPothi: React.FC = () => {
               <div
                 ref={ref}
                 style={style}
-                className={`my-pothi__card${isExpanded ? ' my-pothi__card--expanded' : ''}`}
+                className={`my-pothi__card${isExpanded ? ' my-pothi__card--expanded' : ''}${folder.pinned ? ' my-pothi__card--pinned' : ''}`}
               >
                 <div
                   className="my-pothi__card-row"
@@ -452,7 +479,16 @@ const MyPothi: React.FC = () => {
                     className="my-pothi__card-chevron"
                   />
                   <div className="my-pothi__card-main">
-                    <h3 className="my-pothi__card-title">{folder.name}</h3>
+                    <h3 className="my-pothi__card-title">
+                      <span className="my-pothi__card-name">{folder.name}</span>
+                      {folder.pinned && (
+                        <Icon
+                          name="pin-solid"
+                          className="my-pothi__card-pin sui-icon--xs"
+                          aria-label="Pinned"
+                        />
+                      )}
+                    </h3>
                     <div className="my-pothi__card-meta">
                       {folder.source === 'sundar-gutka' && (
                         <>
@@ -514,6 +550,22 @@ const MyPothi: React.FC = () => {
                     <PopupMenu
                       placement="bottom-end"
                       items={[
+                        ...(folder.source !== 'sundar-gutka'
+                          ? [
+                            {
+                              key: 'pin',
+                              label: folder.pinned ? 'Unpin' : 'Pin to top',
+                              icon: (
+                                <Icon
+                                  name={folder.pinned ? 'pin-solid' : 'pin'}
+                                  className="sui-icon--sm"
+                                />
+                              ),
+                              onClick: () =>
+                                dispatch(togglePothiFolderPin(folder.id)),
+                            },
+                          ]
+                          : []),
                         {
                           key: 'rename',
                           label: 'Rename',
@@ -524,24 +576,24 @@ const MyPothi: React.FC = () => {
                         // id, which only exists once folders are synced.
                         ...(isSignedIn
                           ? [
-                              {
-                                key: 'share',
-                                label: folder.isPublic
-                                  ? 'Stop sharing'
-                                  : 'Share publicly',
-                                onClick: () => handleToggleShare(folder),
-                              },
-                              ...(folder.isPublic
-                                ? [
-                                    {
-                                      key: 'copy-link',
-                                      label: 'Copy link',
-                                      onClick: () =>
-                                        handleCopyShareLink(folder),
-                                    },
-                                  ]
-                                : []),
-                            ]
+                            {
+                              key: 'share',
+                              label: folder.isPublic
+                                ? 'Stop sharing'
+                                : 'Share publicly',
+                              onClick: () => handleToggleShare(folder),
+                            },
+                            ...(folder.isPublic
+                              ? [
+                                {
+                                  key: 'copy-link',
+                                  label: 'Copy link',
+                                  onClick: () =>
+                                    handleCopyShareLink(folder),
+                                },
+                              ]
+                              : []),
+                          ]
                           : []),
                         {
                           key: 'delete',
