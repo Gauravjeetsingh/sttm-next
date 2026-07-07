@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
-import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme, PopupMenu, useIsMobile } from '@sikhi-ui/core';
+import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme, PopupMenu, useIsMobile, useLocalStorage } from '@sikhi-ui/core';
+
+import { UserSettingsModal } from './Modals/UserSettingsModal';
+import { NotificationsDropdown } from './NotificationsDropdown';
 
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
 import { setSearchTabIndex, setRailSidePanel } from '@/features/search/searchSlice';
@@ -27,7 +30,54 @@ const HeaderActions: React.FC = () => {
   const { resolvedThemeKey, setTheme } = useTheme();
   const isDarkMode = resolvedThemeKey.includes('dark');
   const loginUrl = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
-  const profilePicture = "";
+  // Profile prefs persisted client-side (no server profile API yet); held here
+  // so the avatar button and the settings modal share one source of truth.
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [displayName, setDisplayName] = useLocalStorage('profile:displayName', '');
+  const [avatar, setAvatar] = useLocalStorage('profile:avatar', '');
+  const profilePicture = avatar;
+
+  // Avatar dropdown entries.
+  const menuItems = [
+    {
+      key: 'my-pothi',
+      label: 'My Pothi',
+      icon: <Icon name="pothi" className="sui-icon--sm" />,
+      onClick: () => {
+        clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'my_pothi' });
+        window.location.href = ROUTES.MY_POTHI;
+      },
+    },
+    {
+      key: 'favourites',
+      label: 'Favourites',
+      icon: <Icon name="heart-solid" className="sui-icon--sm" />,
+      onClick: () => {
+        clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'favourites' });
+        window.location.href = ROUTES.FAVOURITES;
+      },
+    },
+    {
+      key: 'user-settings',
+      label: 'User Settings',
+      icon: <Icon name="config" className="sui-icon--sm" />,
+      onClick: () => {
+        clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'user_settings' });
+        setSettingsOpen(true);
+      },
+    },
+    { key: 'divider', label: '', divider: true },
+    {
+      key: 'logout',
+      label: 'Logout',
+      icon: <Icon name="power" className="sui-icon--sm" />,
+      danger: true,
+      onClick: () => {
+        clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'logout' });
+        window.location.href = '/?logout=success';
+      },
+    },
+  ];
 
   const darkModeButton = (
     <PrimaryButton
@@ -50,44 +100,8 @@ const HeaderActions: React.FC = () => {
     return (
       <>
         {darkModeButton}
-        <Adorner className="header-notification-adorner" bottomLeft={<Indicator color="red" />} placement="circle">
-          <PrimaryButton
-            variant="light"
-            shape="circle"
-            mode="icon"
-            size='sm'
-            aria-label="Notifications"
-            className="header-notification-btn"
-            onClick={() => clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'notifications' })}
-          >
-            <Icon name="bell" className="sui-icon--sm" />
-          </PrimaryButton>
-        </Adorner>
-        <PopupMenu
-          items={[
-            {
-              key: 'favourites',
-              label: 'Favourites',
-              icon: <Icon name="heart-solid" className="sui-icon--sm" />,
-              onClick: () => {
-                clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'favourites' });
-                window.location.href = ROUTES.FAVOURITES;
-              },
-            },
-            { key: 'divider', label: '', divider: true },
-            {
-              key: 'logout',
-              label: 'Logout',
-              icon: <Icon name="power" className="sui-icon--sm" />,
-              danger: true,
-              onClick: () => {
-                clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'logout' });
-                window.location.href = '/?logout=success';
-              },
-            },
-          ]}
-          placement="bottom-end"
-        >
+        <NotificationsDropdown />
+        <PopupMenu items={menuItems} placement="bottom-end">
           <Adorner className="header-profile-adorner" bottomLeft={<Indicator color="green" />} placement="circle">
             <PrimaryButton
               variant="link"
@@ -96,12 +110,24 @@ const HeaderActions: React.FC = () => {
               size='sm'
               className="header-profile-btn"
               {...(profilePicture ? { imageSrc: profilePicture, imageAlt: "Profile" } : {})}
-              aria-label={`${user?.firstname} ${user?.lastname}`}
+              aria-label={displayName || `${user?.firstname} ${user?.lastname}`}
             >
               {!profilePicture && <Icon name="user" className="sui-icon--sm" />}
             </PrimaryButton>
           </Adorner>
         </PopupMenu>
+        <UserSettingsModal
+          isOpen={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          user={user}
+          displayName={displayName}
+          avatar={avatar}
+          onSave={({ displayName: dn, avatar: av }) => {
+            setDisplayName(dn);
+            setAvatar(av);
+          }}
+          changePasswordUrl={process.env.SP_API || ''}
+        />
       </>
     );
   }

@@ -1,0 +1,80 @@
+// User Settings modal — opened from the top-nav avatar dropdown.
+.user-settings-modal {
+
+  // The library dialog header has no padding, so the title would sit flush to
+  // the edge — pad it and align it (24px) with the body.
+  .sui-dialog__header {
+    padding: var(--sui-spacing-4) var(--sui-spacing-4) 0; // 12 / 24
+  }
+
+  .sui-dialog__body {
+    padding: var(--sui-spacing-2) var(--sui-spacing-4); // 12 / 24
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-lg);
+    font-weight: var(--sui-typography-font-weights-bold);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-2); // 12
+    min-width: min(360px, 82vw);
+    padding-bottom: var(--sui-spacing-2); // 12
+  }
+
+  &__avatar-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sui-spacing-2); // 12
+  }
+
+  // The avatar is a circular image PrimaryButton — just size it up.
+  &__avatar.sui-button {
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+  }
+
+  &__avatar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sui-spacing-2); // 12
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-2); // 12
+  }
+
+  &__label {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-medium);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  &__hint {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-xs);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  // Keep a button from stretching full-width inside the flex column.
+  &__self-start {
+    align-self: flex-start;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--sui-spacing-2); // 12
+    padding-top: var(--sui-spacing-2); // 12
+    border-top: 1px solid var(--sui-semantic-border-muted);
+  }
+}

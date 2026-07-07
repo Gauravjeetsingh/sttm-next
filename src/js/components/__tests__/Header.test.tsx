@@ -59,7 +59,25 @@ jest.mock('@sikhi-ui/core', () => {
     <div data-testid="popup-menu">{children}</div>
   );
   const useIsMobile = () => false;
-  return { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, Adorner, Indicator, useTheme, PopupMenu, useIsMobile };
+  const useLocalStorage = (_key: string, initial: unknown) => [initial, jest.fn(), jest.fn()];
+  const Dialog = ({ isOpen, children }: any) => (isOpen ? <div>{children}</div> : null);
+  const cn = (...args: unknown[]) => args.filter(Boolean).join(' ');
+  const Tooltip = ({ children }: any) => <div data-testid="tooltip">{children}</div>;
+  return {
+    Icon,
+    SideLabeledButton,
+    PrimaryButton,
+    DoodleLogo,
+    Adorner,
+    Indicator,
+    useTheme,
+    PopupMenu,
+    useIsMobile,
+    useLocalStorage,
+    Dialog,
+    cn,
+    Tooltip,
+  };
 });
 
 jest.mock('@/features/actions', () => ({

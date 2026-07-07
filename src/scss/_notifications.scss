@@ -1,0 +1,79 @@
+// Header notifications dropdown panel (rendered inside the click Tooltip).
+.notifications-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 288px; // 24 × 12
+  max-width: 84vw;
+
+  &__header {
+    margin-bottom: var(--sui-spacing-2); // 12
+  }
+
+  &__title {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-base);
+    font-weight: var(--sui-typography-font-weights-bold);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  &__empty {
+    margin: 0;
+    padding: var(--sui-spacing-4) 0; // 24
+    text-align: center;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 360px; // 30 × 12
+    overflow-y: auto;
+  }
+
+  &__item {
+    padding: var(--sui-spacing-2) 0; // 12
+    border-top: 1px solid var(--sui-semantic-border-muted);
+
+    &:first-child {
+      border-top: none;
+    }
+  }
+
+  &__item-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sui-spacing-2); // 12
+  }
+
+  &__item-title {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-medium);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  // Highlight what was unread when the dropdown was opened.
+  &__item--unread &__item-title {
+    color: var(--sui-semantic-accent-default);
+    font-weight: var(--sui-typography-font-weights-bold);
+  }
+
+  &__item-time {
+    flex-shrink: 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-xs);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  &__item-body {
+    margin: 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: 1.5;
+    color: var(--sui-semantic-foreground-muted);
+  }
+}
