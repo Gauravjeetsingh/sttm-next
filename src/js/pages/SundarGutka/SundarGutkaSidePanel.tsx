@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useDispatch } from 'react-redux';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile, PopupMenu, useInteractionMode, cn, Skeleton, CloseButton } from '@sikhi-ui/core';
+import { unicode } from 'anvaad-js';
 import { ROUTES } from '@/routes';
 import { sanitizeBaani } from './utils';
 import { useSundarGutka } from './use-sundar-gutka';
@@ -212,8 +213,13 @@ const FolderList: React.FC = () => {
 
 export const SundarGutkaSidePanel: React.FC = () => {
   const isMobile = useIsMobile();
+  const dispatch = useDispatch();
   const [query, setQuery] = useState('');
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  // Gurmukhi display mode: once the Gurmukhi keyboard is used the query (which
+  // stays romanized for filtering) is shown as Gurmukhi, and it stays that way
+  // after the keyboard closes — until the field is cleared.
+  const [gurmukhiMode, setGurmukhiMode] = useState(false);
 
   return (
     <aside className="sundar-gutka-side-panel">
@@ -230,20 +236,26 @@ export const SundarGutkaSidePanel: React.FC = () => {
           placeholder="Search banis..."
           shape="rounded-lg"
           rightActions={
-            <>
-              <PrimaryButton variant="ghost" mode="icon" size="xs" className="sui-gurmukhi-keyboard-toggle" onClick={() => setIsKeyboardOpen((v) => !v)}>
-                <Icon name="keyboard" className="sui-icon--sm sundar-gutka-side-panel__keyboard-icon" />
-              </PrimaryButton>
-              <Icon name="search" className="sui-icon--sm sundar-gutka-side-panel__search-icon" />
-            </>
+            <PrimaryButton variant="ghost" mode="icon" size="xs" className="sui-gurmukhi-keyboard-toggle" onClick={() => { setIsKeyboardOpen((v) => !v); setGurmukhiMode(true); }}>
+              <Icon name="keyboard" className="sui-icon--sm sundar-gutka-side-panel__keyboard-icon" />
+            </PrimaryButton>
           }
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          // Query stays romanized (the bani filter matches transliteration and
+          // the Gurmukhi keyboard emits romanized keys); render it as Gurmukhi
+          // via unicode() in Gurmukhi mode so it isn't shown in English.
+          value={gurmukhiMode && query ? unicode(query) : query}
+          onChange={(e) => {
+            if (!e.target.value) setGurmukhiMode(false);
+            setQuery(e.target.value);
+          }}
         >
           <GurmukhiKeyboard
             value={query}
             active={isKeyboardOpen}
-            onKeyClick={setQuery}
+            onKeyClick={(v) => {
+              if (!v) setGurmukhiMode(false);
+              setQuery(v);
+            }}
             onClose={() => setIsKeyboardOpen(false)}
             className="sundar-gutka-side-panel__keyboard"
           />

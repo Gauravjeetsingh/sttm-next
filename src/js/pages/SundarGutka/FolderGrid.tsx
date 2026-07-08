@@ -297,6 +297,7 @@ export const FolderGrid: React.FC<FolderGridProps> = ({ className, onBaniClick }
     <div className={cn('sg-folders', className)}>
       <div className="sg-folders__header">
         <div className="sg-folders__length-selector">
+          <span className="sg-folders__length-label">Bani Length</span>
           {SG_BAANIS.map(({ name, length }: any) => (
             <PrimaryButton
               key={length}

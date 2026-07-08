@@ -50,6 +50,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   const autoScrollMode = useSelector((state: any) => state.autoScrollMode);
   const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
   const immersiveReading = useSelector((state: any) => state.immersiveReading);
+  const fullScreenMode = useSelector((state: any) => state.fullScreenMode);
 
   // Hide-on-scroll reading mode: slides the chrome away on scroll-down and
   // back on scroll-up (no-op while the setting is off).
@@ -65,6 +66,19 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   useEffect(() => {
     dispatch(setSearchPanelOpen(!!(searchQ && searchType)));
   }, [searchQ, searchType, dispatch]);
+
+  // Sundar Gutka pages open the Gutka rail panel by default. Fullscreen
+  // (Present) closes every panel so the reading area is distraction-free — and
+  // the rail wrapper collapses to width 0 (no leftover border).
+  const isSundarGutka = pathname?.includes('/sundar-gutka') ?? false;
+  useEffect(() => {
+    if (fullScreenMode) {
+      dispatch(setRailSidePanel(null));
+      dispatch(setSearchPanelOpen(false));
+    } else if (isSundarGutka) {
+      dispatch(setRailSidePanel('gutka'));
+    }
+  }, [fullScreenMode, isSundarGutka, dispatch]);
 
   // Which rail item is highlighted: a Gutka/Index panel wins, else the open
   // search panel maps to its active tab.
