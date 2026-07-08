@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Icon, SideNav, useIsMobile, cn } from '@sikhi-ui/core';
 import SearchSidePanel from '@/components/Search/SearchSidePanel';
 import { SundarGutkaSidePanel } from '@/pages/SundarGutka/SundarGutkaSidePanel';
@@ -54,6 +54,17 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   // Hide-on-scroll reading mode: slides the chrome away on scroll-down and
   // back on scroll-up (no-op while the setting is off).
   useImmersiveReading(immersiveReading);
+
+  // The side panel opens by default only when arriving via the search or
+  // Ask-AI flow (both `q` AND `type` in the URL). Every other shabad-showing
+  // page — hukamnama, ang, pothi, sundar gutka, a direct shabad link — starts
+  // with it closed.
+  const searchParams = useSearchParams();
+  const searchQ = searchParams.get('q');
+  const searchType = searchParams.get('type');
+  useEffect(() => {
+    dispatch(setSearchPanelOpen(!!(searchQ && searchType)));
+  }, [searchQ, searchType, dispatch]);
 
   // Which rail item is highlighted: a Gutka/Index panel wins, else the open
   // search panel maps to its active tab.

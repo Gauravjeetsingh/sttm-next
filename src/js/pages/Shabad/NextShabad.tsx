@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useDispatch } from 'react-redux';
 import { GlobalHotKeys, configure } from 'react-hotkeys';
 import { buildApiUrl } from '@sttm/banidb';
 import Layout from '@/components/Layout';
@@ -12,7 +11,6 @@ import { Notifier } from '@/components/Notifier';
 import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
 import { useShabadNavigation } from '@/hooks';
 import BaaniPageLayout from '@/components/BaaniPageLayout';
-import { setSearchPanelOpen } from '@/features/actions';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import { ROUTES } from '@/routes';
 import { SEARCH_TYPES } from '@/constants';
@@ -54,17 +52,12 @@ export default function NextShabad() {
 
   const id = searchParams.get('id') || '';
   const { hasPrevious, hasNext, goToPrevious, goToNext } = useShabadNavigation(id);
-  const dispatch = useDispatch();
 
   const q = searchParams.get('q') || '';
   const type = searchParams.get('type') || '';
   const isAISearch = parseInt(type, 10) === SEARCH_TYPES.ASK_A_QUESTION;
-
-  // Open the side panel only for search-bar arrivals (both `q` AND
-  // `type` set); close it on in-code link navigations.
-  useEffect(() => {
-    dispatch(setSearchPanelOpen(!!(q && type)));
-  }, [q, type, dispatch]);
+  // Side-panel default open/close is centralized in BaaniPageLayout (opens only
+  // for search / Ask-AI arrivals).
   const highlightParam = searchParams.get('highlight');
 
   const highlight =
