@@ -116,6 +116,12 @@
 }
 
 .header-search {
+  // Sit above the shabad-page toolbars (.shabad-settings z-index:60,
+  // .settings-bottom-bar z-index:50) so the suggestions dropdown isn't
+  // overlapped by them.
+  position: relative;
+  z-index: 70;
+
   @include mobile {
     display: none;
   }

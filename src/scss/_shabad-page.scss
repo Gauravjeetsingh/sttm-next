@@ -61,6 +61,13 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+
+    // Match the main /index page: card links aren't underlined and titles
+    // render uppercase (LabeledImage titles inherit the transform).
+    a {
+      text-decoration: none;
+      text-transform: uppercase;
+    }
   }
 }
 
