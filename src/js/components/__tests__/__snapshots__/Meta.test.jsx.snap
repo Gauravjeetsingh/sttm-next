@@ -73,22 +73,22 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
           <div
             class="hukamnama-meta__date-picker"
           >
-            <button
-              aria-label="Select hukamnama date"
-              class="hukamnama-meta__date-display"
-              type="button"
+            <div
+              data-testid="tooltip"
             >
-              Select date
-            </button>
-            <input
-              aria-hidden="true"
-              class="hukamnama-meta__date-input"
-              max="2024-01-15"
-              min="2002/01/01"
-              tabindex="-1"
-              type="date"
-              value=""
-            />
+              <button
+                aria-label="Select hukamnama date"
+                class="hukamnama-meta__date-display"
+                type="button"
+              >
+                Select date
+              </button>
+              <button
+                data-testid="calendar"
+              >
+                calendar
+              </button>
+            </div>
           </div>
         </div>
         <div

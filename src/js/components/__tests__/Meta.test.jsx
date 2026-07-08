@@ -37,6 +37,12 @@ jest.mock('@sikhi-ui/core', () => ({
   ProgressBar: ({ value, min, max }) => (
     <div data-testid="progress-bar" data-value={value} data-min={min} data-max={max} />
   ),
+  Tooltip: ({ children, content }) => (
+    <div data-testid="tooltip">{children}{content}</div>
+  ),
+  Calendar: ({ onChange }) => (
+    <button data-testid="calendar" onClick={() => onChange?.(new Date(2026, 0, 1))}>calendar</button>
+  ),
   useIsMobile: () => false,
 }));
 

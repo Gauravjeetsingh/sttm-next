@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { PrimaryButton, Icon } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, Tooltip, Calendar } from '@sikhi-ui/core';
 
 import { FIRST_HUKAMNAMA_DATE } from '@/constants';
 
@@ -27,6 +27,13 @@ const formatDateForInput = (date: Date): string => {
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+};
+
+// Parse a `YYYY-MM-DD` string into a local (midnight) Date, avoiding the
+// UTC-shift that `new Date("YYYY-MM-DD")` applies.
+const parseYMD = (s: string): Date | undefined => {
+  const [y, m, d] = s.split('-').map(Number);
+  return y && m && d ? new Date(y, m - 1, d) : undefined;
 };
 
 // 1 → "st", 2 → "nd", 3 → "rd", 4–20 → "th", then repeats. The teens
@@ -56,26 +63,7 @@ const HukamnamaMeta: React.FC<HukamnamaMetaProps> = ({
 }) => {
   const hukamnamaDate = new Date(currentDate as string);
   const isValidDate = !isNaN(hukamnamaDate.getTime());
-  const inputRef = React.useRef<HTMLInputElement>(null);
-
-  // Browsers only open the OS picker for <input type="date"> when the
-  // input itself receives a real click. An opacity:0 overlay does NOT
-  // satisfy this in Chrome/Safari, so call showPicker() explicitly when
-  // the formatted display gets clicked. Falls back to focus() on older
-  // browsers (e.g. Firefox) that don't expose the API.
-  const openPicker = () => {
-    const el = inputRef.current;
-    if (!el) return;
-    if (typeof el.showPicker === 'function') {
-      try {
-        el.showPicker();
-        return;
-      } catch {
-        /* fall through to focus */
-      }
-    }
-    el.focus();
-  };
+  const [pickerOpen, setPickerOpen] = React.useState(false);
 
   const goToPreviousDay = () => {
     if (!isValidDate) return;
@@ -95,25 +83,32 @@ const HukamnamaMeta: React.FC<HukamnamaMetaProps> = ({
           <span className="hukamnama-meta__subtitle">{TITLE_SECONDARY}</span>
         </div>
         <div className="hukamnama-meta__date-picker">
-          <button
-            type="button"
-            className="hukamnama-meta__date-display"
-            onClick={openPicker}
-            aria-label="Select hukamnama date"
+          <Tooltip
+            trigger="click"
+            position="bottom-start"
+            showArrow={false}
+            open={pickerOpen}
+            onOpenChange={setPickerOpen}
+            content={
+              <Calendar
+                value={isValidDate ? hukamnamaDate : undefined}
+                min={parseYMD(FIRST_HUKAMNAMA_DATE)}
+                max={todayDate}
+                onChange={(d) => {
+                  onDateChange(formatDateForInput(d));
+                  setPickerOpen(false);
+                }}
+              />
+            }
           >
-            {isValidDate ? formatDateForDisplay(hukamnamaDate) : 'Select date'}
-          </button>
-          <input
-            ref={inputRef}
-            type="date"
-            className="hukamnama-meta__date-input"
-            value={isValidDate ? formatDateForInput(hukamnamaDate) : ''}
-            min={FIRST_HUKAMNAMA_DATE}
-            max={formatDateForInput(todayDate)}
-            onChange={(e) => onDateChange(e.target.value)}
-            tabIndex={-1}
-            aria-hidden="true"
-          />
+            <button
+              type="button"
+              className="hukamnama-meta__date-display"
+              aria-label="Select hukamnama date"
+            >
+              {isValidDate ? formatDateForDisplay(hukamnamaDate) : 'Select date'}
+            </button>
+          </Tooltip>
         </div>
       </div>
       <div className="hukamnama-meta__nav">
