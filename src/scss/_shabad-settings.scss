@@ -22,11 +22,10 @@
     transition: padding 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
   }
 
+  // Glass surface (bg + blur on ::before, border, radius, shadow) comes from
+  // Box variant="glass" (applied only while stuck).
   &:not(:empty).shabad-settings--stuck {
     padding: 12px;
-    border-radius: var(--sui-radii-lg);
-    background: var(--sui-semantic-background-surface-alt);
-    box-shadow: var(--sui-shadows-sm);
   }
 
   // Zero-height stuck-detection marker rendered just before the bar.
@@ -795,12 +794,9 @@
   gap: 12px;
   height: 48px;
   padding: 0 24px;
-  background: var(--sui-semantic-background-glass);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  border-top: 1px solid var(--sui-semantic-border-muted);
-  border-top-left-radius: var(--sui-radii-6xl);
-  border-top-right-radius: var(--sui-radii-6xl);
+  // Glass surface (bg + blur on ::before, border) comes from Box variant="glass".
+  // Only the top corners round at the screen edge.
+  border-radius: var(--sui-radii-6xl) var(--sui-radii-6xl) 0 0;
 
   // Buttons: icon + text in accent at 80% opacity.
   .sui-button {

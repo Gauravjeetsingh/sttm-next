@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { PrimaryButton, Icon, Tooltip, useIsMobile, useStuck } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, Tooltip, Box, useIsMobile, useStuck } from '@sikhi-ui/core';
 
 import { Meanings } from './Meanings';
 import { Display } from './Display';
@@ -33,7 +33,8 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
     <>
       {/* Zero-height marker that leaves the viewport when the bar pins. */}
       <div ref={sentinelRef} className="shabad-settings__sentinel" aria-hidden="true" />
-      <div
+      <Box
+        variant={stuck ? 'glass' : 'default'}
         className={['shabad-settings', stuck && 'shabad-settings--stuck', className]
           .filter(Boolean)
           .join(' ')}
@@ -109,7 +110,7 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
           <ShabadActions mode="icons" />
         </div>
       )}
-      </div>
+      </Box>
     </>
   );
 };

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSelector } from 'react-redux';
-import { PrimaryButton, Icon } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, Box } from '@sikhi-ui/core';
 
 interface SettingsBottomBarProps {
   /** Open the panel scrolled to a section (Meanings / Display). */
@@ -23,7 +23,7 @@ export const SettingsBottomBar: React.FC<SettingsBottomBarProps> = ({
   if (fullScreenMode) return null;
 
   return (
-    <div className="settings-bottom-bar">
+    <Box variant="glass" className="settings-bottom-bar">
     <PrimaryButton
       variant="plain"
       size="sm"
@@ -52,6 +52,6 @@ export const SettingsBottomBar: React.FC<SettingsBottomBarProps> = ({
     >
       All Options
     </PrimaryButton>
-  </div>
+  </Box>
   );
 };
