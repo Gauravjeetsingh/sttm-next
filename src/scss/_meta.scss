@@ -35,6 +35,7 @@
   flex-grow: 1;
   color: var(--sui-semantic-foreground-default);
   margin-top: 24px;
+  width: 100%;
 }
 
 .meta-audio {
@@ -42,6 +43,11 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
+  // Constrain + centre to the content column (see .metadata-shabad) so the
+  // player doesn't stretch across the whole screen.
+  max-width: calc($content-max-width + 120px);
+  margin-left: auto;
+  margin-right: auto;
   color: var(--sui-semantic-foreground-default);
 
   &__main {

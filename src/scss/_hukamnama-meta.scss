@@ -11,11 +11,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sui-spacing-3);
-  width: 658px;
+  // Match the content column (see .metadata-shabad / .meta-audio) so the header
+  // block lines up with the shabad content instead of its own fixed width.
+  width: 100%;
   height: 144px;
-  max-width: 100%;
+  max-width: calc($content-max-width + 120px);
   padding: var(--sui-spacing-4) var(--sui-spacing-3);
-  margin-bottom: var(--sui-spacing-6);
+  margin: 0 auto var(--sui-spacing-6);
   border: 1px solid var(--sui-atom-box-solid-border);
   border-radius: var(--sui-radii-lg);
   overflow: hidden;
@@ -38,7 +40,7 @@
       linear-gradient(color-mix(in srgb, var(--sui-semantic-background-page) 15%, transparent), color-mix(in srgb, var(--sui-semantic-background-page) 15%, transparent)),
       url('/assets/images/harmandir-sahib-fog.png');
     background-size: cover;
-    background-position: center 30%;
+    background-position: center 35%;
     background-repeat: no-repeat;
     filter: brightness(1.08);
     z-index: 0;
