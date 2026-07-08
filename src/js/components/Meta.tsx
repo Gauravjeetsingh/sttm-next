@@ -58,15 +58,19 @@ const Meta: React.FC<MetaProps> = ({
   const writer = getWriter(info);
   const angLabel = sourceId === 'G' ? 'Ang' : 'Pannaa';
 
+  const hasWriter = writer && writer['english'] && writer['english'] !== 'null';
+
+  // Row 1 — slash-separated Source / Raag / Ang (source + ang hyperlinked;
+  // absent segments and their separator are skipped). Row 2 — the author.
   const audioTitle = (
     <>
       <Link href={toAngURL({ ang: 1, source: sourceId })}>
         {info.source.english}
       </Link>
-      {hasRaag && <>{', '}{raag['english']}</>}
+      {hasRaag && <>{' / '}{raag['english']}</>}
       {info.source.pageNo !== null && (
         <>
-          {' on '}
+          {' / '}
           <Link href={toAngURL({ ang: info.source.pageNo, source: sourceId })}>
             {angLabel}{': '}{info.source.pageNo}
           </Link>
@@ -75,7 +79,7 @@ const Meta: React.FC<MetaProps> = ({
     </>
   );
 
-  const audioAuthor = writer && writer['english'] ? writer['english'] : undefined;
+  const audioAuthor = hasWriter ? writer['english'] : undefined;
 
   const goToParticularHukamnama = useCallback((dateStr: string) => {
     const date = new Date(dateStr);

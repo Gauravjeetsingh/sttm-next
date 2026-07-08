@@ -14,6 +14,9 @@ jest.mock('@sikhi-ui/core', () => ({
   PrimaryButton: ({ children, onClick, className, variant: _v, mode: _m, size: _s, shape: _sh, leftIcon: _li, rightIcon: _ri, ...rest }: any) => (
     <button onClick={onClick} className={className} {...rest}>{children}</button>
   ),
+  CloseButton: ({ onClick, className, label }: any) => (
+    <button onClick={onClick} className={className} aria-label={label}>close</button>
+  ),
   PrimaryInput: ({ children, placeholder, value, onChange, rightActions, className, shape: _s }: any) => (
     <div className={className}>
       <input placeholder={placeholder} value={value} onChange={onChange} />

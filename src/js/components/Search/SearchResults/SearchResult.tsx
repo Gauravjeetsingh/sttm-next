@@ -3,6 +3,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShabadCard, Icon, PrimaryButton } from '@sikhi-ui/core';
 import { getSourceColor } from '@/constants/source-colors';
+import {
+  DEFAULT_FONT_SIZE,
+  DEFAULT_TRANSLATION_FONT_SIZE,
+  DEFAULT_TRANSLITERATION_FONT_SIZE,
+} from '@/constants';
 import { useMultiView, useFavourite, useGetUser } from '@/hooks';
 import {
   toShabadURL,
@@ -45,11 +50,10 @@ const SearchResult: React.FC<IShabadResultProps> = ({
   const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
   const larivaar = useSelector((state: any) => state.larivaar);
   const unicode = useSelector((state: any) => state.unicode);
-  const fontSize = useSelector((state: any) => state.fontSize);
   const fontFamily = useSelector((state: any) => state.fontFamily);
   const lineHeight = useSelector((state: any) => state.lineHeight);
-  const translationFontSize = useSelector((state: any) => state.translationFontSize);
-  const transliterationFontSize = useSelector((state: any) => state.transliterationFontSize);
+  // Font sizes are intentionally fixed for result cards — the reading-view
+  // Shabad Settings sizes should not scale search results.
 
   const { user } = useGetUser<IUser>();
   const pathname = usePathname();
@@ -129,12 +133,13 @@ const SearchResult: React.FC<IShabadResultProps> = ({
             unicode,
             larivaar,
             larivaarAssist,
-            // Library reads these as em multipliers; project state is now px.
-            fontSize: fontSize / 16,
+            // Library reads these as em multipliers. Fixed to the defaults so
+            // result cards aren't affected by the reading-view font settings.
+            fontSize: DEFAULT_FONT_SIZE / 16,
             fontFamily,
             lineHeight,
-            translationFontSize: translationFontSize / 16,
-            transliterationFontSize: transliterationFontSize / 16,
+            translationFontSize: DEFAULT_TRANSLATION_FONT_SIZE / 16,
+            transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,
             visraam: shabad.visraam,
             isVisraam: true,
           }}

@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ShabadCard, useScrollLock, useMediaQuery } from '@sikhi-ui/core';
+import { ShabadCard, useScrollLock, useMediaQuery, CloseButton } from '@sikhi-ui/core';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
+import { setSearchPanelOpen } from '@/features/actions';
 import { SEARCH_TYPES, GURBANIBOT_THRESHOLD } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
@@ -18,6 +19,9 @@ import {
   DEFAULT_SEARCH_TYPE,
   DEFAULT_SEARCH_WRITER,
   DEFAULT_SEARCH_RAAG,
+  DEFAULT_FONT_SIZE,
+  DEFAULT_TRANSLATION_FONT_SIZE,
+  DEFAULT_TRANSLITERATION_FONT_SIZE,
 } from '@/constants';
 
 interface SearchSidePanelProps {
@@ -39,11 +43,9 @@ const SidePanelSearchContent: React.FC<{
   const unicode = useSelector((state: any) => state.unicode);
   const larivaar = useSelector((state: any) => state.larivaar);
   const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const fontSize = useSelector((state: any) => state.fontSize);
   const fontFamily = useSelector((state: any) => state.fontFamily);
   const lineHeight = useSelector((state: any) => state.lineHeight);
-  const translationFontSize = useSelector((state: any) => state.translationFontSize);
-  const transliterationFontSize = useSelector((state: any) => state.transliterationFontSize);
+  // Result font sizes are fixed (see displayOptions) — not driven by settings.
   const translationLanguages = useSelector((state: any) => state.translationLanguages) || [];
   const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages) || [];
 
@@ -181,12 +183,13 @@ const SidePanelSearchContent: React.FC<{
               unicode,
               larivaar,
               larivaarAssist,
-              // Library reads these as em multipliers; project state is now px.
-              fontSize: fontSize / 16,
+              // Library reads these as em multipliers. Fixed to the defaults so
+              // panel results aren't affected by the reading-view font settings.
+              fontSize: DEFAULT_FONT_SIZE / 16,
               fontFamily,
               lineHeight,
-              translationFontSize: translationFontSize / 16,
-              transliterationFontSize: transliterationFontSize / 16,
+              translationFontSize: DEFAULT_TRANSLATION_FONT_SIZE / 16,
+              transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,
             }}
           />
         ))}
@@ -377,6 +380,11 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   return (
     <aside className={`search-side-panel ${tabModifier} ${isOpen ? 'search-side-panel--open' : ''}`}>
       <div className="search-side-panel__inner">
+        <CloseButton
+          className="search-side-panel__close"
+          label="Close panel"
+          onClick={() => dispatch(setSearchPanelOpen(false))}
+        />
         {/* The rail (desktop) / header buttons (mobile) switch between the
             Search and Ask Khalis AI panels via `searchTabIndex`, and the rail
             closes the panel. */}

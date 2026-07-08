@@ -27,20 +27,12 @@
     border-right: 1px solid var(--sui-semantic-border-muted);
   }
 
+  // Library CloseButton (accent-default icon); only positioning here.
   &__close {
     position: absolute;
-    top: 12px;
-    right: 24px;
-    font-size: var(--sui-typography-font-sizes-xs);
-    letter-spacing: 10%;
-    text-transform: uppercase;
-    color: var(--sui-semantic-foreground-disabled);
-    padding-right: 0px;
-    z-index: 1;
-
-    svg {
-      color: var(--sui-semantic-foreground-disabled);
-    }
+    top: 6px;
+    right: 6px;
+    z-index: 2;
   }
 
   &__inner {

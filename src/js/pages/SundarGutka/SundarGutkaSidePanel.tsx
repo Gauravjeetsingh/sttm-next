@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useDispatch } from 'react-redux';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile, PopupMenu, useInteractionMode, cn, Skeleton } from '@sikhi-ui/core';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile, PopupMenu, useInteractionMode, cn, Skeleton, CloseButton } from '@sikhi-ui/core';
 import { ROUTES } from '@/routes';
 import { sanitizeBaani } from './utils';
 import { useSundarGutka } from './use-sundar-gutka';
@@ -10,6 +10,7 @@ import { CreateFolderDialog } from './CreateFolderDialog';
 import { AddBaaniDialog } from './AddBaaniDialog';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
 import { setModalOpen } from '@/features/actions';
+import { setRailSidePanel } from '@/features/search/searchSlice';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import { useMultiView } from '@/hooks';
 
@@ -216,6 +217,11 @@ export const SundarGutkaSidePanel: React.FC = () => {
 
   return (
     <aside className="sundar-gutka-side-panel">
+      <CloseButton
+        className="sundar-gutka-side-panel__close"
+        label="Close panel"
+        onClick={() => dispatch(setRailSidePanel(null))}
+      />
       <Box variant="solid" className="sundar-gutka-side-panel__header">
         <span className="sundar-gutka-side-panel__sub-header">॥ ੴ ਸ੍ਰੀ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹਿ ॥</span>
         <h2 className="sundar-gutka-side-panel__title">ਸੁੰਦਰ ਗੁਟਕਾ</h2>
