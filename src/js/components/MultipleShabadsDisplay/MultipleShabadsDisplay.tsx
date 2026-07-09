@@ -77,6 +77,8 @@ const MultipleShabadsDisplay: React.FC = () => {
       shabad.id,
     ]);
     router.push(toMultipleShabadsURL({ shabadData }));
+    // Close the panel once it's redirected — its job is done.
+    dispatch(setMultiViewPanel(false));
   };
 
   const openSaveAsPothi = () => {
