@@ -157,5 +157,9 @@ export function useVerseActions({
     return items;
   }, [type, getShareLine, dispatch]);
 
-  return { actions, menuActions };
+  // Per-line gurbani actions are hidden on both mobile and desktop for now —
+  // this is a pending product decision, so the actions/menuActions above are
+  // kept intact. Flip `showLineActions` to `true` to restore them.
+  const showLineActions = false;
+  return showLineActions ? { actions, menuActions } : { actions: [], menuActions: [] };
 }

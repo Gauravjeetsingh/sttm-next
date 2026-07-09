@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useDispatch } from 'react-redux';
+import { usePathname } from 'next/navigation';
 import { PrimaryButton, Icon } from '@sikhi-ui/core';
 
 import { useShabadContext, useFavourite, useGetUser } from '@/hooks';
@@ -14,6 +15,9 @@ import {
 import { setStagedBani } from '@/features/pothi/pothiSlice';
 import {
   getShabadId,
+  getAng,
+  getSourceId,
+  toAngURL,
   shortenURL,
   copyToClipboard,
   showToast,
@@ -36,6 +40,8 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
   const { shabadData, handleCopyAll } = useShabadContext();
   const { user } = useGetUser();
 
+  const pathname = usePathname();
+  const isSundarGutka = !!pathname?.startsWith('/sundar-gutka/');
   const info = shabadData?.info;
   const gurbani = shabadData?.gurbani ?? [];
   const shabadId = info ? Number(getShabadId(info)) : undefined;
@@ -47,6 +53,15 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
     dispatch(setStagedBani(null));
     dispatch(setGurbaniVerses(gurbani));
     dispatch(setModalOpen('addToPothi'));
+  };
+
+  const handleOpenAng = () => {
+    if (!info) return;
+    // Ang from the first verse (info.source.pageNo is null for multi-ang banis);
+    // source from the shabad info (the verse has no `source`).
+    const ang = gurbani[0] ? getAng(gurbani[0]) : getAng(info.source);
+    const sourceId = getSourceId(info);
+    if (ang) window.location.href = toAngURL({ ang, source: sourceId });
   };
 
   const handlePresent = () => {
@@ -93,6 +108,11 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
   const actions: { name: IconName; label: string; onClick: () => void }[] = [
     { name: 'pothi', label: 'Add to Pothi', onClick: handleAddToPothi },
     { name: 'maximize', label: 'Present', onClick: handlePresent },
+    // "Open Ang" is omitted on Sundar Gutka banis — they span multiple angs, so
+    // there's no single ang to open.
+    ...(isSundarGutka
+      ? []
+      : [{ name: 'book-home' as IconName, label: 'Open Ang', onClick: handleOpenAng }]),
     { name: 'copy', label: 'Copy Text', onClick: handleCopyAll },
     { name: 'printer', label: 'Print', onClick: handlePrint },
     { name: 'share', label: 'Share', onClick: handleShare },

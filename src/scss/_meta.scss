@@ -56,6 +56,14 @@
     gap: 12px;
   }
 
+  // Bani name (Gurmukhi) shown as the meta title (Sundar Gutka etc.) in place of
+  // the shabad source line.
+  &__bani-title {
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-lg);
+    color: var(--sui-semantic-accent-default);
+  }
+
   // Actions (e.g. the mobile 3-dot menu) pinned to the right of the meta row.
   &__actions {
     margin-left: auto;

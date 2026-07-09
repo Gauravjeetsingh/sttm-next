@@ -8,7 +8,7 @@ import { FolderGrid } from './FolderGrid';
 import { useSundarGutka } from './use-sundar-gutka';
 import { pageView } from '@/util/analytics';
 import { ROUTES } from '@/routes';
-import { baaniNameToIdMapper, sanitizeBaani } from './utils';
+import { baaniNameToIdMapper } from './utils';
 import { useSyncFolders } from '@/hooks/use-sync-folders';
 
 const SundarGutka: React.FC = () => {
@@ -22,7 +22,6 @@ const SundarGutka: React.FC = () => {
   const baaniId = baanies
     ? baaniNameToIdMapper(baanies, baaniIdOrName)
     : baaniIdOrName;
-  const currentBaani = baanies?.find((b) => String(b.ID) === String(baaniId));
 
   useEffect(() => {
     if (isSundarGutkaHome) {
@@ -54,15 +53,7 @@ const SundarGutka: React.FC = () => {
       ) : isSundarGutkaHome ? (
         <FolderGrid />
       ) : (
-        <>
-          {currentBaani && (
-            <div className="sg-bani-header">
-              <h1 className="sg-bani-header__gurmukhi">{currentBaani.gurmukhiUni}</h1>
-              <p className="sg-bani-header__latin">{sanitizeBaani(currentBaani.transliteration)}</p>
-            </div>
-          )}
-          <RenderShabads sundarGutkaBaaniId={baaniId} />
-        </>
+        <RenderShabads sundarGutkaBaaniId={baaniId} />
       )}
     </>
   );

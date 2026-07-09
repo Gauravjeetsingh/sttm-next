@@ -2,12 +2,17 @@
 
 import React from 'react';
 import { useDispatch } from 'react-redux';
+import { usePathname } from 'next/navigation';
 import { PrimaryButton, Icon, PopupMenu } from '@sikhi-ui/core';
 
 import { useShabadContext, useFavourite, useGetUser } from '@/hooks';
 import { setGurbaniVerses, setModalOpen } from '@/features/actions';
+import { setStagedBani } from '@/features/pothi/pothiSlice';
 import {
   getShabadId,
+  getAng,
+  getSourceId,
+  toAngURL,
   shortenURL,
   copyToClipboard,
   showToast,
@@ -31,6 +36,8 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
   const { shabadData, handleCopyAll } = useShabadContext();
   const { user } = useGetUser();
 
+  const pathname = usePathname();
+  const isSundarGutka = !!pathname?.startsWith('/sundar-gutka/');
   const info = shabadData?.info;
   const gurbani = shabadData?.gurbani ?? [];
   const shabadId = info ? Number(getShabadId(info)) : undefined;
@@ -64,7 +71,30 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     }
   };
 
-  const actions: { name: IconName; label: string; onClick: () => void }[] = [
+  const handleAddToPothi = () => {
+    dispatch(setStagedBani(null));
+    dispatch(setGurbaniVerses(gurbani));
+    dispatch(setModalOpen('addToPothi'));
+  };
+
+  const handleOpenAng = () => {
+    if (!info) return;
+    // Ang from the first verse (info.source.pageNo is null for multi-ang banis
+    // like Sundar Gutka compositions); source from the shabad info (the verse
+    // itself has no `source`).
+    const ang = gurbani[0] ? getAng(gurbani[0]) : getAng(info.source);
+    const sourceId = getSourceId(info);
+    if (ang) window.location.href = toAngURL({ ang, source: sourceId });
+  };
+
+  const handleReportProblem = () => {
+    window.open('https://support.khalisfoundation.org/support/tickets/new', '_blank', 'noopener');
+  };
+
+  type ActionItem = { name: IconName; label: string; onClick: () => void };
+
+  // Shown both as the icon row (desktop) and inside the popup.
+  const actions: ActionItem[] = [
     {
       name: isUserFavourite ? 'star-solid' : 'star',
       label: isUserFavourite ? 'Remove from favourites' : 'Add to favourites',
@@ -75,11 +105,22 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     { name: 'share', label: 'Share', onClick: handleShare },
   ];
 
+  // Extra actions that only appear in the popup (not the desktop icon row).
+  // "Open Ang" is omitted on Sundar Gutka banis — they span multiple angs, so
+  // there's no single ang to open.
+  const menuOnlyActions: ActionItem[] = [
+    { name: 'pothi', label: 'Add to Pothi', onClick: handleAddToPothi },
+    ...(isSundarGutka
+      ? []
+      : [{ name: 'book-home' as IconName, label: 'Open Ang', onClick: handleOpenAng }]),
+    { name: 'question-circle-solid', label: 'Report a Problem', onClick: handleReportProblem },
+  ];
+
   if (mode === 'menu') {
     return (
       <PopupMenu
         placement="bottom-end"
-        items={actions.map(({ name, label, onClick }) => ({
+        items={[...actions, ...menuOnlyActions].map(({ name, label, onClick }) => ({
           key: label,
           label,
           icon: <Icon name={name} className="sui-icon--sm" />,

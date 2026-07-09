@@ -34,12 +34,15 @@ interface MetaProps {
   isUnicode: boolean;
   nav?: NavInfo;
   isArrowsHidden?: boolean;
+  /** Bani name (Gurmukhi) shown as the meta title for banis with no shabad source/audio. */
+  baniTitle?: string | null;
 }
 
 const Meta: React.FC<MetaProps> = ({
   type,
   info,
   nav = {},
+  baniTitle,
 }) => {
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -60,9 +63,13 @@ const Meta: React.FC<MetaProps> = ({
 
   const hasWriter = writer && writer['english'] && writer['english'] !== 'null';
 
-  // Row 1 — slash-separated Source / Raag / Ang (source + ang hyperlinked;
-  // absent segments and their separator are skipped). Row 2 — the author.
-  const audioTitle = (
+  // For banis with no shabad source/raag/ang (e.g. Sundar Gutka), show the bani
+  // name instead of the (empty) source line.
+  const audioTitle = baniTitle ? (
+    <span className="meta-audio__bani-title">{baniTitle}</span>
+  ) : (
+    // Row 1 — slash-separated Source / Raag / Ang (source + ang hyperlinked;
+    // absent segments and their separator are skipped). Row 2 — the author.
     <>
       <Link href={toAngURL({ ang: 1, source: sourceId })}>
         {info.source.english}

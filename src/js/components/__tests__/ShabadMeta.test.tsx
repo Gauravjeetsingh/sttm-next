@@ -14,6 +14,10 @@ jest.mock('@/components/Meta', () => ({ type, info }: any) => (
   <div data-testid="meta" data-type={type} data-source={info?.source?.english} />
 ));
 
+jest.mock('@/pages/SundarGutka/use-sundar-gutka', () => ({
+  useSundarGutka: () => ({ baanies: [], isLoading: false }),
+}));
+
 const mockShabadData = {
   type: 'shabad',
   info: { source: { sourceId: 'G', english: 'Sri Guru Granth Sahib Ji', pageNo: 1 } },
