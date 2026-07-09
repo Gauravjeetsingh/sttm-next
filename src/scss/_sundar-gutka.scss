@@ -479,3 +479,26 @@
   color: var(--sui-semantic-foreground-disabled);
   text-transform: capitalize;
 }
+
+// Bani title header shown above the reading (Sundar Gutka banis have no shabad
+// source/audio meta, so we surface the bani name here instead).
+.sg-bani-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sui-spacing-1); // 6px
+  margin-bottom: var(--sui-spacing-4); // 24px
+  color: var(--sui-semantic-accent-default);
+
+  &__gurmukhi {
+    margin: 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-xl);
+  }
+
+  &__latin {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-sm);
+    color: var(--sui-semantic-foreground-muted);
+  }
+}
