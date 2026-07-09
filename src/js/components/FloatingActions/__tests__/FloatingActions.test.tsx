@@ -4,15 +4,11 @@ import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 
-const mockToggle = jest.fn();
-let mockIsFullscreen = false;
-
 jest.mock('@sikhi-ui/core', () => ({
   PrimaryButton: ({ children, onClick, 'aria-label': label }: any) => (
     <button onClick={onClick} aria-label={label}>{children}</button>
   ),
   Icon: ({ name }: any) => <span data-testid={`icon-${name}`} />,
-  useFullscreen: () => ({ isFullscreen: mockIsFullscreen, toggle: mockToggle, enter: jest.fn(), exit: jest.fn() }),
 }));
 
 jest.mock('@/features/actions', () => ({
@@ -33,6 +29,11 @@ const renderFA = (props: any = {}, state: any = {}) => {
 };
 
 describe('FloatingActions', () => {
+  afterEach(() => {
+    document.body.className = '';
+    jest.clearAllMocks();
+  });
+
   it('returns null when nothing to show', () => {
     const { container } = renderFA();
     expect(container.innerHTML).toBe('');
@@ -49,10 +50,8 @@ describe('FloatingActions', () => {
   });
 
   it('shows exit fullscreen when in fullscreen mode', () => {
-    mockIsFullscreen = true;
-    renderFA({ isShowFullScreen: true });
+    renderFA({ isShowFullScreen: true }, { fullScreenMode: true });
     expect(screen.getByLabelText('Exit fullscreen')).toBeInTheDocument();
-    mockIsFullscreen = false;
   });
 
   it('scroll to top dispatches setAutoScrolling(false)', () => {
@@ -62,9 +61,12 @@ describe('FloatingActions', () => {
     expect(store.dispatch).toHaveBeenCalled();
   });
 
-  it('fullscreen button calls toggle', () => {
-    renderFA({ isShowFullScreen: true });
+  it('fullscreen button falls back to app fullscreen when native fullscreen is unavailable', () => {
+    const { store } = renderFA({ isShowFullScreen: true });
+
     fireEvent.click(screen.getByLabelText('Enter fullscreen'));
-    expect(mockToggle).toHaveBeenCalled();
+
+    expect(store.dispatch).toHaveBeenCalledWith({ type: 'SET_FULL_SCREEN_MODE', payload: true });
+    expect(document.body).toHaveClass('fullscreen-view');
   });
 });
