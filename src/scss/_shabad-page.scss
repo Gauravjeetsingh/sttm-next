@@ -104,6 +104,7 @@
   margin-left: auto;
   margin-right: auto;
   margin-top: 36px;
+  gap: 24px;
 
   // Sits at the end of the shabad text, before <RelatedShabads>.
   &__nav {
@@ -555,6 +556,13 @@ blockquote {
   }
 
 
+}
+
+// Divider between consecutive shabads on multi-shabad URLs
+// (/shabad?id=a,b,c) so each shabad is easy to tell apart.
+.list-of-shabads__divider {
+  width: 100%;
+  margin: var(--sui-spacing-2) 0;
 }
 
 // Related-shabads styles moved to _related-shabads.scss

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { GlobalHotKeys } from 'react-hotkeys';
+import { Divider } from '@sikhi-ui/core';
 
 import Meta from '@/components/Meta';
 import ProgressBar from '@/components/ProgressBar';
@@ -82,6 +83,10 @@ const ListOfShabads: React.FC<ListOfShabadsProps> = ({
           const highlight = parseInt(highlightsArray[index], 10);
           return (
             <React.Fragment key={index}>
+              {/* Separate consecutive shabads so each is easy to tell apart. */}
+              {index > 0 && (
+                <Divider variant="fade" className="list-of-shabads__divider" />
+              )}
               {isShowMetaData && (
                 <Meta
                   isArrowsHidden={true}
