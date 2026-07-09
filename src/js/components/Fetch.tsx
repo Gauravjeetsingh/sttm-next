@@ -30,8 +30,14 @@ const Fetch: React.FC<FetchProps> = ({
     error: null,
   });
   const mountedRef = useRef(true);
+  // Bumped on every request so a superseded (older `url`) response that resolves
+  // late can't overwrite the newest one — e.g. switching language and the
+  // previous fetch landing after the current one.
+  const requestIdRef = useRef(0);
 
   const fetchData = useCallback(() => {
+    const requestId = ++requestIdRef.current;
+    const isCurrent = () => mountedRef.current && requestId === requestIdRef.current;
     setState((s) => ({ ...s, loading: true }));
 
     const timeoutPromise = new Promise((_, reject) =>
@@ -42,14 +48,14 @@ const Fetch: React.FC<FetchProps> = ({
       .then((res) =>
         transform(res as Response)
           .then((data) => {
-            if (mountedRef.current) setState({ loading: false, res: res as Response, data, error: null });
+            if (isCurrent()) setState({ loading: false, res: res as Response, data, error: null });
           })
           .catch((error) => {
-            if (mountedRef.current) setState({ loading: false, res: res as Response, data: null, error });
+            if (isCurrent()) setState({ loading: false, res: res as Response, data: null, error });
           })
       )
       .catch((error) => {
-        if (mountedRef.current) setState({ loading: false, res: null, data: null, error });
+        if (isCurrent()) setState({ loading: false, res: null, data: null, error });
       });
   }, [url, timeout]);
 

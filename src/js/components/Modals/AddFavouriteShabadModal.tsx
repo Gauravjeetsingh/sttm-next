@@ -1,6 +1,6 @@
 import React, { FormEvent, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Dialog, Icon, PrimaryButton, SimpleSelect } from '@sikhi-ui/core';
+import { Dialog, Icon, PrimaryButton, SimpleSelect, CloseButton } from '@sikhi-ui/core';
 
 import { useFavourite } from '@/hooks';
 import { setModalOpen } from '@/features/actions';
@@ -47,17 +47,7 @@ const AddFavouriteShabadModal = (props: Props) => {
       variant="glass"
       className="favourite-modal"
       headerLeft={<h3>Add to Favourites</h3>}
-      headerRight={
-        <PrimaryButton
-          variant="plain"
-          mode="icon"
-          size="sm"
-          aria-label="Close"
-          onClick={handleClose}
-        >
-          <Icon name="x" size={20} />
-        </PrimaryButton>
-      }
+      headerRight={<CloseButton label="Close" onClick={handleClose} />}
     >
       <form method="dialog" onSubmit={handleShabadSave} className="favourite-modal__form">
         <div className="favourite-modal__field">
