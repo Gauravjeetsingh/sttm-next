@@ -62,7 +62,7 @@ const AddFavouriteShabadModal = (props: Props) => {
       <form method="dialog" onSubmit={handleShabadSave} className="favourite-modal__form">
         <div className="favourite-modal__field">
           <label className="favourite-modal__label" htmlFor="favourite-pankti">
-            Select a line to save as the title
+            Select the title verse
           </label>
           <SimpleSelect
             id="favourite-pankti"

@@ -139,12 +139,6 @@ describe('Header — unit tests', () => {
     expect(screen.getByLabelText('Harpreet Singh')).toBeInTheDocument();
   });
 
-  it('online indicator when logged in', () => {
-    renderHeader({}, loggedInUser);
-
-    expect(screen.getByTestId('indicator-green')).toBeInTheDocument();
-  });
-
   it('unread indicator (red) when logged in', () => {
     renderHeader({}, loggedInUser);
 

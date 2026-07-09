@@ -64,27 +64,15 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
       <div
         data-testid="popup-menu"
       >
-        <div
-          class="header-profile-adorner"
-          data-testid="adorner"
+        <button
+          aria-label="Harpreet Singh"
+          class="header-profile-btn"
         >
-          <button
-            aria-label="Harpreet Singh"
-            class="header-profile-btn"
-          >
-            <span
-              class="sui-icon--sm"
-              data-testid="icon-user"
-            />
-          </button>
-          <div
-            data-testid="adorner-bottom-left"
-          >
-            <span
-              data-testid="indicator-green"
-            />
-          </div>
-        </div>
+          <span
+            class="sui-icon--sm"
+            data-testid="icon-user"
+          />
+        </button>
       </div>
       <button
         class="header-menu-btn"

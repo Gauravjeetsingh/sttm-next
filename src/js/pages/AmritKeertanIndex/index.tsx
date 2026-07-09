@@ -6,7 +6,6 @@ import PageLoader from '@/pages/PageLoader';
 import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
-import { toSearchURL } from '@/util';
 import { IAmritKeertanHeader } from './types';
 
 interface AmritKeertanShabad {
@@ -36,16 +35,11 @@ const columns: DataTableColumn<DataTableRow>[] = [
     accessor: (row) => {
       const writers = row.writers as Array<{ id: number; name: string }> | undefined;
       if (!writers?.length) return row.author as string || '';
+      // Authors are display-only (non-clickable).
       return writers.map((w, i) => (
         <span key={w.id}>
           {i > 0 && ', '}
-          <Link
-            href={toSearchURL({ query: '', type: 0, source: 'all', writer: String(w.id) })}
-            className="granth-index__writer-link"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {w.name}
-          </Link>
+          {w.name}
         </span>
       ));
     },

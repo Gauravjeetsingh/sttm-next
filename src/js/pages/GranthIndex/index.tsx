@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation';
 import { DataTable, Badge, Icon, useIsMobile } from '@sikhi-ui/core';
 import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
-import { pageView, toAngURL, toSearchURL } from '@/util';
+import { pageView, toAngURL } from '@/util';
 import { granthIndices } from '../BaniIndex/constants/raag-indices';
 import type { GranthIndex as GranthIndexType, GranthSection } from '../BaniIndex/constants/raag-indices';
 import { scrollToHash } from '../BaniIndex/util';
@@ -11,24 +11,6 @@ import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
 import { getGranthIndex } from './util/get-granth-index';
-
-const WRITER_NAME_TO_ID: Record<string, number> = {
-  'Guru Nanak Dev Ji': 1,
-  'Guru Angad Dev Ji': 2,
-  'Guru Amar Daas Ji': 3,
-  'Guru Raam Daas Ji': 4,
-  'Guru Arjan Dev Ji': 5,
-  'Guru Tegh Bahaadur Ji': 6,
-  'Bhagat Beni Ji': 8,
-  'Bhagat Dhannaa Ji': 9,
-  'Bhagat Trilochan Ji': 10,
-  'Bhagat Jaidev Ji': 11,
-  'Bhagat Kabeer Ji': 12,
-  'Bhagat Naam Dev Ji': 13,
-  'Bhagat Ravi Daas Ji': 16,
-  'Bhagat Sheikh Fareed Ji': 21,
-  'Bhai Gurdaas Ji': 22,
-};
 
 function buildRows(
   sections: GranthSection[],
@@ -145,23 +127,13 @@ function makeColumns(source: string, isMobile: boolean): DataTableColumn<DataTab
       header: 'Author(s)',
       accessor: (row) => {
         const names = (row.contributors as string || '').split(', ').filter(Boolean);
-        return names.map((name, i) => {
-          const writerId = WRITER_NAME_TO_ID[name];
-          return (
-            <span key={name}>
-              {i > 0 && ', '}
-              {writerId ? (
-                <Link
-                  href={toSearchURL({ query: '', type: 0, source: 'all', writer: String(writerId) })}
-                  className="granth-index__writer-link"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {name}
-                </Link>
-              ) : name}
-            </span>
-          );
-        });
+        // Authors are display-only (non-clickable).
+        return names.map((name, i) => (
+          <span key={name}>
+            {i > 0 && ', '}
+            {name}
+          </span>
+        ));
       },
       width: isMobile ? '40%' : '50%',
     });

@@ -17,7 +17,6 @@ import { SyncPlayer } from './SyncPlayer';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';
-import { Adorner, Indicator } from '@sikhi-ui/core';
 
 interface HeaderProps {
   isHome?: boolean;
@@ -102,19 +101,17 @@ const HeaderActions: React.FC = () => {
         {darkModeButton}
         <NotificationsDropdown />
         <PopupMenu items={menuItems} placement="bottom-end">
-          <Adorner className="header-profile-adorner" bottomLeft={<Indicator color="green" />} placement="circle">
-            <PrimaryButton
-              variant="link"
-              shape="circle"
-              mode={profilePicture ? "image" : "icon"}
-              size='sm'
-              className="header-profile-btn"
-              {...(profilePicture ? { imageSrc: profilePicture, imageAlt: "Profile" } : {})}
-              aria-label={displayName || `${user?.firstname} ${user?.lastname}`}
-            >
-              {!profilePicture && <Icon name="user" className="sui-icon--sm" />}
-            </PrimaryButton>
-          </Adorner>
+          <PrimaryButton
+            variant="link"
+            shape="circle"
+            mode={profilePicture ? "image" : "icon"}
+            size='sm'
+            className="header-profile-btn"
+            {...(profilePicture ? { imageSrc: profilePicture, imageAlt: "Profile" } : {})}
+            aria-label={displayName || `${user?.firstname} ${user?.lastname}`}
+          >
+            {!profilePicture && <Icon name="user" className="sui-icon--sm" />}
+          </PrimaryButton>
         </PopupMenu>
         <UserSettingsModal
           isOpen={settingsOpen}

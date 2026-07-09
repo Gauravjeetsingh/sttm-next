@@ -90,11 +90,11 @@ describe('GranthIndex', () => {
     expect(screen.getByText('Author(s)')).toBeInTheDocument();
   });
 
-  it('renders writer names as links', () => {
+  it('renders writer names as plain text (non-clickable)', () => {
     render(<GranthIndex />);
-    const writerLinks = screen.getAllByText('Guru Nanak Dev Ji');
-    const link = writerLinks.find((el) => el.closest('a'));
-    expect(link?.closest('a')?.getAttribute('href')).toContain('/search?writer=1');
+    const names = screen.getAllByText('Guru Nanak Dev Ji');
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.every((el) => el.closest('a') === null)).toBe(true);
   });
 
   it('renders ang range badges as links', () => {
@@ -103,16 +103,4 @@ describe('GranthIndex', () => {
     expect(badges.length).toBeGreaterThan(0);
   });
 
-  it('stopPropagation on writer link click', () => {
-    render(<GranthIndex />);
-    const writerLinks = screen.getAllByText('Guru Nanak Dev Ji');
-    const link = writerLinks.find((el) => el.closest('a'));
-    if (link) {
-      const event = new MouseEvent('click', { bubbles: true });
-      const spy = jest.spyOn(event, 'stopPropagation');
-      link.closest('a')?.dispatchEvent(event);
-      // The onClick handler calls stopPropagation
-      expect(spy).toHaveBeenCalled();
-    }
-  });
 });
