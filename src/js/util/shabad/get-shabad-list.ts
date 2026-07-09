@@ -73,7 +73,10 @@ export const getShabadList = (q: string, { type, source, writer, raag, isGurmukh
             highlightPankti = translationMap['english'](shabad);
           }
           if (isSearchTypeRomanizedFirstLetters) {
-            highlightPankti = transliterationMap['english'](shabad);
+            // Live-search responses omit `transliteration`, so fall back to the
+            // gurmukhi verse instead of throwing on `transliteration.en` (which
+            // would reject the whole request and hide the suggestions dropdown).
+            highlightPankti = shabad.transliteration?.en ?? highlightPankti;
           }
 
           const highlightIndex = getHighlightIndices(highlightPankti, q, type);
