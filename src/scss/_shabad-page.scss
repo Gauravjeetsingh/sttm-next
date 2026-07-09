@@ -6,6 +6,10 @@
   display: flex;
   flex: 1;
   min-height: 0;
+
+  @include desktop-up {
+    padding-right: 72px;
+  }
 }
 
 // Vertical rail (desktop) that switches the side-panel content
