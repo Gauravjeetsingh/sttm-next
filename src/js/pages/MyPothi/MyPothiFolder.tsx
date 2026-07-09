@@ -11,7 +11,6 @@ import { ROUTES } from '@/routes';
 import { PothiToc, tocId } from '@/components/PothiToc';
 import type { PothiFolder, PothiItem } from '@/features/pothi/pothiSlice';
 import type { Folder as SgFolder, FoldersState } from '@/features/folders/foldersSlice';
-import { versesToGurbani } from '@/util/gurbani/verses-to-gurbani';
 
 type UnifiedFolder = PothiFolder | SgFolder;
 import Meta from '@/components/Meta';
@@ -25,12 +24,6 @@ interface Props {
 interface ShabadSection {
   shabadInfo: any;
   navigation?: any;
-  verses: any[];
-}
-
-// Single bani response from the banis API.
-interface BaniSection {
-  baniInfo: any;
   verses: any[];
 }
 
@@ -90,7 +83,6 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
   // banis) so the render loop can interleave them in stored item order
   // without keeping arrays in sync.
   const [shabadsById, setShabadsById] = useState<Record<string, ShabadSection> | null>(null);
-  const [banisById, setBanisById] = useState<Record<string, BaniSection> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const shabadCount = shabadItems.length;
@@ -99,7 +91,6 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
   useEffect(() => {
     if (!folder) return;
     setShabadsById(null);
-    setBanisById(null);
     setError(null);
 
     let cancelled = false;
@@ -142,33 +133,9 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
       setShabadsById({});
     }
 
-    if (baniCount > 0) {
-      Promise.all(
-        baniItems.map((b) =>
-          fetch(`${process.env.BANIS_API_URL}/${b.baaniId}`)
-            .then((r) => r.json())
-            .then((data) => ({ baaniId: b.baaniId, data })),
-        ),
-      )
-        .then((results) => {
-          if (cancelled) return;
-          const map: Record<string, BaniSection> = {};
-          for (const { baaniId, data } of results) {
-            map[String(baaniId)] = {
-              baniInfo: data.baniInfo,
-              verses: data.verses ?? [],
-            };
-          }
-          setBanisById(map);
-        })
-        .catch(() => {
-          if (cancelled) return;
-          setError((prev) => prev ?? 'Failed to load banis.');
-          setBanisById({});
-        });
-    } else {
-      setBanisById({});
-    }
+    // Banis are shown as name-only entries in the reader (no inline verses),
+    // so we deliberately don't fetch bani verses here — no API call for banis
+    // on the pothi page.
 
     return () => {
       cancelled = true;
@@ -198,9 +165,7 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
     );
   }
 
-  const isLoading =
-    (shabadCount > 0 && shabadsById === null) ||
-    (baniCount > 0 && banisById === null);
+  const isLoading = shabadCount > 0 && shabadsById === null;
   const isEmpty = items.length === 0;
 
   const baniProps = {
@@ -301,10 +266,9 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
               );
             }
 
-            const section = banisById?.[String(item.baaniId)];
-            if (!section) return divider;
-            const name =
-              item.name || section.baniInfo?.baniName || item.title || 'Bani';
+            // Banis are shown as a name-only entry (no inline verses / no API
+            // fetch for their content).
+            const name = item.name || item.title || 'Bani';
             return (
               <React.Fragment key={item.id}>
                 {divider}
@@ -315,25 +279,6 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
                   <div id="metadata" className="metadata-shabad my-pothi-reader__bani-meta">
                     <div className="meta">
                       <h2 className="my-pothi-reader__bani-name">{name}</h2>
-                    </div>
-                  </div>
-                  <div id="shabad" className="shabad display display-shabad">
-                    <div className="shabad-container">
-                      <Baani
-                        {...baniProps}
-                        isScroll={false}
-                        gurbani={versesToGurbani(
-                          section.verses.filter(
-                            (v: { mangalPosition?: string }) =>
-                              v?.mangalPosition !== 'above',
-                          ),
-                          '',
-                        )}
-                        highlight={undefined}
-                        isSundarGutkaRoute={true}
-                        isParagraphMode={false}
-                        isReadingMode={readingMode}
-                      />
                     </div>
                   </div>
                 </article>

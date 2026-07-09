@@ -14,6 +14,8 @@ interface Props {
  * the DB) — no fetch. Renders nothing if the item has none.
  */
 export const PothiItemPreview: React.FC<Props> = ({ item }) => {
+  // Banis don't show a preview snippet in the pothi list — only shabads do.
+  if (item.type === 'bani') return null;
   if (!item.preview) return null;
   return <span className="my-pothi__item-preview">{item.preview}</span>;
 };
