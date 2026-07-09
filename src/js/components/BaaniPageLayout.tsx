@@ -56,20 +56,16 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   // back on scroll-up (no-op while the setting is off).
   useImmersiveReading(immersiveReading);
 
-  // The side panel opens by default only when arriving via the search or
-  // Ask-AI flow (both `q` AND `type` in the URL). Every other shabad-showing
-  // page — hukamnama, ang, pothi, sundar gutka, a direct shabad link — starts
-  // with it closed.
+  // Default panel state per page. The rail panel (gutka/index) and the search
+  // panel are separate redux flags, so this single effect sets them together to
+  // keep them mutually exclusive — otherwise a sundar-gutka page reached via
+  // search (q&&type) could open BOTH the Gutka panel and the search panel.
+  //   - fullscreen (Present): everything closed (distraction-free).
+  //   - sundar gutka: Gutka rail open, search closed.
+  //   - else: search open only for a search / Ask-AI arrival (q & type), rail closed.
   const searchParams = useSearchParams();
   const searchQ = searchParams.get('q');
   const searchType = searchParams.get('type');
-  useEffect(() => {
-    dispatch(setSearchPanelOpen(!!(searchQ && searchType)));
-  }, [searchQ, searchType, dispatch]);
-
-  // Sundar Gutka pages open the Gutka rail panel by default. Fullscreen
-  // (Present) closes every panel so the reading area is distraction-free — and
-  // the rail wrapper collapses to width 0 (no leftover border).
   const isSundarGutka = pathname?.includes('/sundar-gutka') ?? false;
   useEffect(() => {
     if (fullScreenMode) {
@@ -77,8 +73,12 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
       dispatch(setSearchPanelOpen(false));
     } else if (isSundarGutka) {
       dispatch(setRailSidePanel('gutka'));
+      dispatch(setSearchPanelOpen(false));
+    } else {
+      dispatch(setRailSidePanel(null));
+      dispatch(setSearchPanelOpen(!!(searchQ && searchType)));
     }
-  }, [fullScreenMode, isSundarGutka, dispatch]);
+  }, [fullScreenMode, isSundarGutka, searchQ, searchType, dispatch]);
 
   // Which rail item is highlighted: a Gutka/Index panel wins, else the open
   // search panel maps to its active tab.
