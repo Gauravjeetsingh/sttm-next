@@ -53,6 +53,14 @@
   .sui-button.shabad-settings__btn--open {
     background-color: var(--sui-atom-button-light-background-hover);
     border-color: var(--sui-atom-button-light-background-hover);
+
+    // A little darker in light mode — the #f5f5f5 hover token is very faint.
+    // Dark mode keeps its (already darker) token value.
+    .theme-khalis-blue-light & {
+      $open-light: color-mix(in srgb, var(--sui-atom-button-light-background-hover) 88%, var(--sui-semantic-foreground-default));
+      background-color: $open-light;
+      border-color: $open-light;
+    }
   }
 
   // Wrapper inside the Tooltip's glass panel (positioning/glass handled by the

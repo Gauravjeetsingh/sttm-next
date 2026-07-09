@@ -17,7 +17,6 @@ import {
   getAng,
   getSourceId,
 } from '@/util';
-import { useFavourite, useGetUser } from '@/hooks';
 import { setGurbaniVerses, setModalOpen } from '@/features/actions';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
 
@@ -48,8 +47,6 @@ interface UseVerseActionsReturn {
 
 export function useVerseActions({
   type,
-  gurbani,
-  highlightedShabad,
   transliterationLanguages,
   translationLanguages,
   steekLanguages,
@@ -65,22 +62,6 @@ export function useVerseActions({
     showToast(TEXTS.SHABAD_REVIEW.AI_TRANSLATION_COPY_WARNING, 5000, 'toast-top-right');
   }, [isAiTranslation]);
   const dispatch = useDispatch();
-  const { user } = useGetUser();
-  const { isFavourite, removeFavourite } = useFavourite(
-    highlightedShabad ? Number(highlightedShabad.shabadid || highlightedShabad.shabadId) : undefined
-  );
-  const isUserFavourite = user && isFavourite;
-
-  const handleFavouriteClick = useCallback(() => {
-    if (!highlightedShabad) return;
-    const shabadId = Number(highlightedShabad.shabadid || highlightedShabad.shabadId);
-    if (isUserFavourite) {
-      removeFavourite.mutate(shabadId);
-    } else {
-      dispatch(setGurbaniVerses(gurbani));
-      dispatch(setModalOpen('addFavoriteShabad'));
-    }
-  }, [highlightedShabad, isUserFavourite, removeFavourite, dispatch, gurbani]);
 
   const getShareLine = useCallback(
     (shabad: GurbaniVerse): string => {
@@ -94,20 +75,8 @@ export function useVerseActions({
     [transliterationLanguages, translationLanguages, steekLanguages]
   );
 
-  // Inline actions (shown directly on the verse)
-  const actions = useMemo((): VerseAction[] => {
-    const items: VerseAction[] = [];
-
-    if (user) {
-      items.push({
-        icon: isUserFavourite ? 'star-solid' : 'star',
-        label: isUserFavourite ? 'Remove from favourites' : 'Add to favourites',
-        onClick: () => handleFavouriteClick(),
-      });
-    }
-
-    return items;
-  }, [user, isUserFavourite, handleFavouriteClick]);
+  // No inline actions on the verse — the favourite (star) action was removed.
+  const actions = useMemo((): VerseAction[] => [], []);
 
   // Menu actions (shown in dots popup)
   const menuActions = useMemo((): VerseAction[] => {
