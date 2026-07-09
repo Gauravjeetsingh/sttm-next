@@ -105,6 +105,7 @@ const Layout: React.FC<LayoutProps> = ({ pages, offset, q, type, source, results
       />
 
       <Pagination
+        className="search-results-pagination"
         currentPage={offset}
         pages={pages}
         onPageClick={handlePageClick}
