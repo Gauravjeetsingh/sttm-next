@@ -32,23 +32,21 @@ export const RenderShabads: React.FC<IRenderShabadsProps> = ({
   }, [pageViewUrl]);
 
   return (
-    <div className="baani">
-      <Fetch url={`${baaniUrl}`}>
-        {({ data, loading }) => {
-          if (loading) {
-            return <div className="spinner" />;
-          }
+    <Fetch url={`${baaniUrl}`}>
+      {({ data, loading }) => {
+        if (loading) {
+          return <div className="spinner" />;
+        }
 
-          return (
-            <ShabadContent
-              type="shabad"
-              info={data.baniInfo || data.shabadInfo}
-              nav={data.nav}
-              gurbani={getGurbani({ data, routeValue })}
-            />
-          );
-        }}
-      </Fetch>
-    </div>
+        return (
+          <ShabadContent
+            type="shabad"
+            info={data.baniInfo || data.shabadInfo}
+            nav={data.nav}
+            gurbani={getGurbani({ data, routeValue })}
+          />
+        );
+      }}
+    </Fetch>
   );
 };
