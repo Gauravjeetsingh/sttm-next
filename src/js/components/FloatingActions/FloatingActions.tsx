@@ -1,13 +1,57 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { usePathname } from 'next/navigation';
-import { PrimaryButton, Icon, useFullscreen } from '@sikhi-ui/core';
+import { PrimaryButton, Icon } from '@sikhi-ui/core';
 import {
   setAutoScrolling,
   setFullScreenMode as setFullScreenModeAction,
   setPothiTocOpen,
 } from '@/features/actions';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+
+type FullscreenDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+
+type FullscreenRoot = HTMLElement & {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+};
+
+const getNativeFullscreenElement = () => {
+  if (typeof document === 'undefined') return null;
+
+  const fullscreenDocument = document as FullscreenDocument;
+  return document.fullscreenElement || fullscreenDocument.webkitFullscreenElement || null;
+};
+
+const canUseNativeFullscreen = () => {
+  if (typeof document === 'undefined') return false;
+
+  const root = document.documentElement as FullscreenRoot;
+  const fullscreenDocument = document as FullscreenDocument;
+
+  return Boolean(root.requestFullscreen || root.webkitRequestFullscreen)
+    && Boolean(document.exitFullscreen || fullscreenDocument.webkitExitFullscreen);
+};
+
+const requestNativeFullscreen = async () => {
+  const root = document.documentElement as FullscreenRoot;
+  const requestFullscreen = root.requestFullscreen || root.webkitRequestFullscreen;
+
+  if (requestFullscreen) {
+    await requestFullscreen.call(root);
+  }
+};
+
+const exitNativeFullscreen = async () => {
+  const fullscreenDocument = document as FullscreenDocument;
+  const exitFullscreen = document.exitFullscreen || fullscreenDocument.webkitExitFullscreen;
+
+  if (exitFullscreen) {
+    await exitFullscreen.call(document);
+  }
+};
 
 interface Props {
   isShowAutoScroll?: boolean;
@@ -25,6 +69,9 @@ export const FloatingActions: React.FC<Props> = ({
   const isPothiTocOpen = useSelector(
     (state: { isPothiTocOpen?: boolean }) => state.isPothiTocOpen ?? false,
   );
+  const fullScreenMode = useSelector(
+    (state: { fullScreenMode?: boolean }) => state.fullScreenMode ?? false,
+  );
   // Show the TOC toggle whenever the user is reading a specific Pothi —
   // either their own (`/mypothi/<id>`) or a shared one
   // (`/public/pothi/<ownerId>/<folderId>`). The drawer itself lives on
@@ -33,7 +80,10 @@ export const FloatingActions: React.FC<Props> = ({
   const isShowPothiToc =
     /^\/mypothi\/[^/]+/.test(pathname) ||
     /^\/public\/pothi\/[^/]+\/[^/]+/.test(pathname);
-  const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState(
+    () => Boolean(getNativeFullscreenElement()),
+  );
+  const isFullscreen = fullScreenMode || isNativeFullscreen;
   const [footerOffset, setFooterOffset] = useState(0);
   const isFooterVisibleRef = useRef(false);
 
@@ -68,11 +118,30 @@ export const FloatingActions: React.FC<Props> = ({
     };
   }, []);
 
-  // Sync Redux and body class with browser fullscreen state
   useEffect(() => {
-    dispatch(setFullScreenModeAction(isFullscreen));
+    const syncNativeFullscreen = () => {
+      const nextFullscreen = Boolean(getNativeFullscreenElement());
+      setIsNativeFullscreen(nextFullscreen);
+      dispatch(setFullScreenModeAction(nextFullscreen));
+      document.body.classList.toggle('fullscreen-view', nextFullscreen);
+    };
+
+    document.addEventListener('fullscreenchange', syncNativeFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncNativeFullscreen);
+
+    if (getNativeFullscreenElement()) {
+      syncNativeFullscreen();
+    }
+
+    return () => {
+      document.removeEventListener('fullscreenchange', syncNativeFullscreen);
+      document.removeEventListener('webkitfullscreenchange', syncNativeFullscreen);
+    };
+  }, [dispatch]);
+
+  useEffect(() => {
     document.body.classList.toggle('fullscreen-view', isFullscreen);
-  }, [isFullscreen, dispatch]);
+  }, [isFullscreen]);
 
   const isShowNothing = !isShowFullScreen && !isShowScrollToTop && !isShowPothiToc;
   if (isShowNothing) return null;
@@ -83,9 +152,31 @@ export const FloatingActions: React.FC<Props> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleFullScreen = () => {
-    clickEvent({ action: ACTIONS.FULLSCREEN_TOGGLED, label: isFullscreen ? 'exit' : 'enter' });
-    toggleFullscreen();
+  const setAppFullscreen = (nextFullscreen: boolean) => {
+    dispatch(setFullScreenModeAction(nextFullscreen));
+    document.body.classList.toggle('fullscreen-view', nextFullscreen);
+  };
+
+  const handleFullScreen = async () => {
+    const shouldEnterFullscreen = !isFullscreen;
+    clickEvent({ action: ACTIONS.FULLSCREEN_TOGGLED, label: shouldEnterFullscreen ? 'enter' : 'exit' });
+
+    try {
+      if (shouldEnterFullscreen) {
+        if (canUseNativeFullscreen()) {
+          await requestNativeFullscreen();
+        }
+        setAppFullscreen(true);
+        return;
+      }
+
+      if (getNativeFullscreenElement()) {
+        await exitNativeFullscreen();
+      }
+      setAppFullscreen(false);
+    } catch {
+      setAppFullscreen(shouldEnterFullscreen);
+    }
   };
 
   const handleToggleToc = () => {
