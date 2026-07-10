@@ -77,7 +77,7 @@ interface SettingsSection {
 }
 
 const SECTIONS: SettingsSection[] = [
-  { key: 'meanings', label: 'Meanings', icon: 'meanings', Component: Meanings },
+  { key: 'meanings', label: 'Meanings', icon: 'meanings', iconClassName: 'sui-icon--lg', Component: Meanings },
   { key: 'display', label: 'Display', icon: 'font-style', iconClassName: 'sui-icon--sm', Component: Display },
   { key: 'reading-modes', label: 'Reading Modes', icon: 'book-home', Component: ReadingMode },
   { key: 'audio-controls', label: 'Audio Controls', icon: 'headphones', Component: AudioControls },
