@@ -10,8 +10,10 @@
   top: 0;
   align-self: flex-start;
   // The desktop close button protrudes left of the sidebar over the main
-  // content; raise the sidebar so that overhang stays on top and clickable.
-  z-index: 10;
+  // content, so the sidebar must sit above the page toolbars it overlaps —
+  // the shabad-settings bar (60) and settings bottom bar (50) — while staying
+  // below the header (70), which lives in a separate column.
+  z-index: 65;
 
   @include mobile {
     position: fixed;
