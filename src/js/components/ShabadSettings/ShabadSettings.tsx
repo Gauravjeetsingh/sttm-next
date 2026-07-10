@@ -40,76 +40,76 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
           .join(' ')}
       >
         {/* Left buttons hidden on mobile — moved to the bottom settings bar. */}
-      {!isMobile && (
-        <div className="shabad-settings__left">
-          <Tooltip
-            trigger="click"
-            position="bottom-start"
-            showClose
-            showArrow={false}
-            maxWidth={600}
-            onOpenChange={(o) => setOpenPopup(o ? 'meanings' : null)}
-            content={
-              <div className="shabad-settings__popup">
-                <Meanings />
-              </div>
-            }
-          >
+        {!isMobile && (
+          <div className="shabad-settings__left">
+            <Tooltip
+              trigger="click"
+              position="bottom-start"
+              showClose
+              showArrow={false}
+              maxWidth={600}
+              onOpenChange={(o) => setOpenPopup(o ? 'meanings' : null)}
+              content={
+                <div className="shabad-settings__popup">
+                  <Meanings />
+                </div>
+              }
+            >
+              <PrimaryButton
+                variant="outline"
+                size="sm"
+                shape="rounded-sm"
+                className={openPopup === 'meanings' ? 'shabad-settings__btn--open' : undefined}
+                leftIcon={<Icon name="meanings" className="sui-icon--lg" />}
+              >
+                Meanings
+              </PrimaryButton>
+            </Tooltip>
+
+            <Tooltip
+              trigger="click"
+              position="bottom-start"
+              showClose
+              showArrow={false}
+              maxWidth={560}
+              onOpenChange={(o) => setOpenPopup(o ? 'display' : null)}
+              content={
+                <div className="shabad-settings__popup">
+                  <Display />
+                </div>
+              }
+            >
+              <PrimaryButton
+                variant="outline"
+                size="sm"
+                shape="rounded-sm"
+                className={openPopup === 'display' ? 'shabad-settings__btn--open' : undefined}
+                leftIcon={<Icon name="font-style" className="sui-icon--base" />}
+              >
+                Display
+              </PrimaryButton>
+            </Tooltip>
+
             <PrimaryButton
               variant="outline"
               size="sm"
               shape="rounded-sm"
-              className={openPopup === 'meanings' ? 'shabad-settings__btn--open' : undefined}
-              leftIcon={<Icon name="meanings" size={24} />}
+              className={showSettingsPanel ? 'shabad-settings__btn--open' : undefined}
+              leftIcon={<Icon name="config" className="sui-icon--base" />}
+              onClick={() => dispatch(toggleSettingsPanel())}
             >
-              Meanings
+              All Options
             </PrimaryButton>
-          </Tooltip>
+          </div>
+        )}
 
-          <Tooltip
-            trigger="click"
-            position="bottom-start"
-            showClose
-            showArrow={false}
-            maxWidth={560}
-            onOpenChange={(o) => setOpenPopup(o ? 'display' : null)}
-            content={
-              <div className="shabad-settings__popup">
-                <Display />
-              </div>
-            }
-          >
-            <PrimaryButton
-              variant="outline"
-              size="sm"
-              shape="rounded-sm"
-              className={openPopup === 'display' ? 'shabad-settings__btn--open' : undefined}
-              leftIcon={<Icon name="font-style" size={24} />}
-            >
-              Display
-            </PrimaryButton>
-          </Tooltip>
-
-          <PrimaryButton
-            variant="outline"
-            size="sm"
-            shape="rounded-sm"
-            className={showSettingsPanel ? 'shabad-settings__btn--open' : undefined}
-            leftIcon={<Icon name="config" size={24} />}
-            onClick={() => dispatch(toggleSettingsPanel())}
-          >
-            All Options
-          </PrimaryButton>
-        </div>
-      )}
-
-      {/* Desktop: action icons here. Mobile: moved to the right of the meta
+        {/* Desktop: action icons here. Mobile: moved to the right of the meta
           info (rendered as a 3-dot menu in MetaAudioPlayer). */}
-      {!isMobile && (
-        <div className="shabad-settings__right">
-          <ShabadActions mode="icons" />
-        </div>
-      )}
+        {!isMobile && (
+          <div className="shabad-settings__right">
+            <ShabadActions mode="icons" />
+          </div>
+        )}
       </Box>
     </>
   );
