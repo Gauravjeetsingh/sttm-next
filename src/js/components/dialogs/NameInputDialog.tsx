@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Dialog, Icon, PrimaryButton } from '@sikhi-ui/core';
+import { Dialog, Icon, PrimaryButton, CloseButton } from '@sikhi-ui/core';
 import type { IconName } from '@sikhi-ui/core';
 
 interface NameInputDialogProps {
@@ -68,16 +68,7 @@ export const NameInputDialog: React.FC<NameInputDialogProps> = ({
       className="favourite-modal"
       headerLeft={<h3>{title}</h3>}
       headerRight={
-        <PrimaryButton
-          variant="plain"
-          mode="icon"
-          size="sm"
-          aria-label="Close"
-          onClick={handleClose}
-          disabled={busy}
-        >
-          <Icon name="x" size={20} />
-        </PrimaryButton>
+        <CloseButton label="Close" onClick={handleClose} disabled={busy} />
       }
     >
       <form onSubmit={onSubmit} className="favourite-modal__form">

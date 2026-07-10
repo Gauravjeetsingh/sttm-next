@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Drawer, Icon, PrimaryButton, useIsMobile } from '@sikhi-ui/core';
+import { Drawer, useIsMobile, CloseButton } from '@sikhi-ui/core';
 import { setPothiTocOpen } from '@/features/actions';
 import type { PothiItem } from '@/features/pothi/pothiSlice';
 
@@ -62,15 +62,7 @@ export const PothiToc: React.FC<Props> = ({ items }) => {
         </span>
       }
       headerRight={
-        <PrimaryButton
-          variant="plain"
-          mode="icon"
-          size="sm"
-          aria-label="Close Table of Contents"
-          onClick={closeToc}
-        >
-          <Icon name="x" size={18} />
-        </PrimaryButton>
+        <CloseButton label="Close Table of Contents" onClick={closeToc} />
       }
     >
       <ol id="my-pothi-toc-list" className="my-pothi-reader__toc-list">

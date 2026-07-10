@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dialog, PrimaryButton, PrimaryInput, Icon } from '@sikhi-ui/core';
+import { Dialog, PrimaryInput, Icon, CloseButton } from '@sikhi-ui/core';
 import { useFolders } from './use-folders';
 import { useSundarGutka } from './use-sundar-gutka';
 import { sanitizeBaani } from './utils';
@@ -27,11 +27,7 @@ export const AddBaaniDialog: React.FC<AddBaaniDialogProps> = ({ folderId, onClos
       onClose={onClose}
       variant="dashed"
       headerLeft={<span className="sg-folder-create__title">Add Baani to {folder?.name}</span>}
-      headerRight={
-        <PrimaryButton variant="plain" mode="icon" size="sm" onClick={onClose}>
-          <Icon name="x-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
-        </PrimaryButton>
-      }
+      headerRight={<CloseButton label="Close" onClick={onClose} />}
     >
       <div className="sg-folder__picker">
         <PrimaryInput

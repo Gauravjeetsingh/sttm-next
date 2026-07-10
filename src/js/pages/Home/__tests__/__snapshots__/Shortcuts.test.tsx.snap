@@ -328,13 +328,8 @@ exports[`Shortcuts renders the Add Bani dialog 1`] = `
     >
       <button
         aria-label="Close"
-        data-testid="primary-btn"
-      >
-        <span
-          data-name="x-circle-solid"
-          data-testid="icon"
-        />
-      </button>
+        data-testid="close-btn"
+      />
     </div>
     <div
       class="shortcut-search-panel"
@@ -577,13 +572,8 @@ exports[`Shortcuts renders the Add Shabad dialog 1`] = `
     >
       <button
         aria-label="Close"
-        data-testid="primary-btn"
-      >
-        <span
-          data-name="x-circle-solid"
-          data-testid="icon"
-        />
-      </button>
+        data-testid="close-btn"
+      />
     </div>
     <div
       class="shortcut-search-panel"
@@ -768,13 +758,8 @@ exports[`Shortcuts renders the Add Shortcut dialog — browse view 1`] = `
     >
       <button
         aria-label="Close"
-        data-testid="primary-btn"
-      >
-        <span
-          data-name="x-circle-solid"
-          data-testid="icon"
-        />
-      </button>
+        data-testid="close-btn"
+      />
     </div>
     <div
       data-testid="draggable-group"

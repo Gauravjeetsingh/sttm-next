@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { ReactSortable } from 'react-sortablejs';
-import { PrimaryButton, Icon, Divider, Dialog } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, Divider, Dialog, CloseButton } from '@sikhi-ui/core';
 
 import { toMultipleShabadsURL } from '@/util/url/to-multiple-shabad-url';
 import { TEXTS } from '@/constants';
@@ -281,15 +281,7 @@ const MultipleShabadsDisplay: React.FC = () => {
         className="favourite-modal"
         headerLeft={<h3>Save as Pothi</h3>}
         headerRight={
-          <PrimaryButton
-            variant="plain"
-            mode="icon"
-            size="sm"
-            aria-label="Close"
-            onClick={() => setIsSaveOpen(false)}
-          >
-            <Icon name="x" size={20} />
-          </PrimaryButton>
+          <CloseButton label="Close" onClick={() => setIsSaveOpen(false)} />
         }
       >
         <form onSubmit={confirmSaveAsPothi} className="favourite-modal__form">

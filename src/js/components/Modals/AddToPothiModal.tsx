@@ -1,6 +1,6 @@
 import React, { FormEvent, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Dialog, Icon, PrimaryButton, SimpleSelect } from '@sikhi-ui/core';
+import { Dialog, Icon, PrimaryButton, SimpleSelect, CloseButton } from '@sikhi-ui/core';
 import { buildApiUrl } from '@sttm/banidb';
 
 import { setModalOpen } from '@/features/actions';
@@ -223,17 +223,7 @@ const AddToPothiModal = (props: Props) => {
       variant="glass"
       className="favourite-modal"
       headerLeft={<h3>{isBaniMode ? 'Add Bani to Pothi' : 'Add to Pothi'}</h3>}
-      headerRight={
-        <PrimaryButton
-          variant="plain"
-          mode="icon"
-          size="sm"
-          aria-label="Close"
-          onClick={handleClose}
-        >
-          <Icon name="x" size={20} />
-        </PrimaryButton>
-      }
+      headerRight={<CloseButton label="Close" onClick={handleClose} />}
     >
       <form onSubmit={handleSave} className="favourite-modal__form">
         <div className="favourite-modal__field">

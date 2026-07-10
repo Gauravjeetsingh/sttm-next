@@ -314,6 +314,13 @@
 // --- Verse review dialog ---
 
 .verse-review-dialog {
+
+  // Give the header horizontal padding (the close button would otherwise sit
+  // flush in the corner) aligned with the library body inset (spacing-5).
+  .sui-dialog__header {
+    padding: var(--sui-spacing-2);
+  }
+
   &__title {
     margin: 0;
     font-size: var(--sui-typography-font-sizes-base);

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useSelector, useDispatch } from 'react-redux';
-import { PrimaryButton, Icon, ButtonCard, Badge, cn, PopupMenu, Dialog, useInteractionMode } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, ButtonCard, Badge, cn, PopupMenu, Dialog, useInteractionMode, CloseButton } from '@sikhi-ui/core';
 import { useFolders } from './use-folders';
 import { useSundarGutka } from './use-sundar-gutka';
 import { sanitizeBaani } from './utils';
@@ -229,17 +229,7 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
         variant="glass"
         className="favourite-modal"
         headerLeft={<h3>Rename Folder</h3>}
-        headerRight={
-          <PrimaryButton
-            variant="plain"
-            mode="icon"
-            size="sm"
-            aria-label="Close"
-            onClick={() => setIsRenameOpen(false)}
-          >
-            <Icon name="x" size={20} />
-          </PrimaryButton>
-        }
+        headerRight={<CloseButton label="Close" onClick={() => setIsRenameOpen(false)} />}
       >
         <form onSubmit={confirmRename} className="favourite-modal__form">
           <div className="favourite-modal__field">

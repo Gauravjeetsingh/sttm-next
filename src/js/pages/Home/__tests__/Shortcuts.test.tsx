@@ -36,6 +36,9 @@ jest.mock('@sikhi-ui/core', () => ({
       {children}
     </button>
   ),
+  CloseButton: ({ label, onClick, ...rest }: any) => (
+    <button data-testid="close-btn" aria-label={label} onClick={onClick} {...rest} />
+  ),
   DraggableGroup: require('react').forwardRef(({ containers, renderItem, renderContainer }: any, _ref: any) => (
     <div data-testid="draggable-group">
       {containers.map((c: any) => {

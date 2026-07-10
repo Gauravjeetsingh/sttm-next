@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Dialog, Icon, PrimaryButton } from '@sikhi-ui/core';
+import { Dialog, Icon, PrimaryButton, CloseButton } from '@sikhi-ui/core';
 
 interface ConfirmDeleteDialogProps {
   isOpen: boolean;
@@ -24,17 +24,7 @@ export const ConfirmDeleteDialog: React.FC<ConfirmDeleteDialogProps> = ({
     variant="glass"
     className="favourite-modal"
     headerLeft={<h3>Delete Pothi</h3>}
-    headerRight={
-      <PrimaryButton
-        variant="plain"
-        mode="icon"
-        size="sm"
-        aria-label="Close"
-        onClick={onClose}
-      >
-        <Icon name="x" size={20} />
-      </PrimaryButton>
-    }
+    headerRight={<CloseButton label="Close" onClick={onClose} />}
   >
     <div className="favourite-modal__form">
       <p className="favourite-modal__preview">

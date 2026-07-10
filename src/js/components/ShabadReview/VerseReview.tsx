@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Dialog, Icon, PrimaryButton } from '@sikhi-ui/core';
+import { Box, Dialog, Icon, PrimaryButton, CloseButton } from '@sikhi-ui/core';
 
 import { Verse } from './interfaces';
 import { DiffInput } from '../DiffInput';
@@ -195,17 +195,7 @@ const VerseReview: React.FC<VerseReviewProps> = ({
         variant="glass"
         className="verse-review-dialog"
         headerLeft={<h3 className="verse-review-dialog__title">Feedback on this verse</h3>}
-        headerRight={
-          <PrimaryButton
-            variant="plain"
-            mode="icon"
-            size="sm"
-            aria-label="Close"
-            onClick={closePopup}
-          >
-            <Icon name="x" size={20} />
-          </PrimaryButton>
-        }
+        headerRight={<CloseButton label="Close" onClick={closePopup} />}
       >
         <h4 className="verse-review-dialog__gurmukhi">{verse.verse.unicode}</h4>
         {verse.translation?.pu?.ss?.gurmukhi && (

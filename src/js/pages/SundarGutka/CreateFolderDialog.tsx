@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dialog, PrimaryButton, PrimaryInput, Icon } from '@sikhi-ui/core';
+import { Dialog, PrimaryButton, PrimaryInput, CloseButton } from '@sikhi-ui/core';
 import { useFolders } from './use-folders';
 
 interface CreateFolderDialogProps {
@@ -31,11 +31,7 @@ export const CreateFolderDialog: React.FC<CreateFolderDialogProps> = ({ isOpen, 
       onClose={handleClose}
       variant="dashed"
       headerLeft={<span className="sg-folder-create__title">Add Folder</span>}
-      headerRight={
-        <PrimaryButton variant="plain" mode="icon" size="sm" onClick={handleClose}>
-          <Icon name="x-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
-        </PrimaryButton>
-      }
+      headerRight={<CloseButton label="Close" onClick={handleClose} />}
     >
       <div className="sg-folder-create">
         <PrimaryInput

@@ -397,6 +397,10 @@
   margin: 24px 0 0;
 }
 
+.sg-folder-dialog .sui-dialog__header {
+  padding: 0 var(--sui-spacing-2);
+}
+
 .sg-folder-dialog .sui-dialog__body {
   padding: 12px;
 }
@@ -418,7 +422,6 @@
     line-height: var(--sui-typography-line-heights-xl);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: 0 12px;
   }
 
   &__btn {

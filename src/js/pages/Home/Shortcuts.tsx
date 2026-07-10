@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
-import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps, DraggableGroup, useInteractionMode } from '@sikhi-ui/core';
+import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps, DraggableGroup, useInteractionMode, CloseButton } from '@sikhi-ui/core';
 import type { DraggableGroupRef } from '@sikhi-ui/core';
 import { Adorner, Divider } from '@sikhi-ui/core';
 import { useShortcutTray } from './use-shortcut-tray';
@@ -143,11 +143,7 @@ export const Shortcuts = () => {
             </PrimaryButton>
           ) : undefined
         }
-        headerRight={
-          <PrimaryButton variant="plain" mode="icon" size="sm" aria-label="Close" onClick={handleClose}>
-            <Icon name="x-circle-solid" className="sui-icon--base" fill="var(--sui-semantic-accent-default)" />
-          </PrimaryButton>
-        }
+        headerRight={<CloseButton label="Close" onClick={handleClose} />}
       >
         {dialogView === 'search-shabad' && (
           <ShabadSearchPanel onAddShabad={handleAddShabad} />
