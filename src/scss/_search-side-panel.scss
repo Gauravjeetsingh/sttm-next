@@ -13,26 +13,52 @@
 
   width: 0;
   flex-shrink: 0;
-  overflow: hidden;
+  // Overflow visible so the close handle can float past the right border; the
+  // sliding content is clipped by &__clip instead.
+  overflow: visible;
   border-right: none;
   transition: width 0.3s ease,
   border-right 0.3s ease;
   height: 100dvh;
   position: sticky;
   top: 0;
+  // Raise the panel + its protruding handle above the shabad content.
+  z-index: 5;
 
   &--open {
     width: min(var(--side-panel-width), 708px);
-    overflow: hidden;
     border-right: 1px solid var(--sui-semantic-border-muted);
   }
 
-  // Library CloseButton (accent-default icon); only positioning here.
+  // Clip layer: hides the fixed-width inner slab as the panel animates width.
+  &__clip {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  // Library CloseButton — a round handle floating on the right border,
+  // mirroring the sidebar's close handle. Hidden while the panel is closed.
   &__close {
     position: absolute;
-    top: 6px;
-    right: 6px;
+    top: 12px;
+    right: -18px;
     z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+
+    // Full-width on tablet/mobile — tuck it back into the top-right corner
+    // (a right-edge handle would sit off-screen).
+    @include tablet {
+      top: 6px;
+      right: 6px;
+    }
+  }
+
+  &--open &__close {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   &__inner {

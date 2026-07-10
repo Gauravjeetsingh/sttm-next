@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ShabadCard, useScrollLock, useMediaQuery, CloseButton } from '@sikhi-ui/core';
+import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon } from '@sikhi-ui/core';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { setSearchPanelOpen } from '@/features/actions';
 import { SEARCH_TYPES, GURBANIBOT_THRESHOLD } from '@/constants';
@@ -330,19 +330,19 @@ const AISidePanelResults: React.FC<{
       <p className="search-side-panel__other-answers">Other Answers:</p>
       <div className="search-side-panel__results">
         {filtered.map((verse) => (
-        <ShabadCard
-          key={verse.verseId}
-          text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}
-          translations={[{ language: 'english', text: verse.translation?.en?.bdb || '' }]}
-          source={verse.source?.english || ''}
-          sourceColor={getSourceColor(verse.source?.sourceId)}
-          ang={verse.pageNo || ''}
-          writer={verse.writer?.english || ''}
-          isActive={String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight}
-          onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${verse.shabadId}` }); router.push(`${ROUTES.SHABAD}?id=${verse.shabadId}&highlight=${verse.verseId}&q=${encodeURIComponent(query)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`); }}
-          style={{ cursor: 'pointer' }}
-        />
-      ))}
+          <ShabadCard
+            key={verse.verseId}
+            text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}
+            translations={[{ language: 'english', text: verse.translation?.en?.bdb || '' }]}
+            source={verse.source?.english || ''}
+            sourceColor={getSourceColor(verse.source?.sourceId)}
+            ang={verse.pageNo || ''}
+            writer={verse.writer?.english || ''}
+            isActive={String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight}
+            onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${verse.shabadId}` }); router.push(`${ROUTES.SHABAD}?id=${verse.shabadId}&highlight=${verse.verseId}&q=${encodeURIComponent(query)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`); }}
+            style={{ cursor: 'pointer' }}
+          />
+        ))}
       </div>
     </>
   );
@@ -379,51 +379,58 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
 
   return (
     <aside className={`search-side-panel ${tabModifier} ${isOpen ? 'search-side-panel--open' : ''}`}>
-      <div className="search-side-panel__inner">
-        <CloseButton
-          className="search-side-panel__close"
-          label="Close panel"
-          onClick={() => dispatch(setSearchPanelOpen(false))}
-        />
-        {/* The rail (desktop) / header buttons (mobile) switch between the
-            Search and Ask Khalis AI panels via `searchTabIndex`, and the rail
-            closes the panel. */}
-        <div className="search-side-panel__tab-panel">
-          {searchTabIndex === 1 ? (
-            <>
-              <AskKhalisAI
-                defaultQuery={isAISearch ? urlQuery : ''}
-                defaultSource={urlSource}
-              />
-              <AIAnswerCard query={isAISearch ? urlQuery : undefined} hideUntilReady={aiResultsLoading} />
-              {isAISearch && urlQuery && (
-                <AISidePanelResults
-                  onLoadingChange={setAiResultsLoading}
-                  query={urlQuery}
-                  source={urlSource}
-                  currentShabadId={currentShabadId}
-                  currentHighlight={currentHighlight}
+
+      <PrimaryButton
+        className="search-side-panel__close"
+        variant="default"
+        shape="circle"
+        mode="icon"
+        size="sm"
+        aria-label="Close panel"
+        onClick={() => dispatch(setSearchPanelOpen(false))}
+      >
+        <Icon name="panel-left-close" size={18} />
+      </PrimaryButton>
+
+      <div className="search-side-panel__clip">
+        <div className="search-side-panel__inner">
+          <div className="search-side-panel__tab-panel">
+            {searchTabIndex === 1 ? (
+              <>
+                <AskKhalisAI
+                  defaultQuery={isAISearch ? urlQuery : ''}
+                  defaultSource={urlSource}
                 />
-              )}
-            </>
-          ) : (
-            <SearchForm
-              defaultQuery={!isAISearch && defaultQuery ? defaultQuery : ''}
-              defaultSource={DEFAULT_SEARCH_SOURCE}
-              defaultType={DEFAULT_SEARCH_TYPE}
-              defaultWriter={DEFAULT_SEARCH_WRITER}
-              defaultRaag={DEFAULT_SEARCH_RAAG}
-            >
-              {(searchFormProps: any) => (
-                <SidePanelSearchContent
-                  searchFormProps={searchFormProps}
-                  currentShabadId={currentShabadId}
-                  currentHighlight={currentHighlight}
-                  showFiltersDefault={requestFiltersOpenInPanel}
-                />
-              )}
-            </SearchForm>
-          )}
+                <AIAnswerCard query={isAISearch ? urlQuery : undefined} hideUntilReady={aiResultsLoading} />
+                {isAISearch && urlQuery && (
+                  <AISidePanelResults
+                    onLoadingChange={setAiResultsLoading}
+                    query={urlQuery}
+                    source={urlSource}
+                    currentShabadId={currentShabadId}
+                    currentHighlight={currentHighlight}
+                  />
+                )}
+              </>
+            ) : (
+              <SearchForm
+                defaultQuery={!isAISearch && defaultQuery ? defaultQuery : ''}
+                defaultSource={DEFAULT_SEARCH_SOURCE}
+                defaultType={DEFAULT_SEARCH_TYPE}
+                defaultWriter={DEFAULT_SEARCH_WRITER}
+                defaultRaag={DEFAULT_SEARCH_RAAG}
+              >
+                {(searchFormProps: any) => (
+                  <SidePanelSearchContent
+                    searchFormProps={searchFormProps}
+                    currentShabadId={currentShabadId}
+                    currentHighlight={currentHighlight}
+                    showFiltersDefault={requestFiltersOpenInPanel}
+                  />
+                )}
+              </SearchForm>
+            )}
+          </div>
         </div>
       </div>
     </aside>
