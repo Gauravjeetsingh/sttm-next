@@ -181,6 +181,59 @@
   margin-right: auto;
 }
 
+.search-results-skeleton {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: $content-max-width-larger;
+
+  &__list {
+    margin: 0;
+    padding: 0;
+  }
+
+  &__item {
+    list-style: none;
+  }
+
+  &__card {
+    gap: 6px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  &__gurbani {
+    height: 32px;
+    max-width: 420px;
+    width: 55%;
+  }
+
+  &__transliteration {
+    height: 20px;
+    max-width: 300px;
+    width: 38%;
+  }
+
+  &__meta {
+    height: 14px;
+    max-width: 360px;
+    width: 46%;
+  }
+
+  @include mobile {
+    &__gurbani {
+      width: 72%;
+    }
+
+    &__transliteration {
+      width: 58%;
+    }
+
+    &__meta {
+      width: 68%;
+    }
+  }
+}
+
 .search-results-pagination {
   box-sizing: border-box;
   padding-left: 48px;
