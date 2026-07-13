@@ -4,7 +4,9 @@
   &__overlay {
     position: fixed;
     inset: 0;
-    background: color-mix(in srgb, var(--sui-semantic-foreground-default) 35%, transparent);
+    // Backdrop scrim — the shared overlay token (foreground-default in light,
+    // black in dark) with alpha applied here. Dims the page in both themes.
+    background: color-mix(in srgb, var(--sui-semantic-background-overlay) 35%, transparent);
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--sui-transitions-duration-normal) var(--sui-transitions-timing-ease);
@@ -29,7 +31,10 @@
     flex-direction: column;
     background: var(--sui-semantic-background-page);
     border-right: 1px solid var(--sui-semantic-border-muted);
-    box-shadow: 8px 0 32px -12px color-mix(in srgb, var(--sui-semantic-foreground-default) 30%, transparent);
+    // Theme-aware shadow colour token: foreground-default in light (unchanged
+    // from before), black in dark (foreground-default flips to near-white there
+    // and reads as a glow). Alpha applied here.
+    box-shadow: 8px 0 32px -12px color-mix(in srgb, var(--sui-semantic-shadow-color) 30%, transparent);
     transform: translateX(-100%);
     transition: transform var(--sui-transitions-duration-slow) var(--sui-transitions-timing-ease);
     z-index: 1001;
