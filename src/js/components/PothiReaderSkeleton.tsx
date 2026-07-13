@@ -10,7 +10,7 @@ interface Props {
 const MAX_VISIBLE_ITEMS = 3;
 const VERSE_ROWS = 3;
 
-const PublicPothiSkeleton: React.FC<Props> = ({
+const PothiReaderSkeleton: React.FC<Props> = ({
   itemCount = 2,
   label,
   showHeader = false,
@@ -24,29 +24,29 @@ const PublicPothiSkeleton: React.FC<Props> = ({
     <div
       aria-busy="true"
       aria-label={label}
-      className="public-pothi-skeleton"
+      className="pothi-reader-skeleton"
       role="status"
     >
       {showHeader && (
-        <header className="my-pothi-reader__header public-pothi-skeleton__header">
+        <header className="my-pothi-reader__header pothi-reader-skeleton__header">
           <div className="my-pothi-reader__title-row">
             <Skeleton
-              className="public-pothi-skeleton__title"
+              className="pothi-reader-skeleton__title"
               variant="text"
             />
             <Skeleton
-              className="public-pothi-skeleton__subtitle"
+              className="pothi-reader-skeleton__subtitle"
               variant="text"
             />
           </div>
           <Skeleton
-            className="public-pothi-skeleton__action"
+            className="pothi-reader-skeleton__action"
             variant="rounded"
           />
         </header>
       )}
 
-      <section className="my-pothi-reader__section public-pothi-skeleton__section">
+      <section className="my-pothi-reader__section pothi-reader-skeleton__section">
         {Array.from({ length: visibleItemCount }, (_, itemIndex) => (
           <React.Fragment key={itemIndex}>
             {itemIndex > 0 && (
@@ -55,30 +55,30 @@ const PublicPothiSkeleton: React.FC<Props> = ({
                 variant="fade"
               />
             )}
-            <article className="my-pothi-reader__item public-pothi-skeleton__item">
-              <div className="public-pothi-skeleton__meta">
+            <article className="my-pothi-reader__item pothi-reader-skeleton__item">
+              <div className="pothi-reader-skeleton__meta">
                 <Skeleton
-                  className="public-pothi-skeleton__meta-title"
+                  className="pothi-reader-skeleton__meta-title"
                   variant="text"
                 />
                 <Skeleton
-                  className="public-pothi-skeleton__meta-detail"
+                  className="pothi-reader-skeleton__meta-detail"
                   variant="text"
                 />
               </div>
-              <div className="public-pothi-skeleton__verses">
+              <div className="pothi-reader-skeleton__verses">
                 {Array.from({ length: VERSE_ROWS }, (_, verseIndex) => (
-                  <div className="public-pothi-skeleton__verse" key={verseIndex}>
+                  <div className="pothi-reader-skeleton__verse" key={verseIndex}>
                     <Skeleton
-                      className="public-pothi-skeleton__gurbani"
+                      className="pothi-reader-skeleton__gurbani"
                       variant="text"
                     />
                     <Skeleton
-                      className="public-pothi-skeleton__transliteration"
+                      className="pothi-reader-skeleton__transliteration"
                       variant="text"
                     />
                     <Skeleton
-                      className="public-pothi-skeleton__translation"
+                      className="pothi-reader-skeleton__translation"
                       variant="text"
                     />
                   </div>
@@ -92,4 +92,4 @@ const PublicPothiSkeleton: React.FC<Props> = ({
   );
 };
 
-export default PublicPothiSkeleton;
+export default PothiReaderSkeleton;

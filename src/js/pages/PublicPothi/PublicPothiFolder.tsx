@@ -26,8 +26,7 @@ import { IUser } from '@/types/user';
 
 import Meta from '@/components/Meta';
 import Baani from '@/components/Baani';
-
-import PublicPothiSkeleton from './PublicPothiSkeleton';
+import PothiReaderSkeleton from '@/components/PothiReaderSkeleton';
 
 interface Props {
   ownerId: string;
@@ -266,7 +265,7 @@ const PublicPothiFolder: React.FC<Props> = ({ ownerId, folderId }) => {
   if (fetchState === 'loading' || fetchState === 'idle') {
     return (
       <div className="my-pothi-reader">
-        <PublicPothiSkeleton label="Loading shared Pothi" showHeader />
+        <PothiReaderSkeleton label="Loading shared Pothi" showHeader />
       </div>
     );
   }
@@ -366,7 +365,7 @@ const PublicPothiFolder: React.FC<Props> = ({ ownerId, folderId }) => {
       )}
 
       {isContentLoading && !isEmpty && (
-        <PublicPothiSkeleton
+        <PothiReaderSkeleton
           itemCount={items.length}
           label={`Loading ${items.length} Pothi ${items.length === 1 ? 'item' : 'items'}`}
         />

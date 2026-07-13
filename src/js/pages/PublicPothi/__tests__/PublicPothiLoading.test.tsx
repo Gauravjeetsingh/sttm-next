@@ -82,8 +82,8 @@ describe('Public Pothi loading states', () => {
     expect(screen.getByRole('status', { name: 'Loading shared Pothi' }))
       .toHaveAttribute('aria-busy', 'true');
     expect(container.querySelector('.spinner')).not.toBeInTheDocument();
-    expect(container.querySelector('.public-pothi-skeleton__header')).toBeInTheDocument();
-    expect(container.querySelectorAll('.public-pothi-skeleton__item')).toHaveLength(2);
+    expect(container.querySelector('.pothi-reader-skeleton__header')).toBeInTheDocument();
+    expect(container.querySelectorAll('.pothi-reader-skeleton__item')).toHaveLength(2);
     expect(screen.getAllByTestId('skeleton').length).toBeGreaterThan(10);
   });
 
@@ -113,8 +113,8 @@ describe('Public Pothi loading states', () => {
       name: 'Loading 2 Pothi items',
     });
     expect(status).toHaveAttribute('aria-busy', 'true');
-    expect(container.querySelector('.public-pothi-skeleton__header')).not.toBeInTheDocument();
-    expect(container.querySelectorAll('.public-pothi-skeleton__item')).toHaveLength(2);
+    expect(container.querySelector('.pothi-reader-skeleton__header')).not.toBeInTheDocument();
+    expect(container.querySelectorAll('.pothi-reader-skeleton__item')).toHaveLength(2);
     expect(container.querySelector('.spinner')).not.toBeInTheDocument();
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(2));
