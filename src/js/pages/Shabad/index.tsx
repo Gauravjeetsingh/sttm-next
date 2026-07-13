@@ -36,9 +36,9 @@ interface StoreSliceState {
 }
 
 const Shabad = (props: Props) => {
-  const state = useSelector<StoreSliceState>((state: any) => ({
-    isVisraam: state.visraams,
-    isLarivaarAssist: state.larivaarAssist,
+  const state = useSelector((s: StoreSliceState) => ({
+    isVisraam: s.visraams,
+    isLarivaarAssist: s.larivaarAssist,
   }));
 
   const {
@@ -127,7 +127,7 @@ const Shabad = (props: Props) => {
               <ListOfShabads
                 type="shabad"
                 shabads={data.shabads}
-                highlights={props.highlight}
+                highlights={String(props.highlight)}
               />
             ) : (
               <ShabadContent
