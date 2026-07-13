@@ -122,7 +122,7 @@ describe('SearchBarGroup — voice supported/unsupported/denied', () => {
   it('does not show error by default (voice supported)', () => {
     renderSearchBarGroup();
     expect(screen.queryByTestId('voice-error')).not.toBeInTheDocument();
-    expect(mockCapturedProps.error).toBeNull();
+    expect(mockCapturedProps.error).toBeUndefined();
   });
 
   it('shows error when voice transcription fails', () => {

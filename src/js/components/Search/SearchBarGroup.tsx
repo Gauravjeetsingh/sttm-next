@@ -234,7 +234,7 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
       // section entirely (chrome surfaces where filters would be
       // noise). Falsy keeps the library's normal behavior.
       filters={hideFilters ? undefined : filters}
-      error={voiceError}
+      error={voiceError ?? undefined}
       onMicClick={() => clickEvent({ action: ACTIONS.VOICE_INPUT_STARTED, label: 'search_tab' })}
       placeholder={!useEnglish && placeholder ? unicode(placeholder) : placeholder}
       inputProps={!useEnglish && query ? { value: unicode(query) } : undefined}

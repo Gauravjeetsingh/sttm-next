@@ -32,7 +32,11 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
   return (
     <>
       {/* Zero-height marker that leaves the viewport when the bar pins. */}
-      <div ref={sentinelRef} className="shabad-settings__sentinel" aria-hidden="true" />
+      <div
+        ref={sentinelRef as React.RefObject<HTMLDivElement>}
+        className="shabad-settings__sentinel"
+        aria-hidden="true"
+      />
       <Box
         variant={stuck ? 'glass' : 'default'}
         className={['shabad-settings', stuck && 'shabad-settings--stuck', className]
