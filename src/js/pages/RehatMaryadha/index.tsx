@@ -9,8 +9,9 @@ import PageLoader from '../PageLoader';
 import { pageView } from '@/util/analytics';
 import { getTrailingParameter } from '@/util/url';
 import { ROUTES } from '@/routes';
+import RehatMaryadhaSkeleton from './RehatMaryadhaSkeleton';
 
-const Stub = () => <div className="spinner" />;
+const Stub = () => <RehatMaryadhaSkeleton />;
 
 interface Chapter {
   chapterID: number;
