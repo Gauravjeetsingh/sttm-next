@@ -1,6 +1,6 @@
 
-export const copyToClipboard = (text: string): Promise<any> =>
-  new Promise((resolve, reject) => {
+export const copyToClipboard = (text: string): Promise<void> =>
+  new Promise<void>((resolve, reject) => {
     if ('clipboard' in navigator && 'writeText' in navigator.clipboard) {
       navigator.clipboard
         .writeText(text)
@@ -17,11 +17,11 @@ export const copyToClipboard = (text: string): Promise<any> =>
       const selection = document.getSelection();
       const range = document.createRange();
       range.selectNode(textarea);
-      selection.removeAllRanges();
-      selection.addRange(range);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
 
       const result = document.execCommand('copy');
-      selection.removeAllRanges();
+      selection?.removeAllRanges();
       document.body.removeChild(textarea);
 
       if (result) {

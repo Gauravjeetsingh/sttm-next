@@ -1,5 +1,5 @@
 export const blendColors = (color1: string, color2: string, percent: number) => {
-  const generateHex = (r, g, b) => {
+  const generateHex = (r: number, g: number, b: number) => {
     let R = r.toString(16);
     let G = g.toString(16);
     let B = b.toString(16);
@@ -17,7 +17,7 @@ export const blendColors = (color1: string, color2: string, percent: number) => 
     return `#${R}${G}${B}`;
   };
 
-  const mix = (start, end, prcnt) => start + prcnt * (end - start);
+  const mix = (start: number, end: number, prcnt: number) => start + prcnt * (end - start);
 
   const red1 = parseInt(color1[1] + color1[2], 16);
   const green1 = parseInt(color1[3] + color1[4], 16);

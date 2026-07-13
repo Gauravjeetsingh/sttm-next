@@ -12,7 +12,7 @@ export const getHighlightIndices = (
 ): any[] => {
   let start = -1;
   let end = -1;
-  let highlightIndices = [];
+  let highlightIndices: number[] = [];
 
   if (!query) return [start, end];
 
