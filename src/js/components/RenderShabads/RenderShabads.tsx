@@ -3,6 +3,7 @@ import { usePathname } from 'next/navigation';
 
 import ShabadContent from '../ShabadContent';
 import Fetch from '../Fetch';
+import ShabadSkeleton from '@/pages/Shabad/ShabadSkeleton';
 import { pageView } from '../../util/analytics';
 import { getBaaniUrl, getRouteValue, getPageView, getGurbani } from './utils';
 
@@ -35,7 +36,7 @@ export const RenderShabads: React.FC<IRenderShabadsProps> = ({
     <Fetch url={`${baaniUrl}`}>
       {({ data, loading }) => {
         if (loading) {
-          return <div className="spinner" />;
+          return <ShabadSkeleton label="Loading Gurbani" shabadCount={1} />;
         }
 
         return (
