@@ -3,10 +3,16 @@ import { Skeleton } from '@sikhi-ui/core';
 
 const PLACEHOLDER_COUNT = 5;
 
-const SearchResultsSkeleton: React.FC = () => (
+interface Props {
+  label?: string;
+}
+
+const SearchResultsSkeleton: React.FC<Props> = ({
+  label = 'Loading search results',
+}) => (
   <div
     aria-busy="true"
-    aria-label="Loading search results"
+    aria-label={label}
     aria-live="polite"
     className="search-results-skeleton"
     role="status"
