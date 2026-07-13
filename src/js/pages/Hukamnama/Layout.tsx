@@ -7,8 +7,9 @@ import ShabadContent from '@/components/ShabadContent';
 import { getHukamnama } from '@/util/index';
 import GenericError, { BalpreetSingh } from '@/components/GenericError';
 import { ROUTES } from '@/routes';
+import HukamnamaSkeleton from './HukamnamaSkeleton';
 
-export const Stub = () => <div className="spinner" />;
+export const Stub = () => <HukamnamaSkeleton />;
 
 const Layout = ({ data }) => {
   const [error] = useState(data.error);
