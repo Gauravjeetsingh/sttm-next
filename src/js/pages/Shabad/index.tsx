@@ -10,7 +10,7 @@ import ListOfShabads from '../../components/ShabadContent/ListOfShabads';
 import { toShabadURL, isKeyExists } from '../../util';
 import { SEARCH_TYPES } from '../../constants';
 import { useShabadContext } from '@/hooks';
-const Spinner = () => <div className="spinner" />;
+import ShabadSkeleton from './ShabadSkeleton';
 
 interface Props {
   random: boolean;
@@ -103,12 +103,13 @@ const Shabad = (props: Props) => {
       ? { random: props.random, API_URL: process.env.API_URL }
       : { random: props.random, id: props.id as unknown as number, API_URL: process.env.API_URL }
   );
+  const shabadCount = props.id.split(',').filter((id) => id.trim()).length || 1;
 
   return (
     <PageLoader url={url}>
       {({ data, loading }: { data: any; loading: boolean }) =>
         loading || (isFromAskQuestion && isRephrasedTranslationLoading) ? (
-          <Spinner />
+          <ShabadSkeleton shabadCount={shabadCount} />
         ) : (
           <>
             {state.isVisraam && state.isLarivaarAssist && !isHideBanner && (

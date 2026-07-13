@@ -1,0 +1,161 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom';
+
+interface SikhiPrimitiveMockProps {
+  className?: string;
+  variant?: string;
+}
+
+let mockPageLoaderResult: { data?: unknown; loading: boolean } = {
+  loading: true,
+};
+let mockIsRephrasedTranslationLoading = false;
+
+jest.mock('@sikhi-ui/core', () => ({
+  Divider: ({ className, variant }: SikhiPrimitiveMockProps) => (
+    <div className={className} data-testid="divider" data-variant={variant} />
+  ),
+  Skeleton: ({ className, variant = 'text' }: SikhiPrimitiveMockProps) => (
+    <div
+      aria-hidden="true"
+      className={className}
+      data-testid="skeleton"
+      data-variant={variant}
+    />
+  ),
+}));
+
+jest.mock('@sttm/banidb', () => ({
+  buildApiUrl: () => '/v2/shabads/1',
+}));
+
+jest.mock('react-redux', () => ({
+  useSelector: (selector: (state: unknown) => unknown) =>
+    selector({ larivaarAssist: false, visraams: false }),
+}));
+
+jest.mock('../../PageLoader', () => ({
+  __esModule: true,
+  default: ({ children }: { children: (result: typeof mockPageLoaderResult) => React.ReactNode }) =>
+    children(mockPageLoaderResult),
+}));
+
+jest.mock('@/hooks', () => ({
+  useShabadContext: () => ({
+    isRephrasedTranslationLoading: mockIsRephrasedTranslationLoading,
+    setRephrasedTranslation: jest.fn(),
+    setRephrasedTranslationLoading: jest.fn(),
+  }),
+}));
+
+jest.mock('../../../components/Banner/Banner', () => function MockBanner() {
+  return null;
+});
+
+jest.mock('../../../components/ShabadContent', () => function MockShabadContent() {
+  return <div data-testid="shabad-content" />;
+});
+
+jest.mock('../../../components/ShabadContent/ListOfShabads', () =>
+  function MockListOfShabads() {
+    return <div data-testid="list-of-shabads" />;
+  }
+);
+
+jest.mock('../../../util/analytics', () => ({
+  pageView: jest.fn(),
+}));
+
+jest.mock('../../../util', () => ({
+  isKeyExists: (value: object, key: string) => key in value,
+  toShabadURL: () => '/shabad?id=1',
+}));
+
+jest.mock('../../../constants', () => ({
+  SEARCH_TYPES: { ASK_A_QUESTION: 9 },
+}));
+
+import { SEARCH_TYPES } from '../../../constants';
+import Shabad from '../index';
+
+describe('Shabad loading state', () => {
+  beforeEach(() => {
+    mockPageLoaderResult = { loading: true };
+    mockIsRephrasedTranslationLoading = false;
+  });
+
+  it('renders an accessible verse skeleton instead of the API spinner', () => {
+    const { container } = render(<Shabad random={false} highlight="" id="1" />);
+
+    const status = screen.getByRole('status', { name: 'Loading Shabad' });
+
+    expect(status).toHaveAttribute('aria-busy', 'true');
+    expect(container.querySelector('.spinner')).not.toBeInTheDocument();
+    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(4);
+    expect(screen.getAllByTestId('skeleton')).toHaveLength(12);
+  });
+
+  it('represents every requested Shabad while a multi-Shabad result loads', () => {
+    const { container } = render(<Shabad random={false} highlight="" id="1,2" />);
+
+    expect(screen.getByRole('status', { name: 'Loading 2 Shabads' })).toBeInTheDocument();
+    expect(container.querySelectorAll('.shabad-skeleton__group')).toHaveLength(2);
+    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(8);
+    expect(screen.getAllByTestId('skeleton')).toHaveLength(24);
+    expect(screen.getAllByTestId('divider')).toHaveLength(1);
+  });
+
+  it('bounds visual placeholders for a very large multi-Shabad request', () => {
+    const ids = Array.from({ length: 10 }, (_, index) => index + 1).join(',');
+    const { container } = render(<Shabad random={false} highlight="" id={ids} />);
+
+    expect(screen.getByRole('status', { name: 'Loading 10 Shabads' })).toBeInTheDocument();
+    expect(container.querySelectorAll('.shabad-skeleton__group')).toHaveLength(3);
+    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(12);
+    expect(screen.getAllByTestId('skeleton')).toHaveLength(36);
+    expect(screen.getAllByTestId('divider')).toHaveLength(2);
+  });
+
+  it('uses the same blocking skeleton while an Ask AI translation is prepared', () => {
+    mockPageLoaderResult = { data: {}, loading: false };
+    mockIsRephrasedTranslationLoading = true;
+
+    const { container } = render(
+      <Shabad
+        random={false}
+        highlight="1"
+        id="1"
+        type={`${SEARCH_TYPES.ASK_A_QUESTION}`}
+      />
+    );
+
+    expect(screen.getByRole('status', { name: 'Loading Shabad' })).toBeInTheDocument();
+    expect(container.querySelector('.spinner')).not.toBeInTheDocument();
+  });
+
+  it('transitions from the loading skeleton to a resolved single Shabad', () => {
+    const { rerender } = render(<Shabad random={false} highlight="" id="1" />);
+
+    mockPageLoaderResult = {
+      data: { navigation: {}, shabadInfo: {}, verses: [] },
+      loading: false,
+    };
+    rerender(<Shabad random={false} highlight="" id="1" />);
+
+    expect(screen.queryByRole('status', { name: 'Loading Shabad' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('shabad-content')).toBeInTheDocument();
+  });
+
+  it('keeps the resolved multi-Shabad branch intact', () => {
+    mockPageLoaderResult = {
+      data: { shabadIds: [1, 2], shabads: [] },
+      loading: false,
+    };
+
+    render(<Shabad random={false} highlight="" id="1,2" />);
+
+    expect(screen.queryByRole('status', { name: 'Loading 2 Shabads' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('list-of-shabads')).toBeInTheDocument();
+  });
+});
