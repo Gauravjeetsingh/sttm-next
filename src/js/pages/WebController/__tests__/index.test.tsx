@@ -70,6 +70,9 @@ jest.mock('@sikhi-ui/core', () => {
         {children}
       </button>
     ),
+    CloseButton: ({ label, onClick, ...rest }: any) => (
+      <button data-testid="close-btn" aria-label={label} onClick={onClick} {...rest} />
+    ),
     Icon: ({ name }: any) => <span data-testid="icon" data-name={name} />,
     Spinner: () => <div data-testid="spinner" />,
     Badge: ({ children, className, variant: _v, shape: _sh, size: _s }: any) => (

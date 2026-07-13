@@ -34,6 +34,9 @@ jest.mock('@sikhi-ui/core', () => ({
       {children}
     </button>
   ),
+  CloseButton: ({ label, onClick }: any) => (
+    <button data-testid="close-btn" aria-label={label} onClick={onClick} />
+  ),
   Icon: ({ name }: any) => <span data-testid="icon" data-name={name} />,
   Dialog: ({ children, isOpen, headerLeft, headerRight }: any) =>
     isOpen ? (

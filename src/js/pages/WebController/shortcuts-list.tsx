@@ -10,6 +10,7 @@ import {
   Adorner,
   Badge,
   useInteractionMode,
+  CloseButton,
 } from '@sikhi-ui/core';
 import { ShabadSearchPanel } from '@/pages/Home/ShabadSearchPanel';
 import { BaaniSearchPanel } from '@/pages/Home/BaaniSearchPanel';
@@ -355,21 +356,7 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
             </FatehTabList>
           </FatehTabs>
         }
-        headerRight={
-          <PrimaryButton
-            variant="plain"
-            mode="icon"
-            size="sm"
-            aria-label="Close"
-            onClick={() => setIsAddOpen(false)}
-          >
-            <Icon
-              name="x-circle-solid"
-              className="sui-icon--base"
-              fill="var(--sui-semantic-accent-default)"
-            />
-          </PrimaryButton>
-        }
+        headerRight={<CloseButton label="Close" onClick={() => setIsAddOpen(false)} />}
       >
         {tabIndex === 0 && <ShabadSearchPanel onAddShabad={handleAddShabad} />}
         {tabIndex === 1 && <BaaniSearchPanel onAddBaani={handleAddBani} />}
@@ -392,21 +379,7 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
             </FatehTabList>
           </FatehTabs>
         }
-        headerRight={
-          <PrimaryButton
-            variant="plain"
-            mode="icon"
-            size="sm"
-            aria-label="Close"
-            onClick={() => setIsGuruOpen(false)}
-          >
-            <Icon
-              name="x-circle-solid"
-              className="sui-icon--base"
-              fill="var(--sui-semantic-accent-default)"
-            />
-          </PrimaryButton>
-        }
+        headerRight={<CloseButton label="Close" onClick={() => setIsGuruOpen(false)} />}
       >
         <div className="bani-list">
           <ul className="bani-list__items">
