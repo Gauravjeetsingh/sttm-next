@@ -5,11 +5,14 @@ const VERSE_PLACEHOLDER_COUNT = 4;
 const MAX_SHABAD_PLACEHOLDER_GROUPS = 3;
 
 interface Props {
+  label?: string;
   shabadCount: number;
 }
 
-const ShabadSkeleton: React.FC<Props> = ({ shabadCount }) => {
-  const loadingLabel = shabadCount === 1 ? 'Loading Shabad' : `Loading ${shabadCount} Shabads`;
+const ShabadSkeleton: React.FC<Props> = ({ label, shabadCount }) => {
+  const loadingLabel = label ?? (
+    shabadCount === 1 ? 'Loading Shabad' : `Loading ${shabadCount} Shabads`
+  );
   const placeholderGroupCount = Math.min(shabadCount, MAX_SHABAD_PLACEHOLDER_GROUPS);
 
   return (
