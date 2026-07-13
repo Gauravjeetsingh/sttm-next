@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { DataTable, Icon } from '@sikhi-ui/core';
+import { DataTable, Icon, Skeleton } from '@sikhi-ui/core';
 import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
 import PageLoader from '@/pages/PageLoader';
 import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';
+import AmritKeertanIndexSkeleton from './AmritKeertanIndexSkeleton';
 import { IAmritKeertanHeader } from './types';
 
 interface AmritKeertanShabad {
@@ -19,6 +20,13 @@ const columns: DataTableColumn<DataTableRow>[] = [
   {
     header: 'Chapter',
     accessor: (row) => {
+      if (row.isLoading) {
+        return (
+          <div aria-busy="true" aria-label="Loading chapter shabads" role="status">
+            <Skeleton className="granth-index-skeleton__loading-chapter" variant="text" width="55%" />
+          </div>
+        );
+      }
       if (row.shabadLink) {
         return (
           <Link href={row.shabadLink as string} style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -33,6 +41,9 @@ const columns: DataTableColumn<DataTableRow>[] = [
   {
     header: 'Author',
     accessor: (row) => {
+      if (row.isLoading) {
+        return <Skeleton className="granth-index-skeleton__loading-author" variant="text" width="45%" />;
+      }
       const writers = row.writers as Array<{ id: number; name: string }> | undefined;
       if (!writers?.length) return row.author as string || '';
       // Authors are display-only (non-clickable).
@@ -109,7 +120,7 @@ const AmritKeertanTable: React.FC<{ headers: IAmritKeertanHeader[] }> = ({ heade
       });
 
       if (isLoading) {
-        rows.push({ key: `loading-${header.HeaderID}`, name: 'Loading...', author: '' });
+        rows.push({ key: `loading-${header.HeaderID}`, isLoading: true, name: '', author: '' });
       } else {
         shabads.forEach((shabad, i) => {
           rows.push({
@@ -157,16 +168,16 @@ const AmritKeertanIndex: React.FC = () => {
   const url = process.env.AMRIT_KEERTAN_API_URL;
   return (
     <PageLoader url={url}>
-      {({ data, loading: isLoading }: { data: { headers: IAmritKeertanHeader[] }, loading: boolean }) =>
-        isLoading ? (
-          <div className="spinner" />
-        ) : (
-          <div className="granth-index">
-            <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: ROUTES.BANI_INDEX }, { title: 'Amrit Keertan' }]} separator=" → " />
+      {({ data, loading: isLoading }: { data: { headers: IAmritKeertanHeader[] }, loading: boolean }) => (
+        <div className="granth-index">
+          <BreadCrumb links={[{ title: TEXTS.URIS.INDEX, url: ROUTES.BANI_INDEX }, { title: 'Amrit Keertan' }]} separator=" → " />
+          {isLoading ? (
+            <AmritKeertanIndexSkeleton columns={columns} />
+          ) : (
             <AmritKeertanTable headers={data.headers} />
-          </div>
-        )
-      }
+          )}
+        </div>
+      )}
     </PageLoader>
   );
 };
