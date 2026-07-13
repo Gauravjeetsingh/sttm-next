@@ -526,3 +526,87 @@
     letter-spacing: 0.04em;
   }
 }
+
+.public-pothi-skeleton {
+  width: 100%;
+
+  &__header {
+    width: 100%;
+  }
+
+  &__title {
+    width: min(280px, 58vw);
+  }
+
+  &__subtitle {
+    width: min(210px, 42vw);
+  }
+
+  &__action {
+    width: 168px;
+    height: 36px;
+    margin-top: var(--sui-spacing-2);
+  }
+
+  &__section {
+    gap: var(--sui-spacing-6);
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-4);
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-1);
+  }
+
+  &__meta-title {
+    width: min(260px, 62%);
+  }
+
+  &__meta-detail {
+    width: min(180px, 44%);
+  }
+
+  &__verses {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-4);
+  }
+
+  &__verse {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-1);
+  }
+
+  &__gurbani {
+    width: min(760px, 92%);
+  }
+
+  &__transliteration {
+    width: min(620px, 76%);
+  }
+
+  &__translation {
+    width: min(700px, 84%);
+  }
+
+  &__verse:nth-child(even) {
+    .public-pothi-skeleton__gurbani {
+      width: min(680px, 84%);
+    }
+
+    .public-pothi-skeleton__transliteration {
+      width: min(560px, 68%);
+    }
+
+    .public-pothi-skeleton__translation {
+      width: min(640px, 76%);
+    }
+  }
+}
