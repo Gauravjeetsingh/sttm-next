@@ -84,7 +84,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
       defaultRaag={defaultRaag}
       defaultAutoDetectGurmukhi={defaultAutoDetectGurmukhi}
       submitOnChangeOf={submitOnChangeOf}
-      onSubmit={() => {}}
+      onSubmit={() => { }}
     >
       {(searchFormProps: any) =>
         renderSearchTab ? (
@@ -131,7 +131,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
           aria-label="Help & Support"
           onClick={() => clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'help_support' })}
         >
-          <Icon name="question-circle-solid" className="sui-icon--base" />
+          <Icon name="question-circle" className="sui-icon--base" />
         </a>
       </div>
 
