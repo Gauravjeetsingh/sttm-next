@@ -26,6 +26,14 @@
   // Box variant="glass" (applied only while stuck).
   &:not(:empty).shabad-settings--stuck {
     padding: 12px;
+
+    // On the glass pill, drop each button's border so they read as plain
+    // icons/labels against the surface rather than boxed controls. Transparent
+    // (not `none`) so nothing shifts by 1px when the bar pins. The open-trigger
+    // rule below still wins by source order, keeping its filled highlight.
+    .sui-button {
+      border-color: transparent;
+    }
   }
 
   // Zero-height stuck-detection marker rendered just before the bar.
