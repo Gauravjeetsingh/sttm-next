@@ -48,6 +48,7 @@ jest.mock('@sikhi-ui/core', () => ({
     </div>
   )),
   useInteractionMode: () => 'pointer',
+  useTheme: () => ({ resolvedThemeKey: 'khalis-blue-light' }),
   AutoCompleteList: ({ items, isLoading, emptyMessage }: any) => (
     <ul data-testid="autocomplete-list">
       {isLoading && <li>Loading...</li>}

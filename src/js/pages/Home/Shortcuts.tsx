@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
-import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps, DraggableGroup, useInteractionMode, CloseButton } from '@sikhi-ui/core';
+import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps, DraggableGroup, useInteractionMode, CloseButton, useTheme } from '@sikhi-ui/core';
 import type { DraggableGroupRef } from '@sikhi-ui/core';
 import { Adorner, Divider } from '@sikhi-ui/core';
 import { useShortcutTray } from './use-shortcut-tray';
@@ -28,7 +28,15 @@ export const Shortcuts = () => {
       return !!bg && bg.type !== 'default' && !!bg.value;
     },
   );
-  const trayButtonVariant = isHomeBgActive ? 'frost' : 'secondary';
+  // Photo background → frost (legibility over the image). Otherwise: muted in
+  // dark mode, secondary in light.
+  const { resolvedThemeKey } = useTheme();
+  const isDark = resolvedThemeKey.includes('dark');
+  const trayButtonVariant = isHomeBgActive
+    ? 'frost'
+    : isDark
+      ? 'light'
+      : 'secondary';
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [dialogView, setDialogView] = useState<DialogView>('browse');
   const draggableGroupRef = useRef<DraggableGroupRef>(null);
