@@ -53,7 +53,7 @@ describe('Hukamnama loading state', () => {
 
     expect(status).toHaveAttribute('aria-busy', 'true');
     expect(container.querySelector('.spinner')).not.toBeInTheDocument();
-    expect(container.querySelectorAll('.hukamnama-skeleton__verse')).toHaveLength(4);
-    expect(screen.getAllByTestId('skeleton')).toHaveLength(12);
+    expect(container.querySelectorAll('.hukamnama-skeleton__verse')).toHaveLength(6);
+    expect(screen.getAllByTestId('skeleton')).toHaveLength(18);
   });
 });

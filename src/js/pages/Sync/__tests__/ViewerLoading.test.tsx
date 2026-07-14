@@ -56,7 +56,7 @@ describe('Sync viewer loading state', () => {
     expect(screen.getByRole('status', { name: 'Loading synced content' }))
       .toHaveAttribute('aria-busy', 'true');
     expect(container.querySelector('.spinner')).not.toBeInTheDocument();
-    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(4);
+    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(6);
   });
 
   it('keeps the waiting message when no content has been pushed', () => {

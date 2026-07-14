@@ -95,9 +95,9 @@ describe('Amrit Keertan index loading state', () => {
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Chapter' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Author' })).toBeInTheDocument();
-    expect(container.querySelectorAll('.granth-index-skeleton__chapter')).toHaveLength(9);
-    expect(screen.getAllByTestId('skeleton')).toHaveLength(18);
-    expect(screen.getAllByTestId('skeleton').filter((skeleton) => skeleton.dataset.variant === 'circular')).toHaveLength(9);
+    expect(container.querySelectorAll('.granth-index-skeleton__chapter')).toHaveLength(13);
+    expect(screen.getAllByTestId('skeleton')).toHaveLength(26);
+    expect(screen.getAllByTestId('skeleton').filter((skeleton) => skeleton.dataset.variant === 'circular')).toHaveLength(13);
   });
 
   it('renders row-shaped skeletons while an expanded chapter is loading', () => {

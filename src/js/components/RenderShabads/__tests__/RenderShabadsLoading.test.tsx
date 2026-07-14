@@ -63,6 +63,6 @@ describe('Shared Gurbani reader loading state', () => {
     expect(screen.getByRole('status', { name: 'Loading Gurbani' }))
       .toHaveAttribute('aria-busy', 'true');
     expect(container.querySelector('.spinner')).not.toBeInTheDocument();
-    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(4);
+    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(6);
   });
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Skeleton } from '@sikhi-ui/core';
 
-const PLACEHOLDER_COUNT = 5;
+const PLACEHOLDER_COUNT = 6;
 
 interface Props {
   label?: string;
