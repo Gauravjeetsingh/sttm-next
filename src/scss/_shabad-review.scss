@@ -194,7 +194,7 @@
     height: 40px;
   }
 
-  @media screen and (max-width: 480px) {
+  @include mobile {
     &__rating {
       align-items: flex-start;
       flex-direction: column;
