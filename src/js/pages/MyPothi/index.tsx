@@ -287,8 +287,11 @@ const MyPothi: React.FC = () => {
       renderItem={(item, _i, dragProps) => {
         // Same split as the folder list — the wrapper carries the
         // sortable ref/transform, the small handle button owns the
-        // listeners so taps on the link/remove still register.
-        const { style, ref, ...handleProps } = dragProps;
+        // listeners so taps on the link/remove still register. Drop the
+        // library's grab cursor from the wrapper style so it only shows on
+        // the handle (which sets its own cursor in CSS), not the whole row.
+        const { style: dragStyle, ref, ...handleProps } = dragProps;
+        const style = { ...dragStyle, cursor: undefined };
         const href = itemHref(item);
         return (
           <div
@@ -442,7 +445,10 @@ const MyPothi: React.FC = () => {
             const shabadCount = items.filter((i) => i.type === 'shabad').length;
             const baniCount = items.length - shabadCount;
             const isExpanded = expandedIds.has(folder.id);
-            const { style, ref, ...handleProps } = dragProps;
+            // Drop the library's grab cursor from the wrapper so it only shows
+            // on the drag handle (which sets its own cursor in CSS).
+            const { style: dragStyle, ref, ...handleProps } = dragProps;
+            const style = { ...dragStyle, cursor: undefined };
             return (
               <div
                 ref={ref}
