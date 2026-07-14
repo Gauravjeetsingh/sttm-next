@@ -31,10 +31,6 @@
     flex-direction: column;
     background: var(--sui-semantic-background-page);
     border-right: 1px solid var(--sui-semantic-border-muted);
-    // Theme-aware shadow colour token: foreground-default in light (unchanged
-    // from before), black in dark (foreground-default flips to near-white there
-    // and reads as a glow). Alpha applied here.
-    box-shadow: 8px 0 32px -12px color-mix(in srgb, var(--sui-semantic-shadow-color) 30%, transparent);
     transform: translateX(-100%);
     transition: transform var(--sui-transitions-duration-slow) var(--sui-transitions-timing-ease);
     z-index: 1001;
@@ -45,6 +41,10 @@
 
     &.is-open {
       transform: translateX(0);
+      // Only shadow the open panel — when collapsed off-screen the shadow's
+      // right offset/blur would otherwise bleed into view. Theme-aware colour
+      // token (foreground-default in light, black in dark, so it doesn't glow).
+      box-shadow: 8px 0 32px -12px color-mix(in srgb, var(--sui-semantic-shadow-color) 30%, transparent);
     }
   }
 
