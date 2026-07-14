@@ -62,7 +62,7 @@ describe('Favourite Shabads loading states', () => {
     expect(screen.getByRole('status', { name: 'Loading favourite Shabads' }))
       .toHaveAttribute('aria-busy', 'true');
     expect(container.querySelector('.spinner')).not.toBeInTheDocument();
-    expect(container.querySelectorAll('.search-results-skeleton__item')).toHaveLength(5);
+    expect(container.querySelectorAll('.search-results-skeleton__item')).toHaveLength(6);
   });
 
   it('keeps the page heading visible while favourite Shabads load', () => {
@@ -77,6 +77,6 @@ describe('Favourite Shabads loading states', () => {
     expect(screen.getByRole('status', { name: 'Loading favourite Shabads' }))
       .toHaveAttribute('aria-busy', 'true');
     expect(screen.queryByText('Loading Shabads...')).not.toBeInTheDocument();
-    expect(container.querySelectorAll('.search-results-skeleton__item')).toHaveLength(5);
+    expect(container.querySelectorAll('.search-results-skeleton__item')).toHaveLength(6);
   });
 });

@@ -92,8 +92,8 @@ describe('Shabad loading state', () => {
 
     expect(status).toHaveAttribute('aria-busy', 'true');
     expect(container.querySelector('.spinner')).not.toBeInTheDocument();
-    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(4);
-    expect(screen.getAllByTestId('skeleton')).toHaveLength(12);
+    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(6);
+    expect(screen.getAllByTestId('skeleton')).toHaveLength(18);
   });
 
   it('represents every requested Shabad while a multi-Shabad result loads', () => {
@@ -101,8 +101,8 @@ describe('Shabad loading state', () => {
 
     expect(screen.getByRole('status', { name: 'Loading 2 Shabads' })).toBeInTheDocument();
     expect(container.querySelectorAll('.shabad-skeleton__group')).toHaveLength(2);
-    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(8);
-    expect(screen.getAllByTestId('skeleton')).toHaveLength(24);
+    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(12);
+    expect(screen.getAllByTestId('skeleton')).toHaveLength(36);
     expect(screen.getAllByTestId('divider')).toHaveLength(1);
   });
 
@@ -112,8 +112,8 @@ describe('Shabad loading state', () => {
 
     expect(screen.getByRole('status', { name: 'Loading 10 Shabads' })).toBeInTheDocument();
     expect(container.querySelectorAll('.shabad-skeleton__group')).toHaveLength(3);
-    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(12);
-    expect(screen.getAllByTestId('skeleton')).toHaveLength(36);
+    expect(container.querySelectorAll('.shabad-skeleton__verse')).toHaveLength(18);
+    expect(screen.getAllByTestId('skeleton')).toHaveLength(54);
     expect(screen.getAllByTestId('divider')).toHaveLength(2);
   });
 

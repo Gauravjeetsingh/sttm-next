@@ -1,7 +1,7 @@
 import React from 'react';
 import { Skeleton } from '@sikhi-ui/core';
 
-const VERSE_PLACEHOLDER_COUNT = 4;
+const VERSE_PLACEHOLDER_COUNT = 6;
 
 const HukamnamaSkeleton: React.FC = () => (
   <div

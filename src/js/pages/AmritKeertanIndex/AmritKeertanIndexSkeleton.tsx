@@ -6,7 +6,21 @@ interface Props {
   columns: DataTableColumn<DataTableRow>[];
 }
 
-const chapterWidths = ['52%', '44%', '60%', '38%', '56%', '47%', '58%', '42%', '54%'];
+const chapterWidths = [
+  '52%',
+  '44%',
+  '60%',
+  '38%',
+  '56%',
+  '47%',
+  '58%',
+  '42%',
+  '54%',
+  '46%',
+  '62%',
+  '50%',
+  '48%',
+];
 
 const AmritKeertanIndexSkeleton: React.FC<Props> = ({ columns }) => {
   const rows: DataTableRow[] = chapterWidths.map((width, index) => ({

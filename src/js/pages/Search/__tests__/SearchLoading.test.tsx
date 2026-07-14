@@ -40,10 +40,10 @@ describe('Search results loading state', () => {
     expect(container.querySelector('.spinner')).not.toBeInTheDocument();
     expect(
       container.querySelectorAll('.search-results-skeleton__item')
-    ).toHaveLength(5);
-    expect(screen.getAllByTestId('skeleton')).toHaveLength(20);
+    ).toHaveLength(6);
+    expect(screen.getAllByTestId('skeleton')).toHaveLength(24);
     expect(screen.getAllByTestId('skeleton').filter(
       (skeleton) => skeleton.dataset.variant === 'circular'
-    )).toHaveLength(5);
+    )).toHaveLength(6);
   });
 });

@@ -85,8 +85,8 @@ describe('Ang loading state', () => {
 
     expect(status).toHaveAttribute('aria-busy', 'true');
     expect(container.querySelector('.spinner')).not.toBeInTheDocument();
-    expect(container.querySelectorAll('.ang-skeleton__verse')).toHaveLength(4);
-    expect(screen.getAllByTestId('skeleton')).toHaveLength(12);
+    expect(container.querySelectorAll('.ang-skeleton__verse')).toHaveLength(6);
+    expect(screen.getAllByTestId('skeleton')).toHaveLength(18);
   });
 
   it('keeps the reader mounted while Sehaj Paath fetches another Ang', () => {
