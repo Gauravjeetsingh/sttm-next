@@ -14,8 +14,9 @@ import { useFetchAngData } from '../hooks/use-fetch-ang-data';
 import { changeHighlightedPankti } from '../utils';
 import { createAngTitle } from '@/util/ang/create-ang-page-title';
 import { ShabadInfo } from '@/types/shabad';
+import AngSkeleton from './AngSkeleton';
 
-export const Stub = () => <div className="spinner" />;
+export const Stub = () => <AngSkeleton />;
 
 type Sources = keyof typeof SOURCES
 interface IAngProps {
@@ -72,10 +73,10 @@ const Ang: React.FC<IAngProps> = ({
     saveAng(ang);
   }
 
-  // We can't show this spinner on sehaj paath mode, as this makes it looks like a re render
+  // Keep accumulated pages mounted in Sehaj Paath so loading another Ang does not collapse the reader.
   if (!isSehajPaathMode) {
     if (isLoadingAng || isInitialRender) {
-      return <div className="spinner" />
+      return <Stub />
     }
   }
 

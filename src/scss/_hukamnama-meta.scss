@@ -167,3 +167,51 @@
   background-image: url('/assets/images/harmandir-sahib-fog-dark.png');
   background-position: center 55%;
 }
+
+.hukamnama-skeleton {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  padding-top: 8px;
+  width: 100%;
+
+  &__verse {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__gurbani {
+    height: 44px;
+    width: 72%;
+  }
+
+  &__transliteration {
+    height: 20px;
+    width: 54%;
+  }
+
+  &__translation {
+    height: 20px;
+    width: 78%;
+  }
+
+  @include mobile {
+    gap: 28px;
+
+    &__gurbani {
+      height: 36px;
+      width: 88%;
+    }
+
+    &__transliteration {
+      width: 72%;
+    }
+
+    &__translation {
+      width: 92%;
+    }
+  }
+}

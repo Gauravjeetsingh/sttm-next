@@ -16,6 +16,7 @@ import { versesToGurbani } from '@/util/gurbani/verses-to-gurbani';
 type UnifiedFolder = PothiFolder | SgFolder;
 import Meta from '@/components/Meta';
 import Baani from '@/components/Baani';
+import PothiReaderSkeleton from '@/components/PothiReaderSkeleton';
 
 interface Props {
   folderId: string;
@@ -249,7 +250,12 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
         </div>
       )}
 
-      {isLoading && !isEmpty && <div className="spinner" />}
+      {isLoading && !isEmpty && (
+        <PothiReaderSkeleton
+          itemCount={items.length}
+          label={`Loading ${items.length} Pothi ${items.length === 1 ? 'item' : 'items'}`}
+        />
+      )}
 
       {error && <p className="my-pothi-reader__error">{error}</p>}
 

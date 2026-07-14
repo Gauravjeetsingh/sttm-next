@@ -6,6 +6,7 @@ import { Box, Icon, PrimaryButton } from '@sikhi-ui/core';
 
 import VerseReview from './VerseReview';
 import ShabadRating from './ShabadRating';
+import ShabadReviewSkeleton from './ShabadReviewSkeleton';
 import { TEXTS, LOCAL_STORAGE_KEY_FOR_PENDING_SHABAD_REVIEW } from '@/constants';
 import { Verse } from './interfaces';
 import { FeedbackData, VerseFeedback, RatingType } from '@/types/shabad-review';
@@ -16,8 +17,6 @@ import { IUser } from '@/types/user';
 interface ShabadReviewProps {
   shabadId: string;
 }
-
-const Spinner = () => <div className="spinner" />;
 
 const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
   const [data, setData] = useState<{ verses: Verse[] } | null>(null);
@@ -208,11 +207,7 @@ const ShabadReview: React.FC<ShabadReviewProps> = ({ shabadId }) => {
   };
 
   if (loading || !data) {
-    return (
-      <div className="shabad-review-page">
-        <Spinner />
-      </div>
-    );
+    return <ShabadReviewSkeleton />;
   }
 
   return (

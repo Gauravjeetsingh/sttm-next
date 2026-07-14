@@ -12,9 +12,10 @@ import {
 } from '../../util/analytics';
 import GenericError, { SachKaur } from '../../components/GenericError';
 import SearchResults from '../../components/Search/SearchResults/SearchResults';
+import SearchResultsSkeleton from '../../components/Search/SearchResults/SearchResultsSkeleton';
 
 export function Stub() {
-  return <div className="spinner" />;
+  return <SearchResultsSkeleton />;
 }
 
 interface LayoutProps {

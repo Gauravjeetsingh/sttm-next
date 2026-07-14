@@ -4,6 +4,7 @@ import ShabadContent from '../../components/ShabadContent';
 import { buildApiUrl } from '@sttm/banidb';
 import { SYNC_TYPES, TEXTS } from '../../constants';
 import { versesToGurbani } from '../../util';
+import ShabadSkeleton from '../Shabad/ShabadSkeleton';
 
 /**
  *
@@ -128,6 +129,11 @@ export default class Viewer extends React.PureComponent {
       }
     }
 
-    return <div className="spinner" />;
+    return (
+      <ShabadSkeleton
+        label="Loading synced content"
+        shabadCount={1}
+      />
+    );
   }
 }

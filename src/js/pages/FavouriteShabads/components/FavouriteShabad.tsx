@@ -5,8 +5,8 @@ import { apiClient } from '@/util/api-client';
 import { isKeyExists } from '@/util';
 
 import { useFavourite } from '@/hooks';
-import Spinner from '@/components/Spinner';
 import SearchResults from '@/components/Search/SearchResults';
+import SearchResultsSkeleton from '@/components/Search/SearchResults/SearchResultsSkeleton';
 import { useGetUser } from '@/hooks';
 
 import { IUser } from '@/types/user'
@@ -65,7 +65,7 @@ const FavouriteShabads = () => {
 
 
   if (isUserLoading) {
-    return <Spinner />
+    return <SearchResultsSkeleton label="Loading favourite Shabads" />
   }
 
   return (
@@ -73,11 +73,11 @@ const FavouriteShabads = () => {
       {
         <div className="favourite-shabads row">
           <h2 className="favourite-shabads-heading">Favourite Shabads</h2>
-          <ul className='favourite-shabads-list'>
+          <div className='favourite-shabads-list'>
             {
               shabadsLoading
                 ?
-                <p className="favourite-shabads-loading" > Loading Shabads... </p>
+                <SearchResultsSkeleton label="Loading favourite Shabads" />
                 :
                 shabadsListing.length
                   ?
@@ -88,7 +88,7 @@ const FavouriteShabads = () => {
                   :
                   <p className="favourite-shabads-no-select"> There is no favourite shabad selected. Add some shabads to your list of favourite shabads. </p>
             }
-          </ul>
+          </div>
         </div>
       }
     </>

@@ -115,6 +115,123 @@
   }
 }
 
+@mixin reader-verse-skeleton-lines($block) {
+  #{$block}__verse {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+  }
+
+  #{$block}__gurbani {
+    height: 44px;
+    width: 82%;
+  }
+
+  #{$block}__transliteration {
+    height: 20px;
+    width: 62%;
+  }
+
+  #{$block}__translation {
+    height: 20px;
+    width: 88%;
+  }
+
+  #{$block}__verse:nth-child(2) #{$block}__gurbani {
+    width: 48%;
+  }
+
+  #{$block}__verse:nth-child(2) #{$block}__transliteration {
+    width: 38%;
+  }
+
+  #{$block}__verse:nth-child(2) #{$block}__translation {
+    width: 64%;
+  }
+
+  #{$block}__verse:nth-child(3) #{$block}__gurbani {
+    width: 68%;
+  }
+
+  #{$block}__verse:nth-child(4) #{$block}__gurbani {
+    width: 76%;
+  }
+
+  @include mobile {
+    #{$block}__gurbani {
+      height: 36px;
+      width: 92%;
+    }
+
+    #{$block}__transliteration {
+      width: 72%;
+    }
+
+    #{$block}__translation {
+      width: 96%;
+    }
+
+    #{$block}__verse:nth-child(2) #{$block}__gurbani {
+      width: 58%;
+    }
+
+    #{$block}__verse:nth-child(2) #{$block}__transliteration {
+      width: 48%;
+    }
+
+    #{$block}__verse:nth-child(2) #{$block}__translation {
+      width: 76%;
+    }
+  }
+}
+
+.ang-skeleton {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  padding-top: 10px;
+
+  @include mobile {
+    gap: 24px;
+  }
+}
+
+@include reader-verse-skeleton-lines('.ang-skeleton');
+
+.shabad-skeleton {
+  box-sizing: border-box;
+  width: 100%;
+  padding-top: 10px;
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 100%;
+  }
+
+  &__divider {
+    width: 100%;
+    margin: 28px 0;
+  }
+
+  @include mobile {
+    &__group {
+      gap: 24px;
+    }
+
+    &__divider {
+      margin: 24px 0;
+    }
+  }
+}
+
+@include reader-verse-skeleton-lines('.shabad-skeleton');
+
 .shabad-nav-arrow {
   color: var(--sui-semantic-accent-default);
   padding: 0 12px;
