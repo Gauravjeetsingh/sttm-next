@@ -67,7 +67,9 @@ html,
 }
 
 .theme-khalis-blue-dark {
-  --app-search-panel-bg: #1e293b;
+  // Match the toned-down dark chrome (surface/surfaceAlt) so the search panel
+  // recedes over the near-black page instead of reading as a bright slate.
+  --app-search-panel-bg: #101823;
 }
 
 // color-scheme (light/dark) and the native <select> option dark styling now
