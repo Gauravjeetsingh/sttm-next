@@ -123,7 +123,7 @@ const HeaderActions: React.FC = () => {
             setDisplayName(dn);
             setAvatar(av);
           }}
-          changePasswordUrl={process.env.SP_API || ''}
+          changePasswordUrl={process.env.CHANGE_PASSWORD_URL || ''}
         />
       </>
     );
