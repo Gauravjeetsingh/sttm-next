@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
-import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme, PopupMenu, useIsMobile, useLocalStorage } from '@sikhi-ui/core';
+import { useQuery, useQueryClient } from 'react-query';
+import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme, PopupMenu, useIsMobile } from '@sikhi-ui/core';
+
+import { fetchProfile, updateProfile, uploadAvatar, deleteAvatar } from '@/util/profile-api';
 
 import { UserSettingsModal } from './Modals/UserSettingsModal';
 import { NotificationsDropdown } from './NotificationsDropdown';
@@ -29,11 +32,18 @@ const HeaderActions: React.FC = () => {
   const { resolvedThemeKey, setTheme } = useTheme();
   const isDarkMode = resolvedThemeKey.includes('dark');
   const loginUrl = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
-  // Profile prefs persisted client-side (no server profile API yet); held here
-  // so the avatar button and the settings modal share one source of truth.
+  const queryClient = useQueryClient();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [displayName, setDisplayName] = useLocalStorage('profile:displayName', '');
-  const [avatar, setAvatar] = useLocalStorage('profile:avatar', '');
+  // Display name + avatar both live server-side in the user-store, fetched here
+  // so the avatar button and settings modal share one source of truth.
+  const { data: profile } = useQuery({
+    queryKey: ['khalis-profile'],
+    queryFn: fetchProfile,
+    enabled: !!user,
+    staleTime: 5 * 60 * 1000,
+  });
+  const displayName = profile?.name || '';
+  const avatar = profile?.avatar || '';
   const profilePicture = avatar;
 
   // Avatar dropdown entries.
@@ -119,9 +129,14 @@ const HeaderActions: React.FC = () => {
           user={user}
           displayName={displayName}
           avatar={avatar}
-          onSave={({ displayName: dn, avatar: av }) => {
-            setDisplayName(dn);
-            setAvatar(av);
+          onSave={async ({ displayName: dn, avatarBlob }) => {
+            await updateProfile({ name: dn });
+            if (avatarBlob === null) {
+              await deleteAvatar();
+            } else if (avatarBlob) {
+              await uploadAvatar(avatarBlob);
+            }
+            await queryClient.invalidateQueries(['khalis-profile']);
           }}
           changePasswordUrl={process.env.CHANGE_PASSWORD_URL || ''}
         />

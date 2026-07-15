@@ -7,12 +7,20 @@ import { showToast } from '@/util';
 import { IUser } from '@/types/user';
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_AVATAR_SIZE = 5 * 1024 * 1024; // 5MB source
-const AVATAR_MAX_DIM = 256; // downscaled square-ish before storing
+const MAX_AVATAR_SIZE = 1024 * 1024; // 1MB source
+const AVATAR_MAX_DIM = 512; // downscale to <=512x512 before upload
 
-// Downscale to a small JPEG data URL so it fits the localStorage quota
-// (a raw multi-MB image base64-encoded would blow the ~5MB per-origin budget).
-const downscaleToDataUrl = (src: string): Promise<string> =>
+interface DownscaledAvatar {
+  /** JPEG blob to upload to the server. */
+  blob: Blob;
+  /** data URL of the same image, for immediate preview. */
+  preview: string;
+}
+
+// Downscale to a <=512x512 JPEG. Returns both a Blob (for the multipart upload)
+// and a data URL (for preview). Keeping dimensions capped here is what enforces
+// the 512x512 rule client-side; the server additionally guards type + size.
+const downscaleToJpeg = (src: string): Promise<DownscaledAvatar> =>
   new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -24,11 +32,22 @@ const downscaleToDataUrl = (src: string): Promise<string> =>
       canvas.height = h;
       const ctx = canvas.getContext('2d');
       if (!ctx) {
-        resolve(src);
+        reject(new Error('canvas unavailable'));
         return;
       }
       ctx.drawImage(img, 0, 0, w, h);
-      resolve(canvas.toDataURL('image/jpeg', 0.85));
+      const preview = canvas.toDataURL('image/jpeg', 0.85);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error('encode failed'));
+            return;
+          }
+          resolve({ blob, preview });
+        },
+        'image/jpeg',
+        0.85,
+      );
     };
     img.onerror = () => reject(new Error('image decode failed'));
     img.src = src;
@@ -40,16 +59,24 @@ interface UserSettingsModalProps {
   user?: IUser;
   /** Persisted display-name override (falls back to the user's name). */
   displayName: string;
-  /** Persisted avatar (data URL). */
+  /** Current avatar (data URL from the server), or '' when none. */
   avatar: string;
-  onSave: (next: { displayName: string; avatar: string }) => void;
+  /**
+   * Persist changes. `avatarBlob`: a Blob to upload, `null` to remove, or
+   * `undefined` to leave the avatar unchanged. May be async — the modal awaits
+   * it before closing so upload errors surface.
+   */
+  onSave: (next: {
+    displayName: string;
+    avatarBlob?: Blob | null;
+  }) => void | Promise<void>;
   /** Where "Change password" sends the user (external Khalis account). */
   changePasswordUrl: string;
 }
 
-// Profile management modal opened from the top-nav avatar dropdown. Display
-// name + avatar are persisted client-side (no server profile API exists yet);
-// password is managed externally via Khalis SSO.
+// Profile management modal opened from the top-nav avatar dropdown. The display
+// name is persisted client-side; the avatar is uploaded to the user-store.
+// Password is managed externally via Khalis SSO.
 export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
   isOpen,
   onClose,
@@ -62,13 +89,19 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const fallbackName = [user?.firstname, user?.lastname].filter(Boolean).join(' ');
   const [nameDraft, setNameDraft] = useState(displayName || fallbackName);
-  const [avatarDraft, setAvatarDraft] = useState(avatar);
+  // Preview shown in the button; seeded from the persisted avatar.
+  const [avatarPreview, setAvatarPreview] = useState(avatar);
+  // Pending avatar change: undefined = unchanged, Blob = upload, null = remove.
+  const [avatarBlob, setAvatarBlob] = useState<Blob | null | undefined>(undefined);
+  const [saving, setSaving] = useState(false);
 
   // Reset the drafts to the persisted values each time the modal opens.
   useEffect(() => {
     if (isOpen) {
       setNameDraft(displayName || fallbackName);
-      setAvatarDraft(avatar);
+      setAvatarPreview(avatar);
+      setAvatarBlob(undefined);
+      setSaving(false);
     }
   }, [isOpen]);
 
@@ -81,23 +114,38 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
       return;
     }
     if (file.size > MAX_AVATAR_SIZE) {
-      showToast('Image must be under 5MB.');
+      showToast('Image must be under 1MB.');
       return;
     }
     const reader = new FileReader();
     reader.onload = () => {
-      downscaleToDataUrl(String(reader.result))
-        .then((dataUrl) => setAvatarDraft(dataUrl))
+      downscaleToJpeg(String(reader.result))
+        .then(({ blob, preview }) => {
+          setAvatarBlob(blob);
+          setAvatarPreview(preview);
+        })
         .catch(() => showToast('Could not read that image.'));
     };
     reader.onerror = () => showToast('Could not read that image.');
     reader.readAsDataURL(file);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleRemove = () => {
+    setAvatarBlob(null);
+    setAvatarPreview('');
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({ displayName: nameDraft.trim(), avatar: avatarDraft });
-    onClose();
+    if (saving) return;
+    setSaving(true);
+    try {
+      await onSave({ displayName: nameDraft.trim(), avatarBlob });
+      onClose();
+    } catch {
+      showToast('Could not save your profile. Please try again.');
+      setSaving(false);
+    }
   };
 
   return (
@@ -115,13 +163,13 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
             type="button"
             variant="light"
             shape="circle"
-            mode={avatarDraft ? 'image' : 'icon'}
+            mode={avatarPreview ? 'image' : 'icon'}
             className="user-settings-modal__avatar"
             aria-label="Change profile photo"
             onClick={() => fileInputRef.current?.click()}
-            {...(avatarDraft ? { imageSrc: avatarDraft, imageAlt: 'Profile' } : {})}
+            {...(avatarPreview ? { imageSrc: avatarPreview, imageAlt: 'Profile' } : {})}
           >
-            {!avatarDraft && <Icon name="user" className="sui-icon--lg" />}
+            {!avatarPreview && <Icon name="user" className="sui-icon--lg" />}
           </PrimaryButton>
           <div className="user-settings-modal__avatar-actions">
             <PrimaryButton
@@ -132,8 +180,8 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
             >
               Change photo
             </PrimaryButton>
-            {avatarDraft && (
-              <PrimaryButton type="button" variant="plain" size="sm" onClick={() => setAvatarDraft('')}>
+            {avatarPreview && (
+              <PrimaryButton type="button" variant="plain" size="sm" onClick={handleRemove}>
                 Remove
               </PrimaryButton>
             )}
@@ -177,11 +225,11 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
         </div>
 
         <div className="user-settings-modal__actions">
-          <PrimaryButton type="button" variant="outline" onClick={onClose}>
+          <PrimaryButton type="button" variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </PrimaryButton>
-          <PrimaryButton type="submit" variant="default">
-            Save
+          <PrimaryButton type="submit" variant="default" disabled={saving}>
+            {saving ? 'Saving…' : 'Save'}
           </PrimaryButton>
         </div>
       </form>

@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
+import { QueryClient, QueryClientProvider } from 'react-query';
 import configureStore from 'redux-mock-store';
 
 // ── Mocks ──────────────────────────────────────────────────────────────
@@ -16,6 +17,21 @@ const mockUseGetUser = jest.fn();
 
 jest.mock('@/hooks', () => ({
   useGetUser: () => mockUseGetUser(),
+}));
+
+// Profile (avatar + name) comes from the user-store; stub it so no real fetch
+// runs. Empty profile keeps the avatar as the icon fallback.
+jest.mock('@/util/profile-api', () => ({
+  fetchProfile: jest.fn().mockResolvedValue({
+    id: '1',
+    email: 'test@example.com',
+    name: null,
+    avatar: null,
+    avatarUpdatedAt: null,
+  }),
+  updateProfile: jest.fn(),
+  uploadAvatar: jest.fn(),
+  deleteAvatar: jest.fn(),
 }));
 
 jest.mock('next/link', () => {
@@ -97,10 +113,15 @@ const renderHeader = (props: any = {}, userState: any = undefined) => {
   mockUseGetUser.mockReturnValue({ user: userState, isLoading: false });
   const store = mockStore({ isSidebarOpen: false, isSearchPanelOpen: false });
   store.dispatch = jest.fn(store.dispatch);
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const result = render(
-    <Provider store={store}>
-      <Header {...props} />
-    </Provider>
+    <QueryClientProvider client={queryClient}>
+      <Provider store={store}>
+        <Header {...props} />
+      </Provider>
+    </QueryClientProvider>
   );
   return { ...result, store };
 };
