@@ -30,9 +30,24 @@
     // On the glass pill, drop each button's border so they read as plain
     // icons/labels against the surface rather than boxed controls. Transparent
     // (not `none`) so nothing shifts by 1px when the bar pins. The open-trigger
-    // rule below still wins by source order, keeping its filled highlight.
+    // button keeps its filled highlight (bg fill, no visible border).
     .sui-button {
       border-color: transparent;
+    }
+  }
+
+  // Dark-mode border colours (light is left untouched).
+  .theme-khalis-blue-dark & {
+    // Resting bar only: colour the toolbar button borders. On the stuck glass
+    // pill the buttons stay borderless (rule above), so scope this to non-stuck.
+    // Open-trigger excluded so it keeps its filled highlight.
+    &:not(.shabad-settings--stuck) .sui-button:not(.shabad-settings__btn--open) {
+      border-color: #1b2636;
+    }
+
+    // Glass pill's own border (stuck only; lives on ::before).
+    &:not(:empty).shabad-settings--stuck::before {
+      border-color: #141f3b;
     }
   }
 
@@ -586,7 +601,7 @@
 
 // The title controls the top spacing; the section wrappers' own (bar-relative)
 // top margin isn't needed inside the dialog.
-.settings-dialog-section > *:not(.settings-dialog-section__title) {
+.settings-dialog-section>*:not(.settings-dialog-section__title) {
   margin-top: 0;
 }
 
