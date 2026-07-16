@@ -80,7 +80,7 @@ body {
 }
 
 body {
-  background-color: $sttm-pure-white;
+  background-color: var(--sui-semantic-background-page);
   font-family: 'Baloo Paaji 2', sans-serif;
   font-size: 18px;
   height: auto;

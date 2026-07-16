@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Providers } from './providers';
+import { INITIAL_THEME_SCRIPT } from '../common/constants';
 import '@sikhi-ui/core/styles.css';
 import '../src/scss/style.scss';
 
@@ -44,8 +45,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: INITIAL_THEME_SCRIPT }} />
         <link rel="preconnect" href="//api.banidb.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="//api.banidb.com" />
         {/* <link
