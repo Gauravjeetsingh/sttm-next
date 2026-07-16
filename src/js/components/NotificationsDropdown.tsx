@@ -32,8 +32,13 @@ export const NotificationsDropdown: React.FC = () => {
   const handleOpenChange = (open: boolean) => {
     if (!open) return;
     clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'notifications' });
-    setUnreadAtOpen(new Set(notifications.filter((n) => !n.read).map((n) => n.id)));
-    markAllRead();
+    const unread = notifications.filter((n) => !n.read);
+    setUnreadAtOpen(new Set(unread.map((n) => n.id)));
+    // Only hit the read API when there's actually something to mark — otherwise
+    // it's a no-op write + needless refetch.
+    if (unread.length > 0) {
+      markAllRead();
+    }
   };
 
   return (

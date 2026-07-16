@@ -1,29 +1,40 @@
-import { useMemo } from 'react';
-import { useLocalStorage } from '@sikhi-ui/core';
+import { useQuery, useQueryClient } from 'react-query';
 
-import { NOTIFICATIONS, AppNotification } from '@/features/notifications';
+import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
+import {
+  fetchNotifications,
+  markNotificationsRead,
+  NotificationView,
+} from '@/util/notifications-api';
 
-export interface NotificationView extends AppNotification {
-  read: boolean;
-}
+export type { NotificationView };
 
-// Header notifications: the static feed + client-side read tracking (which ids
-// have been seen, in localStorage). Sorted newest-first.
+const QUERY_KEY = ['khalis-notifications'];
+
+// Header notifications: the global feed + per-user read state, both served by
+// the khalis-user-store (so read state is remembered across devices, not just
+// on this one). Sorting is done server-side (newest-first).
 export function useNotifications() {
-  const [readIds, setReadIds] = useLocalStorage<string[]>('notifications:readIds', []);
-  const readSet = useMemo(() => new Set(readIds), [readIds]);
+  const queryClient = useQueryClient();
+  const hasToken =
+    typeof window !== 'undefined' &&
+    !!window.localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN);
 
-  const notifications = useMemo<NotificationView[]>(
-    () =>
-      [...NOTIFICATIONS]
-        .sort((a, b) => b.timestamp - a.timestamp)
-        .map((n) => ({ ...n, read: readSet.has(n.id) })),
-    [readSet],
-  );
+  const { data } = useQuery({
+    queryKey: QUERY_KEY,
+    queryFn: fetchNotifications,
+    enabled: hasToken,
+    staleTime: 5 * 60 * 1000,
+  });
 
-  const unreadCount = notifications.reduce((acc, n) => (n.read ? acc : acc + 1), 0);
+  const notifications = data?.notifications ?? [];
+  const unreadCount = data?.unreadCount ?? 0;
 
-  const markAllRead = () => setReadIds(NOTIFICATIONS.map((n) => n.id));
+  // Mark everything read (what opening the dropdown does), then refresh.
+  const markAllRead = async () => {
+    await markNotificationsRead();
+    await queryClient.invalidateQueries(QUERY_KEY);
+  };
 
   return { notifications, unreadCount, markAllRead };
 }

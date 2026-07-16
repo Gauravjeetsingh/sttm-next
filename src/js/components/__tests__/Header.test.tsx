@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import { QueryClient, QueryClientProvider } from 'react-query';
@@ -32,6 +32,26 @@ jest.mock('@/util/profile-api', () => ({
   updateProfile: jest.fn(),
   uploadAvatar: jest.fn(),
   deleteAvatar: jest.fn(),
+}));
+
+// Notifications feed + read state also come from the user-store; stub with a
+// single unread item so the red indicator shows once the query resolves.
+jest.mock('@/util/notifications-api', () => ({
+  fetchNotifications: jest.fn().mockResolvedValue({
+    notifications: [
+      {
+        id: 'welcome-2026',
+        scope: 'global',
+        type: 'announcement',
+        title: 'Welcome',
+        body: 'Hello',
+        timestamp: 1783036800000,
+        read: false,
+      },
+    ],
+    unreadCount: 1,
+  }),
+  markNotificationsRead: jest.fn().mockResolvedValue({ notifications: [], unreadCount: 0 }),
 }));
 
 jest.mock('next/link', () => {
@@ -111,6 +131,8 @@ const mockStore = configureStore([]);
 
 const renderHeader = (props: any = {}, userState: any = undefined) => {
   mockUseGetUser.mockReturnValue({ user: userState, isLoading: false });
+  // The notifications query only runs with a session token present.
+  window.localStorage.setItem('__khalis_auth_token__', 'test-token');
   const store = mockStore({ isSidebarOpen: false, isSearchPanelOpen: false });
   store.dispatch = jest.fn(store.dispatch);
   const queryClient = new QueryClient({
@@ -151,20 +173,22 @@ describe('Header — unit tests', () => {
     expect(screen.queryByTestId('icon-user')).not.toBeInTheDocument();
   });
 
-  it('logged in: notifications/avatar visible, Sign In hidden', () => {
+  it('logged in: notifications/avatar visible, Sign In hidden', async () => {
     renderHeader({}, loggedInUser);
 
     expect(screen.queryByText('Sign In')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Notifications')).toBeInTheDocument();
     expect(screen.getByTestId('icon-bell')).toBeInTheDocument();
     expect(screen.getByLabelText('Harpreet Singh')).toBeInTheDocument();
+    // Flush the async notifications/profile queries so no act() warning trails.
+    await screen.findByTestId('indicator-red');
   });
 
-  it('unread indicator (red) when logged in', () => {
+  it('unread indicator (red) when logged in', async () => {
     renderHeader({}, loggedInUser);
 
-    // Currently hardcoded always-on
-    expect(screen.getByTestId('indicator-red')).toBeInTheDocument();
+    // Driven by the server unread count once the notifications query resolves.
+    expect(await screen.findByTestId('indicator-red')).toBeInTheDocument();
   });
 });
 
@@ -180,8 +204,10 @@ describe('Header — snapshots', () => {
     expect(container).toMatchSnapshot();
   });
 
-  it('snapshot: logged in with unread badge + online indicator', () => {
+  it('snapshot: logged in with unread badge + online indicator', async () => {
     const { container } = renderHeader({}, loggedInUser);
+    // Wait for the async notifications query so the unread indicator is present.
+    await screen.findByTestId('indicator-red');
     expect(container).toMatchSnapshot();
   });
 });
