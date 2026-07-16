@@ -56,6 +56,15 @@
     opacity: 0.3;
   }
 
+  // Keyboard toggle icon: brighten on hover like the search bar's icon buttons
+  // (dull by default, accent + full opacity on hover). Target the svg — the
+  // same approach the search bar uses — so it overrides the ghost button's
+  // dull-white icon colour and the 0.3 opacity above.
+  .sui-gurmukhi-keyboard-toggle:hover svg {
+    opacity: 1;
+    color: var(--sui-semantic-accent-default);
+  }
+
   &__keyboard {
     position: absolute;
     top: 100%;
