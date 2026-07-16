@@ -3,7 +3,10 @@ import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
 // Profile lives in the khalis-user-store service (separate from the SP_API SSO
 // user). Avatar upload is multipart; retrieval returns the avatar as a data
 // URL so it drops straight into the avatar button's `imageSrc`.
-const BASE = process.env.KHALIS_USER_STORE_API || 'http://localhost:3500';
+// Strip any trailing slash so `${BASE}/profile` can't become `//profile` — a
+// double slash makes Vercel 308-redirect, which the browser blocks on CORS
+// preflight (surfaces as a misleading "CORS error").
+const BASE = (process.env.KHALIS_USER_STORE_API || 'http://localhost:3500').replace(/\/+$/, '');
 
 export interface Profile {
   id: string;
