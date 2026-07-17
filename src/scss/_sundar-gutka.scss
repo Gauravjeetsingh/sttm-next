@@ -6,7 +6,6 @@
 
 .sundar-gutka-side-panel {
   width: 100%;
-  max-width: 456px;
   flex-shrink: 0;
   height: 100%;
   display: flex;
@@ -14,6 +13,7 @@
   overflow: hidden;
   position: relative;
   border-right: 1px solid var(--sui-semantic-border-muted);
+  background: var(--sui-semantic-background-page);
 
   // Library CloseButton (accent-default icon); only positioning here.
   &__close {
@@ -22,8 +22,6 @@
     right: 12px;
     z-index: 2;
   }
-
-  background: var(--sui-semantic-background-page);
 
   &__header {
     padding: 24px;

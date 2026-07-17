@@ -19,7 +19,8 @@
   // Border is always present but transparent, so only its colour animates —
   // transitioning out of `border: none` flashes a dark (currentColor) edge.
   border-right: 1px solid transparent;
-  transition: width 0.3s ease, border-color 0.3s ease;
+  transition: width 0.3s ease,
+  border-color 0.3s ease;
 
   &--open {
     width: var(--rail-panel-width);
@@ -31,9 +32,10 @@
     height: 100%;
   }
 
-  // The panels bring their own right border; the wrapper owns it now.
   .sundar-gutka-side-panel {
     border-right: none;
+    width: 100%;
+    max-width: none;
   }
 
   @include tablet {
