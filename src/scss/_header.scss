@@ -146,13 +146,6 @@
 
 .header-profile-btn {}
 
-.header-notification-adorner,
-.header-profile-adorner {
-  @include mobile {
-    display: none;
-  }
-}
-
 .header-menu-btn {
   @include mobile {
     display: none;
