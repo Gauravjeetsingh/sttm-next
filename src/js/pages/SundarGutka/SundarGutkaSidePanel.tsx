@@ -92,7 +92,7 @@ const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
                     label: 'Add to Pothi',
                     onClick: () =>
                       handleAddToPothi(
-                        { preventDefault() {}, stopPropagation() {} } as React.MouseEvent,
+                        { preventDefault() { }, stopPropagation() { } } as React.MouseEvent,
                         baani,
                       ),
                   },
@@ -101,7 +101,7 @@ const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
                     label: 'Add to Multi View',
                     onClick: () =>
                       handleAddToPothiView(
-                        { preventDefault() {}, stopPropagation() {} } as React.MouseEvent,
+                        { preventDefault() { }, stopPropagation() { } } as React.MouseEvent,
                         baani,
                       ),
                   },
@@ -211,8 +211,18 @@ const FolderList: React.FC = () => {
   );
 };
 
-export const SundarGutkaSidePanel: React.FC = () => {
+interface SundarGutkaSidePanelProps {
+  /**
+   * Force the tabbed (All Banis / Folders) layout on desktop too. Used on the
+   * shabad-page rail, where there's no separate folders grid — so folders are
+   * only reachable through the tabs. Defaults to the mobile-only behaviour.
+   */
+  tabbed?: boolean;
+}
+
+export const SundarGutkaSidePanel: React.FC<SundarGutkaSidePanelProps> = ({ tabbed = false }) => {
   const isMobile = useIsMobile();
+  const showTabs = isMobile || tabbed;
   const dispatch = useDispatch();
   const [query, setQuery] = useState('');
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
@@ -222,12 +232,14 @@ export const SundarGutkaSidePanel: React.FC = () => {
   const [gurmukhiMode, setGurmukhiMode] = useState(false);
 
   return (
-    <aside className="sundar-gutka-side-panel">
-      <CloseButton
-        className="sundar-gutka-side-panel__close"
-        label="Close panel"
-        onClick={() => dispatch(setRailSidePanel(null))}
-      />
+    <aside className={cn('sundar-gutka-side-panel', tabbed && 'sundar-gutka-side-panel--tabbed')}>
+      {tabbed && (
+        <CloseButton
+          className="sundar-gutka-side-panel__close"
+          label="Close panel"
+          onClick={() => dispatch(setRailSidePanel(null))}
+        />
+      )}
       <Box variant="solid" className="sundar-gutka-side-panel__header">
         <span className="sundar-gutka-side-panel__sub-header">॥ ੴ ਸ੍ਰੀ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹਿ ॥</span>
         <h2 className="sundar-gutka-side-panel__title">ਸੁੰਦਰ ਗੁਟਕਾ</h2>
@@ -262,7 +274,7 @@ export const SundarGutkaSidePanel: React.FC = () => {
         </PrimaryInput>
       </Box>
       <div className="sundar-gutka-side-panel__inner">
-        {isMobile ? (
+        {showTabs ? (
           <FatehTabs className="sundar-gutka-side-panel__tabs">
             <FatehTabList variant="boxed">
               <FatehTab>All Banis</FatehTab>

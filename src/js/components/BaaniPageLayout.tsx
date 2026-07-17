@@ -146,7 +146,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
           )}
         >
           <div className="rail-side-panel__inner">
-            <SundarGutkaSidePanel />
+            <SundarGutkaSidePanel tabbed />
           </div>
         </div>
         <div
