@@ -2,6 +2,16 @@
 .sundar-gutka-layout {
   display: flex;
   height: calc(100vh - $header-height - $footer-height);
+
+  // Only on the standalone Sundar Gutka page: cap the panel width. The shabad
+  // rail uses the same panel but without this cap (the rail owns its width).
+  .sundar-gutka-side-panel {
+    max-width: 400px;
+
+    @include mobile {
+      max-width: none;
+    }
+  }
 }
 
 .sundar-gutka-side-panel {
