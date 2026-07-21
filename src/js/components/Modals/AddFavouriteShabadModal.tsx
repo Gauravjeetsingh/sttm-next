@@ -4,7 +4,7 @@ import { Dialog, Icon, PrimaryButton, SimpleSelect, CloseButton } from '@sikhi-u
 
 import { useFavourite } from '@/hooks';
 import { setModalOpen } from '@/features/actions';
-import { getShabadId } from '@/util';
+import { getShabadId, showToast } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface Props {
@@ -22,7 +22,9 @@ const AddFavouriteShabadModal = (props: Props) => {
     value: String(gurbani.verseId),
   }));
 
-  const shabadId = getShabadId(gurbaniVerses[0]);
+  // Banis (e.g. Sundar Gutka) span multiple shabads and their verses carry no
+  // shabadId, so `getShabadId` is undefined there — coerce + validate below.
+  const shabadId = Number(getShabadId(gurbaniVerses[0]));
   const [pankti, setPankti] = useState<string>(options[0]?.value);
   const [comment, setComment] = useState<string>('');
   const { addFavourite: create } = useFavourite();
@@ -31,6 +33,13 @@ const AddFavouriteShabadModal = (props: Props) => {
 
   const handleShabadSave = (e: FormEvent) => {
     e.preventDefault();
+    // Without a valid shabadId (e.g. a bani), the server rejects the request —
+    // guard so we never send an invalid id.
+    if (!Number.isInteger(shabadId) || shabadId <= 0) {
+      showToast("This can't be added to favourites.");
+      handleClose();
+      return;
+    }
     clickEvent({ action: ACTIONS.FAVOURITE_MODAL_SAVED, label: `shabad:${shabadId}` });
     create.mutate({
       shabadId,

@@ -34,7 +34,8 @@ jest.mock('@/util', () => ({
 
 jest.mock('../../utils/convert-api-data-to-favorite-shabad', () => jest.fn());
 jest.mock('../../utils/getFormattedFavShabads', () => jest.fn());
-jest.mock('@/components/Search/SearchResults', () => () => null);
+jest.mock('@/components/Search/SearchResults/SearchResult', () => () => null);
+jest.mock('../FavouriteBaniCard', () => () => null);
 
 jest.mock('@sikhi-ui/core', () => ({
   Skeleton: ({ className, variant = 'text' }: SkeletonMockProps) => (

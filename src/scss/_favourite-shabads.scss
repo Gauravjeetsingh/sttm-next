@@ -1,6 +1,8 @@
 @import '../../node_modules/@sikhi-ui/core/src/theme/scss/mixins';
 
 .favourite-shabads {
+  padding: 0 24px;
+
   &--row {
     display: flex;
   }

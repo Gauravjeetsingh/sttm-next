@@ -33,11 +33,10 @@ function useFavouriteShabads(): FavoriteShabad[] {
 }
 
 interface CreateInput {
-  shabadId: number;
+  // Exactly one of shabadId / baniId — a shabad or a whole bani (Sundar Gutka).
+  shabadId?: number;
+  baniId?: number;
   verseId?: number;
-  // `comment` isn't in the OpenAPI `CreateFavoriteShabadDto` schema yet —
-  // sent best-effort. When the server schema adds it, regenerate types
-  // and the cast at the POST call below can drop.
   comment?: string;
 }
 
@@ -46,25 +45,25 @@ function useCreateFavouriteShabad() {
   return useMutation(
     async (input: CreateInput) => {
       const { data, error } = await khalisUserStore.POST('/favorite-shabads', {
-        body: input as CreateInput & { shabadId: number },
+        body: input,
       });
       if (error) throw error;
       return data;
     },
     {
-      onMutate: (newShabad: CreateInput) => {
+      onMutate: (newFav: CreateInput) => {
         const oldShabads = (queryClient.getQueryData(queryKey()) as FavoriteShabad[]) || [];
         if (oldShabads.length > 0) {
           queryClient.setQueryData(queryKey(), (current: FavoriteShabad[] | undefined) => [
             ...(current || []),
             // Optimistic placeholder; the next invalidation replaces it with the real row.
-            { id: -1, userId: '', createdAt: new Date().toISOString(), verseId: null, ...newShabad } as FavoriteShabad,
+            { id: -1, userId: '', createdAt: new Date().toISOString(), shabadId: null, baniId: null, verseId: null, ...newFav } as FavoriteShabad,
           ]);
         }
         return { oldShabads };
       },
       onSuccess: () => {
-        showToast('Shabad added to your favourites.', 2500, 'success');
+        showToast('Added to your favourites.', 2500, 'success');
       },
       onError: (err: any, _variables, recover) => {
         if (typeof recover === 'function') (recover as () => void)();
@@ -118,12 +117,54 @@ function useRemoveFavouriteShabad() {
   );
 }
 
-export function useFavourite(shabadId?: number) {
+function useRemoveFavouriteBani() {
+  const queryClient = useQueryClient();
+  return useMutation(
+    async (baniId: number | string) => {
+      const { error } = await khalisUserStore.DELETE('/favorite-shabads/bani/{baniId}', {
+        params: { path: { baniId: Number(baniId) } },
+      });
+      if (error) throw error;
+    },
+    {
+      onMutate: (baniId: number | string) => {
+        const oldShabads = (queryClient.getQueryData(queryKey()) as FavoriteShabad[]) || [];
+        if (oldShabads.length > 0) {
+          queryClient.setQueryData(queryKey(), (current: FavoriteShabad[] | undefined) =>
+            (current || []).filter((s) => s.baniId !== Number(baniId)),
+          );
+        }
+        return { oldShabads };
+      },
+      onSuccess: () => {
+        showToast('Bani removed from your favourites.', 2500, 'success');
+      },
+      onError: (err: any, _variables, recover) => {
+        if (typeof recover === 'function') (recover as () => void)();
+        const message =
+          err?.statusCode === 404
+            ? 'That bani is no longer in your favourites.'
+            : "Couldn't remove favourite. Please try again.";
+        showToast(message, 4000, 'error');
+      },
+      onSettled: () => {
+        queryClient.invalidateQueries(queryKey());
+      },
+    },
+  );
+}
+
+export function useFavourite(shabadId?: number, baniId?: number) {
   const favourites = useFavouriteShabads();
   const isFavourite =
-    shabadId != null ? favourites.some((s) => s.shabadId === shabadId) : false;
+    baniId != null
+      ? favourites.some((s) => s.baniId === baniId)
+      : shabadId != null
+        ? favourites.some((s) => s.shabadId === shabadId)
+        : false;
   const addFavourite = useCreateFavouriteShabad();
   const removeFavourite = useRemoveFavouriteShabad();
+  const removeFavouriteBani = useRemoveFavouriteBani();
 
-  return { favourites, isFavourite, addFavourite, removeFavourite };
+  return { favourites, isFavourite, addFavourite, removeFavourite, removeFavouriteBani };
 }

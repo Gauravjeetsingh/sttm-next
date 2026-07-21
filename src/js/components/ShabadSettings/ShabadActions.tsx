@@ -5,11 +5,10 @@ import { useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
 import { PrimaryButton, Icon, PopupMenu } from '@sikhi-ui/core';
 
-import { useShabadContext, useFavourite, useGetUser } from '@/hooks';
+import { useShabadContext, useShabadFavouriteAction } from '@/hooks';
 import { setGurbaniVerses, setModalOpen } from '@/features/actions';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
 import {
-  getShabadId,
   getAng,
   getSourceId,
   toAngURL,
@@ -34,25 +33,12 @@ interface ShabadActionsProps {
 export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', className }) => {
   const dispatch = useDispatch();
   const { shabadData, handleCopyAll } = useShabadContext();
-  const { user } = useGetUser();
 
   const pathname = usePathname();
   const isSundarGutka = !!pathname?.startsWith('/sundar-gutka/');
   const info = shabadData?.info;
   const gurbani = shabadData?.gurbani ?? [];
-  const shabadId = info ? Number(getShabadId(info)) : undefined;
-  const { isFavourite, removeFavourite } = useFavourite(shabadId);
-  const isUserFavourite = !!user && isFavourite;
-
-  const handleFavourite = () => {
-    if (!shabadId) return;
-    if (isUserFavourite) {
-      removeFavourite.mutate(shabadId);
-    } else {
-      dispatch(setGurbaniVerses(gurbani));
-      dispatch(setModalOpen('addFavoriteShabad'));
-    }
-  };
+  const { isUserFavourite, handleFavourite } = useShabadFavouriteAction();
 
   const handlePrint = () => {
     clickEvent({ action: ACTIONS.SHARE, label: 'print' });

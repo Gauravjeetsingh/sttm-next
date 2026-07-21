@@ -5,7 +5,7 @@ import { useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
 import { PrimaryButton, Icon } from '@sikhi-ui/core';
 
-import { useShabadContext, useFavourite, useGetUser, useMultiView } from '@/hooks';
+import { useShabadContext, useShabadFavouriteAction, useMultiView } from '@/hooks';
 import {
   setGurbaniVerses,
   setModalOpen,
@@ -14,7 +14,6 @@ import {
 } from '@/features/actions';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
 import {
-  getShabadId,
   getAng,
   getSourceId,
   toAngURL,
@@ -39,15 +38,12 @@ interface ActionsProps {
 export const Actions: React.FC<ActionsProps> = ({ className }) => {
   const dispatch = useDispatch();
   const { shabadData, handleCopyAll } = useShabadContext();
-  const { user } = useGetUser();
 
   const pathname = usePathname();
   const isSundarGutka = !!pathname?.startsWith('/sundar-gutka/');
   const info = shabadData?.info;
   const gurbani = shabadData?.gurbani ?? [];
-  const shabadId = info ? Number(getShabadId(info)) : undefined;
-  const { isFavourite, removeFavourite } = useFavourite(shabadId);
-  const isUserFavourite = !!user && isFavourite;
+  const { isUserFavourite, handleFavourite } = useShabadFavouriteAction();
 
   // Multi View: add/remove the current shabad, keyed off its first verse.
   const { addShabadToMultiView, removeShabadFromMultiView, isShabadInMultiView } = useMultiView();
@@ -110,23 +106,17 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
     window.location.href = `mailto:?subject=${subject}&body=${body}`;
   };
 
-  const handleFavourite = () => {
-    if (!shabadId) return;
-    if (isUserFavourite) {
-      removeFavourite.mutate(shabadId);
-    } else {
-      dispatch(setGurbaniVerses(gurbani));
-      dispatch(setModalOpen('addFavoriteShabad'));
-    }
-  };
-
   const actions: { name: IconName; label: string; onClick: () => void }[] = [
     { name: 'pothi', label: 'Add to Pothi', onClick: handleAddToPothi },
-    {
-      name: isInMultiView ? 'x-circle-solid' : 'plus-circle',
-      label: isInMultiView ? 'Remove from Multi View' : 'Add to Multi View',
-      onClick: handleMultiView,
-    },
+    // Multi View is per-shabad; banis (Sundar Gutka) have no single shabadId,
+    // so it's hidden there. (Favourites still shows — it favourites the bani.)
+    ...(isSundarGutka
+      ? []
+      : [{
+          name: (isInMultiView ? 'x-circle-solid' : 'plus-circle') as IconName,
+          label: isInMultiView ? 'Remove from Multi View' : 'Add to Multi View',
+          onClick: handleMultiView,
+        }]),
     { name: 'maximize', label: 'Present', onClick: handlePresent },
     // "Open Ang" is omitted on Sundar Gutka banis — they span multiple angs, so
     // there's no single ang to open.

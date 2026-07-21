@@ -5,49 +5,46 @@ import { apiClient } from '@/util/api-client';
 import { isKeyExists } from '@/util';
 
 import { useFavourite } from '@/hooks';
-import SearchResults from '@/components/Search/SearchResults';
+import SearchResult from '@/components/Search/SearchResults/SearchResult';
 import SearchResultsSkeleton from '@/components/Search/SearchResults/SearchResultsSkeleton';
 import { useGetUser } from '@/hooks';
 
 import { IUser } from '@/types/user'
-import { useSelector } from 'react-redux';
-import store from '@/features/store';
 import convertApiDataToFavoriteShabad from '../utils/convert-api-data-to-favorite-shabad';
 import getFormattedShabads from '@/pages/FavouriteShabads/utils/getFormattedFavShabads';
-
+import FavouriteBaniCard, { FavouriteBani } from './FavouriteBaniCard';
 
 const FavouriteShabads = () => {
   const { isLoading: isUserLoading } = useGetUser<IUser>()
-  const { favourites: favouriteShabads } = useFavourite();
-  const favouriteShabadIds = favouriteShabads.length > 0 && favouriteShabads.map(f => f.shabadId)
+  const { favourites, removeFavouriteBani } = useFavourite();
+  // A favourite is either a shabad (shabadId) or a whole bani (baniId). The
+  // list comes back from the DB newest-first; we render it in that same order,
+  // each entry as its own card type (bani or shabad).
+  const shabadFavourites = favourites.filter((f) => f.shabadId != null);
+  const baniFavourites = favourites.filter((f) => f.baniId != null);
   const [shabadsLoading, setShabadsLoading] = useState(true)
+  const [banisLoading, setBanisLoading] = useState(true)
   const [shabadsListing, setShabadsListing] = useState<any[]>([])
-  const userSettingsState = useSelector<typeof store>(state => ({
-    translationLanguages: state.translationLanguages,
-    transliterationLanguages: state.transliterationLanguages,
-    larivaarAssist: state.larivaarAssist,
-    larivaar: state.larivaar,
-    unicode: state.unicode,
-    fontSize: state.fontSize,
-    fontFamily: state.fontFamily,
-  }));
+  const [banisListing, setBanisListing] = useState<FavouriteBani[]>([])
 
   useEffect(() => {
-    if (favouriteShabads.length) {
-      const id = favouriteShabadIds.join(',')
-      const url = encodeURI(buildApiUrl({ API_URL: process.env.API_URL, id }));
+    if (shabadFavourites.length) {
+      const id = shabadFavourites.map((f) => f.shabadId).join(',')
+      const url = encodeURI(buildApiUrl({ API_URL: process.env.API_URL, id: id as unknown as number }));
 
       apiClient(url)
         .then(data => {
-          const formattedShabads = getFormattedShabads(data.shabads, favouriteShabads)
           let shabadsArray: any[] = []
           if (isKeyExists(data, 'shabadIds')) {
-            shabadsArray = formattedShabads.map(convertApiDataToFavoriteShabad)
+            // Multiple ids: shabads come back in a `shabads` array.
+            shabadsArray = getFormattedShabads(data.shabads, shabadFavourites)
+              .map(convertApiDataToFavoriteShabad)
           } else {
-            shabadsArray.push(convertApiDataToFavoriteShabad(formattedShabads))
+            // Single id: the shabad is at the top level (no `shabads` array).
+            const [formatted] = getFormattedShabads([data], shabadFavourites)
+            shabadsArray.push(convertApiDataToFavoriteShabad(formatted))
           }
           setShabadsListing(shabadsArray)
-          setShabadsLoading(false);
         }).finally(() => {
           setShabadsLoading(false);
         })
@@ -55,43 +52,76 @@ const FavouriteShabads = () => {
       setShabadsListing([])
       setShabadsLoading(false);
     }
-  }, [favouriteShabads.length])
+  }, [shabadFavourites.length])
 
+  // Bani favourites: fetch each bani for its name (both encodings + english),
+  // which the card renders exactly like a favourite shabad.
   useEffect(() => {
-    if (shabadsListing.length) {
-      setShabadsLoading(false)
+    if (!baniFavourites.length) {
+      setBanisListing([])
+      setBanisLoading(false)
+      return
     }
-  }, [shabadsListing, setShabadsLoading])
-
+    Promise.all(
+      baniFavourites.map((f) =>
+        fetch(`${process.env.BANIS_API_URL}/${f.baniId}`)
+          .then((r) => r.json())
+          .then((data) => ({
+            baniId: f.baniId as number,
+            gurmukhi: data?.baniInfo?.gurmukhi ?? '',
+            unicode: data?.baniInfo?.unicode ?? '',
+            english: data?.baniInfo?.english ?? '',
+          })),
+      ),
+    )
+      .then((results) => setBanisListing(results))
+      .catch(() => setBanisListing([]))
+      .finally(() => setBanisLoading(false))
+  }, [baniFavourites.length])
 
   if (isUserLoading) {
     return <SearchResultsSkeleton label="Loading favourite Shabads" />
   }
 
+  // Look up prepared card data by id so we can render `favourites` in DB order.
+  const baniById = new Map(banisListing.map((b) => [b.baniId, b]))
+  const shabadById = new Map(shabadsListing.map((s) => [s.shabadId, s]))
+  const isDataLoading = shabadsLoading || banisLoading
+  const hasAny = shabadsListing.length > 0 || banisListing.length > 0
+
   return (
-    <>
-      {
-        <div className="favourite-shabads row">
-          <h2 className="favourite-shabads-heading">Favourite Shabads</h2>
-          <div className='favourite-shabads-list'>
-            {
-              shabadsLoading
-                ?
-                <SearchResultsSkeleton label="Loading favourite Shabads" />
-                :
-                shabadsListing.length
-                  ?
-                  <SearchResults
-                    shabads={shabadsListing}
-                    {...userSettingsState}
+    <div className="favourite-shabads">
+      <h2 className="favourite-shabads-heading">Favourite Shabads</h2>
+
+      <div className='favourite-shabads-list'>
+        {isDataLoading ? (
+          <SearchResultsSkeleton label="Loading favourite Shabads" />
+        ) : hasAny ? (
+          <ul className="search-results-display">
+            {favourites.map((fav) => {
+              if (fav.baniId != null) {
+                const bani = baniById.get(fav.baniId)
+                return bani ? (
+                  <FavouriteBaniCard
+                    key={`bani-${fav.baniId}`}
+                    bani={bani}
+                    onRemove={(baniId) => removeFavouriteBani.mutate(baniId)}
                   />
-                  :
-                  <p className="favourite-shabads-no-select"> There is no favourite shabad selected. Add some shabads to your list of favourite shabads. </p>
-            }
-          </div>
-        </div>
-      }
-    </>
+                ) : null
+              }
+              const shabad = shabadById.get(fav.shabadId)
+              // No search context on the favourites page — q/type/source omit
+              // cleanly from the shabad link (NaN/'' are filtered out).
+              return shabad ? (
+                <SearchResult key={`shabad-${fav.shabadId}`} shabad={shabad} q="" type={NaN} source="" />
+              ) : null
+            })}
+          </ul>
+        ) : (
+          <p className="favourite-shabads-no-select"> There is no favourite shabad selected. Add some shabads to your list of favourite shabads. </p>
+        )}
+      </div>
+    </div>
   )
 }
 

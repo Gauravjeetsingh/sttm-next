@@ -117,6 +117,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/favorite-shabads/bani/{baniId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a bani from favorites */
+        delete: operations["FavoriteShabadsController_removeBani"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -355,10 +372,15 @@ export interface components {
              */
             id: number;
             /**
-             * @description Favorited shabad identifier
+             * @description Favorited shabad identifier (null for a bani favorite)
              * @example 3589
              */
-            shabadId: number;
+            shabadId: number | null;
+            /**
+             * @description Favorited bani identifier (null for a shabad favorite)
+             * @example 11
+             */
+            baniId: number | null;
             /**
              * @description Optional verse highlighted within the shabad
              * @example 38951
@@ -383,10 +405,15 @@ export interface components {
         };
         CreateFavoriteShabadDto: {
             /**
-             * @description Shabad identifier to favorite
+             * @description Shabad id to favorite (exactly one of shabadId / baniId)
              * @example 3589
              */
-            shabadId: number;
+            shabadId?: number;
+            /**
+             * @description Bani id to favorite (exactly one of shabadId / baniId)
+             * @example 11
+             */
+            baniId?: number;
             /**
              * @description Optional verse to highlight within the shabad
              * @example 38951
@@ -787,6 +814,43 @@ export interface operations {
                 };
             };
             /** @description Shabad is not favorited */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    FavoriteShabadsController_removeBani: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                baniId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired bearer token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Bani is not favorited */
             404: {
                 headers: {
                     [name: string]: unknown;
