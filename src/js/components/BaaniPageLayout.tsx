@@ -56,29 +56,17 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   // back on scroll-up (no-op while the setting is off).
   useImmersiveReading(immersiveReading);
 
-  // Default panel state per page. The rail panel (gutka/index) and the search
-  // panel are separate redux flags, so this single effect sets them together to
-  // keep them mutually exclusive — otherwise a sundar-gutka page reached via
-  // search (q&&type) could open BOTH the Gutka panel and the search panel.
-  //   - fullscreen (Present): everything closed (distraction-free).
-  //   - sundar gutka: Gutka rail open, search closed.
-  //   - else: search open only for a search / Ask-AI arrival (q & type), rail closed.
+  // Side panels always start closed and reset to closed on every (re)visit — no
+  // auto-open anywhere. Keyed on path + query so navigating between shabads
+  // (which only changes the query) also resets them, and on fullscreen so
+  // entering Present closes them too. Opening a panel stays until the next
+  // navigation.
   const searchParams = useSearchParams();
-  const searchQ = searchParams.get('q');
-  const searchType = searchParams.get('type');
-  const isSundarGutka = pathname?.includes('/sundar-gutka') ?? false;
+  const searchKey = searchParams.toString();
   useEffect(() => {
-    if (fullScreenMode) {
-      dispatch(setRailSidePanel(null));
-      dispatch(setSearchPanelOpen(false));
-    } else if (isSundarGutka) {
-      dispatch(setRailSidePanel('gutka'));
-      dispatch(setSearchPanelOpen(false));
-    } else {
-      dispatch(setRailSidePanel(null));
-      dispatch(setSearchPanelOpen(!!(searchQ && searchType)));
-    }
-  }, [fullScreenMode, isSundarGutka, searchQ, searchType, dispatch]);
+    dispatch(setRailSidePanel(null));
+    dispatch(setSearchPanelOpen(false));
+  }, [pathname, searchKey, fullScreenMode, dispatch]);
 
   // Which rail item is highlighted: a Gutka/Index panel wins, else the open
   // search panel maps to its active tab.
