@@ -5,7 +5,7 @@ import { useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
 import { PrimaryButton, Icon } from '@sikhi-ui/core';
 
-import { useShabadContext, useFavourite, useGetUser } from '@/hooks';
+import { useShabadContext, useFavourite, useGetUser, useMultiView } from '@/hooks';
 import {
   setGurbaniVerses,
   setModalOpen,
@@ -24,6 +24,7 @@ import {
   clickEvent,
   ACTIONS,
   toggleFullScreenMode,
+  multiviewFormattedShabad,
 } from '@/util';
 import { TEXTS } from '@/constants';
 
@@ -47,6 +48,20 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
   const shabadId = info ? Number(getShabadId(info)) : undefined;
   const { isFavourite, removeFavourite } = useFavourite(shabadId);
   const isUserFavourite = !!user && isFavourite;
+
+  // Multi View: add/remove the current shabad, keyed off its first verse.
+  const { addShabadToMultiView, removeShabadFromMultiView, isShabadInMultiView } = useMultiView();
+  const multiViewShabad = gurbani[0] ? multiviewFormattedShabad(gurbani[0]) : null;
+  const isInMultiView = !!multiViewShabad && isShabadInMultiView(multiViewShabad.verseId);
+
+  const handleMultiView = () => {
+    if (!multiViewShabad) return;
+    if (isInMultiView) {
+      removeShabadFromMultiView(multiViewShabad.verseId);
+    } else {
+      addShabadToMultiView(multiViewShabad);
+    }
+  };
 
   const handleAddToPothi = () => {
     // Clear any leftover staged bani so the modal opens in shabad mode.
@@ -107,6 +122,11 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
 
   const actions: { name: IconName; label: string; onClick: () => void }[] = [
     { name: 'pothi', label: 'Add to Pothi', onClick: handleAddToPothi },
+    {
+      name: isInMultiView ? 'x-circle-solid' : 'plus-circle',
+      label: isInMultiView ? 'Remove from Multi View' : 'Add to Multi View',
+      onClick: handleMultiView,
+    },
     { name: 'maximize', label: 'Present', onClick: handlePresent },
     // "Open Ang" is omitted on Sundar Gutka banis — they span multiple angs, so
     // there's no single ang to open.
