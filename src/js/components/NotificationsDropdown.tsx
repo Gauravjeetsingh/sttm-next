@@ -85,7 +85,7 @@ export const NotificationsDropdown: React.FC = () => {
         {...(unreadCount > 0 ? { bottomLeft: <Indicator color="red" /> } : {})}
       >
         <PrimaryButton
-          variant="light"
+          variant="link"
           shape="circle"
           mode="icon"
           size="sm"
