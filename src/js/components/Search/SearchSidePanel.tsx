@@ -11,7 +11,6 @@ import type { Suggestion } from './SearchAutocomplete';
 import SearchForm from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
-import { getSourceColor } from '@/constants/source-colors';
 import { ROUTES } from '@/routes';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
@@ -176,7 +175,6 @@ const SidePanelSearchContent: React.FC<{
             ang={s.ang || ''}
             writer={s.writerName || ''}
             isActive={String(s.shabadId) === currentShabadId && String(s.verseId) === currentHighlight}
-            sourceColor={getSourceColor(s.sourceId)}
             onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_RESULT_CLICKED, label: `shabad:${s.shabadId}` }); router.push(s.url); }}
             style={{ cursor: 'pointer' }}
             displayOptions={{
@@ -335,7 +333,6 @@ const AISidePanelResults: React.FC<{
             text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}
             translations={[{ language: 'english', text: verse.translation?.en?.bdb || '' }]}
             source={verse.source?.english || ''}
-            sourceColor={getSourceColor(verse.source?.sourceId)}
             ang={verse.pageNo || ''}
             writer={verse.writer?.english || ''}
             isActive={String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight}

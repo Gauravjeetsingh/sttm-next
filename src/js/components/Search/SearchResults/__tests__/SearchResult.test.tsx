@@ -69,10 +69,6 @@ jest.mock('@/util/api/shabad', () => ({
   transliterationMap: { english: jest.fn(() => 'ik oankaar sat naam') },
 }));
 
-jest.mock('@/constants/source-colors', () => ({
-  getSourceColor: jest.fn(() => '#3333EC'),
-}));
-
 import SearchResult from '../SearchResult';
 
 const mockStore = configureStore([]);

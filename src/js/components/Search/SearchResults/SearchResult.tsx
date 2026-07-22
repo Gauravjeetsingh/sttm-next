@@ -2,7 +2,6 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShabadCard, Icon, PrimaryButton } from '@sikhi-ui/core';
-import { getSourceColor } from '@/constants/source-colors';
 import {
   DEFAULT_FONT_SIZE,
   DEFAULT_TRANSLATION_FONT_SIZE,
@@ -123,7 +122,6 @@ const SearchResult: React.FC<IShabadResultProps> = ({
           transliterations={cardTransliterations}
           translations={cardTranslations}
           source={_source || ''}
-          sourceColor={getSourceColor(sourceId)}
           ang={shabadPageNo || ''}
           writer={writerName}
           sourceLink={{ as: Link, href: filterBySource() }}
