@@ -27,6 +27,7 @@ jest.mock('@sikhi-ui/core', () => ({
     </nav>
   ),
   useIsMobile: () => false,
+  useEventListener: () => undefined,
   cn: (...args: unknown[]) => args.filter(Boolean).join(' '),
 }));
 

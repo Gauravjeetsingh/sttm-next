@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useCallback, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Icon, SideNav, useIsMobile, cn } from '@sikhi-ui/core';
+import { Icon, SideNav, useIsMobile, cn, useEventListener } from '@sikhi-ui/core';
 import SearchSidePanel from '@/components/Search/SearchSidePanel';
 import { SundarGutkaSidePanel } from '@/pages/SundarGutka/SundarGutkaSidePanel';
 import { BaniIndexSidePanel } from '@/pages/BaniIndex/BaniIndexSidePanel';
@@ -67,6 +67,36 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
     dispatch(setRailSidePanel(null));
     dispatch(setSearchPanelOpen(false));
   }, [pathname, searchKey, fullScreenMode, dispatch]);
+
+  // The desktop rail and its side panels (Search / Khalis AI / Gutka / Index)
+  // are `position: sticky; height: 100dvh`, so their bottoms sit at the viewport
+  // bottom — where the footer scrolls into view and would hide their lower
+  // content. Publish how far the footer has entered the viewport as a CSS var
+  // that each of their heights subtracts, so they stay fully visible above it.
+  // rAF-throttled; no-op on mobile (rail/panels aren't sticky there).
+  const railInsetRaf = useRef(0);
+  const updateRailFooterInset = useCallback(() => {
+    if (railInsetRaf.current) return;
+    railInsetRaf.current = requestAnimationFrame(() => {
+      railInsetRaf.current = 0;
+      const footer = document.querySelector('.footer');
+      const inset = !isMobile && footer
+        ? Math.max(0, window.innerHeight - footer.getBoundingClientRect().top)
+        : 0;
+      document.documentElement.style.setProperty('--shabad-footer-inset', `${inset}px`);
+    });
+  }, [isMobile]);
+
+  useEventListener('scroll', updateRailFooterInset);
+  useEventListener('resize', updateRailFooterInset);
+
+  useEffect(() => {
+    updateRailFooterInset();
+    return () => {
+      if (railInsetRaf.current) cancelAnimationFrame(railInsetRaf.current);
+      document.documentElement.style.removeProperty('--shabad-footer-inset');
+    };
+  }, [updateRailFooterInset]);
 
   // Which rail item is highlighted: a Gutka/Index panel wins, else the open
   // search panel maps to its active tab.

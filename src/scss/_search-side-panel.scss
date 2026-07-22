@@ -19,7 +19,9 @@
   border-right: none;
   transition: width 0.3s ease,
   border-right 0.3s ease;
-  height: 100dvh;
+  // Matches the rail: trims by how far the footer has scrolled in so the
+  // panel's contents are never hidden behind it (var set in BaaniPageLayout).
+  height: calc(100dvh - var(--shabad-footer-inset, 0px));
   position: sticky;
   top: 0;
   // Raise the panel + its protruding handle above the shabad content.
