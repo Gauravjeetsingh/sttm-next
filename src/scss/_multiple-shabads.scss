@@ -42,9 +42,10 @@
     &.is-open {
       transform: translateX(0);
       // Only shadow the open panel — when collapsed off-screen the shadow's
-      // right offset/blur would otherwise bleed into view. Theme-aware colour
-      // token (foreground-default in light, black in dark, so it doesn't glow).
-      box-shadow: 8px 0 32px -12px color-mix(in srgb, var(--sui-semantic-shadow-color) 30%, transparent);
+      // right offset/blur would otherwise bleed into view. Colour comes from
+      // the theme shadow-colour token (dark in both light and dark modes); the
+      // geometry is horizontal since this is a left slide-out panel.
+      box-shadow: 4px 0 16px -12px color-mix(in srgb, var(--sui-semantic-shadow-color) 45%, transparent);
     }
   }
 
@@ -253,4 +254,3 @@ button.add-shabad {
     }
   }
 }
-
