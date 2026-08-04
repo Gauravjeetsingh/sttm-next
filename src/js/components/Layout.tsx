@@ -19,6 +19,7 @@ import {
   OFFLINE_COLOR,
 } from '../../../common/constants';
 import { ACTIONS, errorEvent } from '../util/analytics';
+import { verifyOnline } from '../util/verify-online';
 import {
   setOnlineMode,
   closeSettingsPanel,
@@ -232,6 +233,15 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
     window.addEventListener('offline', this.onOffline);
     window.addEventListener('scroll', this.onScroll, { passive: true });
 
+    // We start optimistically online because navigator.onLine is unreliable
+    // (esp. Chrome reporting false while connected). Only when the browser
+    // claims offline do we confirm with a real request, and only drop to the
+    // offline screen if that request actually fails — so a false negative never
+    // flashes the offline screen.
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      verifyOnline().then((reachable) => this.props.setOnlineMode(reachable));
+    }
+
     document.title = this.props.title;
     addVisraamClass();
 
@@ -260,7 +270,11 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
 
   onOnline = () => this.props.setOnlineMode(true);
 
-  onOffline = () => this.props.setOnlineMode(false);
+  // The `offline` event can also be a false positive — verify with a real
+  // request before dropping into the offline screen.
+  onOffline = () => {
+    verifyOnline().then((reachable) => this.props.setOnlineMode(reachable));
+  };
 
   componentDidUpdate(_prevProps: LayoutProps, prevState: LayoutState) {
     if (prevState.error !== null && this.state.error !== null) {

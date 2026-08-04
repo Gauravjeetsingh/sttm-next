@@ -101,7 +101,10 @@ const migrateFontSizeFromEm = (value: number, key: string): number => {
 };
 
 export const initialState = {
-  online: isBrowser ? window.navigator.onLine : true,
+  // Start optimistic. navigator.onLine is unreliable (Chrome can report false
+  // while connected), so Layout confirms with a real request on mount and only
+  // flips to offline if that fails — no false offline screen at load.
+  online: true,
   showAdvancedOptions: false,
   showTransliterationOptions: false,
   showTranslationOptions: false,
