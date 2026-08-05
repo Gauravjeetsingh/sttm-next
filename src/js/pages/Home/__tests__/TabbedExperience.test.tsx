@@ -9,6 +9,8 @@ import configureStore from 'redux-mock-store';
 let mockCapturedProps: any = {};
 let mockCapturedSpeechOptions: any = {};
 const mockHistoryPush = jest.fn();
+const mockReplace = jest.fn();
+let mockSearchQuery = '';
 
 // ── Mocks ──────────────────────────────────────────────────────────────
 
@@ -129,9 +131,9 @@ jest.mock('@sikhi-ui/core', () => {
 });
 
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: mockHistoryPush, replace: jest.fn() }),
+  useRouter: () => ({ push: mockHistoryPush, replace: mockReplace }),
   usePathname: () => '/',
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(mockSearchQuery),
 }));
 
 jest.mock('@/components/Search/SearchForm', () => {
@@ -254,6 +256,7 @@ describe('Home — tab switching shows correct UI', () => {
   afterEach(() => {
     jest.clearAllMocks();
     mockCapturedProps = {};
+    mockSearchQuery = '';
   });
 
   it('shows Search Gurbani panel when tab 0 is active', () => {
@@ -290,12 +293,38 @@ describe('Home — tab switching shows correct UI', () => {
       expect.objectContaining({ type: 'search/setSearchTabIndex', payload: 0 })
     );
   });
+
+  it('focuses Ask Khalis AI on load when ?mode=khalis-ai', async () => {
+    mockSearchQuery = 'mode=khalis-ai';
+    let store: any;
+    await act(async () => {
+      ({ store } = renderHome(0));
+    });
+    expect(store.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'search/setSearchTabIndex', payload: 1 })
+    );
+  });
+
+  it('syncs the URL to ?mode=khalis-ai when switching to Ask Khalis AI', () => {
+    renderHome(0);
+    fireEvent.click(screen.getAllByTestId('fateh-tab')[1]);
+    expect(mockReplace).toHaveBeenCalledWith('/?mode=khalis-ai', { scroll: false });
+  });
+
+  it('syncs the URL back to / when switching to Search Gurbani', async () => {
+    await act(async () => {
+      renderHome(1);
+    });
+    fireEvent.click(screen.getAllByTestId('fateh-tab')[0]);
+    expect(mockReplace).toHaveBeenCalledWith('/', { scroll: false });
+  });
 });
 
 describe('Home — submit triggers request with filters', () => {
   afterEach(() => {
     jest.clearAllMocks();
     mockCapturedProps = {};
+    mockSearchQuery = '';
   });
 
   it('calls router.push with shabad URL including type=9 on submit', async () => {
@@ -388,6 +417,7 @@ describe('Home — voice supported vs unsupported', () => {
   afterEach(() => {
     jest.clearAllMocks();
     mockCapturedProps = {};
+    mockSearchQuery = '';
   });
 
   it('renders mic button on Ask Khalis AI tab', async () => {
@@ -437,6 +467,7 @@ describe('Home — snapshots', () => {
   afterEach(() => {
     jest.clearAllMocks();
     mockCapturedProps = {};
+    mockSearchQuery = '';
   });
 
   it('snapshot: Search tab active', () => {

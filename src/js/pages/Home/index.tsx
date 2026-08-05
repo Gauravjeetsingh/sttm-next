@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 import SearchForm from '@/components/Search/SearchForm';
 import SearchBarGroup from '@/components/Search/SearchBarGroup';
 import { Shortcuts } from './Shortcuts';
-import HomepageBackgroundFab, { HomepageBackgroundEffect } from '@/components/HomepageBackgroundFab';
+import { HomepageBackgroundEffect } from '@/components/HomepageBackgroundFab';
 import type { HomepageBackgroundState } from '@/features/homepageBackground/homepageBackgroundSlice';
 import { SEARCH_TYPES } from '../../constants';
 import { toSearchURL } from '../../util';
@@ -36,6 +37,16 @@ interface HomeProps {
 const Home: React.FC<HomeProps> = ({ history }) => {
   const dispatch = useDispatch();
   const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Deep-link the active tab: ?mode=khalis-ai focuses Ask Khalis AI, ?mode=search
+  // focuses Search. An explicit mode in the URL wins over the persisted tab.
+  useEffect(() => {
+    const mode = searchParams.get('mode');
+    if (mode === 'khalis-ai') dispatch(setSearchTabIndex(1));
+    else if (mode === 'search') dispatch(setSearchTabIndex(0));
+  }, [searchParams, dispatch]);
   // When a homepage background image is active, frost the search bars
   // so they read against the photo. Otherwise let the library's
   // default gradient wrapper apply.
@@ -193,6 +204,8 @@ const Home: React.FC<HomeProps> = ({ history }) => {
                 onChange={(i: number) => {
                   if (i === 1) clickEvent({ action: ACTIONS.ASK_TAB_SELECTED, label: `from_tab:${searchTabIndex}` });
                   dispatch(setSearchTabIndex(i));
+                  // Keep the URL in sync so the mode is shareable/bookmarkable.
+                  router.replace(i === 1 ? '/?mode=khalis-ai' : '/', { scroll: false });
                 }}
               >
                 <div className="search-tab-header">
