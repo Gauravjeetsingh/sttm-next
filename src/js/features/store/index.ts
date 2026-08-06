@@ -283,4 +283,8 @@ const enhancer = composeEnhancers(applyMiddleware(createDebounce(), thunk));
 const store = createStore(persistedReducer, initialState, enhancer);
 
 export const persistor = persistStore(store);
+
+export type RootState = typeof initialState;
+export type AppDispatch = typeof store.dispatch;
+
 export default store;

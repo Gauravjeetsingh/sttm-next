@@ -24,34 +24,34 @@ export const SettingsBottomBar: React.FC<SettingsBottomBarProps> = ({
 
   return (
     <Box variant="glass" className="settings-bottom-bar">
-    <PrimaryButton
-      variant="plain"
-      size="sm"
-      shape="rounded-sm"
-      leftIcon={<Icon name="meanings" size={24} />}
-      onClick={() => onOpenSection('meanings')}
-    >
-      Meanings
-    </PrimaryButton>
-    <PrimaryButton
-      variant="plain"
-      size="sm"
-      shape="rounded-sm"
-      leftIcon={<Icon name="font-style" size={24} />}
-      onClick={() => onOpenSection('display')}
-    >
-      Display
-    </PrimaryButton>
-    <div className="settings-bottom-bar__divider" aria-hidden="true" />
-    <PrimaryButton
-      variant="plain"
-      size="sm"
-      shape="rounded-sm"
-      leftIcon={<Icon name="config" size={24} />}
-      onClick={onToggle}
-    >
-      All Options
-    </PrimaryButton>
-  </Box>
+      <PrimaryButton
+        variant="plain"
+        size="sm"
+        shape="rounded-sm"
+        leftIcon={<Icon name="meanings" className="sui-icon--lg" size={24} />}
+        onClick={() => onOpenSection('meanings')}
+      >
+        Meanings
+      </PrimaryButton>
+      <PrimaryButton
+        variant="plain"
+        size="sm"
+        shape="rounded-sm"
+        leftIcon={<Icon name="font-style" className="settings-icon--display" size={24} />}
+        onClick={() => onOpenSection('display')}
+      >
+        Display
+      </PrimaryButton>
+      <div className="settings-bottom-bar__divider" aria-hidden="true" />
+      <PrimaryButton
+        variant="plain"
+        size="sm"
+        shape="rounded-sm"
+        leftIcon={<Icon name="config" size={24} />}
+        onClick={onToggle}
+      >
+        All Options
+      </PrimaryButton>
+    </Box>
   );
 };

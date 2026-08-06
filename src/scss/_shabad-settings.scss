@@ -38,6 +38,7 @@
 
   // Dark-mode border colours (light is left untouched).
   .theme-khalis-blue-dark & {
+
     // Resting bar only: colour the toolbar button borders. On the stuck glass
     // pill the buttons stay borderless (rule above), so scope this to non-stuck.
     // Open-trigger excluded so it keeps its filled highlight.
@@ -547,6 +548,19 @@
   &.sui-section-nav--collapsed {
     width: 36px;
     align-items: center;
+  }
+}
+
+// Display section's nav icon sits at 20px (between sui-icon--sm 18 and --base 24).
+.settings-icon--display {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+
+  @include mobile {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
   }
 }
 

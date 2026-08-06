@@ -176,6 +176,19 @@ export const KEYBOARD_SHORTCUTS = () =>{
 ]
 }
 
+// Only the fields this reset actually reads — keeps callers from having to
+// satisfy the full ISettingActions shape (e.g. `location`) they don't use.
+// Actions are typed `() => void` (bound dispatchers) rather than ISettingActions'
+// `() => {}` return, which real action creators don't satisfy.
+interface ResetSettingProps {
+  larivaarAssist: boolean;
+  larivaar: boolean;
+  resetDisplayOptions: () => void;
+  resetFontOptions: () => void;
+  toggleLarivaarAssistOption: () => void;
+  toggleLarivaarOption: () => void;
+}
+
 export const RESET_SETTING = ({
   larivaarAssist,
   larivaar,
@@ -183,7 +196,7 @@ export const RESET_SETTING = ({
   resetFontOptions,
   toggleLarivaarAssistOption,
   toggleLarivaarOption,
-}: ISettingActions) => (
+}: ResetSettingProps) => (
   {
     type: 'reset-button',
     label: TEXTS.RESET,

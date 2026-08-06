@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { connect, useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import type { RootState } from '@/features/store';
 import {
   Dialog,
   BottomSheet,
@@ -24,46 +25,12 @@ import {
   SettingsBottomBar,
 } from '@/components/ShabadSettings';
 import {
-  setFontSize,
-  setTranslationFontSize,
-  setTransliterationFontSize,
-  setLineHeight,
-  setTranslationLanguages,
-  setSteekLanguages,
-  setEnglishTranslationLanguages,
-  setHindiTranslationLanguages,
-  setTransliterationLanguages,
-  setLarivaarAssistStrength,
-  setSgBaaniLength,
-  setSplitView,
-  setReadingMode,
-  setSehajPaathMode,
-  setVisraamSource,
-  setVisraamStyle,
   resetDisplayOptions,
   resetFontOptions,
-  toggleAdvancedOptions,
   toggleLarivaarAssistOption,
   toggleLarivaarOption,
-  toggleTranslationOptions,
-  toggleTransliterationOptions,
   toggleSettingsPanel,
-  toggleKeyboardShortcutsPanel,
-  toggleSplitViewOption,
-  toggleDarkMode,
-  toggleSehajPaathMode,
-  toggleAutoScrollMode,
-  toggleParagraphMode,
-  toggleReadingMode,
-  toggleVisraams,
-  toggleMahaanKoshTooltip,
-  changeFont,
-  toggleCenterAlignOption,
   closeSettingsPanel,
-  closeMultiViewPanel,
-  toggleCartoonifiedPages,
-  toggleShabadAudioPlayer,
-  setMultiViewPanel,
 } from '@/features/actions';
 
 type IconName = React.ComponentProps<typeof Icon>['name'];
@@ -76,24 +43,37 @@ interface SettingsSection {
   Component: React.FC<{ className?: string }>;
 }
 
-const SECTIONS: SettingsSection[] = [
-  { key: 'meanings', label: 'Meanings', icon: 'meanings', iconClassName: 'sui-icon--lg', Component: Meanings },
-  { key: 'display', label: 'Display', icon: 'font-style', iconClassName: 'sui-icon--sm', Component: Display },
-  { key: 'reading-modes', label: 'Reading Modes', icon: 'book-home', Component: ReadingMode },
-  { key: 'audio-controls', label: 'Audio Controls', icon: 'headphones', Component: AudioControls },
-  { key: 'other-settings', label: 'Other Settings', icon: 'config', Component: Others },
-  { key: 'actions', label: 'Actions', icon: 'mouse-pointer-click', Component: Actions },
-];
-
-const SECTION_KEYS = SECTIONS.map((s) => s.key);
-
-const SettingsPanel = (props: any) => {
-  const showSettingsPanel = useSelector((state: any) => state.showSettingsPanel);
+const SettingsPanel = () => {
+  const dispatch = useDispatch();
+  const showSettingsPanel = useSelector((state: RootState) => state.showSettingsPanel);
+  const larivaar = useSelector((state: RootState) => state.larivaar);
+  const larivaarAssist = useSelector((state: RootState) => state.larivaarAssist);
   const isMobile = useIsMobile();
-  const resetSetting = RESET_SETTING(props);
+  // Assemble the shape RESET_SETTING expects: two state flags plus the bound
+  // reset dispatchers (previously provided by connect's mapDispatchToProps).
+  const resetSetting = RESET_SETTING({
+    larivaar,
+    larivaarAssist,
+    resetDisplayOptions: () => dispatch(resetDisplayOptions()),
+    resetFontOptions: () => dispatch(resetFontOptions()),
+    toggleLarivaarAssistOption: () => dispatch(toggleLarivaarAssistOption()),
+    toggleLarivaarOption: () => dispatch(toggleLarivaarOption()),
+  });
   const [collapsed, setCollapsed] = useState(false);
   // Section to scroll to when the panel opens (set by the bottom bar buttons).
   const [targetSection, setTargetSection] = useState<string | null>(null);
+
+
+  const SECTIONS: SettingsSection[] = [
+    { key: 'meanings', label: 'Meanings', icon: 'meanings', iconClassName: !isMobile ? 'sui-icon--lg' : 'sui-icon--base', Component: Meanings },
+    { key: 'display', label: 'Display', icon: 'font-style', iconClassName: 'settings-icon--display', Component: Display },
+    { key: 'reading-modes', label: 'Reading Modes', icon: 'book-home', Component: ReadingMode },
+    { key: 'audio-controls', label: 'Audio Controls', icon: 'headphones', Component: AudioControls },
+    { key: 'other-settings', label: 'Other Settings', icon: 'config', Component: Others },
+    { key: 'actions', label: 'Actions', icon: 'mouse-pointer-click', Component: Actions },
+  ];
+
+  const SECTION_KEYS = SECTIONS.map((s) => s.key);
 
   // Active-section tracking: highlights the section at the top of the scroll
   // container, keeps the mobile pill in view, and scrolls to a section on tap
@@ -104,22 +84,22 @@ const SettingsPanel = (props: any) => {
     enabled: showSettingsPanel,
   });
 
-  const close = () => props.closeSettingsPanel();
+  const close = () => dispatch(closeSettingsPanel());
 
   // Bottom bar: open the panel scrolled to a section (Meanings / Display).
   const openSection = useCallback(
     (section: string) => {
       setTargetSection(section);
-      if (!showSettingsPanel) props.toggleSettingsPanel();
+      if (!showSettingsPanel) dispatch(toggleSettingsPanel());
     },
-    [showSettingsPanel, props],
+    [showSettingsPanel, dispatch],
   );
 
   // Bottom bar: All Options just toggles the panel, regardless of section.
   const toggleAll = useCallback(() => {
     setTargetSection(null);
-    props.toggleSettingsPanel();
-  }, [props]);
+    dispatch(toggleSettingsPanel());
+  }, [dispatch]);
 
   // When the panel opens with a target section, scroll to it.
   useEffect(() => {
@@ -250,49 +230,4 @@ const SettingsPanel = (props: any) => {
   );
 };
 
-const mapStateToProps = (state: any) => state;
-
-const mapDispatchToProps = {
-  setFontSize,
-  setTranslationFontSize,
-  setTransliterationFontSize,
-  setTranslationLanguages,
-  setTransliterationLanguages,
-  setSteekLanguages,
-  setEnglishTranslationLanguages,
-  setHindiTranslationLanguages,
-  setLarivaarAssistStrength,
-  setSgBaaniLength,
-  setSplitView,
-  setReadingMode,
-  setSehajPaathMode,
-  resetDisplayOptions,
-  resetFontOptions,
-  toggleAdvancedOptions,
-  toggleLarivaarAssistOption,
-  toggleLarivaarOption,
-  toggleTranslationOptions,
-  toggleTransliterationOptions,
-  toggleSettingsPanel,
-  toggleKeyboardShortcutsPanel,
-  toggleSplitViewOption,
-  toggleParagraphMode,
-  toggleReadingMode,
-  toggleSehajPaathMode,
-  toggleDarkMode,
-  toggleAutoScrollMode,
-  toggleVisraams,
-  toggleMahaanKoshTooltip,
-  setLineHeight,
-  setVisraamSource,
-  setVisraamStyle,
-  changeFont,
-  toggleCenterAlignOption,
-  closeSettingsPanel,
-  closeMultiViewPanel,
-  toggleCartoonifiedPages,
-  toggleShabadAudioPlayer,
-  setMultiViewPanel,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(SettingsPanel);
+export default SettingsPanel;
