@@ -88,7 +88,7 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
                 size="sm"
                 shape="rounded-sm"
                 className={openPopup === 'display' ? 'shabad-settings__btn--open' : undefined}
-                leftIcon={<Icon name="font-style" className="sui-icon--base" />}
+                leftIcon={<Icon name="font-style" className="settings-icon--display" />}
               >
                 Display
               </PrimaryButton>
