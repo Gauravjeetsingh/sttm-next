@@ -27,6 +27,10 @@ export const DEFAULT_TRANSLITERATION_FONT_SIZE = 19;
 export const DEFAULT_LINE_HEIGHT = 1.2;
 export const DEFAULT_LARIVAAR_ASSIST_STRENGTH = MAX_LARIVAAR_ASSIST_STRENGTH;
 export const DEFAULT_FONT_FAMILY = 'gurmukhi_heavy';
+// Font for search / side-panel result cards. These render Gurbani in a fixed
+// Unicode font regardless of the reading-view setting, so the value is a full
+// CSS font-family (quoted — 'Baloo Paaji 2' has spaces/a digit).
+export const CARD_GURBANI_FONT = "'Baloo Paaji 2', sans-serif";
 export const DEFAULT_PAGE_TITLE = 'SikhiToTheMax';
 export const DEFAULT_DARK_MODE = false;
 export const DEFAULT_MAHAAN_KOSH_TOOLTIP = true;

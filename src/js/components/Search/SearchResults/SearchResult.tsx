@@ -6,6 +6,7 @@ import {
   DEFAULT_FONT_SIZE,
   DEFAULT_TRANSLATION_FONT_SIZE,
   DEFAULT_TRANSLITERATION_FONT_SIZE,
+  CARD_GURBANI_FONT,
 } from '@/constants';
 import { useMultiView, useFavourite, useGetUser } from '@/hooks';
 import {
@@ -48,8 +49,6 @@ const SearchResult: React.FC<IShabadResultProps> = ({
   const translationLanguages = useSelector((state: any) => state.translationLanguages) || [];
   const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
   const larivaar = useSelector((state: any) => state.larivaar);
-  const unicode = useSelector((state: any) => state.unicode);
-  const fontFamily = useSelector((state: any) => state.fontFamily);
   const lineHeight = useSelector((state: any) => state.lineHeight);
   // Font sizes are intentionally fixed for result cards — the reading-view
   // Shabad Settings sizes should not scale search results.
@@ -128,13 +127,16 @@ const SearchResult: React.FC<IShabadResultProps> = ({
           angLink={{ as: Link, href: toAngURL({ ang: shabadPageNo, source: sourceId }) }}
           writerLink={{ as: Link, href: filterByWriter() }}
           displayOptions={{
-            unicode,
+            // Force Unicode text: these cards render in Baloo Paaji (a Unicode
+            // font), which can't display the ASCII-mapped non-Unicode gurmukhi.
+            unicode: true,
             larivaar,
             larivaarAssist,
             // Library reads these as em multipliers. Fixed to the defaults so
             // result cards aren't affected by the reading-view font settings.
             fontSize: DEFAULT_FONT_SIZE / 16,
-            fontFamily,
+            // Fixed Baloo Paaji (Unicode) font — independent of the setting.
+            fontFamily: CARD_GURBANI_FONT,
             lineHeight,
             translationFontSize: DEFAULT_TRANSLATION_FONT_SIZE / 16,
             transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,

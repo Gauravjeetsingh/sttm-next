@@ -21,6 +21,7 @@ import {
   DEFAULT_FONT_SIZE,
   DEFAULT_TRANSLATION_FONT_SIZE,
   DEFAULT_TRANSLITERATION_FONT_SIZE,
+  CARD_GURBANI_FONT,
 } from '@/constants';
 
 interface SearchSidePanelProps {
@@ -39,10 +40,8 @@ const SidePanelSearchContent: React.FC<{
   const router = useRouter();
   const { query, type, source, writer, raag, autoDetectGurmukhi } = searchFormProps;
 
-  const unicode = useSelector((state: any) => state.unicode);
   const larivaar = useSelector((state: any) => state.larivaar);
   const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const fontFamily = useSelector((state: any) => state.fontFamily);
   const lineHeight = useSelector((state: any) => state.lineHeight);
   // Result font sizes are fixed (see displayOptions) — not driven by settings.
   const translationLanguages = useSelector((state: any) => state.translationLanguages) || [];
@@ -178,13 +177,16 @@ const SidePanelSearchContent: React.FC<{
             onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_RESULT_CLICKED, label: `shabad:${s.shabadId}` }); router.push(s.url); }}
             style={{ cursor: 'pointer' }}
             displayOptions={{
-              unicode,
+              // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
+              // which can't display the ASCII-mapped non-Unicode gurmukhi.
+              unicode: true,
               larivaar,
               larivaarAssist,
               // Library reads these as em multipliers. Fixed to the defaults so
               // panel results aren't affected by the reading-view font settings.
               fontSize: DEFAULT_FONT_SIZE / 16,
-              fontFamily,
+              // Fixed Baloo Paaji (Unicode) font — independent of the setting.
+              fontFamily: CARD_GURBANI_FONT,
               lineHeight,
               translationFontSize: DEFAULT_TRANSLATION_FONT_SIZE / 16,
               transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,
@@ -260,6 +262,9 @@ const AISidePanelResults: React.FC<{
   onLoadingChange?: (loading: boolean) => void;
 }> = ({ query, source, currentShabadId, currentHighlight, onLoadingChange }) => {
   const router = useRouter();
+  const larivaar = useSelector((state: any) => state.larivaar);
+  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
+  const lineHeight = useSelector((state: any) => state.lineHeight);
   const { rephrasedTranslation, isRephrasedTranslationLoading } = useShabadContext();
   const [results, setResults] = useState<VerseDetail[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -338,6 +343,21 @@ const AISidePanelResults: React.FC<{
             isActive={String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight}
             onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${verse.shabadId}` }); router.push(`${ROUTES.SHABAD}?id=${verse.shabadId}&highlight=${verse.verseId}&q=${encodeURIComponent(query)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`); }}
             style={{ cursor: 'pointer' }}
+            displayOptions={{
+              // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
+              // which can't display the ASCII-mapped non-Unicode gurmukhi.
+              unicode: true,
+              larivaar,
+              larivaarAssist,
+              // Font sizes fixed to defaults so the AI panel isn't affected by the
+              // reading-view font settings.
+              fontSize: DEFAULT_FONT_SIZE / 16,
+              // Fixed Baloo Paaji (Unicode) font — independent of the setting.
+              fontFamily: CARD_GURBANI_FONT,
+              lineHeight,
+              translationFontSize: DEFAULT_TRANSLATION_FONT_SIZE / 16,
+              transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,
+            }}
           />
         ))}
       </div>
