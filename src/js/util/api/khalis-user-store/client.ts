@@ -22,7 +22,9 @@ const authMiddleware: Middleware = {
 // Single shared instance. Base URL comes from the build-time env, with a
 // localhost fallback so dev works without an extra setup step.
 export const khalisUserStore = createClient<paths>({
-  baseUrl: process.env.KHALIS_USER_STORE_API || 'http://localhost:3500',
+  // Strip any trailing slash so paths like `/folders/...` don't produce a `//`
+  // (which 308-redirects on Vercel and breaks preflighted, authed requests).
+  baseUrl: (process.env.KHALIS_USER_STORE_API || 'http://localhost:3500').replace(/\/+$/, ''),
 });
 
 khalisUserStore.use(authMiddleware);
