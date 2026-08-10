@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon } from '@sikhi-ui/core';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { setSearchPanelOpen } from '@/features/actions';
-import { SEARCH_TYPES, GURBANIBOT_THRESHOLD } from '@/constants';
+import { SEARCH_TYPES } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
 import type { Suggestion } from './SearchAutocomplete';
@@ -235,15 +235,6 @@ const AIAnswerCard: React.FC<{ query?: string; hideUntilReady?: boolean }> = ({ 
 /**
  * AI results panel — fetches chatbot results and shows as ShabadCards
  */
-interface ChatbotResult {
-  Score: number;
-  Payload: {
-    ShabadID: string;
-    VerseID: string;
-    SourceID: string;
-  };
-}
-
 interface VerseDetail {
   verseId: string;
   shabadId: string;
@@ -260,71 +251,65 @@ const AISidePanelResults: React.FC<{
   currentShabadId: string;
   currentHighlight: string;
   onLoadingChange?: (loading: boolean) => void;
-}> = ({ query, source, currentShabadId, currentHighlight, onLoadingChange }) => {
+}> = ({ currentShabadId, onLoadingChange }) => {
   const router = useRouter();
   const larivaar = useSelector((state: any) => state.larivaar);
   const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
   const lineHeight = useSelector((state: any) => state.lineHeight);
-  const { rephrasedTranslation, isRephrasedTranslationLoading } = useShabadContext();
+  // Related shabads come from the shared Khalis AI turn (run once on the shabad
+  // page). Ids are banidb ShabadIDs; hydrate each shabad's first verse to render.
+  const { aiTurn } = useShabadContext();
   const [results, setResults] = useState<VerseDetail[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const prevQueryRef = useRef('');
+
+  const relatedKey = (aiTurn?.relatedShabadIds ?? []).join(',');
 
   useEffect(() => {
-    // Skip if same query
-    if (prevQueryRef.current === query) return;
-    prevQueryRef.current = query;
-
-    // Clear old results and show loading
-    setResults([]);
-    setIsLoading(true);
+    const ids = aiTurn?.relatedShabadIds ?? [];
+    if (ids.length === 0) {
+      setResults([]);
+      return undefined;
+    }
+    let cancelled = false;
     onLoadingChange?.(true);
+    Promise.all(
+      ids.map((id) =>
+        fetch(`${process.env.API_URL}shabads/${id}`)
+          .then((r) => r.json())
+          .then((d: any): VerseDetail | null => {
+            const first = d?.verses?.[0];
+            if (!first) return null;
+            return {
+              verseId: String(first.verseId ?? ''),
+              shabadId: id,
+              verse: {
+                unicode: first.verse?.unicode || '',
+                gurmukhi: first.verse?.gurmukhi || '',
+              },
+              translation: { en: { bdb: first.translation?.en?.bdb || '' } },
+              source: d.shabadInfo?.source,
+              pageNo: first.pageNo,
+              writer: d.shabadInfo?.writer,
+            };
+          })
+          .catch(() => null),
+      ),
+    ).then((cards) => {
+      if (cancelled) return;
+      setResults(cards.filter((c): c is VerseDetail => c !== null));
+      onLoadingChange?.(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [relatedKey]);
 
-    const processedQuery = [...query.matchAll(/[a-zA-Z0-9 ]/g)].join('');
-    const semanticApi = encodeURI(
-      `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=20`
-    );
-
-    fetch(semanticApi)
-      .then((r) => r.json())
-      .then(async (data) => {
-        const filtered = (data.results as ChatbotResult[]).filter((r) => {
-          if (r.Score >= GURBANIBOT_THRESHOLD) return false;
-          const { SourceID } = r.Payload;
-          return source === 'all' || SourceID === source;
-        });
-
-        if (filtered.length === 0) {
-          setResults([]);
-          setIsLoading(false);
-          onLoadingChange?.(false);
-          return;
-        }
-
-        const verseIds = filtered.map((r) => r.Payload.VerseID).join(',');
-        const detailsUrl = `${process.env.API_URL}search-results/${verseIds}`;
-        const detailsResponse = await fetch(detailsUrl);
-        const detailsData = await detailsResponse.json();
-        setResults(detailsData.verses || []);
-        setIsLoading(false);
-        onLoadingChange?.(false);
-      })
-      .catch(() => {
-        setResults([]);
-        setIsLoading(false);
-        onLoadingChange?.(false);
-      });
-  }, [query, source]);
-
-  if (isLoading || results.length === 0) {
+  if (!aiTurn || aiTurn.status === 'loading' || results.length === 0) {
     return null;
   }
 
-  if (isRephrasedTranslationLoading || !rephrasedTranslation) {
-    return null;
-  }
-
-  const filtered = results.filter((verse) => !(String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight));
+  const filtered = results.filter(
+    (verse) => String(verse.shabadId) !== currentShabadId,
+  );
 
   if (filtered.length === 0) return null;
 
@@ -340,8 +325,8 @@ const AISidePanelResults: React.FC<{
             source={verse.source?.english || ''}
             ang={verse.pageNo || ''}
             writer={verse.writer?.english || ''}
-            isActive={String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight}
-            onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${verse.shabadId}` }); router.push(`${ROUTES.SHABAD}?id=${verse.shabadId}&highlight=${verse.verseId}&q=${encodeURIComponent(query)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`); }}
+            isActive={String(verse.shabadId) === currentShabadId}
+            onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${verse.shabadId}` }); router.push(`${ROUTES.SHABAD}?id=${verse.shabadId}`); }}
             style={{ cursor: 'pointer' }}
             displayOptions={{
               // Force Unicode text — cards render in Baloo Paaji (a Unicode font),

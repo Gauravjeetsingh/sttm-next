@@ -16,6 +16,7 @@ import AutoScrollControl from '@/components/AutoScrollControl';
 import { ShabadProvider, useImmersiveReading } from '@/hooks';
 import { setSearchPanelOpen } from '@/features/actions';
 import { setSearchTabIndex, setRailSidePanel, RailSidePanel } from '@/features/search/searchSlice';
+import { SEARCH_TYPES } from '@/constants';
 import { isShowAutoScrollRoute } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
@@ -65,8 +66,17 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   const searchKey = searchParams.toString();
   useEffect(() => {
     dispatch(setRailSidePanel(null));
-    dispatch(setSearchPanelOpen(false));
-  }, [pathname, searchKey, fullScreenMode, dispatch]);
+    // Auto-open the Khalis AI panel when landing on an ask URL (type=ASK) — it
+    // shows the AI answer + related shabads. Every other (re)visit resets closed.
+    const isAiSearch =
+      parseInt(searchParams.get('type') ?? '', 10) === SEARCH_TYPES.ASK_A_QUESTION;
+    if (isAiSearch && !fullScreenMode) {
+      dispatch(setSearchTabIndex(1));
+      dispatch(setSearchPanelOpen(true));
+    } else {
+      dispatch(setSearchPanelOpen(false));
+    }
+  }, [pathname, searchKey, fullScreenMode, dispatch, searchParams]);
 
   // The desktop rail and its side panels (Search / Khalis AI / Gutka / Index)
   // are `position: sticky; height: 100dvh`, so their bottoms sit at the viewport

@@ -13,6 +13,7 @@ import {
 } from '@/util';
 import { buildVerseBlock } from '@/util/shabad/verse-copy';
 import { TEXTS } from '@/constants';
+import type { KhalisAiTurnState } from '@/hooks/use-khalis-ai-turn';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
@@ -57,6 +58,10 @@ interface ShabadContextValue {
   setRephrasedTranslationLoading: (loading: boolean) => void;
   reviewEligibility: ReviewEligibility;
   setReviewEligibility: (eligibility: ReviewEligibility) => void;
+  // Current Khalis AI turn, shared between the shabad section (answer + primary
+  // shabad) and the side panel (related shabads), so the turn runs once.
+  aiTurn: KhalisAiTurnState | null;
+  setAiTurn: (turn: KhalisAiTurnState | null) => void;
 }
 
 const ShabadContext = createContext<ShabadContextValue>({
@@ -70,6 +75,8 @@ const ShabadContext = createContext<ShabadContextValue>({
   setRephrasedTranslationLoading: () => {},
   reviewEligibility: DEFAULT_REVIEW_ELIGIBILITY,
   setReviewEligibility: () => {},
+  aiTurn: null,
+  setAiTurn: () => {},
 });
 
 export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -79,6 +86,7 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [reviewEligibility, setReviewEligibility] = useState<ReviewEligibility>(
     DEFAULT_REVIEW_ELIGIBILITY,
   );
+  const [aiTurn, setAiTurn] = useState<KhalisAiTurnState | null>(null);
 
   const translationLanguages = useSelector((state: { translationLanguages: string[] }) => state.translationLanguages);
   const transliterationLanguages = useSelector((state: { transliterationLanguages: string[] }) => state.transliterationLanguages);
@@ -161,7 +169,9 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setRephrasedTranslationLoading,
     reviewEligibility,
     setReviewEligibility,
-  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility]);
+    aiTurn,
+    setAiTurn,
+  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility, aiTurn]);
 
   return (
     <ShabadContext.Provider value={value}>

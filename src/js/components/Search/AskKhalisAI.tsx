@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { SearchBar, useSpeechRecognition } from '@sikhi-ui/core';
 import type { SearchBarProps } from '@sikhi-ui/core';
 import { getWriterList, getRaagList } from '@/util';
-import { SEARCH_TYPES, SOURCES, SOURCE_WRITER_FILTER, GURBANIBOT_THRESHOLD } from '@/constants';
+import { SEARCH_TYPES, SOURCES, SOURCE_WRITER_FILTER } from '@/constants';
 import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
 import { ROUTES } from '@/routes';
 
@@ -101,39 +101,13 @@ export const AskKhalisAI = ({
     setIsSearching(true);
     clickEvent({ action: ACTIONS.ASK_SUBMITTED, label: `query_length:${activeQuery.length},source:${source},writer:${writer},raag:${raag}` });
 
-    try {
-      const processedQuery = [...activeQuery.matchAll(/[a-zA-Z0-9 ]/g)].join('');
-      const semanticApi = encodeURI(
-        `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=20`
-      );
-      const response = await fetch(semanticApi);
-      const data = await response.json();
-
-      // Filter results by score threshold + source/writer/raag
-      const filtered = data.results.filter((r: any) => {
-        if (r.Score >= GURBANIBOT_THRESHOLD) return false;
-        const { SourceID, WriterID, RaagID } = r.Payload;
-        if (source !== 'all' && SourceID !== source) return false;
-        if (writer && writer !== 'all' && String(WriterID) !== String(writer)) return false;
-        if (raag && raag !== 'all' && String(RaagID) !== String(raag)) return false;
-        return true;
-      });
-
-      if (filtered.length > 0) {
-        const first = filtered[0].Payload;
-        // Navigate to shabad page with first result, pass query for side panel
-        router.push(
-          `${ROUTES.SHABAD}?id=${first.ShabadID}&highlight=${first.VerseID}&q=${encodeURIComponent(activeQuery)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`
-        );
-      } else {
-        // No results — stay and show message
-        errorEvent({ action: ACTIONS.ASK_REQUEST_FAILED, label: 'no_results' });
-      }
-    } catch (err: any) {
-      errorEvent({ action: ACTIONS.ASK_REQUEST_FAILED, label: err?.message || 'fetch_failed' });
-    } finally {
-      setIsSearching(false);
-    }
+    // Hand off to the shabad page without a shabad id — the Khalis AI turn runs
+    // there (resolving the primary shabad + a grounded answer) so the loading
+    // and progress show on the shabad page itself.
+    router.push(
+      `${ROUTES.SHABAD}?type=${SEARCH_TYPES.ASK_A_QUESTION}&q=${encodeURIComponent(activeQuery)}&source=${source}`,
+    );
+    setIsSearching(false);
   };
 
   const speech = useSpeechRecognition({

@@ -46,6 +46,8 @@ jest.mock('@/hooks', () => ({
     isRephrasedTranslationLoading: mockIsRephrasedTranslationLoading,
     setRephrasedTranslation: jest.fn(),
     setRephrasedTranslationLoading: jest.fn(),
+    aiTurn: null,
+    setAiTurn: jest.fn(),
   }),
 }));
 

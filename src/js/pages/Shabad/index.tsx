@@ -10,7 +10,23 @@ import ListOfShabads from '../../components/ShabadContent/ListOfShabads';
 import { toShabadURL, isKeyExists } from '../../util';
 import { SEARCH_TYPES } from '../../constants';
 import { useShabadContext } from '@/hooks';
+import { useKhalisAiTurn, KhalisAiTurnState } from '@/hooks/use-khalis-ai-turn';
 import ShabadSkeleton from './ShabadSkeleton';
+
+// Human label for the temporary progress line shown while a Khalis AI turn runs.
+const AI_STAGE_LABELS: Record<string, string> = {
+  searching: 'Searching Gurbani…',
+  selecting_sources: 'Selecting shabads…',
+  generating: 'Writing an answer…',
+  rewriting: 'Refining the answer…',
+  validating: 'Checking the answer…',
+  checking_safety: 'Reviewing…',
+  auditing: 'Finishing up…',
+};
+
+function aiProgressLabel(turn: KhalisAiTurnState): string {
+  return (turn.stage && AI_STAGE_LABELS[turn.stage]) || 'Asking Khalis AI…';
+}
 
 interface Props {
   random: boolean;
@@ -45,10 +61,41 @@ const Shabad = (props: Props) => {
     setRephrasedTranslation,
     setRephrasedTranslationLoading,
     isRephrasedTranslationLoading,
+    setAiTurn,
   } = useShabadContext();
   const isFromAskQuestion =
     !!props.type && parseInt(props.type as string, 10) === SEARCH_TYPES.ASK_A_QUESTION;
   const [isHideBanner, setIsHideBanner] = useState<boolean>(false);
+
+  // Ask mode: run one Khalis AI turn for the question. It resolves the primary
+  // shabad + a grounded answer; the side panel reads its related shabads.
+  const askQuestion = isFromAskQuestion ? props.q ?? null : null;
+  const aiTurn = useKhalisAiTurn(askQuestion);
+
+  // Share the turn with the side panel and drive the existing answer-card UI
+  // (rephrasedTranslation) from it.
+  useEffect(() => {
+    if (!isFromAskQuestion) {
+      setAiTurn(null);
+      return;
+    }
+    setAiTurn(aiTurn);
+    setRephrasedTranslationLoading(aiTurn.status === 'loading');
+    if (aiTurn.answer) {
+      setRephrasedTranslation({
+        question: props.q ?? '',
+        answer: aiTurn.answer,
+        verse: null,
+      });
+    }
+  }, [
+    aiTurn,
+    isFromAskQuestion,
+    props.q,
+    setAiTurn,
+    setRephrasedTranslation,
+    setRephrasedTranslationLoading,
+  ]);
 
   useEffect(() => {
     if (props.random) {
@@ -68,42 +115,42 @@ const Shabad = (props: Props) => {
     }
   }, [props.random]);
 
-  useEffect(() => {
-    const hasQuery = props.q && props.q.trim() !== '';
+  // The shabad to load: an explicit id, else the AI-resolved primary shabad.
+  const resolvedId = props.id || aiTurn.selectedShabadId || '';
 
-    if (isFromAskQuestion && hasQuery) {
-      const processedQuery = (props.q as string).replace(/[^a-zA-Z0-9 ]/g, '');
-      const semanticApi = `${process.env.GURBANIBOT_URL}rephrase/?query=${processedQuery}&shabad_id=${props.id}&verse_id=${props.highlight}`;
-
-      setRephrasedTranslation(null);
-      setRephrasedTranslationLoading(true);
-      fetch(semanticApi)
-        .then((response) => response.json())
-        .then((semanticData: any) => {
-          const answer = semanticData.rephrased_translation || '';
-          if (answer) {
-            setRephrasedTranslation({
-              question: props.q as string,
-              answer: answer,
-              verse: semanticData.verse,
-            });
-          }
-        })
-        .catch((err) => {
-          console.error('Failed to fetch rephrased translation:', err.message);
-        })
-        .finally(() => {
-          setRephrasedTranslationLoading(false);
-        });
+  // Ask mode, turn hasn't resolved a shabad yet: skeleton + temp progress, or a
+  // message on a terminal outcome that yields no shabad.
+  if (isFromAskQuestion && !resolvedId) {
+    if (
+      aiTurn.status === 'no_match' ||
+      aiTurn.status === 'refused' ||
+      aiTurn.status === 'error'
+    ) {
+      return (
+        <div className="ai-answer-card">
+          <p className="ai-answer-card__answer">
+            {aiTurn.message ||
+              (aiTurn.status === 'no_match'
+                ? 'No matching Gurbani was found for this question.'
+                : 'Sorry, this question could not be answered.')}
+          </p>
+        </div>
+      );
     }
-  }, [props.type, props.q, props.id]);
+    return (
+      <>
+        <p className="ai-progress">{aiProgressLabel(aiTurn)}</p>
+        <ShabadSkeleton shabadCount={1} />
+      </>
+    );
+  }
 
   const url = buildApiUrl(
     props.random
       ? { random: props.random, API_URL: process.env.API_URL }
-      : { random: props.random, id: props.id as unknown as number, API_URL: process.env.API_URL }
+      : { random: props.random, id: resolvedId as unknown as number, API_URL: process.env.API_URL }
   );
-  const shabadCount = props.id.split(',').filter((id) => id.trim()).length || 1;
+  const shabadCount = resolvedId.split(',').filter((id) => id.trim()).length || 1;
 
   return (
     <PageLoader url={url}>
