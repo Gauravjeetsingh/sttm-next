@@ -33,6 +33,22 @@ const INITIAL: KhalisAiTurnState = {
   message: null,
 };
 
+// Human labels for the live progress stage, shown beside the typing dots.
+const AI_STAGE_LABELS: Record<string, string> = {
+  searching: 'Searching Gurbani…',
+  selecting_sources: 'Selecting shabads…',
+  generating: 'Writing an answer…',
+  rewriting: 'Refining the answer…',
+  validating: 'Checking the answer…',
+  checking_safety: 'Reviewing…',
+  auditing: 'Finishing up…',
+};
+
+/** A human progress label for the current turn stage (e.g. "Searching Gurbani…"). */
+export function aiTurnStageLabel(turn: KhalisAiTurnState | null): string {
+  return (turn?.stage && AI_STAGE_LABELS[turn.stage]) || 'Asking Khalis AI…';
+}
+
 // Runs a single Khalis AI turn for `question` and exposes its live state
 // (progress stage + terminal result, with ids mapped to banidb ShabadIDs).
 // Re-runs when the question changes; aborts the in-flight turn on change/unmount.

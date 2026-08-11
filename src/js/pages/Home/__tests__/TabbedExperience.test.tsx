@@ -367,15 +367,17 @@ describe('Home — submit triggers request with filters', () => {
     });
   });
 
-  it('passes filters and chat variant to SearchBarWithVoice', async () => {
+  it('passes the chat variant to SearchBarWithVoice with filters hidden', async () => {
     await act(async () => {
       renderHome(1);
     });
 
-    expect(mockCapturedProps.enableFilters).toBe(true);
+    // Filters are hidden for Khalis AI for now — enableFilters/filters aren't passed.
+    expect(mockCapturedProps.enableFilters).toBeUndefined();
+    expect(mockCapturedProps.filters).toBeUndefined();
     expect(mockCapturedProps.variant).toBe('chat');
     expect(mockCapturedProps.values).toEqual(
-      expect.objectContaining({ source: 'all', raag: 'all', writer: 'all' })
+      expect.objectContaining({ source: 'all' })
     );
   });
 });

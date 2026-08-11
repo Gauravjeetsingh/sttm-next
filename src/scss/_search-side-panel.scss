@@ -19,9 +19,11 @@
   border-right: none;
   transition: width 0.3s ease,
   border-right 0.3s ease;
-  // Matches the rail: trims by how far the footer has scrolled in so the
-  // panel's contents are never hidden behind it (var set in BaaniPageLayout).
-  height: calc(100dvh - var(--shabad-footer-inset, 0px));
+  // Matches the rail: trims by how far the header still occupies the top and
+  // how far the footer has scrolled in at the bottom, so the panel's contents
+  // (notably the pinned Khalis AI composer) are never pushed off-screen. Both
+  // vars are set in BaaniPageLayout.
+  height: calc(100dvh - var(--shabad-header-inset, 0px) - var(--shabad-footer-inset, 0px));
   position: sticky;
   top: 0;
   // Raise the panel + its protruding handle above the shabad content.
@@ -81,6 +83,15 @@
     }
   }
 
+  // The Ask Khalis AI chat owns its own edge spacing (a scrolling conversation +
+  // a composer pinned to the bottom), so drop the shared inner padding here —
+  // otherwise the composer floats ~30px above the panel bottom and the content
+  // sits too high. The Search tab keeps the padding.
+  &--ai &__inner {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
   &__search-bar {
     margin-bottom: 30px;
   }
@@ -131,7 +142,8 @@
     border: 1px solid var(--sui-semantic-border-muted);
     border-radius: var(--sui-radii-lg);
     padding: 12px;
-    margin: 12px 24px 0;
+    // Spacing is owned by the chat conversation/message wrappers now.
+    margin: 0;
     color: var(--sui-semantic-foreground-default);
     font-family: 'Baloo Paaji 2', sans-serif;
 
@@ -156,12 +168,16 @@
     font-weight: var(--sui-typography-font-weights-semibold);
     font-size: var(--sui-typography-font-sizes-base);
     line-height: 100%;
-    margin: 24px 24px 12px;
+    // Extra top margin (on top of the column gap) separates the related section
+    // from the answer above it, so the heading doesn't crowd the last message.
+    margin: 12px 0 0;
     color: var(--sui-semantic-foreground-default);
 
+    // Compact cards for the related list — no padding so the active highlight
+    // hugs the content; spacing between cards comes from margin instead.
     &+.search-side-panel__results .sui-shabad-card {
-      padding-left: 0;
-      padding-right: 0;
+      padding: 0;
+      margin: 12px 0;
     }
   }
 
@@ -185,5 +201,127 @@
     &__inner {
       width: 100vw;
     }
+  }
+}
+
+// ChatGPT-style Ask Khalis AI layout: the answer (meaning) + related shabads
+// scroll in the conversation area; the ask input is pinned to the panel bottom.
+.khalis-ai-chat {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+
+  &__conversation {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    gap: 12px;
+    padding: 24px;
+    @include scrollbar;
+
+    // The related-shabads list flows inside this single scroll container
+    // instead of scrolling on its own.
+    .search-side-panel__results {
+      flex: none;
+      overflow: visible;
+      padding: 0;
+    }
+  }
+
+  // Chat turns: the user's question sits on the right, the assistant's answer
+  // (+ related shabads) on the left — like a typical messaging thread.
+  &__message {
+    &--user {
+      align-self: flex-end;
+      max-width: 85%;
+      padding: 12px;
+      border-radius: var(--sui-radii-lg);
+      background: var(--sui-semantic-accent-muted);
+      color: var(--sui-semantic-foreground-default);
+      font-size: var(--sui-typography-font-sizes-base);
+      line-height: var(--sui-typography-line-heights-base);
+      overflow-wrap: anywhere;
+    }
+
+    &--assistant {
+      align-self: flex-start;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+
+  // Chat "typing" indicator — a small assistant bubble with three dots that
+  // bounce in sequence while the AI answer is being generated.
+  &__typing {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 12px;
+    border-radius: var(--sui-radii-lg);
+    background: var(--sui-semantic-background-glass);
+    border: 1px solid var(--sui-semantic-border-muted);
+  }
+
+  &__typing-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sui-semantic-foreground-secondary);
+    animation: khalis-ai-typing 1.4s ease-in-out infinite both;
+
+    &:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      opacity: 0.5;
+    }
+  }
+
+  // Dev-only stage label shown beside the dots (e.g. "Searching Gurbani…").
+  &__typing-label {
+    margin-left: 6px;
+    font-size: var(--sui-typography-font-sizes-sm);
+    color: var(--sui-semantic-foreground-secondary);
+  }
+
+  &__composer {
+    flex-shrink: 0;
+    padding: 12px;
+    border-top: 1px solid var(--sui-semantic-border-muted);
+    background: var(--sui-semantic-background-page);
+
+    // The composer owns the spacing — drop the SearchBar's own outer margin.
+    .sui-search-bar,
+    .sui-search-bar--chat {
+      margin: 0;
+      padding: 0;
+    }
+  }
+}
+
+@keyframes khalis-ai-typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
   }
 }

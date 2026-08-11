@@ -94,6 +94,17 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
         ? Math.max(0, window.innerHeight - footer.getBoundingClientRect().top)
         : 0;
       document.documentElement.style.setProperty('--shabad-footer-inset', `${inset}px`);
+      // The header is `position: relative` (scrolls away), so at the top of the
+      // page it still occupies the first $header-height px of the viewport. The
+      // sticky panels are height: 100dvh, so their bottoms would sit that far
+      // below the viewport bottom — dragging the Khalis AI composer off-screen.
+      // Publish how much header is still visible so their heights subtract it,
+      // mirroring the footer inset above.
+      const header = document.querySelector('.header');
+      const headerInset = !isMobile && header
+        ? Math.max(0, header.getBoundingClientRect().bottom)
+        : 0;
+      document.documentElement.style.setProperty('--shabad-header-inset', `${headerInset}px`);
     });
   }, [isMobile]);
 
@@ -105,6 +116,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
     return () => {
       if (railInsetRaf.current) cancelAnimationFrame(railInsetRaf.current);
       document.documentElement.style.removeProperty('--shabad-footer-inset');
+      document.documentElement.style.removeProperty('--shabad-header-inset');
     };
   }, [updateRailFooterInset]);
 

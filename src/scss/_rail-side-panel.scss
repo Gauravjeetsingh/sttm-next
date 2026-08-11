@@ -13,9 +13,10 @@
   width: 0;
   flex-shrink: 0;
   overflow: hidden;
-  // Matches the rail: trims by how far the footer has scrolled in so the
-  // panel's contents are never hidden behind it (var set in BaaniPageLayout).
-  height: calc(100dvh - var(--shabad-footer-inset, 0px));
+  // Matches the rail: trims by the visible header at the top and how far the
+  // footer has scrolled in at the bottom, so contents stay fully on-screen
+  // (vars set in BaaniPageLayout).
+  height: calc(100dvh - var(--shabad-header-inset, 0px) - var(--shabad-footer-inset, 0px));
   position: sticky;
   top: 0;
   // Border is always present but transparent, so only its colour animates —

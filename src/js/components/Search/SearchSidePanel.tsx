@@ -7,10 +7,12 @@ import { setSearchPanelOpen } from '@/features/actions';
 import { SEARCH_TYPES } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
+import { KhalisAiTyping } from '@/components/KhalisAiTyping';
 import type { Suggestion } from './SearchAutocomplete';
 import SearchForm from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
+import { aiTurnStageLabel } from '@/hooks/use-khalis-ai-turn';
 import { ROUTES } from '@/routes';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
@@ -22,6 +24,8 @@ import {
   DEFAULT_TRANSLATION_FONT_SIZE,
   DEFAULT_TRANSLITERATION_FONT_SIZE,
   CARD_GURBANI_FONT,
+  AI_RELATED_GURBANI_FONT_SIZE,
+  AI_RELATED_TRANSLATION_FONT_SIZE,
 } from '@/constants';
 
 interface SearchSidePanelProps {
@@ -202,7 +206,7 @@ const SidePanelSearchContent: React.FC<{
  * AI Answer Card — shows the rephrased translation from Gurbani Assistant
  */
 const AIAnswerCard: React.FC<{ query?: string; hideUntilReady?: boolean }> = ({ query, hideUntilReady }) => {
-  const { rephrasedTranslation, setRephrasedTranslation } = useShabadContext();
+  const { rephrasedTranslation, setRephrasedTranslation, aiTurn } = useShabadContext();
   const prevQueryRef = useRef(query);
 
   // Clear stale answer when query changes
@@ -213,9 +217,14 @@ const AIAnswerCard: React.FC<{ query?: string; hideUntilReady?: boolean }> = ({ 
     }
   }, [query, setRephrasedTranslation]);
 
-  // Show loading while waiting for both AI answer and results
+  // Show a chat-style "typing" indicator while waiting for the AI answer + results.
+  // The live stage label is surfaced only in dev; users just see the dots.
   if (query && (!rephrasedTranslation || hideUntilReady)) {
-    return <p className="search-side-panel__loading">Generating AI response...</p>;
+    return (
+      <KhalisAiTyping
+        label={process.env.NODE_ENV === 'development' ? aiTurnStageLabel(aiTurn) : undefined}
+      />
+    );
   }
 
   if (!rephrasedTranslation) return null;
@@ -315,16 +324,13 @@ const AISidePanelResults: React.FC<{
 
   return (
     <>
-      <p className="search-side-panel__other-answers">Other Answers:</p>
+      <p className="search-side-panel__other-answers">Related Shabads</p>
       <div className="search-side-panel__results">
         {filtered.map((verse) => (
           <ShabadCard
             key={verse.verseId}
             text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}
             translations={[{ language: 'english', text: verse.translation?.en?.bdb || '' }]}
-            source={verse.source?.english || ''}
-            ang={verse.pageNo || ''}
-            writer={verse.writer?.english || ''}
             isActive={String(verse.shabadId) === currentShabadId}
             onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${verse.shabadId}` }); router.push(`${ROUTES.SHABAD}?id=${verse.shabadId}`); }}
             style={{ cursor: 'pointer' }}
@@ -334,13 +340,13 @@ const AISidePanelResults: React.FC<{
               unicode: true,
               larivaar,
               larivaarAssist,
-              // Font sizes fixed to defaults so the AI panel isn't affected by the
-              // reading-view font settings.
-              fontSize: DEFAULT_FONT_SIZE / 16,
+              // Compact sizes for the related list — smaller than the full-size
+              // result cards, and independent of the reading-view font settings.
+              fontSize: AI_RELATED_GURBANI_FONT_SIZE / 16,
               // Fixed Baloo Paaji (Unicode) font — independent of the setting.
               fontFamily: CARD_GURBANI_FONT,
               lineHeight,
-              translationFontSize: DEFAULT_TRANSLATION_FONT_SIZE / 16,
+              translationFontSize: AI_RELATED_TRANSLATION_FONT_SIZE / 16,
               transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,
             }}
           />
@@ -398,22 +404,36 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
         <div className="search-side-panel__inner">
           <div className="search-side-panel__tab-panel">
             {searchTabIndex === 1 ? (
-              <>
-                <AskKhalisAI
-                  defaultQuery={isAISearch ? urlQuery : ''}
-                  defaultSource={urlSource}
-                />
-                <AIAnswerCard query={isAISearch ? urlQuery : undefined} hideUntilReady={aiResultsLoading} />
-                {isAISearch && urlQuery && (
-                  <AISidePanelResults
-                    onLoadingChange={setAiResultsLoading}
-                    query={urlQuery}
-                    source={urlSource}
-                    currentShabadId={currentShabadId}
-                    currentHighlight={currentHighlight}
+              <div className="khalis-ai-chat">
+                <div className="khalis-ai-chat__conversation">
+                  {/* The question the user asked — right-aligned bubble, like a chat. */}
+                  {isAISearch && urlQuery && (
+                    <div className="khalis-ai-chat__message khalis-ai-chat__message--user">
+                      {urlQuery}
+                    </div>
+                  )}
+                  {/* The assistant's answer + related shabads — left-aligned. */}
+                  <div className="khalis-ai-chat__message khalis-ai-chat__message--assistant">
+                    <AIAnswerCard query={isAISearch ? urlQuery : undefined} hideUntilReady={aiResultsLoading} />
+                    {isAISearch && urlQuery && (
+                      <AISidePanelResults
+                        onLoadingChange={setAiResultsLoading}
+                        query={urlQuery}
+                        source={urlSource}
+                        currentShabadId={currentShabadId}
+                        currentHighlight={currentHighlight}
+                      />
+                    )}
+                  </div>
+                </div>
+                <div className="khalis-ai-chat__composer">
+                  <AskKhalisAI
+                    wrapperVariant="default"
+                    defaultQuery={isAISearch ? urlQuery : ''}
+                    defaultSource={urlSource}
                   />
-                )}
-              </>
+                </div>
+              </div>
             ) : (
               <SearchForm
                 defaultQuery={!isAISearch && defaultQuery ? defaultQuery : ''}

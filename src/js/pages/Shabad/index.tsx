@@ -10,23 +10,8 @@ import ListOfShabads from '../../components/ShabadContent/ListOfShabads';
 import { toShabadURL, isKeyExists } from '../../util';
 import { SEARCH_TYPES } from '../../constants';
 import { useShabadContext } from '@/hooks';
-import { useKhalisAiTurn, KhalisAiTurnState } from '@/hooks/use-khalis-ai-turn';
+import { useKhalisAiTurn } from '@/hooks/use-khalis-ai-turn';
 import ShabadSkeleton from './ShabadSkeleton';
-
-// Human label for the temporary progress line shown while a Khalis AI turn runs.
-const AI_STAGE_LABELS: Record<string, string> = {
-  searching: 'Searching Gurbani…',
-  selecting_sources: 'Selecting shabads…',
-  generating: 'Writing an answer…',
-  rewriting: 'Refining the answer…',
-  validating: 'Checking the answer…',
-  checking_safety: 'Reviewing…',
-  auditing: 'Finishing up…',
-};
-
-function aiProgressLabel(turn: KhalisAiTurnState): string {
-  return (turn.stage && AI_STAGE_LABELS[turn.stage]) || 'Asking Khalis AI…';
-}
 
 interface Props {
   random: boolean;
@@ -137,12 +122,9 @@ const Shabad = (props: Props) => {
         </div>
       );
     }
-    return (
-      <>
-        <p className="ai-progress">{aiProgressLabel(aiTurn)}</p>
-        <ShabadSkeleton shabadCount={1} />
-      </>
-    );
+    // The typing indicator lives in the Khalis AI side panel — the shabad
+    // section just shows the skeleton while the turn resolves a shabad.
+    return <ShabadSkeleton shabadCount={1} />;
   }
 
   const url = buildApiUrl(
