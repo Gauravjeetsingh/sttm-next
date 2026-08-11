@@ -170,14 +170,14 @@
     line-height: 100%;
     // Extra top margin (on top of the column gap) separates the related section
     // from the answer above it, so the heading doesn't crowd the last message.
-    margin: 12px 0 0;
+    margin: var(--sui-spacing-2) 0 0;
     color: var(--sui-semantic-foreground-default);
 
     // Compact cards for the related list — no padding so the active highlight
     // hugs the content; spacing between cards comes from margin instead.
     &+.search-side-panel__results .sui-shabad-card {
       padding: 0;
-      margin: 12px 0;
+      margin: var(--sui-spacing-2) 0;
     }
   }
 
@@ -220,8 +220,8 @@
     overflow-y: auto;
     // Larger gap between turns than within a turn (Q <-> its answer), so the
     // thread reads as distinct exchanges.
-    gap: 24px;
-    padding: 24px;
+    gap: var(--sui-spacing-4);
+    padding: var(--sui-spacing-4);
     @include scrollbar;
 
     // The related-shabads list flows inside this single scroll container
@@ -237,7 +237,7 @@
   &__turn {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--sui-spacing-2);
   }
 
   // Chat turns: the user's question sits on the right, the assistant's answer
@@ -246,7 +246,7 @@
     &--user {
       align-self: flex-end;
       max-width: 85%;
-      padding: 12px;
+      padding: var(--sui-spacing-2);
       border-radius: var(--sui-radii-lg);
       background: var(--sui-semantic-accent-muted);
       color: var(--sui-semantic-foreground-default);
@@ -260,7 +260,7 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: var(--sui-spacing-2);
     }
   }
 
@@ -270,15 +270,16 @@
     align-self: flex-start;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--sui-spacing-1);
     width: fit-content;
-    padding: 12px;
+    padding: var(--sui-spacing-2);
     border-radius: var(--sui-radii-lg);
     background: var(--sui-semantic-background-glass);
     border: 1px solid var(--sui-semantic-border-muted);
   }
 
   &__typing-dot {
+    // 8px dot diameter — a component dimension, not on the spacing scale.
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -301,14 +302,14 @@
 
   // Dev-only stage label shown beside the dots (e.g. "Searching Gurbani…").
   &__typing-label {
-    margin-left: 6px;
+    margin-left: var(--sui-spacing-1);
     font-size: var(--sui-typography-font-sizes-sm);
     color: var(--sui-semantic-foreground-secondary);
   }
 
   &__composer {
     flex-shrink: 0;
-    padding: 12px;
+    padding: var(--sui-spacing-2);
     border-top: 1px solid var(--sui-semantic-border-muted);
     background: var(--sui-semantic-background-page);
 
@@ -325,14 +326,14 @@
   &__composer-actions {
     display: flex;
     justify-content: center;
-    margin-bottom: 12px;
+    margin-bottom: var(--sui-spacing-2);
   }
 
   &__new {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
+    gap: var(--sui-spacing-1);
+    padding: var(--sui-spacing-1) var(--sui-spacing-2);
     border: 1px solid var(--sui-semantic-border-muted);
     border-radius: var(--sui-radii-lg);
     background: var(--sui-semantic-background-surface);
@@ -340,7 +341,9 @@
     font-family: inherit;
     font-size: var(--sui-typography-font-sizes-sm);
     cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition:
+      background var(--sui-transitions-duration-fast) var(--sui-transitions-timing-ease),
+      color var(--sui-transitions-duration-fast) var(--sui-transitions-timing-ease);
 
     &:hover {
       background: var(--sui-semantic-background-surface-alt);
