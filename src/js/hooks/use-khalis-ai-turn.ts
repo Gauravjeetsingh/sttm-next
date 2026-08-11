@@ -203,15 +203,23 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     setHydrated(true);
   }, []);
 
-  // Persist on every change — but skip the initial pre-hydration commit so it
-  // doesn't clobber storage with the empty starting state.
+  // Persist settled turns whenever they change — but skip the initial
+  // pre-hydration commit (it would clobber storage with the empty starting
+  // state). Only terminal turns are stored (a mid-stream 'loading' turn is
+  // dropped on load anyway), and a signature guard skips redundant writes so
+  // rapid SSE progress events don't each rewrite the whole thread.
   const skipPersistRef = useRef(true);
+  const lastPersistedRef = useRef<string | null>(null);
   useEffect(() => {
     if (skipPersistRef.current) {
       skipPersistRef.current = false;
       return;
     }
-    persistTurns(turns);
+    const settled = turns.filter((t) => isTerminalStatus(t.status));
+    const serialized = JSON.stringify(settled);
+    if (serialized === lastPersistedRef.current) return;
+    lastPersistedRef.current = serialized;
+    persistTurns(settled);
   }, [turns]);
 
   const runFor = useCallback((id: string, question: string) => {
