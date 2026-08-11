@@ -27,6 +27,12 @@ interface AskKhalisAIProps {
   defaultSource?: string;
   defaultWriter?: string;
   defaultRaag?: string;
+  /**
+   * When provided, submitting asks a follow-up in place (calls onSubmit with the
+   * question and clears the input) instead of navigating to the shabad page.
+   * Used by the side-panel composer to continue an existing chat.
+   */
+  onSubmit?: (question: string) => void;
 }
 
 export const AskKhalisAI = ({
@@ -34,6 +40,7 @@ export const AskKhalisAI = ({
   wrapperVariant,
   defaultQuery = '',
   defaultSource = 'all',
+  onSubmit,
   // Filters hidden — defaultWriter / defaultRaag unused for now.
   // defaultWriter = 'all',
   // defaultRaag = 'all',
@@ -105,12 +112,20 @@ export const AskKhalisAI = ({
   const handleSearch = async (queryOverride?: string) => {
     const activeQuery = queryOverride ?? query;
     if (!activeQuery.trim() || isSearching) return;
-    setIsSearching(true);
     clickEvent({ action: ACTIONS.ASK_SUBMITTED, label: `query_length:${activeQuery.length},source:${source}` });
 
-    // Hand off to the shabad page without a shabad id — the Khalis AI turn runs
-    // there (resolving the primary shabad + a grounded answer) so the loading
-    // and progress show on the shabad page itself.
+    // Follow-up in an existing chat: hand off in place (no navigation) and clear
+    // the composer so it's ready for the next question.
+    if (onSubmit) {
+      onSubmit(activeQuery.trim());
+      setQuery('');
+      return;
+    }
+
+    setIsSearching(true);
+    // Start a new chat: hand off to the shabad page without a shabad id — the
+    // Khalis AI turn runs there (resolving the primary shabad + a grounded
+    // answer) so the loading and progress show on the shabad page itself.
     router.push(
       `${ROUTES.SHABAD}?type=${SEARCH_TYPES.ASK_A_QUESTION}&q=${encodeURIComponent(activeQuery)}&source=${source}`,
     );

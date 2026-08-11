@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { askTurn, TurnEvent, TurnStage } from '@/util/khalis-ai-api';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { askTurn, resetKhalisAiSession, TurnEvent, TurnStage } from '@/util/khalis-ai-api';
 import { toBanidbShabadId } from '@/util/khalis-ai-ids';
 
 export type KhalisAiStatus =
@@ -49,27 +49,28 @@ export function aiTurnStageLabel(turn: KhalisAiTurnState | null): string {
   return (turn?.stage && AI_STAGE_LABELS[turn.stage]) || 'Asking Khalis AI…';
 }
 
-// Runs a single Khalis AI turn for `question` and exposes its live state
-// (progress stage + terminal result, with ids mapped to banidb ShabadIDs).
-// Re-runs when the question changes; aborts the in-flight turn on change/unmount.
-export function useKhalisAiTurn(question: string | null): KhalisAiTurnState {
-  const [state, setState] = useState<KhalisAiTurnState>(INITIAL);
+// Runs a single Khalis AI turn and pushes live state to `onUpdate` as SSE events
+// arrive (progress stage → sources → terminal), with ids mapped to banidb
+// ShabadIDs. Resolves when the stream closes. Never throws — a failure/abort
+// surfaces as a terminal 'error' state (aborts stay silent).
+export async function runKhalisAiTurn(
+  question: string,
+  onUpdate: (state: KhalisAiTurnState) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  let state: KhalisAiTurnState = { ...INITIAL, status: 'loading' };
+  const emit = (patch: Partial<KhalisAiTurnState>) => {
+    state = { ...state, ...patch };
+    onUpdate(state);
+  };
+  emit({}); // announce the initial loading state
 
-  useEffect(() => {
-    const q = question?.trim();
-    if (!q) {
-      setState(INITIAL);
-      return undefined;
-    }
-
-    const controller = new AbortController();
-    setState({ ...INITIAL, status: 'loading' });
-
-    askTurn(
-      q,
+  try {
+    await askTurn(
+      question,
       (event: TurnEvent) => {
         if (event.type === 'progress') {
-          setState((prev) => ({ ...prev, stage: event.data.stage as TurnStage }));
+          emit({ stage: event.data.stage as TurnStage });
           return;
         }
         if (event.type === 'sources') {
@@ -77,58 +78,195 @@ export function useKhalisAiTurn(question: string | null): KhalisAiTurnState {
           const related = (event.data.candidates as Array<{ shabadId: string }>)
             .map((candidate) => toBanidbShabadId(candidate.shabadId))
             .filter((id): id is string => id !== null && id !== selected);
-          setState((prev) => ({
-            ...prev,
-            selectedShabadId: selected ?? prev.selectedShabadId,
+          emit({
+            selectedShabadId: selected ?? state.selectedShabadId,
             relatedShabadIds: related,
-          }));
+          });
           return;
         }
         if (event.type === 'terminal') {
           const { outcome } = event.data;
           if (outcome === 'answer_complete') {
-            setState((prev) => ({
-              ...prev,
+            emit({
               status: 'answered',
               stage: null,
               answer: event.data.answer?.text ?? null,
               selectedShabadId:
                 toBanidbShabadId(event.data.selectedShabad.shabadId) ??
-                prev.selectedShabadId,
-            }));
+                state.selectedShabadId,
+            });
           } else if (outcome === 'source_only') {
-            setState((prev) => ({
-              ...prev,
+            emit({
               status: 'answered',
               stage: null,
               selectedShabadId:
                 toBanidbShabadId(event.data.selectedShabadId) ??
-                prev.selectedShabadId,
+                state.selectedShabadId,
               message: event.data.message ?? null,
-            }));
+            });
           } else if (outcome === 'no_match') {
-            setState((prev) => ({
-              ...prev,
-              status: 'no_match',
-              stage: null,
-              message: event.data.message ?? null,
-            }));
+            emit({ status: 'no_match', stage: null, message: event.data.message ?? null });
           } else if (outcome === 'refusal') {
-            setState((prev) => ({ ...prev, status: 'refused', stage: null }));
+            emit({ status: 'refused', stage: null });
           } else {
-            setState((prev) => ({ ...prev, status: 'error', stage: null }));
+            emit({ status: 'error', stage: null });
           }
         }
       },
+      signal,
+    );
+  } catch {
+    if (!signal?.aborted) emit({ status: 'error', stage: null });
+  }
+}
+
+// One question + its live turn state, as one entry in the conversation thread.
+export interface ConversationTurn extends KhalisAiTurnState {
+  id: string;
+  question: string;
+}
+
+export interface KhalisAiConversation {
+  turns: ConversationTurn[];
+  /** Latest turn — drives the main reading pane + the answer mirror. */
+  currentTurn: ConversationTurn | null;
+  /** True once the persisted thread has been read from localStorage. Consumers
+   *  that seed the chat (e.g. from a URL) must wait for this so they don't run
+   *  before the stored thread is restored. */
+  hydrated: boolean;
+  /** Append a follow-up to the current chat (reuses the session so the backend
+   *  threads conversation context across turns). */
+  ask: (question: string) => void;
+  /** Begin a fresh chat: drop the backend session and replace the thread. */
+  start: (question: string) => void;
+  /** Clear the thread and drop the session. */
+  reset: () => void;
+}
+
+function conversationTurnId(): string {
+  return typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+const CONVERSATION_STORAGE_KEY = 'khalis-ai:conversation';
+
+function isTerminalStatus(status: KhalisAiStatus): boolean {
+  return (
+    status === 'answered' ||
+    status === 'no_match' ||
+    status === 'refused' ||
+    status === 'error'
+  );
+}
+
+function loadStoredTurns(): ConversationTurn[] {
+  try {
+    if (typeof window === 'undefined') return [];
+    const raw = window.localStorage.getItem(CONVERSATION_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as ConversationTurn[];
+    if (!Array.isArray(parsed)) return [];
+    // Keep only turns that reached a terminal state before the page unloaded —
+    // a half-streamed 'loading' turn would show a stuck typing bubble on reload.
+    return parsed.filter(
+      (t) => t && typeof t.id === 'string' && isTerminalStatus(t.status),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function persistTurns(turns: ConversationTurn[]): void {
+  try {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(CONVERSATION_STORAGE_KEY, JSON.stringify(turns));
+  } catch {
+    // Ignore storage failures (private mode / quota).
+  }
+}
+
+// Manages a Khalis AI chat as a growing thread of turns. `ask` appends a
+// follow-up within the same session; `start` begins a new chat (new session).
+export function useKhalisAiConversation(): KhalisAiConversation {
+  const [turns, setTurns] = useState<ConversationTurn[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+  // One controller per in-flight turn (keyed by id) so a new follow-up never
+  // aborts an earlier turn that is still streaming.
+  const controllersRef = useRef<Map<string, AbortController>>(new Map());
+
+  // Restore the persisted thread once on mount (in an effect, not a lazy
+  // initializer, so server and client first render the same empty thread).
+  useEffect(() => {
+    const stored = loadStoredTurns();
+    if (stored.length) setTurns(stored);
+    setHydrated(true);
+  }, []);
+
+  // Persist on every change — but skip the initial pre-hydration commit so it
+  // doesn't clobber storage with the empty starting state.
+  const skipPersistRef = useRef(true);
+  useEffect(() => {
+    if (skipPersistRef.current) {
+      skipPersistRef.current = false;
+      return;
+    }
+    persistTurns(turns);
+  }, [turns]);
+
+  const runFor = useCallback((id: string, question: string) => {
+    const controller = new AbortController();
+    controllersRef.current.set(id, controller);
+    void runKhalisAiTurn(
+      question,
+      (state) => {
+        setTurns((prev) => prev.map((t) => (t.id === id ? { ...t, ...state } : t)));
+      },
       controller.signal,
-    ).catch(() => {
-      if (!controller.signal.aborted) {
-        setState((prev) => ({ ...prev, status: 'error', stage: null }));
-      }
+    ).finally(() => {
+      controllersRef.current.delete(id);
     });
+  }, []);
 
-    return () => controller.abort();
-  }, [question]);
+  const abortAll = useCallback(() => {
+    controllersRef.current.forEach((controller) => controller.abort());
+    controllersRef.current.clear();
+  }, []);
 
-  return state;
+  const ask = useCallback(
+    (question: string) => {
+      const q = question.trim();
+      if (!q) return;
+      const id = conversationTurnId();
+      setTurns((prev) => [...prev, { id, question: q, ...INITIAL, status: 'loading' }]);
+      runFor(id, q);
+    },
+    [runFor],
+  );
+
+  const start = useCallback(
+    (question: string) => {
+      abortAll();
+      resetKhalisAiSession();
+      const q = question.trim();
+      if (!q) {
+        setTurns([]);
+        return;
+      }
+      const id = conversationTurnId();
+      setTurns([{ id, question: q, ...INITIAL, status: 'loading' }]);
+      runFor(id, q);
+    },
+    [abortAll, runFor],
+  );
+
+  const reset = useCallback(() => {
+    abortAll();
+    resetKhalisAiSession();
+    setTurns([]);
+  }, [abortAll]);
+
+  const currentTurn = turns.length > 0 ? turns[turns.length - 1] : null;
+
+  return { turns, currentTurn, hydrated, ask, start, reset };
 }

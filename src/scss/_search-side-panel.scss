@@ -218,7 +218,9 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    gap: 12px;
+    // Larger gap between turns than within a turn (Q <-> its answer), so the
+    // thread reads as distinct exchanges.
+    gap: 24px;
     padding: 24px;
     @include scrollbar;
 
@@ -229,6 +231,13 @@
       overflow: visible;
       padding: 0;
     }
+  }
+
+  // One exchange: the question bubble grouped with its answer + related shabads.
+  &__turn {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
   // Chat turns: the user's question sits on the right, the assistant's answer
@@ -308,6 +317,34 @@
     .sui-search-bar--chat {
       margin: 0;
       padding: 0;
+    }
+  }
+
+  // "New chat" sits just above the composer input — a compact secondary action,
+  // out of the scrolling thread so it never overlaps messages.
+  &__composer-actions {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  &__new {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--sui-semantic-border-muted);
+    border-radius: var(--sui-radii-lg);
+    background: var(--sui-semantic-background-surface);
+    color: var(--sui-semantic-foreground-secondary);
+    font-family: inherit;
+    font-size: var(--sui-typography-font-sizes-sm);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background: var(--sui-semantic-background-surface-alt);
+      color: var(--sui-semantic-foreground-default);
     }
   }
 }

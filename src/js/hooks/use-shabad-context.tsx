@@ -13,7 +13,10 @@ import {
 } from '@/util';
 import { buildVerseBlock } from '@/util/shabad/verse-copy';
 import { TEXTS } from '@/constants';
-import type { KhalisAiTurnState } from '@/hooks/use-khalis-ai-turn';
+import {
+  useKhalisAiConversation,
+  type ConversationTurn,
+} from '@/hooks/use-khalis-ai-turn';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
@@ -58,10 +61,17 @@ interface ShabadContextValue {
   setRephrasedTranslationLoading: (loading: boolean) => void;
   reviewEligibility: ReviewEligibility;
   setReviewEligibility: (eligibility: ReviewEligibility) => void;
-  // Current Khalis AI turn, shared between the shabad section (answer + primary
-  // shabad) and the side panel (related shabads), so the turn runs once.
-  aiTurn: KhalisAiTurnState | null;
-  setAiTurn: (turn: KhalisAiTurnState | null) => void;
+  // Khalis AI chat as a growing thread, shared between the shabad section (main
+  // reading pane follows the newest turn) and the side panel (renders the whole
+  // thread + composer). `startConversation` begins a fresh chat; `askFollowUp`
+  // appends to it within the same backend session.
+  conversation: ConversationTurn[];
+  currentTurn: ConversationTurn | null;
+  /** True once the persisted thread has been restored from localStorage. */
+  conversationHydrated: boolean;
+  startConversation: (question: string) => void;
+  askFollowUp: (question: string) => void;
+  resetConversation: () => void;
 }
 
 const ShabadContext = createContext<ShabadContextValue>({
@@ -75,8 +85,12 @@ const ShabadContext = createContext<ShabadContextValue>({
   setRephrasedTranslationLoading: () => {},
   reviewEligibility: DEFAULT_REVIEW_ELIGIBILITY,
   setReviewEligibility: () => {},
-  aiTurn: null,
-  setAiTurn: () => {},
+  conversation: [],
+  currentTurn: null,
+  conversationHydrated: false,
+  startConversation: () => {},
+  askFollowUp: () => {},
+  resetConversation: () => {},
 });
 
 export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -86,7 +100,14 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [reviewEligibility, setReviewEligibility] = useState<ReviewEligibility>(
     DEFAULT_REVIEW_ELIGIBILITY,
   );
-  const [aiTurn, setAiTurn] = useState<KhalisAiTurnState | null>(null);
+  const {
+    turns: conversation,
+    currentTurn,
+    hydrated: conversationHydrated,
+    ask: askFollowUp,
+    start: startConversation,
+    reset: resetConversation,
+  } = useKhalisAiConversation();
 
   const translationLanguages = useSelector((state: { translationLanguages: string[] }) => state.translationLanguages);
   const transliterationLanguages = useSelector((state: { transliterationLanguages: string[] }) => state.transliterationLanguages);
@@ -169,9 +190,13 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setRephrasedTranslationLoading,
     reviewEligibility,
     setReviewEligibility,
-    aiTurn,
-    setAiTurn,
-  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility, aiTurn]);
+    conversation,
+    currentTurn,
+    conversationHydrated,
+    startConversation,
+    askFollowUp,
+    resetConversation,
+  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility, conversation, currentTurn, conversationHydrated, startConversation, askFollowUp, resetConversation]);
 
   return (
     <ShabadContext.Provider value={value}>

@@ -15,8 +15,34 @@ function uuid(): string {
 }
 
 // The CSRF token for the active session, echoed back on every turn. Cleared and
-// re-fetched if a turn is rejected for an expired session / bad CSRF.
-let sessionCsrfToken: string | null = null;
+// re-fetched if a turn is rejected for an expired session / bad CSRF. Persisted
+// to localStorage so a page reload keeps using the same backend session (the
+// session cookie also survives) — this is what threads conversation context
+// across reloads. A stale token just triggers a re-establish on the next turn.
+const CSRF_STORAGE_KEY = 'khalis-ai:csrf';
+
+function readStoredCsrf(): string | null {
+  try {
+    return typeof window !== 'undefined'
+      ? window.localStorage.getItem(CSRF_STORAGE_KEY)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+let sessionCsrfToken: string | null = readStoredCsrf();
+
+function setSessionCsrfToken(token: string | null): void {
+  sessionCsrfToken = token;
+  try {
+    if (typeof window === 'undefined') return;
+    if (token) window.localStorage.setItem(CSRF_STORAGE_KEY, token);
+    else window.localStorage.removeItem(CSRF_STORAGE_KEY);
+  } catch {
+    // Ignore storage failures (private mode / quota).
+  }
+}
 
 async function establishSession(): Promise<string> {
   const csrfRes = await fetch(`${BASE}/sessions/csrf`, {
@@ -37,12 +63,20 @@ async function establishSession(): Promise<string> {
   });
   if (!sessionRes.ok) throw new Error(`khalis-ai session failed: ${sessionRes.status}`);
   const snapshot = (await sessionRes.json()) as { csrfToken: string };
-  sessionCsrfToken = snapshot.csrfToken;
-  return sessionCsrfToken;
+  setSessionCsrfToken(snapshot.csrfToken);
+  return snapshot.csrfToken;
 }
 
 async function ensureSession(): Promise<string> {
   return sessionCsrfToken ?? establishSession();
+}
+
+// Drop the cached session so the next turn establishes a brand-new backend
+// session. Use when starting a fresh chat so it doesn't inherit the prior
+// conversation's server-side context. Follow-ups within a chat must NOT call
+// this — reusing the session is what threads conversation context.
+export function resetKhalisAiSession(): void {
+  setSessionCsrfToken(null);
 }
 
 // Progress stages the backend emits while working a turn.
@@ -107,7 +141,7 @@ export async function askTurn(
   let response = await postTurn(question, csrf, signal);
 
   if (response.status === 401 || response.status === 403) {
-    sessionCsrfToken = null;
+    setSessionCsrfToken(null);
     csrf = await establishSession();
     response = await postTurn(question, csrf, signal);
   }
