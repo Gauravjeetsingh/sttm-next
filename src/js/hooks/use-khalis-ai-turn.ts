@@ -22,6 +22,9 @@ export interface KhalisAiTurnState {
   relatedShabadIds: string[];
   // A human message for source_only / no_match outcomes.
   message: string | null;
+  // True when the answer is grounded in the shabad's Rahao unit (vs the whole
+  // shabad) — lets the UI highlight the Rahao line as the source.
+  groundedInRahao: boolean;
 }
 
 const INITIAL: KhalisAiTurnState = {
@@ -31,6 +34,7 @@ const INITIAL: KhalisAiTurnState = {
   selectedShabadId: null,
   relatedShabadIds: [],
   message: null,
+  groundedInRahao: false,
 };
 
 // Human labels for the live progress stage, shown beside the typing dots.
@@ -87,6 +91,7 @@ export async function runKhalisAiTurn(
         if (event.type === 'terminal') {
           const { outcome } = event.data;
           if (outcome === 'answer_complete') {
+            const units = event.data.selectedShabad?.supportingSearchUnits;
             emit({
               status: 'answered',
               stage: null,
@@ -94,6 +99,11 @@ export async function runKhalisAiTurn(
               selectedShabadId:
                 toBanidbShabadId(event.data.selectedShabad.shabadId) ??
                 state.selectedShabadId,
+              // Grounded in the Rahao line (vs the whole shabad) when any
+              // supporting search unit is of type `rahao`.
+              groundedInRahao:
+                Array.isArray(units) &&
+                units.some((unit: { unitType?: string }) => unit.unitType === 'rahao'),
             });
           } else if (outcome === 'source_only') {
             emit({

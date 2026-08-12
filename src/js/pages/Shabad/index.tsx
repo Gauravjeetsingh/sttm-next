@@ -11,6 +11,7 @@ import { toShabadURL, isKeyExists } from '../../util';
 import { SEARCH_TYPES } from '../../constants';
 import { useShabadContext } from '@/hooks';
 import ShabadSkeleton from './ShabadSkeleton';
+import { findRahaoVerseId } from '@/util/rahao';
 
 interface Props {
   random: boolean;
@@ -88,9 +89,11 @@ const Shabad = (props: Props) => {
   }, [currentTurn?.selectedShabadId]);
 
   // Reflect the AI-resolved shabad in the URL (alongside the question `q`) so it
-  // is shareable and survives a reload, while staying in ask mode.
+  // is shareable and survives a reload, while staying in ask mode. Skip when the
+  // URL already carries an explicit id (e.g. a related-shabad click navigated
+  // here) — that shabad is authoritative, not the turn's resolved one.
   useEffect(() => {
-    if (!isFromAskQuestion) return;
+    if (!isFromAskQuestion || props.id) return;
     const id = currentTurn?.selectedShabadId;
     if (!id) return;
     try {
@@ -102,7 +105,7 @@ const Shabad = (props: Props) => {
     } catch {
       // no-op if history / URL is unavailable
     }
-  }, [isFromAskQuestion, currentTurn?.selectedShabadId]);
+  }, [isFromAskQuestion, props.id, currentTurn?.selectedShabadId]);
 
   // Drive the existing answer-gated UI (ShabadMeta hides until ready) from the
   // newest turn.
@@ -210,7 +213,15 @@ const Shabad = (props: Props) => {
               <ShabadContent
                 random={props.random}
                 type="shabad"
-                highlight={props.highlight}
+                // In ask mode, highlight the Rahao line when the AI answer is
+                // grounded in it (the closest we can get to "the line the
+                // meaning came from").
+                highlight={
+                  props.highlight ||
+                  (isFromAskQuestion && currentTurn?.groundedInRahao
+                    ? findRahaoVerseId(data.verses)
+                    : undefined)
+                }
                 info={data.shabadInfo}
                 gurbani={data.verses}
                 nav={data.navigation}
