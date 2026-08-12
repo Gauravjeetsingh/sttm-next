@@ -16,6 +16,7 @@ import AutoScrollControl from '@/components/AutoScrollControl';
 import { ShabadProvider, useImmersiveReading } from '@/hooks';
 import { setSearchPanelOpen } from '@/features/actions';
 import { setSearchTabIndex, setRailSidePanel, RailSidePanel } from '@/features/search/searchSlice';
+import { SEARCH_TYPES } from '@/constants';
 import { isShowAutoScrollRoute } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
@@ -65,8 +66,17 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   const searchKey = searchParams.toString();
   useEffect(() => {
     dispatch(setRailSidePanel(null));
-    dispatch(setSearchPanelOpen(false));
-  }, [pathname, searchKey, fullScreenMode, dispatch]);
+    // Auto-open the Khalis AI panel when landing on an ask URL (type=ASK) — it
+    // shows the AI answer + related shabads. Every other (re)visit resets closed.
+    const isAiSearch =
+      parseInt(searchParams.get('type') ?? '', 10) === SEARCH_TYPES.ASK_A_QUESTION;
+    if (isAiSearch && !fullScreenMode) {
+      dispatch(setSearchTabIndex(1));
+      dispatch(setSearchPanelOpen(true));
+    } else {
+      dispatch(setSearchPanelOpen(false));
+    }
+  }, [pathname, searchKey, fullScreenMode, dispatch, searchParams]);
 
   // The desktop rail and its side panels (Search / Khalis AI / Gutka / Index)
   // are `position: sticky; height: 100dvh`, so their bottoms sit at the viewport
@@ -84,6 +94,17 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
         ? Math.max(0, window.innerHeight - footer.getBoundingClientRect().top)
         : 0;
       document.documentElement.style.setProperty('--shabad-footer-inset', `${inset}px`);
+      // The header is `position: relative` (scrolls away), so at the top of the
+      // page it still occupies the first $header-height px of the viewport. The
+      // sticky panels are height: 100dvh, so their bottoms would sit that far
+      // below the viewport bottom — dragging the Khalis AI composer off-screen.
+      // Publish how much header is still visible so their heights subtract it,
+      // mirroring the footer inset above.
+      const header = document.querySelector('.header');
+      const headerInset = !isMobile && header
+        ? Math.max(0, header.getBoundingClientRect().bottom)
+        : 0;
+      document.documentElement.style.setProperty('--shabad-header-inset', `${headerInset}px`);
     });
   }, [isMobile]);
 
@@ -95,6 +116,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
     return () => {
       if (railInsetRaf.current) cancelAnimationFrame(railInsetRaf.current);
       document.documentElement.style.removeProperty('--shabad-footer-inset');
+      document.documentElement.style.removeProperty('--shabad-header-inset');
     };
   }, [updateRailFooterInset]);
 

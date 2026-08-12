@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { buildApiUrl } from '@sttm/banidb';
 import { useSelector } from 'react-redux';
 
@@ -45,10 +45,87 @@ const Shabad = (props: Props) => {
     setRephrasedTranslation,
     setRephrasedTranslationLoading,
     isRephrasedTranslationLoading,
+    conversation,
+    currentTurn,
+    conversationHydrated,
+    startConversation,
   } = useShabadContext();
   const isFromAskQuestion =
     !!props.type && parseInt(props.type as string, 10) === SEARCH_TYPES.ASK_A_QUESTION;
   const [isHideBanner, setIsHideBanner] = useState<boolean>(false);
+
+  // Ask mode: seed the Khalis AI chat with the URL question. Follow-ups are
+  // asked from the side-panel composer (they don't change the URL), so this
+  // only fires for a brand-new top-level question — tracked via a ref so the
+  // streaming turn updates don't re-trigger it. The main reading pane then
+  // follows the newest turn (currentTurn).
+  const seededQuestionRef = useRef<string | null>(null);
+  // The last shabad a turn resolved. While a follow-up is still loading (its
+  // selectedShabadId not in yet), the reading pane keeps showing this instead of
+  // flashing back to a skeleton on every follow-up. Cleared when a new chat
+  // starts so it never leaks the prior chat's shabad.
+  const lastResolvedShabadIdRef = useRef<string>('');
+  useEffect(() => {
+    // Wait for the persisted thread to hydrate so we don't seed over a chat the
+    // user is resuming.
+    if (!conversationHydrated) return;
+    if (!isFromAskQuestion || !props.q) return;
+    // Skip if this question's chat is already loaded (a reload of an existing
+    // chat — the persisted thread starts with it) or was already seeded this
+    // mount. Otherwise it's a new top-level question → start a fresh chat.
+    const alreadyThisChat =
+      conversation.length > 0 && conversation[0].question === props.q;
+    if (alreadyThisChat || seededQuestionRef.current === props.q) return;
+    seededQuestionRef.current = props.q;
+    lastResolvedShabadIdRef.current = '';
+    startConversation(props.q);
+  }, [conversationHydrated, isFromAskQuestion, props.q, conversation, startConversation]);
+
+  useEffect(() => {
+    if (currentTurn?.selectedShabadId) {
+      lastResolvedShabadIdRef.current = currentTurn.selectedShabadId;
+    }
+  }, [currentTurn?.selectedShabadId]);
+
+  // Reflect the AI-resolved shabad in the URL (alongside the question `q`) so it
+  // is shareable and survives a reload, while staying in ask mode.
+  useEffect(() => {
+    if (!isFromAskQuestion) return;
+    const id = currentTurn?.selectedShabadId;
+    if (!id) return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('id') !== id) {
+        url.searchParams.set('id', id);
+        window.history.replaceState(window.history.state, '', url);
+      }
+    } catch {
+      // no-op if history / URL is unavailable
+    }
+  }, [isFromAskQuestion, currentTurn?.selectedShabadId]);
+
+  // Drive the existing answer-gated UI (ShabadMeta hides until ready) from the
+  // newest turn.
+  useEffect(() => {
+    if (!isFromAskQuestion) {
+      setRephrasedTranslationLoading(false);
+      setRephrasedTranslation(null);
+      return;
+    }
+    setRephrasedTranslationLoading(currentTurn?.status === 'loading');
+    if (currentTurn?.answer) {
+      setRephrasedTranslation({
+        question: currentTurn.question,
+        answer: currentTurn.answer,
+        verse: null,
+      });
+    }
+  }, [
+    currentTurn,
+    isFromAskQuestion,
+    setRephrasedTranslation,
+    setRephrasedTranslationLoading,
+  ]);
 
   useEffect(() => {
     if (props.random) {
@@ -68,42 +145,41 @@ const Shabad = (props: Props) => {
     }
   }, [props.random]);
 
-  useEffect(() => {
-    const hasQuery = props.q && props.q.trim() !== '';
+  // The shabad to load: an explicit id, else the newest turn's primary shabad,
+  // falling back to the last resolved one while a follow-up is still loading.
+  const resolvedId =
+    props.id || currentTurn?.selectedShabadId || lastResolvedShabadIdRef.current || '';
 
-    if (isFromAskQuestion && hasQuery) {
-      const processedQuery = (props.q as string).replace(/[^a-zA-Z0-9 ]/g, '');
-      const semanticApi = `${process.env.GURBANIBOT_URL}rephrase/?query=${processedQuery}&shabad_id=${props.id}&verse_id=${props.highlight}`;
-
-      setRephrasedTranslation(null);
-      setRephrasedTranslationLoading(true);
-      fetch(semanticApi)
-        .then((response) => response.json())
-        .then((semanticData: any) => {
-          const answer = semanticData.rephrased_translation || '';
-          if (answer) {
-            setRephrasedTranslation({
-              question: props.q as string,
-              answer: answer,
-              verse: semanticData.verse,
-            });
-          }
-        })
-        .catch((err) => {
-          console.error('Failed to fetch rephrased translation:', err.message);
-        })
-        .finally(() => {
-          setRephrasedTranslationLoading(false);
-        });
+  // Ask mode, turn hasn't resolved a shabad yet: skeleton, or a message on a
+  // terminal outcome that yields no shabad.
+  if (isFromAskQuestion && !resolvedId) {
+    if (
+      currentTurn?.status === 'no_match' ||
+      currentTurn?.status === 'refused' ||
+      currentTurn?.status === 'error'
+    ) {
+      return (
+        <div className="ai-answer-card">
+          <p className="ai-answer-card__answer">
+            {currentTurn.message ||
+              (currentTurn.status === 'no_match'
+                ? 'No matching Gurbani was found for this question.'
+                : 'Sorry, this question could not be answered.')}
+          </p>
+        </div>
+      );
     }
-  }, [props.type, props.q, props.id]);
+    // The typing indicator lives in the Khalis AI side panel — the shabad
+    // section just shows the skeleton while the turn resolves a shabad.
+    return <ShabadSkeleton shabadCount={1} />;
+  }
 
   const url = buildApiUrl(
     props.random
       ? { random: props.random, API_URL: process.env.API_URL }
-      : { random: props.random, id: props.id as unknown as number, API_URL: process.env.API_URL }
+      : { random: props.random, id: resolvedId as unknown as number, API_URL: process.env.API_URL }
   );
-  const shabadCount = props.id.split(',').filter((id) => id.trim()).length || 1;
+  const shabadCount = resolvedId.split(',').filter((id) => id.trim()).length || 1;
 
   return (
     <PageLoader url={url}>

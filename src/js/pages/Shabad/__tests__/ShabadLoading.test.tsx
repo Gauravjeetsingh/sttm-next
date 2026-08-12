@@ -46,6 +46,12 @@ jest.mock('@/hooks', () => ({
     isRephrasedTranslationLoading: mockIsRephrasedTranslationLoading,
     setRephrasedTranslation: jest.fn(),
     setRephrasedTranslationLoading: jest.fn(),
+    conversation: [],
+    currentTurn: null,
+    conversationHydrated: false,
+    startConversation: jest.fn(),
+    askFollowUp: jest.fn(),
+    resetConversation: jest.fn(),
   }),
 }));
 

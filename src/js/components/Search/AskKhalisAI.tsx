@@ -1,21 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SearchBar, useSpeechRecognition } from '@sikhi-ui/core';
 import type { SearchBarProps } from '@sikhi-ui/core';
-import { getWriterList, getRaagList } from '@/util';
-import { SEARCH_TYPES, SOURCES, SOURCE_WRITER_FILTER, GURBANIBOT_THRESHOLD } from '@/constants';
+// Filters (source / writer / raag) are hidden for Khalis AI for now. The code is
+// kept, commented, so it can be re-enabled — imports, state, the writer/raag
+// fetch, the `filters` object, and the SearchBar props are all commented below.
+// import { getWriterList, getRaagList } from '@/util';
+import { SEARCH_TYPES } from '@/constants';
 import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
 import { ROUTES } from '@/routes';
 
-interface Writer {
-  writerID: number | string;
-  writerEnglish: string;
-}
+// interface Writer {
+//   writerID: number | string;
+//   writerEnglish: string;
+// }
 
-interface Raag {
-  raagID: number | string;
-  raagEnglish: string;
-}
+// interface Raag {
+//   raagID: number | string;
+//   raagEnglish: string;
+// }
 
 interface AskKhalisAIProps {
   className?: string;
@@ -24,6 +27,12 @@ interface AskKhalisAIProps {
   defaultSource?: string;
   defaultWriter?: string;
   defaultRaag?: string;
+  /**
+   * When provided, submitting asks a follow-up in place (calls onSubmit with the
+   * question and clears the input) instead of navigating to the shabad page.
+   * Used by the side-panel composer to continue an existing chat.
+   */
+  onSubmit?: (question: string) => void;
 }
 
 export const AskKhalisAI = ({
@@ -31,66 +40,71 @@ export const AskKhalisAI = ({
   wrapperVariant,
   defaultQuery = '',
   defaultSource = 'all',
-  defaultWriter = 'all',
-  defaultRaag = 'all',
+  onSubmit,
+  // Filters hidden — defaultWriter / defaultRaag unused for now.
+  // defaultWriter = 'all',
+  // defaultRaag = 'all',
 }: AskKhalisAIProps) => {
   const router = useRouter();
   const [query, setQuery] = useState(defaultQuery);
-  const [source, setSource] = useState(defaultSource);
-  const [writer, setWriter] = useState(defaultWriter);
-  const [raag, setRaag] = useState(defaultRaag);
-  const [writers, setWriters] = useState<Writer[]>([]);
-  const [raags, setRaags] = useState<Raag[]>([]);
+  const [source] = useState(defaultSource);
+  // Filters hidden for now — writer/raag selection state + option lists commented.
+  // const [source, setSource] = useState(defaultSource);
+  // const [writer, setWriter] = useState(defaultWriter);
+  // const [raag, setRaag] = useState(defaultRaag);
+  // const [writers, setWriters] = useState<Writer[]>([]);
+  // const [raags, setRaags] = useState<Raag[]>([]);
 
-  useEffect(() => {
-    getWriterList().then((list: Writer[]) => setWriters(list));
-    getRaagList().then((list: Raag[]) => setRaags(list));
-  }, []);
+  // useEffect(() => {
+  //   getWriterList().then((list: Writer[]) => setWriters(list));
+  //   getRaagList().then((list: Raag[]) => setRaags(list));
+  // }, []);
 
-  const sourceFilterKey = source as keyof typeof SOURCE_WRITER_FILTER;
-  const filters = {
-    source: {
-      options: Object.entries(SOURCES).map(([value, label]) => ({ value, label })),
-      position: 'right' as const,
-    },
-    raag: {
-      options: raags.map((r) => ({
-        value: String(r.raagID),
-        label: r.raagEnglish,
-      })),
-      position: 'right' as const,
-    },
-    writer: {
-      options: writers
-        ?.filter((e) =>
-          source === 'G' || source === 'A'
-            ? !(SOURCE_WRITER_FILTER[sourceFilterKey] as (string | number)[]).includes(e.writerID)
-            : source !== 'all' && sourceFilterKey in SOURCE_WRITER_FILTER
-              ? (SOURCE_WRITER_FILTER[sourceFilterKey] as (string | number)[]).includes(e.writerID)
-              : true
-        )
-        .map((w) => ({
-          value: String(w.writerID),
-          label: w.writerEnglish,
-        })) || [],
-      position: 'right' as const,
-    },
-  };
+  // const sourceFilterKey = source as keyof typeof SOURCE_WRITER_FILTER;
+  // const filters = {
+  //   source: {
+  //     options: Object.entries(SOURCES).map(([value, label]) => ({ value, label })),
+  //     position: 'right' as const,
+  //   },
+  //   raag: {
+  //     options: raags.map((r) => ({
+  //       value: String(r.raagID),
+  //       label: r.raagEnglish,
+  //     })),
+  //     position: 'right' as const,
+  //   },
+  //   writer: {
+  //     options: writers
+  //       ?.filter((e) =>
+  //         source === 'G' || source === 'A'
+  //           ? !(SOURCE_WRITER_FILTER[sourceFilterKey] as (string | number)[]).includes(e.writerID)
+  //           : source !== 'all' && sourceFilterKey in SOURCE_WRITER_FILTER
+  //             ? (SOURCE_WRITER_FILTER[sourceFilterKey] as (string | number)[]).includes(e.writerID)
+  //             : true
+  //       )
+  //       .map((w) => ({
+  //         value: String(w.writerID),
+  //         label: w.writerEnglish,
+  //       })) || [],
+  //     position: 'right' as const,
+  //   },
+  // };
 
   const handleChange = (values: Record<string, string | undefined>) => {
     if (values.query !== undefined && values.query !== query) {
       setQuery(values.query);
     }
-    if (values.source !== undefined && values.source !== source) {
-      setSource(values.source);
-      setWriter('all');
-    }
-    if (values.raag !== undefined && values.raag !== raag) {
-      setRaag(values.raag);
-    }
-    if (values.writer !== undefined && values.writer !== writer) {
-      setWriter(values.writer);
-    }
+    // Filters hidden — source/writer/raag changes are commented out.
+    // if (values.source !== undefined && values.source !== source) {
+    //   setSource(values.source);
+    //   setWriter('all');
+    // }
+    // if (values.raag !== undefined && values.raag !== raag) {
+    //   setRaag(values.raag);
+    // }
+    // if (values.writer !== undefined && values.writer !== writer) {
+    //   setWriter(values.writer);
+    // }
   };
 
   const [isSearching, setIsSearching] = useState(false);
@@ -98,42 +112,24 @@ export const AskKhalisAI = ({
   const handleSearch = async (queryOverride?: string) => {
     const activeQuery = queryOverride ?? query;
     if (!activeQuery.trim() || isSearching) return;
-    setIsSearching(true);
-    clickEvent({ action: ACTIONS.ASK_SUBMITTED, label: `query_length:${activeQuery.length},source:${source},writer:${writer},raag:${raag}` });
+    clickEvent({ action: ACTIONS.ASK_SUBMITTED, label: `query_length:${activeQuery.length},source:${source}` });
 
-    try {
-      const processedQuery = [...activeQuery.matchAll(/[a-zA-Z0-9 ]/g)].join('');
-      const semanticApi = encodeURI(
-        `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=20`
-      );
-      const response = await fetch(semanticApi);
-      const data = await response.json();
-
-      // Filter results by score threshold + source/writer/raag
-      const filtered = data.results.filter((r: any) => {
-        if (r.Score >= GURBANIBOT_THRESHOLD) return false;
-        const { SourceID, WriterID, RaagID } = r.Payload;
-        if (source !== 'all' && SourceID !== source) return false;
-        if (writer && writer !== 'all' && String(WriterID) !== String(writer)) return false;
-        if (raag && raag !== 'all' && String(RaagID) !== String(raag)) return false;
-        return true;
-      });
-
-      if (filtered.length > 0) {
-        const first = filtered[0].Payload;
-        // Navigate to shabad page with first result, pass query for side panel
-        router.push(
-          `${ROUTES.SHABAD}?id=${first.ShabadID}&highlight=${first.VerseID}&q=${encodeURIComponent(activeQuery)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`
-        );
-      } else {
-        // No results — stay and show message
-        errorEvent({ action: ACTIONS.ASK_REQUEST_FAILED, label: 'no_results' });
-      }
-    } catch (err: any) {
-      errorEvent({ action: ACTIONS.ASK_REQUEST_FAILED, label: err?.message || 'fetch_failed' });
-    } finally {
-      setIsSearching(false);
+    // Follow-up in an existing chat: hand off in place (no navigation) and clear
+    // the composer so it's ready for the next question.
+    if (onSubmit) {
+      onSubmit(activeQuery.trim());
+      setQuery('');
+      return;
     }
+
+    setIsSearching(true);
+    // Start a new chat: hand off to the shabad page without a shabad id — the
+    // Khalis AI turn runs there (resolving the primary shabad + a grounded
+    // answer) so the loading and progress show on the shabad page itself.
+    router.push(
+      `${ROUTES.SHABAD}?type=${SEARCH_TYPES.ASK_A_QUESTION}&q=${encodeURIComponent(activeQuery)}&source=${source}`,
+    );
+    setIsSearching(false);
   };
 
   const speech = useSpeechRecognition({
@@ -152,8 +148,9 @@ export const AskKhalisAI = ({
       className={className}
       variant="chat"
       wrapperVariant={wrapperVariant}
-      values={{ query, source, raag, writer }}
-      filters={filters}
+      values={{ query, source }}
+      // Filters hidden for Khalis AI for now.
+      // filters={filters}
       onChange={handleChange}
       onSearch={() => handleSearch()}
       onMicClick={speech.isSupported ? () => {
@@ -163,7 +160,7 @@ export const AskKhalisAI = ({
       isRecording={speech.isListening}
       stream={speech.stream}
       placeholder="Ask a question from Gurbani..."
-      enableFilters
+      // enableFilters
       textareaProps={{
         'aria-label': 'Ask a question from Gurbani',
         autoFocus: true,

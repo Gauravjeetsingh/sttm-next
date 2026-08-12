@@ -23,10 +23,10 @@
   align-self: flex-start;
   position: sticky;
   top: 0;
-  // Full viewport height, minus however far the page footer has scrolled into
-  // view (set from JS in BaaniPageLayout) so the rail's items are never hidden
-  // behind the footer at the bottom of the page.
-  height: calc(100dvh - var(--shabad-footer-inset, 0px));
+  // Full viewport height, minus the header still visible at the top and however
+  // far the page footer has scrolled into view at the bottom (both set from JS
+  // in BaaniPageLayout) so the rail's items are never hidden behind either.
+  height: calc(100dvh - var(--shabad-header-inset, 0px) - var(--shabad-footer-inset, 0px));
   border-right: 1px solid var(--sui-semantic-border-muted);
 
   @include tablet {

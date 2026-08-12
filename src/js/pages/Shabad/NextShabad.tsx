@@ -67,8 +67,10 @@ export default function NextShabad() {
         ? highlightParam
         : parseInt(highlightParam, 10);
 
-  // If no search params at all, redirect to /random
-  if (typeof window !== 'undefined' && !id && !isRandom) {
+  // If no search params at all, redirect to /random. An AI ask (type=ASK) has
+  // no id yet — the Khalis AI turn resolves the shabad on the page — so it must
+  // not be treated as "no params" and bounced to random.
+  if (typeof window !== 'undefined' && !id && !isRandom && !isAISearch) {
     window.location.replace(ROUTES.RANDOM);
   }
 

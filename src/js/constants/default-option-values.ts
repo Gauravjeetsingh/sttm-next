@@ -31,6 +31,10 @@ export const DEFAULT_FONT_FAMILY = 'gurmukhi_heavy';
 // Unicode font regardless of the reading-view setting, so the value is a full
 // CSS font-family (quoted — 'Baloo Paaji 2' has spaces/a digit).
 export const CARD_GURBANI_FONT = "'Baloo Paaji 2', sans-serif";
+// The Khalis AI "Related Shabads" cards are a compact list, so they render the
+// verse + translation a notch smaller than the full-size result cards (px).
+export const AI_RELATED_GURBANI_FONT_SIZE = 22;
+export const AI_RELATED_TRANSLATION_FONT_SIZE = 16;
 export const DEFAULT_PAGE_TITLE = 'SikhiToTheMax';
 export const DEFAULT_DARK_MODE = false;
 export const DEFAULT_MAHAAN_KOSH_TOOLTIP = true;

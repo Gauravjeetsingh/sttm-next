@@ -33,6 +33,13 @@ const nextConfig = {
     SP_API: process.env.SP_API || 'https://serviceprovider.khalis.net',
     CHANGE_PASSWORD_URL: process.env.CHANGE_PASSWORD_URL || 'https://sso.khalis.net/lostpassword/',
     KHALIS_USER_STORE_API: process.env.KHALIS_USER_STORE_API || 'http://localhost:3500',
+    // Khalis AI chat backend. Called through the same-origin proxy at
+    // /api/khalis-ai/* (see app/api/khalis-ai/[...path]/route.ts) — the backend
+    // uses sameSite:strict cookies + a strict Origin check, so it can't be hit
+    // cross-origin from the browser. KHALIS_AI_ORIGIN must equal the backend's
+    // WEB_ORIGIN so the proxy's forwarded Origin passes its allowlist.
+    KHALIS_AI_API: process.env.KHALIS_AI_API || 'http://127.0.0.1:5173',
+    KHALIS_AI_ORIGIN: process.env.KHALIS_AI_ORIGIN || 'http://127.0.0.1:5173',
     SHABAD_REVIEW_API: process.env.SHABAD_REVIEW_API || 'https://sodh-api.banidb.com',
     SODH_API: process.env.SODH_API || 'https://sodh-api.banidb.com',
     PRODUCTION: process.env.NODE_ENV === 'production' ? 'true' : 'false',

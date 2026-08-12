@@ -1,0 +1,180 @@
+// Client for the Khalis AI chat backend, reached through the same-origin proxy
+// at /api/khalis-ai/* (see app/api/khalis-ai/[...path]/route.ts). The proxy
+// handles the Origin/cookie constraints, so from here it's plain same-origin
+// fetch with the session cookie the browser now holds on this origin.
+//
+// Flow: GET /sessions/csrf -> POST /sessions (establish session, get a CSRF
+// token) -> POST /chat/turn (ask a question, stream typed SSE events).
+
+const BASE = '/api/khalis-ai';
+
+function uuid(): string {
+  return typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+// The CSRF token for the active session, echoed back on every turn. Cleared and
+// re-fetched if a turn is rejected for an expired session / bad CSRF. Persisted
+// to localStorage so a page reload keeps using the same backend session (the
+// session cookie also survives) — this is what threads conversation context
+// across reloads. A stale token just triggers a re-establish on the next turn.
+const CSRF_STORAGE_KEY = 'khalis-ai:csrf';
+
+function readStoredCsrf(): string | null {
+  try {
+    return typeof window !== 'undefined'
+      ? window.localStorage.getItem(CSRF_STORAGE_KEY)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+let sessionCsrfToken: string | null = readStoredCsrf();
+
+function setSessionCsrfToken(token: string | null): void {
+  sessionCsrfToken = token;
+  try {
+    if (typeof window === 'undefined') return;
+    if (token) window.localStorage.setItem(CSRF_STORAGE_KEY, token);
+    else window.localStorage.removeItem(CSRF_STORAGE_KEY);
+  } catch {
+    // Ignore storage failures (private mode / quota).
+  }
+}
+
+async function establishSession(): Promise<string> {
+  const csrfRes = await fetch(`${BASE}/sessions/csrf`, {
+    credentials: 'same-origin',
+  });
+  if (!csrfRes.ok) throw new Error(`khalis-ai csrf failed: ${csrfRes.status}`);
+  const { csrfToken } = (await csrfRes.json()) as { csrfToken: string };
+
+  const sessionRes = await fetch(`${BASE}/sessions`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {
+      'content-type': 'application/json',
+      'x-csrf-token': csrfToken,
+      'idempotency-key': uuid(),
+    },
+    body: JSON.stringify({ clientRequestId: uuid() }),
+  });
+  if (!sessionRes.ok) throw new Error(`khalis-ai session failed: ${sessionRes.status}`);
+  const snapshot = (await sessionRes.json()) as { csrfToken: string };
+  setSessionCsrfToken(snapshot.csrfToken);
+  return snapshot.csrfToken;
+}
+
+async function ensureSession(): Promise<string> {
+  return sessionCsrfToken ?? establishSession();
+}
+
+// Drop the cached session so the next turn establishes a brand-new backend
+// session. Use when starting a fresh chat so it doesn't inherit the prior
+// conversation's server-side context. Follow-ups within a chat must NOT call
+// this — reusing the session is what threads conversation context.
+export function resetKhalisAiSession(): void {
+  setSessionCsrfToken(null);
+}
+
+// Progress stages the backend emits while working a turn.
+export type TurnStage =
+  | 'auditing'
+  | 'checking_safety'
+  | 'generating'
+  | 'rewriting'
+  | 'searching'
+  | 'selecting_sources'
+  | 'validating';
+
+// Minimal typed view of the turn stream. `data` is narrowed by `type`; see
+// @khalis-ai/contracts (turn.ts) for the full shapes we depend on:
+//  - 'sources'  -> { candidates: CandidateShabad[], selectedShabadId }
+//  - 'terminal' -> { outcome, answer?, selectedShabad?, ... }
+export interface TurnEvent {
+  type:
+    | 'accepted'
+    | 'progress'
+    | 'sources'
+    | 'support_resources'
+    | 'terminal'
+    | string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  data: any;
+  eventId: string;
+  sequence: number;
+}
+
+function postTurn(
+  question: string,
+  csrf: string,
+  signal?: AbortSignal,
+): Promise<Response> {
+  // clientRequestId is required in the body (CreateTurnRequestSchema) and doubles
+  // as the idempotency key, matching the reference web client.
+  const clientRequestId = uuid();
+  return fetch(`${BASE}/chat/turn`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'text/event-stream',
+      'x-csrf-token': csrf,
+      'idempotency-key': clientRequestId,
+    },
+    body: JSON.stringify({ clientRequestId, question }),
+    signal,
+  });
+}
+
+// Ask a question and stream typed events to `onEvent` until the stream closes
+// (terminal event). Re-establishes the session once if the first attempt is
+// rejected on auth (expired session / stale CSRF).
+export async function askTurn(
+  question: string,
+  onEvent: (event: TurnEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  let csrf = await ensureSession();
+  let response = await postTurn(question, csrf, signal);
+
+  if (response.status === 401 || response.status === 403) {
+    setSessionCsrfToken(null);
+    csrf = await establishSession();
+    response = await postTurn(question, csrf, signal);
+  }
+  if (!response.ok || !response.body) {
+    throw new Error(`khalis-ai turn failed: ${response.status}`);
+  }
+
+  // Parse the SSE stream. Frames are separated by a blank line (\n\n or \r\n\r\n);
+  // the `data:` line(s) carry the whole event object (joined if multi-line).
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    buffer += decoder.decode(value, { stream: !done });
+    for (;;) {
+      const boundary = /\r?\n\r?\n/u.exec(buffer);
+      if (boundary?.index === undefined) break;
+      const frame = buffer.slice(0, boundary.index);
+      buffer = buffer.slice(boundary.index + boundary[0].length);
+      if (frame.trim().length === 0) continue;
+      const data = frame
+        .split(/\r?\n/u)
+        .filter((line) => line.startsWith('data:'))
+        .map((line) => line.slice('data:'.length).trimStart())
+        .join('\n');
+      if (!data) continue;
+      try {
+        onEvent(JSON.parse(data) as TurnEvent);
+      } catch {
+        // Skip malformed frames (e.g. comment/keepalive lines).
+      }
+    }
+    if (done) break;
+  }
+}

@@ -4,13 +4,15 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon } from '@sikhi-ui/core';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { setSearchPanelOpen } from '@/features/actions';
-import { SEARCH_TYPES, GURBANIBOT_THRESHOLD } from '@/constants';
+import { SEARCH_TYPES } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
+import { KhalisAiTyping } from '@/components/KhalisAiTyping';
 import type { Suggestion } from './SearchAutocomplete';
 import SearchForm from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
+import { aiTurnStageLabel, type ConversationTurn } from '@/hooks/use-khalis-ai-turn';
 import { ROUTES } from '@/routes';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
@@ -22,6 +24,8 @@ import {
   DEFAULT_TRANSLATION_FONT_SIZE,
   DEFAULT_TRANSLITERATION_FONT_SIZE,
   CARD_GURBANI_FONT,
+  AI_RELATED_GURBANI_FONT_SIZE,
+  AI_RELATED_TRANSLATION_FONT_SIZE,
 } from '@/constants';
 
 interface SearchSidePanelProps {
@@ -199,149 +203,75 @@ const SidePanelSearchContent: React.FC<{
 };
 
 /**
- * AI Answer Card — shows the rephrased translation from Gurbani Assistant
+ * The related shabads for one turn — hydrates each related shabad's first verse
+ * and renders a compact verse + translation card (no source / ang / writer).
  */
-const AIAnswerCard: React.FC<{ query?: string; hideUntilReady?: boolean }> = ({ query, hideUntilReady }) => {
-  const { rephrasedTranslation, setRephrasedTranslation } = useShabadContext();
-  const prevQueryRef = useRef(query);
-
-  // Clear stale answer when query changes
-  useEffect(() => {
-    if (query && prevQueryRef.current !== query) {
-      prevQueryRef.current = query;
-      setRephrasedTranslation(null);
-    }
-  }, [query, setRephrasedTranslation]);
-
-  // Show loading while waiting for both AI answer and results
-  if (query && (!rephrasedTranslation || hideUntilReady)) {
-    return <p className="search-side-panel__loading">Generating AI response...</p>;
-  }
-
-  if (!rephrasedTranslation) return null;
-
-  return (
-    <div className="ai-answer-card">
-      {rephrasedTranslation.verse && (
-        <p className="ai-answer-card__verse">
-          {rephrasedTranslation.verse.unicode || rephrasedTranslation.verse.gurmukhi}
-        </p>
-      )}
-      <p className="ai-answer-card__answer">{rephrasedTranslation.answer}</p>
-    </div>
-  );
-};
-
-/**
- * AI results panel — fetches chatbot results and shows as ShabadCards
- */
-interface ChatbotResult {
-  Score: number;
-  Payload: {
-    ShabadID: string;
-    VerseID: string;
-    SourceID: string;
-  };
-}
-
 interface VerseDetail {
   verseId: string;
   shabadId: string;
   verse?: { unicode: string; gurmukhi: string };
   translation?: { en?: { bdb?: string } };
-  source?: { english: string; sourceId: string };
-  pageNo?: string;
-  writer?: { english: string };
 }
 
-const AISidePanelResults: React.FC<{
-  query: string;
-  source: string;
-  currentShabadId: string;
-  currentHighlight: string;
-  onLoadingChange?: (loading: boolean) => void;
-}> = ({ query, source, currentShabadId, currentHighlight, onLoadingChange }) => {
+const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   const router = useRouter();
   const larivaar = useSelector((state: any) => state.larivaar);
   const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
   const lineHeight = useSelector((state: any) => state.lineHeight);
-  const { rephrasedTranslation, isRephrasedTranslationLoading } = useShabadContext();
   const [results, setResults] = useState<VerseDetail[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const prevQueryRef = useRef('');
 
+  // Ids are banidb ShabadIDs; hydrate each shabad's first verse to render.
+  const relatedKey = turn.relatedShabadIds.join(',');
   useEffect(() => {
-    // Skip if same query
-    if (prevQueryRef.current === query) return;
-    prevQueryRef.current = query;
+    const ids = turn.relatedShabadIds;
+    if (ids.length === 0) {
+      setResults([]);
+      return undefined;
+    }
+    let cancelled = false;
+    Promise.all(
+      ids.map((id) =>
+        fetch(`${process.env.API_URL}shabads/${id}`)
+          .then((r) => r.json())
+          .then((d: any): VerseDetail | null => {
+            const first = d?.verses?.[0];
+            if (!first) return null;
+            return {
+              verseId: String(first.verseId ?? ''),
+              shabadId: id,
+              verse: {
+                unicode: first.verse?.unicode || '',
+                gurmukhi: first.verse?.gurmukhi || '',
+              },
+              translation: { en: { bdb: first.translation?.en?.bdb || '' } },
+            };
+          })
+          .catch(() => null),
+      ),
+    ).then((cards) => {
+      if (!cancelled) setResults(cards.filter((c): c is VerseDetail => c !== null));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [relatedKey]);
 
-    // Clear old results and show loading
-    setResults([]);
-    setIsLoading(true);
-    onLoadingChange?.(true);
-
-    const processedQuery = [...query.matchAll(/[a-zA-Z0-9 ]/g)].join('');
-    const semanticApi = encodeURI(
-      `${process.env.GURBANIBOT_URL}search/?query=${processedQuery}&count=20`
-    );
-
-    fetch(semanticApi)
-      .then((r) => r.json())
-      .then(async (data) => {
-        const filtered = (data.results as ChatbotResult[]).filter((r) => {
-          if (r.Score >= GURBANIBOT_THRESHOLD) return false;
-          const { SourceID } = r.Payload;
-          return source === 'all' || SourceID === source;
-        });
-
-        if (filtered.length === 0) {
-          setResults([]);
-          setIsLoading(false);
-          onLoadingChange?.(false);
-          return;
-        }
-
-        const verseIds = filtered.map((r) => r.Payload.VerseID).join(',');
-        const detailsUrl = `${process.env.API_URL}search-results/${verseIds}`;
-        const detailsResponse = await fetch(detailsUrl);
-        const detailsData = await detailsResponse.json();
-        setResults(detailsData.verses || []);
-        setIsLoading(false);
-        onLoadingChange?.(false);
-      })
-      .catch(() => {
-        setResults([]);
-        setIsLoading(false);
-        onLoadingChange?.(false);
-      });
-  }, [query, source]);
-
-  if (isLoading || results.length === 0) {
-    return null;
-  }
-
-  if (isRephrasedTranslationLoading || !rephrasedTranslation) {
-    return null;
-  }
-
-  const filtered = results.filter((verse) => !(String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight));
-
+  // Exclude the turn's own primary shabad from its related list.
+  const filtered = results.filter(
+    (verse) => String(verse.shabadId) !== turn.selectedShabadId,
+  );
   if (filtered.length === 0) return null;
 
   return (
     <>
-      <p className="search-side-panel__other-answers">Other Answers:</p>
+      <p className="search-side-panel__other-answers">Related Shabads</p>
       <div className="search-side-panel__results">
         {filtered.map((verse) => (
           <ShabadCard
             key={verse.verseId}
             text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}
             translations={[{ language: 'english', text: verse.translation?.en?.bdb || '' }]}
-            source={verse.source?.english || ''}
-            ang={verse.pageNo || ''}
-            writer={verse.writer?.english || ''}
-            isActive={String(verse.shabadId) === currentShabadId && String(verse.verseId) === currentHighlight}
-            onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${verse.shabadId}` }); router.push(`${ROUTES.SHABAD}?id=${verse.shabadId}&highlight=${verse.verseId}&q=${encodeURIComponent(query)}&type=${SEARCH_TYPES.ASK_A_QUESTION}&source=${source}`); }}
+            onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${verse.shabadId}` }); router.push(`${ROUTES.SHABAD}?id=${verse.shabadId}`); }}
             style={{ cursor: 'pointer' }}
             displayOptions={{
               // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
@@ -349,19 +279,62 @@ const AISidePanelResults: React.FC<{
               unicode: true,
               larivaar,
               larivaarAssist,
-              // Font sizes fixed to defaults so the AI panel isn't affected by the
-              // reading-view font settings.
-              fontSize: DEFAULT_FONT_SIZE / 16,
+              // Compact sizes for the related list — smaller than the full-size
+              // result cards, and independent of the reading-view font settings.
+              fontSize: AI_RELATED_GURBANI_FONT_SIZE / 16,
               // Fixed Baloo Paaji (Unicode) font — independent of the setting.
               fontFamily: CARD_GURBANI_FONT,
               lineHeight,
-              translationFontSize: DEFAULT_TRANSLATION_FONT_SIZE / 16,
+              translationFontSize: AI_RELATED_TRANSLATION_FONT_SIZE / 16,
               transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,
             }}
           />
         ))}
       </div>
     </>
+  );
+};
+
+/**
+ * One chat turn: the user's question (right bubble) + the assistant's answer
+ * and related shabads (left). Typing dots while loading; a message on terminal
+ * outcomes that yield no answer.
+ */
+const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
+  const isTerminalEmpty =
+    turn.status === 'no_match' || turn.status === 'refused' || turn.status === 'error';
+
+  return (
+    <div className="khalis-ai-chat__turn">
+      <div className="khalis-ai-chat__message khalis-ai-chat__message--user">
+        {turn.question}
+      </div>
+      <div className="khalis-ai-chat__message khalis-ai-chat__message--assistant">
+        {turn.status === 'loading' ? (
+          <KhalisAiTyping
+            label={process.env.NODE_ENV === 'development' ? aiTurnStageLabel(turn) : undefined}
+          />
+        ) : isTerminalEmpty ? (
+          <div className="ai-answer-card">
+            <p className="ai-answer-card__answer">
+              {turn.message ||
+                (turn.status === 'no_match'
+                  ? 'No matching Gurbani was found for this question.'
+                  : 'Sorry, this question could not be answered.')}
+            </p>
+          </div>
+        ) : (
+          <>
+            {(turn.answer || turn.message) && (
+              <div className="ai-answer-card">
+                <p className="ai-answer-card__answer">{turn.answer || turn.message}</p>
+              </div>
+            )}
+            <AITurnRelated turn={turn} />
+          </>
+        )}
+      </div>
+    </div>
   );
 };
 
@@ -378,12 +351,21 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const urlQuery = searchParams.get('q') || '';
   const urlSource = searchParams.get('source') || 'all';
   const isAISearch = parseInt(urlType, 10) === SEARCH_TYPES.ASK_A_QUESTION;
-  const [aiResultsLoading, setAiResultsLoading] = useState(true);
   const dispatch = useDispatch();
   // On tablet/mobile the panel is a full-screen overlay (see SCSS @include
   // tablet, max-width 1024px) — lock the page scroll behind it while it's open.
   const isOverlay = useMediaQuery('(max-width: 1024px)');
   useScrollLock(isOpen && isOverlay);
+
+  // The Khalis AI chat thread + the follow-up asker, shared via context with the
+  // shabad page (which seeds the first turn from the URL question).
+  const { conversation, askFollowUp, resetConversation } = useShabadContext();
+  // Keep the newest turn in view as the thread grows / streams.
+  const conversationRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = conversationRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [conversation]);
 
   // Auto-switch to AI tab when coming from AI search
   useEffect(() => {
@@ -413,22 +395,51 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
         <div className="search-side-panel__inner">
           <div className="search-side-panel__tab-panel">
             {searchTabIndex === 1 ? (
-              <>
-                <AskKhalisAI
-                  defaultQuery={isAISearch ? urlQuery : ''}
-                  defaultSource={urlSource}
-                />
-                <AIAnswerCard query={isAISearch ? urlQuery : undefined} hideUntilReady={aiResultsLoading} />
-                {isAISearch && urlQuery && (
-                  <AISidePanelResults
-                    onLoadingChange={setAiResultsLoading}
-                    query={urlQuery}
-                    source={urlSource}
-                    currentShabadId={currentShabadId}
-                    currentHighlight={currentHighlight}
+              <div className="khalis-ai-chat">
+                {/* The whole conversation thread: each turn is a question bubble
+                    (right) + the answer & related shabads (left). */}
+                <div className="khalis-ai-chat__conversation" ref={conversationRef}>
+                  {conversation.map((turn) => (
+                    <AITurn key={turn.id} turn={turn} />
+                  ))}
+                </div>
+                {/* Composer pinned at the bottom — asks a follow-up in place
+                    (no navigation), so the thread and session are preserved.
+                    "New chat" sits just above the input (out of the thread). */}
+                <div className="khalis-ai-chat__composer">
+                  {conversation.length > 0 && (
+                    <div className="khalis-ai-chat__composer-actions">
+                      <button
+                        type="button"
+                        className="khalis-ai-chat__new"
+                        onClick={() => {
+                          clickEvent({ action: ACTIONS.ASK_NEW_CHAT, label: `turns:${conversation.length}` });
+                          resetConversation();
+                          // Start clean: drop the resolved shabad + seed question
+                          // from the URL so a reload doesn't re-seed the old chat.
+                          try {
+                            const url = new URL(window.location.href);
+                            url.searchParams.delete('q');
+                            url.searchParams.delete('id');
+                            url.searchParams.delete('highlight');
+                            window.history.replaceState(window.history.state, '', url);
+                          } catch {
+                            /* no-op if history / URL is unavailable */
+                          }
+                        }}
+                      >
+                        <Icon name="plus" size={14} />
+                        New chat
+                      </button>
+                    </div>
+                  )}
+                  <AskKhalisAI
+                    wrapperVariant="default"
+                    defaultSource={urlSource}
+                    onSubmit={askFollowUp}
                   />
-                )}
-              </>
+                </div>
+              </div>
             ) : (
               <SearchForm
                 defaultQuery={!isAISearch && defaultQuery ? defaultQuery : ''}
