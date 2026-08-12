@@ -240,6 +240,32 @@
     gap: var(--sui-spacing-2);
   }
 
+  // Empty-thread prompt (fresh open / after New chat) — centered in the
+  // conversation area, inviting the user to ask a question.
+  &__empty {
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--sui-spacing-2);
+    max-width: 280px;
+    color: var(--sui-semantic-foreground-secondary);
+  }
+
+  &__empty-title {
+    margin: 0;
+    font-weight: var(--sui-typography-font-weights-semibold);
+    font-size: var(--sui-typography-font-sizes-lg);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  &__empty-text {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-base);
+  }
+
   // Chat turns: the user's question sits on the right, the assistant's answer
   // (+ related shabads) on the left — like a typical messaging thread.
   &__message {

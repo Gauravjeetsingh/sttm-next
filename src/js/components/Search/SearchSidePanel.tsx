@@ -397,11 +397,20 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
             {searchTabIndex === 1 ? (
               <div className="khalis-ai-chat">
                 {/* The whole conversation thread: each turn is a question bubble
-                    (right) + the answer & related shabads (left). */}
+                    (right) + the answer & related shabads (left). Empty (fresh
+                    open / after New chat) shows a prompt to get started. */}
                 <div className="khalis-ai-chat__conversation" ref={conversationRef}>
-                  {conversation.map((turn) => (
-                    <AITurn key={turn.id} turn={turn} />
-                  ))}
+                  {conversation.length === 0 ? (
+                    <div className="khalis-ai-chat__empty">
+                      <Icon name="question-circle" size={36} />
+                      <p className="khalis-ai-chat__empty-title">Ask Khalis AI</p>
+                      <p className="khalis-ai-chat__empty-text">
+                        Ask a question and get answers from Gurbani, grounded in Shabads.
+                      </p>
+                    </div>
+                  ) : (
+                    conversation.map((turn) => <AITurn key={turn.id} turn={turn} />)
+                  )}
                 </div>
                 {/* Composer pinned at the bottom — asks a follow-up in place
                     (no navigation), so the thread and session are preserved.
