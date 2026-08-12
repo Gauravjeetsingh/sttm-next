@@ -397,6 +397,9 @@
     gap: var(--sui-spacing-1);
     font-size: var(--sui-typography-font-sizes-base);
     font-weight: var(--sui-typography-font-weights-bold);
+    // Adaptive foreground so it's readable in dark mode (was inheriting a
+    // non-adaptive color).
+    color: var(--sui-semantic-foreground-default);
   }
 
   &__toc-count {
