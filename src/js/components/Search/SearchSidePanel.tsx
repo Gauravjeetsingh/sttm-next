@@ -329,6 +329,17 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
           Answer based on {heading}{ang ? ` (Ang ${ang})` : ''}&rsquo;s translation.
         </p>
       )}
+      {/* Grounding readout: the verseId the reading pane highlights, whether the
+          answer grounded in the Rahao unit or the full shabad, and the resolved
+          shabad. Debug aid — always rendered for now so grounding → highlight is
+          easy to eyeball; re-gate behind NODE_ENV once verified. */}
+      {turn.answer && (
+        <p className="ai-answer-card__debug">
+          grounded → verse {turn.groundedVerseId ?? '—'} ·{' '}
+          {turn.groundedInRahao ? 'rahao' : 'full'} · shabad{' '}
+          {turn.selectedShabadId ?? '—'}
+        </p>
+      )}
     </div>
   );
 };

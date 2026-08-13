@@ -213,13 +213,17 @@ const Shabad = (props: Props) => {
               <ShabadContent
                 random={props.random}
                 type="shabad"
-                // In ask mode, highlight the Rahao line when the AI answer is
-                // grounded in it (the closest we can get to "the line the
-                // meaning came from").
+                // In ask mode, highlight the exact panktee the answer is
+                // grounded in: the grounding unit's verseId from the backend
+                // when available, else (older backend) the client-side Rahao
+                // heuristic as a fallback.
                 highlight={
                   props.highlight ||
-                  (isFromAskQuestion && currentTurn?.groundedInRahao
-                    ? findRahaoVerseId(data.verses)
+                  (isFromAskQuestion
+                    ? currentTurn?.groundedVerseId ??
+                      (currentTurn?.groundedInRahao
+                        ? findRahaoVerseId(data.verses)
+                        : undefined)
                     : undefined)
                 }
                 info={data.shabadInfo}
