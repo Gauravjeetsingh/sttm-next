@@ -54,8 +54,11 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   const fullScreenMode = useSelector((state: any) => state.fullScreenMode);
 
   // Hide-on-scroll reading mode: slides the chrome away on scroll-down and
-  // back on scroll-up (no-op while the setting is off).
-  useImmersiveReading(immersiveReading);
+  // back on scroll-up (no-op while the setting is off). Suspended while the
+  // Search / Ask Khalis AI panel is open, so the shabad header — which carries
+  // the back button that closes the panel — always stays visible and never
+  // scrolls out of reach.
+  useImmersiveReading(immersiveReading && !isSearchPanelOpen);
 
   // Side panels always start closed and reset to closed on every (re)visit — no
   // auto-open anywhere. Keyed on path + query so navigating between shabads
