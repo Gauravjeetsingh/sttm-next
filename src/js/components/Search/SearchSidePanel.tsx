@@ -215,6 +215,7 @@ interface VerseDetail {
   source?: { english?: string };
   pageNo?: string;
   writer?: { english?: string };
+  raag?: { unicode?: string; english?: string };
 }
 
 function useAIShabadDetail(shabadId: string | null, preferRahao = false): VerseDetail | null {
@@ -247,6 +248,7 @@ function useAIShabadDetail(shabadId: string | null, preferRahao = false): VerseD
               source: d.shabadInfo?.source,
               pageNo: line.pageNo,
               writer: d.shabadInfo?.writer,
+              raag: d.shabadInfo?.raag,
             }
             : null,
         );
@@ -311,24 +313,20 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   const detail = useAIShabadDetail(turn.answer ? turn.selectedShabadId : null, turn.groundedInRahao);
   if (!turn.answer && !turn.message) return null;
   const firstLine = detail?.verse?.unicode || detail?.verse?.gurmukhi || '';
-  const source = detail?.source?.english || '';
   const ang = detail?.pageNo || '';
+  // A self-contained reference to the grounded shabad for the disclaimer —
+  // the raag heading (e.g. ਗਉੜੀ), falling back to the source.
+  const heading =
+    detail?.raag?.unicode || detail?.raag?.english || detail?.source?.english || 'this Shabad';
   return (
     <div className="ai-answer-card">
       {turn.answer && firstLine && (
         <p className="ai-answer-card__verse">{firstLine}</p>
       )}
       <p className="ai-answer-card__answer">{turn.answer || turn.message}</p>
-      {turn.answer && (source || ang) && (
-        <p className="ai-answer-card__meta">
-          {source && `In ${source}`}
-          {source && ang && ' on '}
-          {ang && `Ang ${ang}`}
-        </p>
-      )}
       {turn.answer && (
         <p className="ai-answer-card__grounding">
-          Answer based on the selected Shabad&apos;s translation.
+          Answer based on {heading}{ang ? ` (Ang ${ang})` : ''}&rsquo;s translation.
         </p>
       )}
     </div>
