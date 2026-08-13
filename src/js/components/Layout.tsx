@@ -1,6 +1,6 @@
 import React from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { useIsMobile } from '@sikhi-ui/core';
+import { useIsMobile, useMediaQuery } from '@sikhi-ui/core';
 import { Header } from './Header';
 import ShabadHeader from './ShabadHeader';
 import ThemeBridge from './ThemeBridge';
@@ -160,9 +160,10 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
         <div className="layout__main">
           {/* Syncs the library theme with the legacy darkMode flag + shortcut. */}
           <ThemeBridge />
-          {/* Mobile shabad-viewer pages get a dedicated header; desktop and all
-              other pages keep the global Header. */}
-          {isShowFullScreen && this.props.isMobile ? (
+          {/* Below-desktop shabad-viewer pages get a dedicated header (through
+              1024px, where the desktop rail takes over); desktop and all other
+              pages keep the global Header. */}
+          {isShowFullScreen && this.props.isBelowDesktop ? (
             <ShabadHeader />
           ) : (
             <Header
@@ -311,9 +312,16 @@ const LayoutWithRouter: React.FC<LayoutWithRouterProps> = (props) => {
   const router = useRouter();
   const pathname = usePathname();
   const isMobile = useIsMobile();
+  // The desktop shabad-page rail (which opens the side panel) is hidden up to
+  // 1024px (its `@include tablet` rule), so the shabad viewer needs its own
+  // header with the Search / Khalis AI triggers for the whole ≤1024px range —
+  // not just mobile (≤768px). We match the rail's exact `max-width: 1024px`
+  // breakpoint (inclusive, so 1024px / iPad landscape is covered) rather than
+  // useIsDesktop's `min-width: 1024px`, which would leave a 1px gap at 1024.
+  const isBelowDesktop = useMediaQuery('(max-width: 1024px)');
   const searchParams = useSearchParams();
   const search = searchParams.toString() ? `?${searchParams.toString()}` : '';
-  return <ConnectedLayout {...props} router={router} pathname={pathname} search={search} isMobile={isMobile} />;
+  return <ConnectedLayout {...props} router={router} pathname={pathname} search={search} isMobile={isMobile} isBelowDesktop={isBelowDesktop} />;
 };
 
 export default LayoutWithRouter;
