@@ -564,6 +564,13 @@
   }
 }
 
+// Meanings section's nav icon sits larger, at 42px.
+.settings-icon--meanings {
+  width: 42px;
+  height: 42px !important;
+  min-width: 42px !important;
+}
+
 .settings-dialog-body {
   flex: 1;
   min-width: 0;

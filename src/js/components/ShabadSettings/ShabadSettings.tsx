@@ -64,7 +64,7 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
                 size="sm"
                 shape="rounded-sm"
                 className={openPopup === 'meanings' ? 'shabad-settings__btn--open' : undefined}
-                leftIcon={<Icon name="meanings" className="sui-icon--lg" />}
+                leftIcon={<Icon name="meanings" className="settings-icon--meanings" />}
               >
                 Meanings
               </PrimaryButton>
