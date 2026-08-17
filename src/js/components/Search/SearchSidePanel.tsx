@@ -14,7 +14,6 @@ import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
 import { aiTurnStageLabel, type ConversationTurn } from '@/hooks/use-khalis-ai-turn';
 import { findRahaoVerse } from '@/util/rahao';
-import { ROUTES } from '@/routes';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
   DEFAULT_SEARCH_SOURCE,
@@ -269,8 +268,8 @@ function useAIShabadDetail(shabadId: string | null, preferRahao = false): VerseD
  * it in the reading pane while keeping the Khalis AI panel open (type=ASK, no
  * `q`, so the thread isn't re-seeded).
  */
-const AIShabadCard: React.FC<{ shabadId: string }> = ({ shabadId }) => {
-  const router = useRouter();
+const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string }> = ({ shabadId, turnLocalId }) => {
+  const { regenerateForShabad } = useShabadContext();
   const larivaar = useSelector((state: any) => state.larivaar);
   const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
   const lineHeight = useSelector((state: any) => state.lineHeight);
@@ -283,7 +282,10 @@ const AIShabadCard: React.FC<{ shabadId: string }> = ({ shabadId }) => {
       source={verse.source?.english || ''}
       ang={verse.pageNo || ''}
       writer={verse.writer?.english || ''}
-      onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${shabadId}` }); router.push(`${ROUTES.SHABAD}?type=${SEARCH_TYPES.ASK_A_QUESTION}&id=${shabadId}`); }}
+      // Clicking a related shabad re-grounds this turn's answer in it (rather
+      // than navigating away): the answer regenerates and the reading pane
+      // follows the new selected shabad.
+      onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${shabadId}` }); regenerateForShabad(turnLocalId, shabadId); }}
       style={{ cursor: 'pointer' }}
       displayOptions={{
         // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
@@ -342,7 +344,7 @@ const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
       <p className="search-side-panel__other-answers">Related Shabads</p>
       <div className="search-side-panel__results">
         {ids.map((id) => (
-          <AIShabadCard key={id} shabadId={id} />
+          <AIShabadCard key={id} shabadId={id} turnLocalId={turn.id} />
         ))}
       </div>
     </>
