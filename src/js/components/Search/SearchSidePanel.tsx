@@ -341,7 +341,7 @@ const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   if (ids.length === 0) return null;
   return (
     <>
-      <p className="search-side-panel__other-answers">Related Shabads</p>
+      <p className="search-side-panel__other-answers">Other Answers</p>
       <div className="search-side-panel__results">
         {ids.map((id) => (
           <AIShabadCard key={id} shabadId={id} turnLocalId={turn.id} />
