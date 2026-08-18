@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { askTurn, resetKhalisAiSession, TurnEvent, TurnStage } from '@/util/khalis-ai-api';
-import { toBanidbShabadId } from '@/util/khalis-ai-ids';
+import { banidbVerseIdFromEvidenceId, toBanidbShabadId } from '@/util/khalis-ai-ids';
 
 export type KhalisAiStatus =
   | 'idle'
@@ -22,13 +22,8 @@ export interface KhalisAiTurnState {
   relatedShabadIds: string[];
   // A human message for source_only / no_match outcomes.
   message: string | null;
-  // True when the answer is grounded in the shabad's Rahao unit (vs the whole
-  // shabad) — kept as a fallback signal for the client-side Rahao heuristic.
-  groundedInRahao: boolean;
-  // banidb verseId of the exact panktee the answer is grounded in, taken from
-  // the grounding search unit's startVerseId (Rahao line when grounded in
-  // Rahao, otherwise the shabad/chunk's first content line). Null until a
-  // backend that supplies it answers — the reading pane then highlights it.
+  // banidb verseId of the answer verse the AI used, from the backend's
+  // answerVerses. The reading pane highlights it; null when none was supplied.
   groundedVerseId: number | null;
 }
 
@@ -39,7 +34,6 @@ const INITIAL: KhalisAiTurnState = {
   selectedShabadId: null,
   relatedShabadIds: [],
   message: null,
-  groundedInRahao: false,
   groundedVerseId: null,
 };
 
@@ -59,34 +53,25 @@ export function aiTurnStageLabel(turn: KhalisAiTurnState | null): string {
   return (turn?.stage && AI_STAGE_LABELS[turn.stage]) || 'Asking Khalis AI…';
 }
 
-// A supporting search unit as it arrives on the terminal event: the grounding
-// evidence for the answer, carrying the banidb verseId of the line it grounds.
-interface SupportingUnit {
+// An answer verse as it arrives on the terminal event: the backend-selected
+// line(s) the answer is grounded in, whose evidenceId carries the banidb VerseID.
+interface AnswerVerse {
   evidenceId?: string;
-  unitType?: string;
-  startVerseId?: number;
 }
 
-// The banidb verseId the answer is grounded in, resolved from the grounding
-// units' startVerseId. We prefer the unit(s) the answer actually cites (matched
-// by evidenceId against the sentences' supportingLineIds), then prefer a Rahao
-// unit — the refrain is the tightest ground — and otherwise take the first
-// unit's start line. Returns null when no unit carries a verse id (an older
-// backend), so the caller can fall back to its Rahao heuristic.
-function groundedVerseId(
-  units: SupportingUnit[],
-  answer: { sentences?: Array<{ supportingLineIds?: string[] }> } | null | undefined,
-): number | null {
-  if (units.length === 0) return null;
-  const citedIds = new Set(
-    (answer?.sentences ?? []).flatMap((sentence) => sentence.supportingLineIds ?? []),
-  );
-  const cited = units.filter(
-    (unit) => unit.evidenceId !== undefined && citedIds.has(unit.evidenceId),
-  );
-  const pool = cited.length > 0 ? cited : units;
-  const chosen = pool.find((unit) => unit.unitType === 'rahao') ?? pool[0];
-  return typeof chosen?.startVerseId === 'number' ? chosen.startVerseId : null;
+// The banidb verseId of the primary answer verse the AI used, from the backend's
+// answerVerses (evidence ids of the form `…:verse:<banidbVerseID>`). Takes the
+// first entry that carries a verse id; null when none do (e.g. an older backend
+// that does not emit answerVerses).
+function answerVerseId(answerVerses: AnswerVerse[] | undefined): number | null {
+  if (!Array.isArray(answerVerses)) return null;
+  for (const verse of answerVerses) {
+    const id = verse.evidenceId
+      ? banidbVerseIdFromEvidenceId(verse.evidenceId)
+      : null;
+    if (id !== null) return Number(id);
+  }
+  return null;
 }
 
 // Runs a single Khalis AI turn and pushes live state to `onUpdate` as SSE events
@@ -127,11 +112,6 @@ export async function runKhalisAiTurn(
         if (event.type === 'terminal') {
           const { outcome } = event.data;
           if (outcome === 'answer_complete') {
-            const units: SupportingUnit[] = Array.isArray(
-              event.data.selectedShabad?.supportingSearchUnits,
-            )
-              ? event.data.selectedShabad.supportingSearchUnits
-              : [];
             emit({
               status: 'answered',
               stage: null,
@@ -139,10 +119,9 @@ export async function runKhalisAiTurn(
               selectedShabadId:
                 toBanidbShabadId(event.data.selectedShabad.shabadId) ??
                 state.selectedShabadId,
-              // Grounded in the Rahao line (vs the whole shabad) when any
-              // supporting search unit is of type `rahao`.
-              groundedInRahao: units.some((unit) => unit.unitType === 'rahao'),
-              groundedVerseId: groundedVerseId(units, event.data.answer),
+              groundedVerseId: answerVerseId(
+                event.data.answerVerses as AnswerVerse[] | undefined,
+              ),
             });
           } else if (outcome === 'source_only') {
             emit({

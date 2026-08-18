@@ -1,10 +1,6 @@
 // The Khalis AI corpus keys shabads as `sttm:shabad:<N>`, where <N> is the
 // upstream banidb ShabadID (see corpus-importer/jsonl-reader.ts). Strip the
 // prefix to get the id the app + banidb use for loading/navigation.
-//
-// Evidence/stable ids (`sttm:shabad:N:pss_english:<version>:full|rahao:<k>`)
-// index translation units, not banidb VerseIDs, so there's no reliable
-// per-verse highlight id — we navigate at shabad level.
 
 const SHABAD_ID_PREFIX = 'sttm:shabad:';
 
@@ -14,4 +10,13 @@ export function toBanidbShabadId(khalisShabadId: string): string | null {
   if (!khalisShabadId.startsWith(SHABAD_ID_PREFIX)) return null;
   const id = khalisShabadId.slice(SHABAD_ID_PREFIX.length);
   return /^\d+$/.test(id) ? id : null;
+}
+
+// Answer-verse evidence ids have the form
+// `sttm:shabad:N:pss_english:<version>:verse:<banidbVerseID>`; the final segment
+// is the banidb VerseID. Returns it as a string, or null for non-verse units
+// (`:full:k` / `:rahao:k`).
+export function banidbVerseIdFromEvidenceId(evidenceId: string): string | null {
+  const match = /:verse:(\d+)$/u.exec(evidenceId);
+  return match ? match[1] : null;
 }

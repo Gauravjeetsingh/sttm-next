@@ -173,8 +173,8 @@
       color: var(--sui-semantic-foreground-muted);
     }
 
-    // Dev-only grounding readout (verseId + unit type). Monospaced and boxed so
-    // it reads as diagnostic chrome, not part of the answer.
+    // Dev-only grounding readout (highlighted answer verse + shabad). Monospaced
+    // and boxed so it reads as diagnostic chrome, not part of the answer.
     &__debug {
       margin: var(--sui-spacing-1) 0 0;
       padding: var(--sui-spacing-1);
@@ -185,6 +185,7 @@
       font-size: var(--sui-typography-font-sizes-xs);
       color: var(--sui-semantic-foreground-muted);
     }
+
   }
 
   &__other-answers {
