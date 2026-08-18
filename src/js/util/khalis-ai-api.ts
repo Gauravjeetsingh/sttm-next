@@ -148,10 +148,18 @@ export async function askTurn(
   if (!response.ok || !response.body) {
     throw new Error(`khalis-ai turn failed: ${response.status}`);
   }
+  await streamSse(response, onEvent);
+}
 
-  // Parse the SSE stream. Frames are separated by a blank line (\n\n or \r\n\r\n);
-  // the `data:` line(s) carry the whole event object (joined if multi-line).
-  const reader = response.body.getReader();
+// Parse an SSE response body, emitting each typed event to `onEvent` until the
+// stream closes. Frames are separated by a blank line (\n\n or \r\n\r\n); the
+// `data:` line(s) carry the whole event object (joined if multi-line). Shared by
+// askTurn and regenerateTurn (both stream the same typed Turn events).
+async function streamSse(
+  response: Response,
+  onEvent: (event: TurnEvent) => void,
+): Promise<void> {
+  const reader = response.body!.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
   for (;;) {
@@ -177,4 +185,51 @@ export async function askTurn(
     }
     if (done) break;
   }
+}
+
+function postRegenerate(
+  turnId: string,
+  expectedTurnVersion: number,
+  selectedShabadId: string,
+  csrf: string,
+  signal?: AbortSignal,
+): Promise<Response> {
+  const clientRequestId = uuid();
+  return fetch(`${BASE}/chat/turn/${encodeURIComponent(turnId)}/regenerate`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'text/event-stream',
+      'x-csrf-token': csrf,
+      'idempotency-key': clientRequestId,
+    },
+    body: JSON.stringify({ clientRequestId, expectedTurnVersion, selectedShabadId }),
+    signal,
+  });
+}
+
+// Regenerate an existing turn grounded in a different (user-chosen) shabad, and
+// stream its typed events. `expectedTurnVersion` is the backend turn's current
+// version (optimistic concurrency). Re-establishes the session once on auth
+// failure, mirroring askTurn.
+export async function regenerateTurn(
+  turnId: string,
+  expectedTurnVersion: number,
+  selectedShabadId: string,
+  onEvent: (event: TurnEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  let csrf = await ensureSession();
+  let response = await postRegenerate(turnId, expectedTurnVersion, selectedShabadId, csrf, signal);
+
+  if (response.status === 401 || response.status === 403) {
+    setSessionCsrfToken(null);
+    csrf = await establishSession();
+    response = await postRegenerate(turnId, expectedTurnVersion, selectedShabadId, csrf, signal);
+  }
+  if (!response.ok || !response.body) {
+    throw new Error(`khalis-ai regenerate failed: ${response.status}`);
+  }
+  await streamSse(response, onEvent);
 }

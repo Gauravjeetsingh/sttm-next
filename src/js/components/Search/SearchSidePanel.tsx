@@ -13,7 +13,6 @@ import SearchForm from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
 import { aiTurnStageLabel, type ConversationTurn } from '@/hooks/use-khalis-ai-turn';
-import { ROUTES } from '@/routes';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
   DEFAULT_SEARCH_SOURCE,
@@ -274,8 +273,8 @@ function useAIShabadDetail(
  * it in the reading pane while keeping the Khalis AI panel open (type=ASK, no
  * `q`, so the thread isn't re-seeded).
  */
-const AIShabadCard: React.FC<{ shabadId: string }> = ({ shabadId }) => {
-  const router = useRouter();
+const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string }> = ({ shabadId, turnLocalId }) => {
+  const { regenerateForShabad } = useShabadContext();
   const larivaar = useSelector((state: any) => state.larivaar);
   const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
   const lineHeight = useSelector((state: any) => state.lineHeight);
@@ -288,7 +287,10 @@ const AIShabadCard: React.FC<{ shabadId: string }> = ({ shabadId }) => {
       source={verse.source?.english || ''}
       ang={verse.pageNo || ''}
       writer={verse.writer?.english || ''}
-      onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${shabadId}` }); router.push(`${ROUTES.SHABAD}?type=${SEARCH_TYPES.ASK_A_QUESTION}&id=${shabadId}`); }}
+      // Clicking a related shabad re-grounds this turn's answer in it (rather
+      // than navigating away): the answer regenerates and the reading pane
+      // follows the new selected shabad.
+      onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${shabadId}` }); regenerateForShabad(turnLocalId, shabadId); }}
       style={{ cursor: 'pointer' }}
       displayOptions={{
         // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
@@ -315,6 +317,7 @@ const AIShabadCard: React.FC<{ shabadId: string }> = ({ shabadId }) => {
  * Sahib Ji on Ang 383").
  */
 const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
+  // Prefer the verse the AI used; fall back to the first line.
   const detail = useAIShabadDetail(
     turn.answer ? turn.selectedShabadId : null,
     turn.groundedVerseId != null ? String(turn.groundedVerseId) : null,
@@ -357,10 +360,10 @@ const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   if (ids.length === 0) return null;
   return (
     <>
-      <p className="search-side-panel__other-answers">Related Shabads</p>
+      <p className="search-side-panel__other-answers">Other Answers</p>
       <div className="search-side-panel__results">
         {ids.map((id) => (
-          <AIShabadCard key={id} shabadId={id} />
+          <AIShabadCard key={id} shabadId={id} turnLocalId={turn.id} />
         ))}
       </div>
     </>

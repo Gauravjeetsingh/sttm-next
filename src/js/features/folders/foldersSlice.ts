@@ -202,6 +202,16 @@ const foldersSlice = createSlice({
         }
       }
       for (const f of byId.values()) reordered.push(f);
+      // Bump updatedAt on every folder whose position actually changed, so the
+      // server's per-folder last-write-wins sync applies the new order (order is
+      // stored as each folder's `position`; without a timestamp bump LWW would
+      // skip the reorder as "not newer"). Ties are broken to the same instant.
+      const ts = now();
+      reordered.forEach((f, index) => {
+        if (state.folders[index]?.id !== f.id) {
+          f.updatedAt = ts;
+        }
+      });
       state.folders = reordered;
     },
     // Public sharing applies to folders of any source — SG folders are

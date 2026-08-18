@@ -20,3 +20,10 @@ export function banidbVerseIdFromEvidenceId(evidenceId: string): string | null {
   const match = /:verse:(\d+)$/u.exec(evidenceId);
   return match ? match[1] : null;
 }
+
+// Inverse of `toBanidbShabadId`: the Khalis AI `sttm:shabad:<N>` id for a banidb
+// ShabadID, used when the app hands a user-chosen shabad back to the backend
+// (e.g. to regenerate an answer grounded in that shabad).
+export function toKhalisShabadId(banidbShabadId: string): string {
+  return `${SHABAD_ID_PREFIX}${banidbShabadId}`;
+}

@@ -257,7 +257,17 @@ const pothiSlice = createSlice({
       }
       for (const f of byId.values()) reordered.push(f);
       // Pinned folders stay at the front regardless of where they were dropped.
-      state.folders = pinnedFirst(reordered);
+      const finalOrder = pinnedFirst(reordered);
+      // Bump updatedAt on folders whose position changed so the server's
+      // per-folder last-write-wins sync applies the new order (stored as each
+      // folder's `position`); without a timestamp bump LWW skips the reorder.
+      const ts = now();
+      finalOrder.forEach((f, index) => {
+        if (state.folders[index]?.id !== f.id) {
+          f.updatedAt = ts;
+        }
+      });
+      state.folders = finalOrder;
     },
     // Pin/unpin a whole folder; pinned folders are kept at the front of the
     // list so they show first.

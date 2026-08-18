@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { askTurn, resetKhalisAiSession, TurnEvent, TurnStage } from '@/util/khalis-ai-api';
-import { banidbVerseIdFromEvidenceId, toBanidbShabadId } from '@/util/khalis-ai-ids';
+import { askTurn, regenerateTurn, resetKhalisAiSession, TurnEvent, TurnStage } from '@/util/khalis-ai-api';
+import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from '@/util/khalis-ai-ids';
 
 export type KhalisAiStatus =
   | 'idle'
@@ -25,6 +25,10 @@ export interface KhalisAiTurnState {
   // banidb verseId of the answer verse the AI used, from the backend's
   // answerVerses. The reading pane highlights it; null when none was supplied.
   groundedVerseId: number | null;
+  // Backend turn identity + version — needed to regenerate this turn grounded in
+  // a different shabad (optimistic concurrency uses the version).
+  turnId: string | null;
+  turnVersion: number | null;
 }
 
 const INITIAL: KhalisAiTurnState = {
@@ -35,6 +39,8 @@ const INITIAL: KhalisAiTurnState = {
   relatedShabadIds: [],
   message: null,
   groundedVerseId: null,
+  turnId: null,
+  turnVersion: null,
 };
 
 // Human labels for the live progress stage, shown beside the typing dots.
@@ -74,6 +80,68 @@ function answerVerseId(answerVerses: AnswerVerse[] | undefined): number | null {
   return null;
 }
 
+// Translate one streamed Turn event into a state patch. Shared by the initial
+// ask (runKhalisAiTurn) and by regeneration (runKhalisAiRegeneration) — both
+// stream the same event shapes (progress → sources → terminal).
+function applyTurnEvent(
+  event: TurnEvent,
+  emit: (patch: Partial<KhalisAiTurnState>) => void,
+  getState: () => KhalisAiTurnState,
+): void {
+  if (event.type === 'progress') {
+    emit({ stage: event.data.stage as TurnStage });
+    return;
+  }
+  if (event.type === 'sources') {
+    const selected = toBanidbShabadId(event.data.selectedShabadId);
+    const related = (event.data.candidates as Array<{ shabadId: string }>)
+      .map((candidate) => toBanidbShabadId(candidate.shabadId))
+      .filter((id): id is string => id !== null && id !== selected);
+    emit({
+      selectedShabadId: selected ?? getState().selectedShabadId,
+      relatedShabadIds: related,
+    });
+    return;
+  }
+  if (event.type === 'terminal') {
+    // Capture the backend turn identity/version (present on every terminal
+    // outcome) so this turn can later be regenerated.
+    emit({
+      turnId: event.data.turnId ?? getState().turnId,
+      turnVersion: event.data.turnVersion ?? getState().turnVersion,
+    });
+    const { outcome } = event.data;
+    if (outcome === 'answer_complete') {
+      emit({
+        status: 'answered',
+        stage: null,
+        answer: event.data.answer?.text ?? null,
+        selectedShabadId:
+          toBanidbShabadId(event.data.selectedShabad.shabadId) ??
+          getState().selectedShabadId,
+        groundedVerseId: answerVerseId(
+          event.data.answerVerses as AnswerVerse[] | undefined,
+        ),
+      });
+    } else if (outcome === 'source_only') {
+      emit({
+        status: 'answered',
+        stage: null,
+        selectedShabadId:
+          toBanidbShabadId(event.data.selectedShabadId) ??
+          getState().selectedShabadId,
+        message: event.data.message ?? null,
+      });
+    } else if (outcome === 'no_match') {
+      emit({ status: 'no_match', stage: null, message: event.data.message ?? null });
+    } else if (outcome === 'refusal') {
+      emit({ status: 'refused', stage: null });
+    } else {
+      emit({ status: 'error', stage: null });
+    }
+  }
+}
+
 // Runs a single Khalis AI turn and pushes live state to `onUpdate` as SSE events
 // arrive (progress stage → sources → terminal), with ids mapped to banidb
 // ShabadIDs. Resolves when the stream closes. Never throws — a failure/abort
@@ -93,54 +161,43 @@ export async function runKhalisAiTurn(
   try {
     await askTurn(
       question,
-      (event: TurnEvent) => {
-        if (event.type === 'progress') {
-          emit({ stage: event.data.stage as TurnStage });
-          return;
-        }
-        if (event.type === 'sources') {
-          const selected = toBanidbShabadId(event.data.selectedShabadId);
-          const related = (event.data.candidates as Array<{ shabadId: string }>)
-            .map((candidate) => toBanidbShabadId(candidate.shabadId))
-            .filter((id): id is string => id !== null && id !== selected);
-          emit({
-            selectedShabadId: selected ?? state.selectedShabadId,
-            relatedShabadIds: related,
-          });
-          return;
-        }
-        if (event.type === 'terminal') {
-          const { outcome } = event.data;
-          if (outcome === 'answer_complete') {
-            emit({
-              status: 'answered',
-              stage: null,
-              answer: event.data.answer?.text ?? null,
-              selectedShabadId:
-                toBanidbShabadId(event.data.selectedShabad.shabadId) ??
-                state.selectedShabadId,
-              groundedVerseId: answerVerseId(
-                event.data.answerVerses as AnswerVerse[] | undefined,
-              ),
-            });
-          } else if (outcome === 'source_only') {
-            emit({
-              status: 'answered',
-              stage: null,
-              selectedShabadId:
-                toBanidbShabadId(event.data.selectedShabadId) ??
-                state.selectedShabadId,
-              message: event.data.message ?? null,
-            });
-          } else if (outcome === 'no_match') {
-            emit({ status: 'no_match', stage: null, message: event.data.message ?? null });
-          } else if (outcome === 'refusal') {
-            emit({ status: 'refused', stage: null });
-          } else {
-            emit({ status: 'error', stage: null });
-          }
-        }
-      },
+      (event: TurnEvent) => applyTurnEvent(event, emit, () => state),
+      signal,
+    );
+  } catch {
+    if (!signal?.aborted) emit({ status: 'error', stage: null });
+  }
+}
+
+// Regenerates an existing backend turn grounded in `selectedShabadId` (a Khalis
+// `sttm:shabad:<N>` id), streaming live state to `onUpdate` exactly like a fresh
+// turn. Keeps the backend turnId; the version bumps. Never throws — a failure
+// surfaces as 'error' (aborts stay silent).
+export async function runKhalisAiRegeneration(
+  turnId: string,
+  expectedTurnVersion: number,
+  selectedShabadId: string,
+  onUpdate: (state: KhalisAiTurnState) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  let state: KhalisAiTurnState = {
+    ...INITIAL,
+    status: 'loading',
+    turnId,
+    turnVersion: expectedTurnVersion,
+  };
+  const emit = (patch: Partial<KhalisAiTurnState>) => {
+    state = { ...state, ...patch };
+    onUpdate(state);
+  };
+  emit({}); // announce the initial loading state
+
+  try {
+    await regenerateTurn(
+      turnId,
+      expectedTurnVersion,
+      selectedShabadId,
+      (event: TurnEvent) => applyTurnEvent(event, emit, () => state),
       signal,
     );
   } catch {
@@ -169,6 +226,10 @@ export interface KhalisAiConversation {
   start: (question: string) => void;
   /** Clear the thread and drop the session. */
   reset: () => void;
+  /** Re-ground an existing turn's answer in a different (user-chosen) shabad,
+   *  by its banidb ShabadID. Updates that turn in place. No-op if the turn is
+   *  unsettled, already grounded there, or its backend identity is unknown. */
+  regenerate: (turnId: string, banidbShabadId: string) => void;
 }
 
 function conversationTurnId(): string {
@@ -302,7 +363,36 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     setTurns([]);
   }, [abortAll]);
 
+  // Latest turns, readable inside the (unmemoized-on-turns) regenerate callback
+  // without staleness.
+  const turnsRef = useRef(turns);
+  turnsRef.current = turns;
+
+  const regenerate = useCallback((turnLocalId: string, banidbShabadId: string) => {
+    const turn = turnsRef.current.find((t) => t.id === turnLocalId);
+    // Need a settled turn with a known backend identity to regenerate.
+    if (!turn || turn.turnId === null || turn.turnVersion === null) return;
+    if (turn.status === 'loading') return;
+    // Already grounded in this shabad — nothing to do.
+    if (turn.status === 'answered' && turn.selectedShabadId === banidbShabadId) return;
+
+    controllersRef.current.get(turnLocalId)?.abort();
+    const controller = new AbortController();
+    controllersRef.current.set(turnLocalId, controller);
+    void runKhalisAiRegeneration(
+      turn.turnId,
+      turn.turnVersion,
+      toKhalisShabadId(banidbShabadId),
+      (state) => {
+        setTurns((prev) => prev.map((t) => (t.id === turnLocalId ? { ...t, ...state } : t)));
+      },
+      controller.signal,
+    ).finally(() => {
+      controllersRef.current.delete(turnLocalId);
+    });
+  }, []);
+
   const currentTurn = turns.length > 0 ? turns[turns.length - 1] : null;
 
-  return { turns, currentTurn, hydrated, ask, start, reset };
+  return { turns, currentTurn, hydrated, ask, start, reset, regenerate };
 }

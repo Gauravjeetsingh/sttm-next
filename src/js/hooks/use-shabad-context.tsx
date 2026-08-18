@@ -72,6 +72,8 @@ interface ShabadContextValue {
   startConversation: (question: string) => void;
   askFollowUp: (question: string) => void;
   resetConversation: () => void;
+  /** Re-ground a turn's answer in a user-chosen shabad (banidb ShabadID). */
+  regenerateForShabad: (turnId: string, banidbShabadId: string) => void;
 }
 
 const ShabadContext = createContext<ShabadContextValue>({
@@ -91,6 +93,7 @@ const ShabadContext = createContext<ShabadContextValue>({
   startConversation: () => {},
   askFollowUp: () => {},
   resetConversation: () => {},
+  regenerateForShabad: () => {},
 });
 
 export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -107,6 +110,7 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     ask: askFollowUp,
     start: startConversation,
     reset: resetConversation,
+    regenerate: regenerateForShabad,
   } = useKhalisAiConversation();
 
   const translationLanguages = useSelector((state: { translationLanguages: string[] }) => state.translationLanguages);
@@ -196,7 +200,8 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     startConversation,
     askFollowUp,
     resetConversation,
-  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility, conversation, currentTurn, conversationHydrated, startConversation, askFollowUp, resetConversation]);
+    regenerateForShabad,
+  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility, conversation, currentTurn, conversationHydrated, startConversation, askFollowUp, resetConversation, regenerateForShabad]);
 
   return (
     <ShabadContext.Provider value={value}>
