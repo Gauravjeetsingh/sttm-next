@@ -172,6 +172,20 @@
       text-align: right;
       color: var(--sui-semantic-foreground-muted);
     }
+
+    // Dev-only grounding readout (highlighted answer verse + shabad). Monospaced
+    // and boxed so it reads as diagnostic chrome, not part of the answer.
+    &__debug {
+      margin: var(--sui-spacing-1) 0 0;
+      padding: var(--sui-spacing-1);
+      border-radius: var(--sui-radii-sm);
+      background: var(--sui-semantic-background-glass);
+      border: 1px dashed var(--sui-semantic-border-muted);
+      font-family: var(--sui-typography-font-families-mono, monospace);
+      font-size: var(--sui-typography-font-sizes-xs);
+      color: var(--sui-semantic-foreground-muted);
+    }
+
   }
 
   &__other-answers {

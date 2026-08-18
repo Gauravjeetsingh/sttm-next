@@ -13,7 +13,6 @@ import SearchForm from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
 import { aiTurnStageLabel, type ConversationTurn } from '@/hooks/use-khalis-ai-turn';
-import { findRahaoVerse } from '@/util/rahao';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
   DEFAULT_SEARCH_SOURCE,
@@ -217,7 +216,10 @@ interface VerseDetail {
   raag?: { unicode?: string; english?: string };
 }
 
-function useAIShabadDetail(shabadId: string | null, preferRahao = false): VerseDetail | null {
+function useAIShabadDetail(
+  shabadId: string | null,
+  preferVerseId: string | null = null,
+): VerseDetail | null {
   const [detail, setDetail] = useState<VerseDetail | null>(null);
   useEffect(() => {
     if (!shabadId) {
@@ -230,10 +232,13 @@ function useAIShabadDetail(shabadId: string | null, preferRahao = false): VerseD
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .then((d: any) => {
         if (cancelled) return;
-        // The displayed line is the shabad's first verse, unless the answer is
-        // grounded in the Rahao line — then show that instead.
+        // Show the answer verse the AI used when known, else the first verse.
         const verses = d?.verses ?? [];
-        const line = (preferRahao && findRahaoVerse(verses)) || verses[0];
+        const line =
+          (preferVerseId &&
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            verses.find((v: any) => String(v.verseId) === preferVerseId)) ||
+          verses[0];
         setDetail(
           line
             ? {
@@ -258,7 +263,7 @@ function useAIShabadDetail(shabadId: string | null, preferRahao = false): VerseD
     return () => {
       cancelled = true;
     };
-  }, [shabadId, preferRahao]);
+  }, [shabadId, preferVerseId]);
   return detail;
 }
 
@@ -312,7 +317,11 @@ const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string }> = ({ sha
  * Sahib Ji on Ang 383").
  */
 const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
-  const detail = useAIShabadDetail(turn.answer ? turn.selectedShabadId : null, turn.groundedInRahao);
+  // Prefer the verse the AI used; fall back to the first line.
+  const detail = useAIShabadDetail(
+    turn.answer ? turn.selectedShabadId : null,
+    turn.groundedVerseId != null ? String(turn.groundedVerseId) : null,
+  );
   if (!turn.answer && !turn.message) return null;
   const firstLine = detail?.verse?.unicode || detail?.verse?.gurmukhi || '';
   const ang = detail?.pageNo || '';
@@ -329,6 +338,16 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
       {turn.answer && (
         <p className="ai-answer-card__grounding">
           Answer based on {heading}{ang ? ` (Ang ${ang})` : ''}&rsquo;s translation.
+        </p>
+      )}
+      {/* Grounding readout: the answer verse the reading pane highlights and the
+          resolved shabad. Debug aid — always rendered for now so
+          answerVerses → highlight is easy to eyeball; re-gate behind NODE_ENV
+          once verified. */}
+      {turn.answer && (
+        <p className="ai-answer-card__debug">
+          grounded → verse {turn.groundedVerseId ?? '—'} · shabad{' '}
+          {turn.selectedShabadId ?? '—'}
         </p>
       )}
     </div>

@@ -11,7 +11,6 @@ import { toShabadURL, isKeyExists } from '../../util';
 import { SEARCH_TYPES } from '../../constants';
 import { useShabadContext } from '@/hooks';
 import ShabadSkeleton from './ShabadSkeleton';
-import { findRahaoVerseId } from '@/util/rahao';
 
 interface Props {
   random: boolean;
@@ -213,13 +212,12 @@ const Shabad = (props: Props) => {
               <ShabadContent
                 random={props.random}
                 type="shabad"
-                // In ask mode, highlight the Rahao line when the AI answer is
-                // grounded in it (the closest we can get to "the line the
-                // meaning came from").
+                // In ask mode, highlight the answer verse the AI used (the
+                // backend's answerVerses, mapped to a banidb VerseID).
                 highlight={
                   props.highlight ||
-                  (isFromAskQuestion && currentTurn?.groundedInRahao
-                    ? findRahaoVerseId(data.verses)
+                  (isFromAskQuestion
+                    ? currentTurn?.groundedVerseId ?? undefined
                     : undefined)
                 }
                 info={data.shabadInfo}
