@@ -17,74 +17,86 @@ Powered by [<img height="30" src="http://www.banidb.com/wp-content/uploads/2018/
 
 ## Build Instructions
 
-Make sure you've [`git`](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git) & [`nodejs`](https://nodejs.org/en/) installed in your system. We advise using Node version 8 or above, and npm version 5.7 or above.
+This app runs on **Node 22** and uses the Khalis design system (`@sikhi-ui/core`), which is developed in a **separate repo** and **linked in locally**. So the setup is: get Node 22, build & link the design system, install with `--legacy-peer-deps`, then run.
 
-Open terminal and follow these steps;
+Prerequisites: [`git`](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git) and [`nvm`](https://github.com/nvm-sh/nvm) (to manage Node versions).
 
-- **Step 1**: Clone the repo.
+### 1. Clone the repo
 
 ```bash
 git clone https://github.com/KhalisFoundation/sttm-web/
-```
-
-You should now see a `sttm-web` folder in your present working directory. Let's change directory to it.
-
-```bash
 cd sttm-web/
 ```
 
-- **Step 3**: Setup node version 18
+### 2. Use Node 22
 
-  - Install nvm (if not already installed)
-
-  ```bash
-  curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
-  ```
-
-  - Restart the terminal or run the following to activate
-
-  ```bash
-  export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
-  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" # This loads nvm
-  ```
-
-  - Install node 18.18 using nvm
-
-  ```bash
-  nvm install 18.18
-  ```
-
-  - Switch to node 18
-
-  ```bash
-  nvm use 18.18
-  ```
-
-- **Step 4**: Install dependencies.
+Install nvm if you don't have it:
 
 ```bash
-# `ci` doesn't update package.json, and uses package-lock.json to install intended deps.
-# This makes it pretty speedy and doesn't cause unintended updates.
-npm ci
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+# then restart your terminal, or load nvm in the current shell:
+export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 ```
 
-This will use `npm` that is included with `nodejs` to install project dependencies.
+Then install and select Node 22 (an `.nvmrc` is included, so `nvm use` picks it up):
 
-- **Step 5**: Start the project.
+```bash
+nvm install 22
+nvm use
+```
 
-If you are running this project for the first time or did some change, run the following command to create a build and run it:
+### 3. Set up the `@sikhi-ui/core` design system (required)
+
+`@sikhi-ui/core` is consumed from a **local build** of the design system. Clone and build it **as a sibling folder** of `sttm-web` (named `sikhi-ui-library`), then register it for linking:
+
+```bash
+cd ..   # the folder that contains sttm-web
+git clone https://github.com/KhalisFoundation/khalis-design-system.git sikhi-ui-library
+cd sikhi-ui-library
+nvm use            # Node 20 — the design system's own .nvmrc
+yarn install
+yarn build         # builds packages/core into dist/
+cd packages/core && npm link && cd -   # registers @sikhi-ui/core globally
+```
+
+> The design system is a **Yarn** monorepo — see its README for details. Rebuild it (`yarn build`, or `yarn dev` to watch) whenever you change design-system code.
+
+### 4. Install dependencies
+
+Back in `sttm-web`, on Node 22:
+
+```bash
+cd ../sttm-web
+nvm use            # Node 22
+npm install --legacy-peer-deps
+```
+
+> `--legacy-peer-deps` is **required** — the dependency tree has peer-dependency conflicts that make a plain `npm install` (or `npm ci`) fail.
+
+### 5. Link the local design system
+
+```bash
+npm link @sikhi-ui/core
+```
+
+This points `node_modules/@sikhi-ui/core` at your local `sikhi-ui-library` build instead of the published package. Re-run it if a later `npm install` replaces the link.
+
+### 6. Run the app
+
+First run (or after any change) — build everything and start the server:
 
 ```bash
 npm run dev
 ```
 
-If you want to start a previous build, run the following command.
+To serve a previously built copy without rebuilding:
 
 ```bash
 npm start
 ```
 
-This will run a bunch of build tools and a `nodejs` server to deploy the code locally.
+This runs a set of build watchers plus a `nodejs` server to serve the app locally.
 
 ## Contributing
 
