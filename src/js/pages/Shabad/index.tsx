@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { buildApiUrl } from '@sttm/banidb';
 import { useSelector } from 'react-redux';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 import PageLoader from '../PageLoader';
 import { pageView } from '../../util/analytics';
@@ -9,6 +10,7 @@ import Banner from '../../components/Banner/Banner';
 import ListOfShabads from '../../components/ShabadContent/ListOfShabads';
 import { toShabadURL, isKeyExists } from '../../util';
 import { SEARCH_TYPES } from '../../constants';
+import { ROUTES } from '@/routes';
 import { useShabadContext } from '@/hooks';
 import ShabadSkeleton from './ShabadSkeleton';
 
@@ -36,6 +38,8 @@ interface StoreSliceState {
 }
 
 const Shabad = (props: Props) => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const state = useSelector((s: StoreSliceState) => ({
     isVisraam: s.visraams,
     isLarivaarAssist: s.larivaarAssist,
@@ -87,24 +91,20 @@ const Shabad = (props: Props) => {
     }
   }, [currentTurn?.selectedShabadId]);
 
-  // Reflect the AI-resolved shabad in the URL (alongside the question `q`) so it
-  // is shareable and survives a reload, while staying in ask mode. Skip when the
-  // URL already carries an explicit id (e.g. a related-shabad click navigated
-  // here) — that shabad is authoritative, not the turn's resolved one.
+  // Keep the URL authoritative: when the latest AI turn selects a different
+  // shabad, navigate through Next.js so useSearchParams updates props.id.
   useEffect(() => {
-    if (!isFromAskQuestion || props.id) return;
-    const id = currentTurn?.selectedShabadId;
-    if (!id) return;
-    try {
-      const url = new URL(window.location.href);
-      if (url.searchParams.get('id') !== id) {
-        url.searchParams.set('id', id);
-        window.history.replaceState(window.history.state, '', url);
-      }
-    } catch {
-      // no-op if history / URL is unavailable
-    }
-  }, [isFromAskQuestion, props.id, currentTurn?.selectedShabadId]);
+    const selectedShabadId = currentTurn?.selectedShabadId;
+    if (
+      !isFromAskQuestion ||
+      !selectedShabadId ||
+      selectedShabadId === props.id
+    ) return;
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('id', selectedShabadId);
+    router.replace(ROUTES.SHABAD + '?' + params.toString(), { scroll: false });
+  }, [currentTurn?.selectedShabadId, isFromAskQuestion, props.id, router, searchParams]);
 
   // Drive the existing answer-gated UI (ShabadMeta hides until ready) from the
   // newest turn.

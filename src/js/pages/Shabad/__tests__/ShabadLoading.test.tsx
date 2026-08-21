@@ -11,6 +11,14 @@ let mockPageLoaderResult: { data?: unknown; loading: boolean } = {
   loading: true,
 };
 let mockIsRephrasedTranslationLoading = false;
+let mockCurrentTurn: any = null;
+const mockBuildApiUrl = jest.fn((_options: unknown) => '/v2/shabads/1');
+const mockRouterReplace = jest.fn();
+
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: mockRouterReplace }),
+  useSearchParams: () => new URLSearchParams('type=9&q=Initial%20question&id=1'),
+}));
 
 jest.mock('@sikhi-ui/core', () => ({
   Divider: ({ className, variant }: SikhiPrimitiveMockProps) => (
@@ -27,7 +35,7 @@ jest.mock('@sikhi-ui/core', () => ({
 }));
 
 jest.mock('@sttm/banidb', () => ({
-  buildApiUrl: () => '/v2/shabads/1',
+  buildApiUrl: (options: unknown) => mockBuildApiUrl(options),
 }));
 
 jest.mock('react-redux', () => ({
@@ -47,7 +55,7 @@ jest.mock('@/hooks', () => ({
     setRephrasedTranslation: jest.fn(),
     setRephrasedTranslationLoading: jest.fn(),
     conversation: [],
-    currentTurn: null,
+    currentTurn: mockCurrentTurn,
     conversationHydrated: false,
     startConversation: jest.fn(),
     askFollowUp: jest.fn(),
@@ -89,6 +97,9 @@ describe('Shabad loading state', () => {
   beforeEach(() => {
     mockPageLoaderResult = { loading: true };
     mockIsRephrasedTranslationLoading = false;
+    mockCurrentTurn = null;
+    mockBuildApiUrl.mockClear();
+    mockRouterReplace.mockClear();
   });
 
   it('renders an accessible verse skeleton instead of the API spinner', () => {
@@ -163,5 +174,33 @@ describe('Shabad loading state', () => {
 
     expect(screen.queryByRole('status', { name: 'Loading 2 Shabads' })).not.toBeInTheDocument();
     expect(screen.getByTestId('list-of-shabads')).toBeInTheDocument();
+  });
+
+  it("keeps props.id authoritative while router synchronization catches up", () => {
+    mockCurrentTurn = {
+      id: 'turn-2',
+      question: 'A follow-up',
+      status: 'answered',
+      selectedShabadId: '2',
+      answer: 'Answer',
+    };
+
+    render(
+      <Shabad
+        random={false}
+        highlight=""
+        id="1"
+        q="Initial question"
+        type="9"
+      />
+    );
+
+    expect(mockBuildApiUrl).toHaveBeenCalledWith(
+      expect.objectContaining({ id: '1' })
+    );
+    expect(mockRouterReplace).toHaveBeenCalledWith(
+      '/shabad?type=9&q=Initial+question&id=2',
+      { scroll: false }
+    );
   });
 });
