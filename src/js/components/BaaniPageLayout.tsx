@@ -3,7 +3,7 @@
 import React, { useEffect, useCallback, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Icon, SideNav, useIsMobile, cn, useEventListener } from '@sikhi-ui/core';
+import { Icon, PrimaryButton, SideNav, useIsMobile, cn, useEventListener } from '@sikhi-ui/core';
 import SearchSidePanel from '@/components/Search/SearchSidePanel';
 import { SundarGutkaSidePanel } from '@/pages/SundarGutka/SundarGutkaSidePanel';
 import { BaniIndexSidePanel } from '@/pages/BaniIndex/BaniIndexSidePanel';
@@ -11,6 +11,7 @@ import { ShabadSettings } from '@/components/ShabadSettings';
 import ShabadMeta from '@/components/ShabadMeta';
 import ReviewTranslationsBanner from '@/components/ReviewTranslationsBanner';
 import SettingsPanel from '@/components/SettingsPanel';
+import { Present } from '@/components/Present';
 import ProgressBar from '@/components/ProgressBar';
 import AutoScrollControl from '@/components/AutoScrollControl';
 import { ShabadProvider, useImmersiveReading } from '@/hooks';
@@ -181,15 +182,31 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
         )}
         <SearchSidePanel defaultQuery={defaultQuery} />
         {/* Always mounted so they can slide open (width animation), matching
-            the Search / Khalis-AI panel. */}
+            the Search / Khalis-AI panel. The close button sits outside
+            __clip (which owns the overflow: hidden that clips the fixed-
+            width inner slab during the animation) so it can float past the
+            panel's own right edge, same as Search / Ask Khalis AI's. */}
         <div
           className={cn(
             'rail-side-panel rail-side-panel--gutka',
             railSidePanel === 'gutka' && 'rail-side-panel--open',
           )}
         >
-          <div className="rail-side-panel__inner">
-            <SundarGutkaSidePanel tabbed />
+          <PrimaryButton
+            className="rail-side-panel__close"
+            variant="secondary"
+            shape="circle"
+            mode="icon"
+            size="sm"
+            aria-label="Close panel"
+            onClick={() => dispatch(setRailSidePanel(null))}
+          >
+            <Icon name="panel-left-close" size={18} />
+          </PrimaryButton>
+          <div className="rail-side-panel__clip">
+            <div className="rail-side-panel__inner">
+              <SundarGutkaSidePanel tabbed />
+            </div>
           </div>
         </div>
         <div
@@ -198,8 +215,21 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
             railSidePanel === 'index' && 'rail-side-panel--open',
           )}
         >
-          <div className="rail-side-panel__inner">
-            <BaniIndexSidePanel />
+          <PrimaryButton
+            className="rail-side-panel__close"
+            variant="secondary"
+            shape="circle"
+            mode="icon"
+            size="sm"
+            aria-label="Close panel"
+            onClick={() => dispatch(setRailSidePanel(null))}
+          >
+            <Icon name="panel-left-close" size={18} />
+          </PrimaryButton>
+          <div className="rail-side-panel__clip">
+            <div className="rail-side-panel__inner">
+              <BaniIndexSidePanel />
+            </div>
           </div>
         </div>
         <div className="shabad-page-content">
@@ -215,6 +245,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
             <AutoScrollControl />
           </div>
         )}
+        {fullScreenMode && <Present />}
         <SettingsPanel />
         <ProgressBar />
       </div>

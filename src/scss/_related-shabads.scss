@@ -46,13 +46,11 @@
       background-color: var(--sui-semantic-background-surface);
     }
 
-    // Color override for the gurbani title. Size is set via the
-    // displayOptions.fontSize prop on <ShabadCard> because BaaniLine
-    // renders font-size as an inline style (which beats CSS).
-    //   --sui-semantic-foreground-secondary = #222
-    .sui-gurbani-display {
-      color: var(--sui-semantic-foreground-secondary);
-    }
+    // No color override here — match the search sidebar's gurbani, which
+    // just uses the library's own default (--sui-atom-gurbani-verse-bani-
+    // color, the accent blue) rather than a page-specific dark gray. Size is
+    // set via the displayOptions.fontSize prop on <ShabadCard> because
+    // BaaniLine renders font-size as an inline style (which beats CSS).
   }
 
   &__show-more {

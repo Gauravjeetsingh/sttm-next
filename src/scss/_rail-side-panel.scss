@@ -1,8 +1,10 @@
 // Animated wrapper for the rail's Gutka / Index side panels, mirroring the
 // Search / Khalis-AI panel: always mounted and slid open by animating width.
-// The inner slab is pinned to the open width so its contents don't reflow while
-// the wrapper animates, and the wrapper's overflow: hidden reveals it — reads
-// as a slide, not a squeeze.
+// The inner slab is pinned to the open width so its contents don't reflow
+// while the wrapper animates; __clip's overflow: hidden reveals that — reads
+// as a slide, not a squeeze. overflow stays visible on this outer element
+// (not __clip) so the close handle, which sits outside __clip, can float
+// past the panel's own right edge instead of being clipped by it.
 .rail-side-panel {
   --rail-panel-width: 456px; // Gutka
 
@@ -12,7 +14,7 @@
 
   width: 0;
   flex-shrink: 0;
-  overflow: hidden;
+  overflow: visible;
   // Matches the rail: trims by the visible header at the top and how far the
   // footer has scrolled in at the bottom, so contents stay fully on-screen
   // (vars set in BaaniPageLayout).
@@ -30,9 +32,42 @@
     border-right-color: var(--sui-semantic-border-muted);
   }
 
+  &__clip {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
   &__inner {
     width: var(--rail-panel-width);
     height: 100%;
+  }
+
+  // Round handle floating on the right border, matching the position used
+  // by the Search / Ask Khalis AI panels' close button. Hidden while the
+  // panel is closed — it's position: absolute, so the parent's width: 0
+  // doesn't hide it on its own (and overflow is visible here, precisely so
+  // it can float past the open panel's edge), so this needs its own
+  // opacity/pointer-events toggle or it floats at the rail's edge for every
+  // panel at once, even closed ones.
+  &__close {
+    position: absolute;
+    top: 12px;
+    right: -18px;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+
+    @include tablet {
+      top: 6px;
+      right: 6px;
+    }
+  }
+
+  &--open &__close {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .sundar-gutka-side-panel {

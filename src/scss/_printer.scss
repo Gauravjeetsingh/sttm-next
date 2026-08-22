@@ -4,22 +4,6 @@
     -webkit-print-color-adjust: exact !important;
   }
 
-  .top-bar {
-    border-bottom: none;
-  }
-
-  .top-bar-title {
-    float: none;
-    text-align: center;
-    width: 100% !important;
-
-    a {
-      content: url(/assets/images/sttm_logo.png);
-      height: 54px !important;
-      width: auto !important;
-    }
-  }
-
   #responsive-menu,
   #search-options,
   #controls-wrapper,
@@ -32,8 +16,19 @@
   .sui-toast-stack,
   .fab,
   .shabad .line:hover .share,
-  .sync-fullscreen-toggle {
+  .sync-fullscreen-toggle,
+  .header-section--right,
+  .floating-actions,
+  .shabad-settings,
+  .shabad-content-viewer__nav,
+  .rail-side-panel,
+  .sui-side-nav,
+  .sui-dialog {
     display: none !important;
+  }
+  
+  .sui-dialog-overlay {
+    background-color: transparent !important;
   }
 
   .display .highlight {

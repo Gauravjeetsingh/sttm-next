@@ -1,4 +1,5 @@
-import { mergeFolders, isSameFoldersState } from '../use-sync-folders';
+import { mergeFolders, isSameFoldersState, buildDefaultFolders } from '../use-sync-folders';
+import { NITNEM_BANIS, POPULAR_BANIS } from '@/constants/baanis';
 import type { Folder, FoldersState } from '@/features/folders/foldersSlice';
 
 const NOW = 1_700_000_000_000;
@@ -104,6 +105,51 @@ describe('mergeFolders', () => {
     const local: FoldersState = { folders: [folder('a', 'Daily', [9])] };
     const merged = mergeFolders(server, local);
     expect(merged.folders[0].items.map((i) => i.type === 'bani' && i.baaniId)).toEqual([9]);
+  });
+});
+
+describe('buildDefaultFolders', () => {
+  const allIds = [...NITNEM_BANIS, ...POPULAR_BANIS];
+  const baanies = allIds.map((id) => ({ ID: id, gurmukhiUni: `Bani ${id}` }));
+
+  it('creates a Nitnem folder and a Popular Banis folder', () => {
+    const folders = buildDefaultFolders(baanies);
+    expect(folders.map((f) => f.name)).toEqual(['Nitnem', 'Popular Banis']);
+    expect(folders.every((f) => f.source === 'sundar-gutka')).toBe(true);
+  });
+
+  it('seeds each folder with the matching constant bani ids, in order', () => {
+    const [nitnem, popular] = buildDefaultFolders(baanies);
+    expect(nitnem.items.map((i) => i.type === 'bani' && i.baaniId)).toEqual(NITNEM_BANIS);
+    expect(popular.items.map((i) => i.type === 'bani' && i.baaniId)).toEqual(POPULAR_BANIS);
+  });
+
+  it('uses the bani title from the passed-in list', () => {
+    const [nitnem] = buildDefaultFolders(baanies);
+    expect(nitnem.items[0]).toMatchObject({ title: `Bani ${NITNEM_BANIS[0]}`, type: 'bani' });
+  });
+
+  it('skips ids missing from the banis list instead of throwing', () => {
+    const partial = baanies.filter((b) => b.ID !== NITNEM_BANIS[0]);
+    const [nitnem] = buildDefaultFolders(partial);
+    expect(nitnem.items.map((i) => i.type === 'bani' && i.baaniId)).toEqual(
+      NITNEM_BANIS.slice(1),
+    );
+  });
+
+  it('produces empty-but-valid folders when the banis list is empty', () => {
+    const folders = buildDefaultFolders([]);
+    expect(folders).toHaveLength(2);
+    expect(folders.every((f) => f.items.length === 0)).toBe(true);
+  });
+
+  it('gives every folder and item a unique id', () => {
+    const folders = buildDefaultFolders(baanies);
+    const ids = [
+      ...folders.map((f) => f.id),
+      ...folders.flatMap((f) => f.items.map((i) => i.id)),
+    ];
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
 

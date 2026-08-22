@@ -1,40 +1,26 @@
 'use client';
 
 import React from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useDispatch, useSelector } from 'react-redux';
-import { PrimaryButton, LabeledButton, Icon } from '@sikhi-ui/core';
+import { LabeledButton, Icon, SttmMark, useTheme } from '@sikhi-ui/core';
 
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
 import { setSearchTabIndex, setRailSidePanel } from '@/features/search/searchSlice';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
-// Dedicated header for shabad-viewer pages: a back button on the left; Search,
-// Khalis AI and Menu labeled buttons on the right. (Icons are placeholders.)
+// Dedicated header for shabad-viewer pages: the STTM mark (linking home) on
+// the left; Search, Khalis AI and Menu labeled buttons on the right.
 export const ShabadHeader: React.FC = () => {
-  const router = useRouter();
   const dispatch = useDispatch();
-  const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
-  const railSidePanel = useSelector((state: { search?: { railSidePanel?: string | null } }) => state.search?.railSidePanel ?? null);
+  const { resolvedThemeKey } = useTheme();
+  const isDarkMode = resolvedThemeKey.includes('dark');
 
   const openPanelTab = (tabIndex: number, label: string) => {
     clickEvent({ action: ACTIONS.HEADER_SEARCH_PANEL_OPENED, label });
     dispatch(setRailSidePanel(null));
     dispatch(setSearchTabIndex(tabIndex));
     dispatch(setSearchPanelOpen(true));
-  };
-
-  // Back closes an open side panel first; otherwise navigates back.
-  const handleBack = () => {
-    if (isSearchPanelOpen) {
-      dispatch(setSearchPanelOpen(false));
-      return;
-    }
-    if (railSidePanel) {
-      dispatch(setRailSidePanel(null));
-      return;
-    }
-    router.back();
   };
 
   // Hidden in fullscreen (Present) mode for a distraction-free reading area
@@ -45,16 +31,9 @@ export const ShabadHeader: React.FC = () => {
   return (
     <header className="shabad-header">
       <div className="shabad-header__left">
-        <PrimaryButton
-          variant="plain"
-          mode="icon"
-          size="xs"
-          className="shabad-header__back"
-          aria-label="Back"
-          onClick={handleBack}
-        >
-          <Icon name="left-arrow" className="sui-icon--base" />
-        </PrimaryButton>
+        <Link href="/" aria-label="Home" className="shabad-header__logo">
+          <SttmMark theme={isDarkMode ? 'dark' : 'light'} width={48} height={48} />
+        </Link>
       </div>
 
       <div className="shabad-header__right">

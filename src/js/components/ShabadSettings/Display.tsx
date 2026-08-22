@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Toggle, Range, SimpleSelect, Icon, PrimaryButton, Divider, Checkbox } from '@sikhi-ui/core';
+import { Toggle, Range, SimpleSelect, Icon, PrimaryButton, Divider, Checkbox, ButtonCard } from '@sikhi-ui/core';
 
 import {
   toggleLarivaarOption,
@@ -59,76 +59,86 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
       <section className="display-settings__section">
         <h4 className="display-settings__heading">Gurmukhi</h4>
         <div className="display-settings__blocks">
-          <div
-            className="display-settings__block display-settings__block--larivaar display-settings__block--clickable"
-            onClick={() => dispatch(toggleLarivaarOption())}
-          >
-            <div className="display-settings__block-header">
-              <span className="display-settings__block-label">Larivaar</span>
-              <span onClick={(e) => e.stopPropagation()}>
-                <Toggle checked={larivaar} onChange={() => dispatch(toggleLarivaarOption())} />
-              </span>
-            </div>
-            <div className="display-settings__larivaar-samples">
-              <span className="display-settings__larivaar-sample--joined">ਲਵ</span>
-              <span className="display-settings__larivaar-sample--spaced">ਲ ਵ</span>
-            </div>
-          </div>
-          {/* Larivaar Assist only applies when Larivaar is on. */}
-          {larivaar && (
+          <div className="display-settings__block display-settings__block--larivaar">
             <div
-              className="display-settings__block display-settings__block--larivaar display-settings__block--clickable"
-              onClick={() => dispatch(toggleLarivaarAssistOption())}
+              className="display-settings__block-row display-settings__block-row--clickable"
+              onClick={() => dispatch(toggleLarivaarOption())}
             >
               <div className="display-settings__block-header">
-                <span className="display-settings__block-label">Larivaar Assist</span>
+                <span className="display-settings__block-label">Larivaar</span>
                 <span onClick={(e) => e.stopPropagation()}>
-                  <Toggle
-                    checked={larivaarAssist}
-                    onChange={() => dispatch(toggleLarivaarAssistOption())}
-                  />
+                  <Toggle checked={larivaar} size="md" onChange={() => dispatch(toggleLarivaarOption())} />
                 </span>
               </div>
               <div className="display-settings__larivaar-samples">
-                <span>
-                  <span className="display-settings__larivaar-sample--spaced">ਲ</span>
-                  <span className="display-settings__larivaar-sample--joined">ਵ</span>
-                </span>
+                <span className="display-settings__larivaar-sample--joined">ਲਵ</span>
+                <span className="display-settings__larivaar-sample--spaced">ਲ ਵ</span>
               </div>
             </div>
-          )}
-          <div
-            className="display-settings__block display-settings__block--clickable"
-            onClick={() => dispatch(toggleVisraams())}
-          >
-            <span className="display-settings__block-label">Vishraam</span>
-            <span onClick={(e) => e.stopPropagation()}>
-              <Toggle checked={visraams} onChange={() => dispatch(toggleVisraams())} />
-            </span>
+            {/* Larivaar Assist only applies when Larivaar is on. Same card as
+                Larivaar, in a second row, so it reads as a sub-setting rather
+                than a separate category. Selected as a button (like the
+                Meanings translation-source cards) rather than a toggle. */}
+            {larivaar && (
+              <div className="display-settings__block-row">
+                <ButtonCard
+                  type="button"
+                  aria-pressed={larivaarAssist}
+                  className={[
+                    'display-settings__assist-card',
+                    larivaarAssist && 'display-settings__assist-card--selected',
+                  ].filter(Boolean).join(' ')}
+                  onClick={() => dispatch(toggleLarivaarAssistOption())}
+                >
+                  <span className="display-settings__assist-card-status" aria-hidden="true">
+                    {larivaarAssist && <Icon name="check" size={10} stroke="3" />}
+                  </span>
+                  <span className="display-settings__larivaar-samples">
+                    <span className="display-settings__larivaar-sample--spaced">ਲ</span>
+                    <span className="display-settings__larivaar-sample--joined">ਵ</span>
+                  </span>
+                  <span className="display-settings__assist-card-label">Larivaar Assist</span>
+                </ButtonCard>
+              </div>
+            )}
           </div>
-          {/* Vishraam Style only applies when Vishraam is on. */}
-          {visraams && (
-            <div className="display-settings__block display-settings__block--stacked">
-              <span className="display-settings__block-label">Vishraam Style</span>
-              <div className="display-settings__vishraam-styles">
-                {visraamStyleOptions.map((opt) => (
-                  <Checkbox
-                    key={opt.value}
-                    checked={visraamStyle === opt.value}
-                    onChange={() => dispatch(setVisraamStyle(opt.value))}
-                    aria-label={opt.label}
-                    label={
-                      <span
-                        className={`display-settings__vishraam-sample display-settings__vishraam-sample--${opt.value}`}
-                      >
-                        ਲਵ
-                      </span>
-                    }
-                  />
-                ))}
-              </div>
+
+          <div className="display-settings__block display-settings__block--stacked">
+            <div
+              className="display-settings__block-row display-settings__block-row--clickable display-settings__block-row--inline"
+              onClick={() => dispatch(toggleVisraams())}
+            >
+              <span className="display-settings__block-label">Vishraam</span>
+              <span onClick={(e) => e.stopPropagation()}>
+                <Toggle checked={visraams} size="md" onChange={() => dispatch(toggleVisraams())} />
+              </span>
             </div>
-          )}
+            {/* Vishraam Style only applies when Vishraam is on. Same card as
+                Vishraam, in a second row, so it reads as a sub-setting rather
+                than a separate category. */}
+            {visraams && (
+              <div className="display-settings__block-row">
+                <span className="display-settings__block-label">Vishraam Style</span>
+                <div className="display-settings__vishraam-styles">
+                  {visraamStyleOptions.map((opt) => (
+                    <Checkbox
+                      key={opt.value}
+                      checked={visraamStyle === opt.value}
+                      onChange={() => dispatch(setVisraamStyle(opt.value))}
+                      aria-label={opt.label}
+                      label={
+                        <span
+                          className={`display-settings__vishraam-sample display-settings__vishraam-sample--${opt.value}`}
+                        >
+                          ਲਵ
+                        </span>
+                      }
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 

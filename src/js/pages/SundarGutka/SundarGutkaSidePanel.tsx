@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useDispatch } from 'react-redux';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile, PopupMenu, useInteractionMode, cn, Skeleton, CloseButton } from '@sikhi-ui/core';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile, PopupMenu, useInteractionMode, cn, Skeleton } from '@sikhi-ui/core';
 import { unicode } from 'anvaad-js';
 import { ROUTES } from '@/routes';
 import { sanitizeBaani } from './utils';
@@ -11,7 +11,6 @@ import { CreateFolderDialog } from './CreateFolderDialog';
 import { AddBaaniDialog } from './AddBaaniDialog';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
 import { setModalOpen } from '@/features/actions';
-import { setRailSidePanel } from '@/features/search/searchSlice';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import { useMultiView } from '@/hooks';
 
@@ -223,7 +222,6 @@ interface SundarGutkaSidePanelProps {
 export const SundarGutkaSidePanel: React.FC<SundarGutkaSidePanelProps> = ({ tabbed = false }) => {
   const isMobile = useIsMobile();
   const showTabs = isMobile || tabbed;
-  const dispatch = useDispatch();
   const [query, setQuery] = useState('');
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   // Gurmukhi display mode: once the Gurmukhi keyboard is used the query (which
@@ -233,13 +231,10 @@ export const SundarGutkaSidePanel: React.FC<SundarGutkaSidePanelProps> = ({ tabb
 
   return (
     <aside className={cn('sundar-gutka-side-panel', tabbed && 'sundar-gutka-side-panel--tabbed')}>
-      {tabbed && (
-        <CloseButton
-          className="sundar-gutka-side-panel__close"
-          label="Close panel"
-          onClick={() => dispatch(setRailSidePanel(null))}
-        />
-      )}
+      {/* Close button lives in BaaniPageLayout (as a sibling of
+          .rail-side-panel__clip) when tabbed, so it can float past this
+          panel's own right edge instead of being clipped by the
+          width-animation wrapper. */}
       <Box variant="solid" className="sundar-gutka-side-panel__header">
         <span className="sundar-gutka-side-panel__sub-header">॥ ੴ ਸ੍ਰੀ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹਿ ॥</span>
         <h2 className="sundar-gutka-side-panel__title">ਸੁੰਦਰ ਗੁਟਕਾ</h2>

@@ -24,8 +24,6 @@ exports[`<Meta /> <Meta type="ang" /> renders correctly 1`] = `
               Sri Guru Granth Sahib Ji
             </a>
              / 
-            Raag Saarang
-             / 
             <a
               href="/ang?ang=1211&source=G"
             >
@@ -166,8 +164,6 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
               Sri Guru Granth Sahib Ji
             </a>
              / 
-            Raag Saarang
-             / 
             <a
               href="/ang?ang=1211&source=G"
             >
@@ -210,8 +206,6 @@ exports[`<Meta /> <Meta type="shabad" /> renders correctly 1`] = `
             >
               Sri Guru Granth Sahib Ji
             </a>
-             / 
-            Raag Saarang
              / 
             <a
               href="/ang?ang=1211&source=G"

@@ -3,7 +3,7 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
-import { PrimaryButton, Icon } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, ScrollRow, PopupMenu } from '@sikhi-ui/core';
 
 import { useShabadContext, useShabadFavouriteAction, useMultiView } from '@/hooks';
 import {
@@ -33,8 +33,11 @@ interface ActionsProps {
   className?: string;
 }
 
-// "Actions" settings panel: one-off actions for the current shabad (as opposed
-// to persistent settings) — add to pothi, present, copy, print, share, email…
+// One-off actions for the current shabad (as opposed to persistent settings)
+// — add to pothi, present, copy, print, share, email… Rendered as a
+// persistent icon-button bar in the settings dialog's footer (always visible,
+// regardless of which settings section is scrolled into view), not as a
+// section of its own.
 export const Actions: React.FC<ActionsProps> = ({ className }) => {
   const dispatch = useDispatch();
   const { shabadData, handleCopyAll } = useShabadContext();
@@ -99,60 +102,91 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
     }
   };
 
-  const handleEmail = () => {
-    clickEvent({ action: ACTIONS.SHARE, label: 'email' });
-    const subject = encodeURIComponent(document.title || 'Gurbani');
-    const body = encodeURIComponent(shortenURL());
-    window.location.href = `mailto:?subject=${subject}&body=${body}`;
-  };
-
-  const actions: { name: IconName; label: string; onClick: () => void }[] = [
-    { name: 'pothi', label: 'Add to Pothi', onClick: handleAddToPothi },
-    // Multi View is per-shabad; banis (Sundar Gutka) have no single shabadId,
-    // so it's hidden there. (Favourites still shows — it favourites the bani.)
-    ...(isSundarGutka
-      ? []
-      : [{
-          name: (isInMultiView ? 'x-circle-solid' : 'plus-circle') as IconName,
+  // Add to Pothi / Add to Multi View collapse behind a single "+" trigger —
+  // both are "save this shabad somewhere" actions, so the bar doesn't need a
+  // dedicated slot for each. Hidden on Sundar Gutka banis (no single
+  // shabadId to key Multi View off), matching the old inline behaviour.
+  const addMenuItems = isSundarGutka
+    ? []
+    : [
+        {
+          key: 'add-to-pothi',
+          label: 'Add to Pothi',
+          icon: <Icon name="pothi" className="sui-icon--sm" />,
+          onClick: handleAddToPothi,
+        },
+        {
+          key: 'multi-view',
           label: isInMultiView ? 'Remove from Multi View' : 'Add to Multi View',
+          icon: <Icon name={isInMultiView ? 'x-circle-solid' : 'plus-circle'} className="sui-icon--sm" />,
           onClick: handleMultiView,
-        }]),
-    { name: 'maximize', label: 'Present', onClick: handlePresent },
-    // "Open Ang" is omitted on Sundar Gutka banis — they span multiple angs, so
-    // there's no single ang to open.
-    ...(isSundarGutka
-      ? []
-      : [{ name: 'book-home' as IconName, label: 'Open Ang', onClick: handleOpenAng }]),
+        },
+      ];
+
+  // Icon-only actions — labels drive aria-label, not visible text.
+  const iconActions: { name: IconName; label: string; onClick: () => void }[] = [
     { name: 'copy', label: 'Copy Text', onClick: handleCopyAll },
     { name: 'printer', label: 'Print', onClick: handlePrint },
     { name: 'share', label: 'Share', onClick: handleShare },
-    { name: 'message', label: 'Email', onClick: handleEmail },
     {
       name: isUserFavourite ? 'star-solid' : 'star',
       label: isUserFavourite ? 'Remove from Favourites' : 'Add to Favourites',
       onClick: handleFavourite,
     },
+    { name: 'maximize', label: 'Present', onClick: handlePresent },
   ];
 
   return (
-    <div className={['actions-settings', className].filter(Boolean).join(' ')}>
-      <div className="actions-settings__group">
-        {actions.map(({ name, label, onClick }) => (
-          <div key={label} className="actions-settings__row">
-            <span className="actions-settings__label">{label}</span>
-            <PrimaryButton
-              variant="light"
-              mode="icon"
-              size="sm"
-              shape="rounded-md"
-              aria-label={label}
-              onClick={onClick}
-            >
-              <Icon name={name} className="sui-icon--sm" />
-            </PrimaryButton>
-          </div>
-        ))}
-      </div>
-    </div>
+    <ScrollRow
+      wrapperClassName={['settings-actions-bar', className].filter(Boolean).join(' ')}
+      className="settings-actions-bar__strip"
+      scrollLeftLabel="Scroll actions left"
+      scrollRightLabel="Scroll actions right"
+    >
+      {addMenuItems.length > 0 && (
+        <PopupMenu placement="bottom-start" items={addMenuItems}>
+          <PrimaryButton
+            variant="light"
+            mode="icon"
+            size="sm"
+            shape="rounded-md"
+            className="settings-actions-bar__btn"
+            aria-label="Add shabad"
+          >
+            <Icon name="plus" className="sui-icon--sm" />
+          </PrimaryButton>
+        </PopupMenu>
+      )}
+
+      {/* "Open Ang" is omitted on Sundar Gutka banis — they span multiple
+          angs, so there's no single ang to open. */}
+      {!isSundarGutka && (
+        <PrimaryButton
+          variant="light"
+          size="sm"
+          shape="rounded-md"
+          className="settings-actions-bar__btn"
+          leftIcon={<Icon name="book-home" className="sui-icon--sm" />}
+          onClick={handleOpenAng}
+        >
+          Open Ang
+        </PrimaryButton>
+      )}
+
+      {iconActions.map(({ name, label, onClick }) => (
+        <PrimaryButton
+          key={label}
+          variant="light"
+          mode="icon"
+          size="sm"
+          shape="rounded-md"
+          className="settings-actions-bar__btn"
+          aria-label={label}
+          onClick={onClick}
+        >
+          <Icon name={name} className="sui-icon--sm" />
+        </PrimaryButton>
+      ))}
+    </ScrollRow>
   );
 };

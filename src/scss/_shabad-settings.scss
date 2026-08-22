@@ -78,12 +78,11 @@
     background-color: var(--sui-atom-button-light-background-hover);
     border-color: var(--sui-atom-button-light-background-hover);
 
-    // A little darker in light mode — the #f5f5f5 hover token is very faint.
-    // Dark mode keeps its (already darker) token value.
+    // Light theme: a warm off-white fill with no visible border. Dark mode
+    // keeps the token value above.
     .theme-khalis-blue-light & {
-      $open-light: color-mix(in srgb, var(--sui-atom-button-light-background-hover) 88%, var(--sui-semantic-foreground-default));
-      background-color: $open-light;
-      border-color: $open-light;
+      background-color: #f8f5f3;
+      border-color: transparent;
     }
   }
 
@@ -102,7 +101,31 @@
 // Pad the glass content panel for the shabad-settings popups only. The tooltip
 // is portaled to <body>, so this is scoped via :has() on its content wrapper.
 .sui-tooltip__content:has(.shabad-settings__popup) {
-  padding: 18px;
+  padding: 16px;
+  // The library's Tooltip always offsets the floating panel 10px from its
+  // trigger (floating-ui `offset(10)`, not exposed as a prop). Pull the panel
+  // back up by that same amount and square off the corner nearest the
+  // trigger (position="bottom-start" → top-left) so it reads as attached to
+  // the Meanings button instead of a detached floating card.
+  transform: translateY(-10px);
+  border-top-left-radius: 0;
+
+  // The library's Box variant="glass" paints its background/blur on this
+  // pseudo-element. The blurred shabad text bleeding through behind it hurt
+  // readability, especially once the section boxes (which used to mask most
+  // of it) were replaced with plain dividers. Layer the theme's own glass
+  // gradient (--sui-semantic-background-glass — already rgba, and already
+  // correct per theme: light gray in light mode, dark charcoal in dark mode)
+  // over an opaque page-background base instead of the live page — so it
+  // only ever blends with that opaque layer, not the shabad text behind it:
+  // a lighter tint with zero bleed-through, in either theme.
+  &::before {
+    background:
+      var(--sui-semantic-background-glass),
+      var(--sui-semantic-background-page);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 
   .sui-tooltip__close {
     top: 12px;
@@ -126,7 +149,7 @@
 .meanings-settings {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
   margin-top: 24px;
   width: 100%;
 
@@ -134,52 +157,175 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    padding-top: 16px;
   }
 
-  // Translation language blocks grouped horizontally; cascade to the next row
-  // on smaller screens.
-  &__langs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px;
+  // Translations / Transliterations / Other separated by a rule instead of
+  // individual boxes — first section has none, later ones get a line above.
+  &__group + &__group {
+    border-top: 1px solid var(--sui-semantic-border-muted);
   }
 
   // Checkboxes laid out in a single wrapping row (e.g. transliterations).
+  // size="md" on the Checkbox itself scales the box, check icon, and label
+  // together (14px label, per the library's Checkbox size variants).
   &__inline {
     display: flex;
     flex-wrap: wrap;
     gap: 24px;
   }
 
-  &__lang {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  // Uppercase category label (Punjabi / English / Spanish / Hindi).
-  &__category {
-    margin: 0;
-    font-family: var(--sui-typography-fonts-primary);
-    font-weight: var(--sui-typography-font-weights-medium);
-    font-size: 11px;
-    line-height: 1.5;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: #666666;
-  }
-
-  // Per-language translation sources, listed under the category heading.
-  &__children {
+  // Tabs switching between per-language translation sources (Punjabi /
+  // English / Hindi / Spanish). Punjabi is active by default.
+  &__lang-tabs {
     display: flex;
     flex-direction: column;
     gap: 12px;
 
-    // Cap each source checkbox so long labels wrap instead of widening the
-    // column.
-    .sui-checkbox {
-      max-width: 144px;
+    // The library's own active-tab weight (bold) reads too heavy next to the
+    // rest of this panel's normal-weight text — semibold here only, not a
+    // design-system-wide change.
+    .sui-fateh-link--active {
+      font-weight: var(--sui-typography-font-weights-semibold);
     }
+  }
+
+  // Per-language translation sources, shown as a three-up card grid in the
+  // active tab's panel.
+  &__source-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  // Override the library's fixed-size icon/text card for a squarish,
+  // centered toggle tile. min-height (not aspect-ratio) reads square for
+  // short one-word labels but still grows for longer ones (e.g. a tagline)
+  // instead of clipping them. Taller than the card is wide at 3-per-row, so
+  // it reads closer to square than the old 2-per-row rectangle.
+  &__source-card.sui-button-card {
+    position: relative;
+    width: auto;
+    // Taller than before to leave clear room for the initials/status badges
+    // pinned to the top corners, above the centered label.
+    min-height: 120px;
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    // Label/tagline are the card's only flow content (the initials/status
+    // badges are position: absolute, out of flow) — push them to the bottom
+    // corner, under the badges, instead of centering.
+    justify-content: flex-end;
+    gap: 2px;
+    padding: 14px 12px;
+    // Flat outline only — no gradient/shadow — so the grid doesn't compete
+    // with the tab row above it. Filled (not background: none) so the
+    // border reads against the card's own opaque surface rather than
+    // whatever's behind it — in the All Options dialog's gradient
+    // background, --sui-semantic-border-default was nearly invisible
+    // against a transparent card (same issue the status ring below had).
+    border: 2px solid var(--sui-semantic-border-default);
+    border-radius: var(--sui-radii-md);
+    background: var(--sui-semantic-background-page);
+    box-shadow: none;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-normal);
+    line-height: 1.3;
+    text-align: left;
+
+    // The card sits on a surface-tinted group box, so hovering to that same
+    // surface color was invisible. Use a light accent tint instead — visibly
+    // distinct, and previews the selected state's accent treatment. Mixed
+    // with the theme's own page background (not literal white) so this
+    // tints correctly in dark mode too, instead of always pasting in a pale
+    // patch against a dark card.
+    &:hover {
+      background: color-mix(in srgb, var(--sui-semantic-accent-default) 6%, var(--sui-semantic-background-page));
+      box-shadow: none;
+      transform: none;
+    }
+  }
+
+  &__source-card--selected.sui-button-card {
+    // Thinner than the 2px resting border — the accent color + tinted
+    // background already carry the selected state, so a thick border on top
+    // of those reads heavier than needed.
+    border-width: 1px;
+    border-color: var(--sui-semantic-accent-default);
+    background: color-mix(in srgb, var(--sui-semantic-accent-default) 16%, var(--sui-semantic-background-page));
+    color: var(--sui-semantic-accent-default);
+    font-weight: var(--sui-typography-font-weights-bold);
+
+    &:hover {
+      background: color-mix(in srgb, var(--sui-semantic-accent-default) 20%, var(--sui-semantic-background-page));
+    }
+  }
+
+  &__source-card-label {
+    max-width: 100%;
+  }
+
+  // Small tagline under the label (e.g. "by Prof Sahib Singh"). Stays
+  // normal-weight and muted even when the card/label above it goes bold +
+  // accent, so it reads as secondary.
+  &__source-card-tagline {
+    max-width: 100%;
+    font-size: var(--sui-typography-font-sizes-xs);
+    font-weight: var(--sui-typography-font-weights-normal);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  // Initials badge, top-left corner — a muted rounded-square tile at rest,
+  // filled accent + white text once the card is selected (so the initials
+  // themselves carry the selected state, not just the border/background).
+  &__source-card-initials {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--sui-radii-sm);
+    background: var(--sui-semantic-background-surface);
+    color: var(--sui-semantic-foreground-secondary);
+    font-size: var(--sui-typography-font-sizes-xs);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    line-height: 1;
+  }
+
+  &__source-card--selected &__source-card-initials {
+    background: var(--sui-semantic-accent-default);
+    color: var(--sui-atom-checkbox-check-icon);
+  }
+
+  // Selection status, top-right corner — an empty ring at rest; filled
+  // accent with a check mark once selected. Always rendered (unlike the
+  // check-only badge it replaces) so every card reads as a toggle, not just
+  // the selected ones. Filled at rest too (matching the initials badge) —
+  // a border alone can land almost invisible against whatever surface sits
+  // behind the (background: none) card, e.g. the All Options dialog's own
+  // background gradient nearly matches --sui-semantic-border-default there.
+  &__source-card-status {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--sui-semantic-border-default);
+    background: var(--sui-semantic-background-surface);
+    color: var(--sui-atom-checkbox-check-icon);
+  }
+
+  &__source-card--selected &__source-card-status {
+    border-color: var(--sui-semantic-accent-default);
+    background: var(--sui-semantic-accent-default);
   }
 
   &__heading {
@@ -191,23 +337,16 @@
     color: var(--sui-semantic-accent-default);
   }
 
-  // Divider between sections — #E3E7ED == accent-muted token.
-  &__divider.sui-divider {
-    border-top-color: var(--sui-semantic-accent-muted);
-  }
-
-  // Mahankosh toggle label.
+  // Mahankosh toggle label: accent color always (not just when checked, as
+  // the library default is). size="md" on the Toggle itself now handles the
+  // font-size/weight/spacing, which used to be duplicated here.
   &__mahankosh .sui-toggle__label {
-    font-family: var(--sui-typography-fonts-primary);
-    font-weight: var(--sui-typography-font-weights-medium);
-    font-size: var(--sui-typography-font-sizes-sm);
-    line-height: 1.5;
-    letter-spacing: 0.005em;
     color: var(--sui-semantic-accent-default);
   }
 
-  // Selected translation items, shown as removable badges (subtle variant)
-  // above the checklist.
+  // Selected translation items, shown as removable badges above the
+  // checklist — capped at MAX_VISIBLE_BADGES, with any remainder collapsed
+  // into a "+N" chip, so the row doesn't keep widening as more get selected.
   &__badges {
     display: flex;
     flex-wrap: wrap;
@@ -223,6 +362,30 @@
     background: transparent;
     color: var(--sui-semantic-foreground-muted);
     cursor: pointer;
+  }
+
+  // Overflow count chip — plain text, no close button, so it doesn't read as
+  // a removable selection like the chips beside it.
+  &__badge--overflow {
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  // How many sources are selected within one language's tab, next to its
+  // label (e.g. "Punjabi ①").
+  &__tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    margin-left: 6px;
+    padding: 0 4px;
+    border-radius: var(--sui-radii-full);
+    background: var(--sui-semantic-accent-default);
+    color: var(--sui-atom-checkbox-check-icon);
+    font-size: 10px;
+    font-weight: var(--sui-typography-font-weights-semibold);
+    line-height: 1;
   }
 }
 
@@ -294,6 +457,85 @@
     color: var(--sui-semantic-foreground-tertiary);
   }
 
+  // Larivaar Assist: a single selectable card, styled like the Meanings
+  // translation-source cards (.meanings-settings__source-card) — left-
+  // aligned content pinned to the bottom, status ring once selected —
+  // instead of a toggle row, so the on/off choice reads as the same kind of
+  // button used there. Borderless: the background tint + ring alone carry
+  // the selected state, so the card doesn't compete with the Larivaar card
+  // wrapping it.
+  &__assist-card.sui-button-card {
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: 64px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 4px;
+    // No left padding — the wrapping .display-settings__block-row doesn't
+    // have the Larivaar header row's negative-margin trick, so the card's
+    // own left padding would otherwise double up and indent this content
+    // past the Larivaar label above it.
+    padding: 10px 12px 10px 0;
+    border: none;
+    border-radius: var(--sui-radii-md);
+    background: var(--sui-semantic-background-page);
+    box-shadow: none;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-normal);
+    line-height: 1.3;
+    text-align: left;
+
+    &:hover {
+      background: color-mix(in srgb, var(--sui-semantic-accent-default) 6%, var(--sui-semantic-background-page));
+      box-shadow: none;
+      transform: none;
+    }
+  }
+
+  &__assist-card--selected.sui-button-card {
+    background: color-mix(in srgb, var(--sui-semantic-accent-default) 16%, var(--sui-semantic-background-page));
+    color: var(--sui-semantic-accent-default);
+    font-weight: var(--sui-typography-font-weights-bold);
+
+    &:hover {
+      background: color-mix(in srgb, var(--sui-semantic-accent-default) 20%, var(--sui-semantic-background-page));
+    }
+  }
+
+  // Demo samples now sit in the row nearest the ring (short content, clears
+  // it easily); the longer label moved below, out of the ring's way — so it
+  // fits on one line instead of wrapping.
+  &__assist-card-label {
+    max-width: 100%;
+    white-space: nowrap;
+  }
+
+  // Selection status, top-right corner — an empty ring at rest; filled
+  // accent with a check mark once selected. Matches
+  // .meanings-settings__source-card-status exactly.
+  &__assist-card-status {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--sui-semantic-border-default);
+    background: var(--sui-semantic-background-surface);
+    color: var(--sui-atom-checkbox-check-icon);
+  }
+
+  &__assist-card--selected &__assist-card-status {
+    border-color: var(--sui-semantic-accent-default);
+    background: var(--sui-semantic-accent-default);
+  }
+
   // Vishraam Style picker: horizontal gurmukhi swatches, each a checkbox (like
   // the Meanings sources) so the selection reads clearly.
   &__vishraam-styles {
@@ -319,43 +561,70 @@
         transparent 99.58%);
   }
 
+  // A card can now hold more than one row — Larivaar + Larivaar Assist share
+  // one card, as do Vishraam + Vishraam Style, so the sub-setting reads as
+  // part of the same category instead of a separate one.
   &__block {
     box-sizing: border-box;
     width: 156px;
-    height: 60px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    flex-direction: column;
     padding: 8px 12px;
     background: var(--sui-semantic-background-page);
     border: 1px solid var(--sui-semantic-border-muted);
     border-radius: var(--sui-radii-md);
 
-    // The whole block toggles its setting (see Display.tsx).
+    &--stacked,
+    &--larivaar {
+      height: auto;
+      min-height: 60px;
+    }
+  }
+
+  // One row = one setting's content within a card (label/toggle, plus any
+  // samples or swatches under it). A second row in the same card gets a
+  // hairline divider so it reads as a sub-setting rather than a merge.
+  &__block-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 0;
+
+    // Vishraam's row has no samples underneath — label + toggle side by side.
+    &--inline {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    & + & {
+      border-top: 1px solid var(--sui-semantic-border-muted);
+    }
+
+    // The row (not the whole card) is the click target, since a card can now
+    // hold two independently-toggleable rows. Hover/active bleeds into the
+    // card's own side padding so the highlight reaches close to its edges
+    // without overlapping the card's border-radius.
     &--clickable {
       cursor: pointer;
-    }
+      margin: 0 -8px;
+      padding-left: 8px;
+      padding-right: 8px;
+      border-radius: var(--sui-radii-sm);
+      transition: background-color var(--sui-transitions-duration-fast) var(--sui-transitions-timing-ease);
 
-    // Vishraam Style: label above the swatches instead of a right-aligned toggle.
-    &--stacked {
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: center;
-      height: auto;
-      min-height: 60px;
-      gap: 4px;
-    }
+      // The card's own background (--sui-semantic-background-page) and the
+      // plain --sui-semantic-background-surface token are nearly identical
+      // (#ffffff vs #f8fafc) — too subtle a change to read as hover. Use an
+      // accent tint instead, mixed with the card's own background so it
+      // still adapts correctly per theme.
+      &:hover {
+        background: color-mix(in srgb, var(--sui-semantic-accent-default) 6%, var(--sui-semantic-background-page));
+      }
 
-    // Larivaar / Larivaar Assist: header (label + toggle) above the samples;
-    // grows past 60px to fit them.
-    &--larivaar {
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: center;
-      height: auto;
-      min-height: 60px;
-      gap: 6px;
+      &:active {
+        background: color-mix(in srgb, var(--sui-semantic-accent-default) 12%, var(--sui-semantic-background-page));
+      }
     }
   }
 
@@ -542,6 +811,8 @@
   flex-shrink: 0;
   width: 220px;
   overflow-y: auto;
+  padding: 8px;
+  border-radius: var(--sui-radii-md);
   transition: width var(--sui-transitions-duration-normal) var(--sui-transitions-timing-ease);
 
   // Collapsed: a narrow rail with the square items centered.
@@ -607,6 +878,13 @@
   .keyboard-shortcuts-settings {
     margin-top: 0;
   }
+
+  // This dialog is wider than the compact Meanings popup, so the same fixed
+  // card height reads as mostly empty space above the bottom-aligned label —
+  // shorter here since each card has much more width to work with already.
+  .meanings-settings__source-card.sui-button-card {
+    min-height: 92px;
+  }
 }
 
 // Per-section title (from the SECTIONS label) — sits above each section's
@@ -626,30 +904,25 @@
   margin-top: 0;
 }
 
-// Actions section: one-off actions as rows — label left, icon button right
-// (like the toggle rows in the other panels).
-.actions-settings {
-  width: 100%;
+// Actions bar: one-off shabad actions (Add to Pothi, Present, Copy, Print,
+// Share…) as a persistent row of icon+label buttons in the settings dialog's
+// footer — always visible regardless of which section is scrolled into
+// view, rather than a section you have to navigate to. ScrollRow handles
+// overflow on narrow widths (edge arrows instead of wrapping).
+.settings-actions-bar {
+  min-width: 0;
+  flex: 1;
 
-  &__group {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  &__row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  &__strip {
     gap: 8px;
+    padding: 2px; // room for the focus ring without clipping it
   }
 
-  &__label {
-    font-family: var(--sui-typography-fonts-primary);
-    font-size: var(--sui-typography-font-sizes-sm);
-    font-weight: var(--sui-typography-font-weights-medium);
-    line-height: 1;
-    color: var(--sui-semantic-accent-default);
+  // Keep each label on one line — the strip scrolls horizontally instead of
+  // wrapping, so a wrapped label would just grow the row's height oddly.
+  &__btn {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 
@@ -663,8 +936,16 @@
 .settings-dialog-footer {
   flex-shrink: 0;
   display: flex;
-  justify-content: flex-end;
-  padding-top: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--sui-radii-md);
+
+  .settings-reset-button {
+    flex-shrink: 0;
+  }
 }
 
 .keyboard-shortcuts-settings {
