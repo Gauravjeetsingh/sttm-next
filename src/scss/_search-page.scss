@@ -121,7 +121,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  margin-bottom: 36px;
+  margin-bottom: 24px;
   width: 100%;
 
   .sui-search-bar {
@@ -249,4 +249,61 @@
   max-width: $content-max-width-larger;
   margin: 0 auto 36px;
   width: 100%;
+
+  // Match the fully-rounded pill shape used at the top of the shabad page
+  // (SearchBar's `inline` variant), with the search icon actually inside
+  // that border instead of abutting it as a separate control. Scoped to the
+  // plain "search" variant only. The library renders the input and the
+  // search button as two siblings inside `.sui-search-bar__input-row` — move
+  // the border/radius/background there (the one shape both sit inside), and
+  // strip them from the input wrapper and button so nothing shows a seam
+  // between them.
+  .sui-search-bar:not(.sui-search-bar--chat) {
+    .sui-search-bar__input-row {
+      border: 1px solid var(--sui-atom-search-bar-input-border);
+      border-radius: var(--sui-radii-full);
+      background: var(--sui-atom-search-bar-input-background);
+    }
+
+    .sui-search-bar__input-wrapper {
+      border: none;
+      border-radius: 0;
+      background: none;
+    }
+
+    // The clear/keyboard/mic icon cluster sits flush against each other
+    // (the library gives it 0 gap, relying on each button's own hit-area
+    // padding for visual spacing) but reserves an extra 12px before its own
+    // right edge — which used to buffer it from the filled search button.
+    // Now that the search icon is borderless and inside the same pill, that
+    // leftover padding reads as a bigger gap than the ones between the
+    // other icons. Drop it so every icon-to-icon gap matches.
+    .sui-search-bar__input-icons {
+      padding-right: 0;
+    }
+
+    // Drop the button's filled background and match the clear/keyboard/mic
+    // icons' own rest/hover treatment exactly: dark icon dimmed to 40%
+    // opacity at rest (.sui-search-bar__input-icons svg), full opacity +
+    // accent color plus the ghost variant's own rounded hover background on
+    // hover (&--ghost:hover in _primary-button.scss) — so the search icon
+    // reads as one of that same cluster, not a separate control.
+    .sui-button--right {
+      // Circular, not the icon buttons' usual --sui-radii-sm — this one sits
+      // right at the pill's own fully-rounded corner, where a 5px radius is
+      // barely visible and reads as a plain rectangle against that curve.
+      border-radius: 50%;
+      background: none;
+      border-color: transparent;
+      color: var(--sui-semantic-foreground-default);
+      opacity: 0.4;
+
+      &:hover,
+      &:active {
+        background-color: var(--sui-atom-button-ghost-background-hover);
+        opacity: 1;
+        color: var(--sui-semantic-accent-default);
+      }
+    }
+  }
 }

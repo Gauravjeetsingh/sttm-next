@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
@@ -12,6 +12,11 @@ jest.mock('next/navigation', () => ({
 
 jest.mock('@sikhi-ui/core', () => ({
   Icon: ({ name }: any) => <span data-testid={`icon-${name}`} />,
+  PrimaryButton: ({ children, className, onClick, 'aria-label': ariaLabel }: any) => (
+    <button type="button" className={className} onClick={onClick} aria-label={ariaLabel}>
+      {children}
+    </button>
+  ),
   SideNav: ({ items, onSelect, activeKey }: any) => (
     <nav data-testid="side-nav">
       {items.map((it: any) => (
@@ -79,13 +84,14 @@ const renderLayout = (props: any = {}, stateOverrides: any = {}) => {
     isSearchPanelOpen: false,
     ...stateOverrides,
   });
-  return render(
+  const result = render(
     <Provider store={store}>
       <BaaniPageLayout {...props}>
         <div data-testid="children">Content</div>
       </BaaniPageLayout>
     </Provider>
   );
+  return { ...result, store };
 };
 
 describe('BaaniPageLayout', () => {
@@ -136,6 +142,26 @@ describe('BaaniPageLayout', () => {
   it('renders the Index panel when railSidePanel is index', () => {
     renderLayout({}, { search: { railSidePanel: 'index' } });
     expect(screen.getByTestId('bani-index-side-panel')).toBeInTheDocument();
+  });
+
+  // The close button lives here (in BaaniPageLayout) rather than inside
+  // SundarGutkaSidePanel/BaniIndexSidePanel, so it can sit outside
+  // .rail-side-panel__clip and float past the panel's edge — see
+  // _rail-side-panel.scss.
+  it('dispatches setRailSidePanel(null) when the Gutka panel close button is clicked', () => {
+    const { container, store } = renderLayout({}, { search: { railSidePanel: 'gutka' } });
+    const closeBtn = container.querySelector('.rail-side-panel--gutka .rail-side-panel__close');
+    expect(closeBtn).toBeInTheDocument();
+    fireEvent.click(closeBtn as Element);
+    expect(store.getActions()).toContainEqual({ type: 'search/setRailSidePanel', payload: null });
+  });
+
+  it('dispatches setRailSidePanel(null) when the Index panel close button is clicked', () => {
+    const { container, store } = renderLayout({}, { search: { railSidePanel: 'index' } });
+    const closeBtn = container.querySelector('.rail-side-panel--index .rail-side-panel__close');
+    expect(closeBtn).toBeInTheDocument();
+    fireEvent.click(closeBtn as Element);
+    expect(store.getActions()).toContainEqual({ type: 'search/setRailSidePanel', payload: null });
   });
 
   it('renders SettingsPanel', () => {

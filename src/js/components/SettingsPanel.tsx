@@ -66,21 +66,25 @@ const SettingsPanel = () => {
 
   const SECTIONS: SettingsSection[] = [
     { key: 'meanings', label: 'Meanings', icon: 'meanings', iconClassName: !isMobile ? 'sui-icon--lg' : 'sui-icon--base', Component: Meanings },
-    { key: 'display', label: 'Display', icon: 'font-style', iconClassName: 'settings-icon--display', Component: Display },
+    { key: 'display', label: 'Display', icon: 'font-size', iconClassName: 'settings-icon--display', Component: Display },
     { key: 'reading-modes', label: 'Reading Modes', icon: 'book-home', Component: ReadingMode },
     { key: 'audio-controls', label: 'Audio Controls', icon: 'headphones', Component: AudioControls },
     { key: 'other-settings', label: 'Other Settings', icon: 'config', Component: Others },
-    { key: 'actions', label: 'Actions', icon: 'mouse-pointer-click', Component: Actions },
   ];
 
   const SECTION_KEYS = SECTIONS.map((s) => s.key);
 
-  // Active-section tracking: highlights the section at the top of the scroll
-  // container, keeps the mobile pill in view, and scrolls to a section on tap
-  // (without the spy fighting the smooth scroll). `scrollRef` → the scroll
-  // container; `navRef` → the mobile pills strip (active pill via aria-current).
+  // Active-section tracking: highlights a section as soon as it starts
+  // entering view at the *bottom* of the scroll container (edge: 'bottom'),
+  // rather than waiting for it to become the topmost section — so the nav
+  // switches as soon as the next section peeks in, not only once the whole
+  // previous one has scrolled out. Also keeps the mobile pill in view, and
+  // scrolls to a section on tap (without the spy fighting the smooth
+  // scroll). `scrollRef` → the scroll container; `navRef` → the mobile pills
+  // strip (active pill via aria-current).
   const { activeKey, scrollRef, navRef, scrollToKey } = useScrollSpy({
     keys: SECTION_KEYS,
+    edge: 'bottom',
     enabled: showSettingsPanel,
   });
 
@@ -131,8 +135,13 @@ const SettingsPanel = () => {
       ];
   });
 
-  const resetFooter = (
+  // Actions (Add to Pothi, Present, Copy, Print, Share…) sit in this same
+  // persistent footer, alongside Reset — always visible regardless of which
+  // settings section is scrolled into view, rather than a section of their
+  // own that has to be scrolled/navigated to.
+  const footer = (
     <div className="settings-dialog-footer">
+      <Actions />
       <PrimaryButton
         variant="cloudy"
         size="sm"
@@ -187,7 +196,7 @@ const SettingsPanel = () => {
             <div ref={scrollRef} className="settings-sheet__scroll">
               {sections}
             </div>
-            {resetFooter}
+            {footer}
           </div>
         </BottomSheet>
       </>
@@ -199,7 +208,7 @@ const SettingsPanel = () => {
     <Dialog
       isOpen={showSettingsPanel}
       onClose={close}
-      variant="glass"
+      variant="mist"
       className="settings-panel-dialog"
       headerLeft={
         <div className="settings-panel-dialog__heading">
@@ -225,7 +234,7 @@ const SettingsPanel = () => {
           {sections}
         </div>
       </div>
-      {resetFooter}
+      {footer}
     </Dialog>
   );
 };

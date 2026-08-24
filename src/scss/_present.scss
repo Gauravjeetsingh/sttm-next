@@ -1,0 +1,96 @@
+// Fullscreen "Present" mode: one verse at a time, centered, with an
+// auto-hiding top bar (Meanings/Display/All Options) and bottom slide
+// counter. See src/js/components/Present/Present.tsx.
+
+.present-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90; // below .floating-actions (99) so the exit-fullscreen button
+               // stays reachable; below Dialog/Tooltip portals (1000/9999)
+               // so Meanings/Display/Settings still layer on top.
+  display: flex;
+  flex-direction: column;
+  background: var(--sui-semantic-background-page);
+  overflow: hidden;
+
+  &__topbar,
+  &__footer {
+    flex-shrink: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--sui-transitions-duration-normal, 200ms) ease;
+
+    &--visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  &__topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 24px;
+  }
+
+  &__stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 48px;
+    overflow: hidden;
+  }
+
+  // The library's FullscreenView renders exactly one verse but carries no
+  // layout of its own — style it here for the centered, evenly-spaced
+  // presentation look.
+  .sui-full-screen-baani {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 900px;
+
+    .sui-gurbani-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+      text-align: center;
+      width: 100%;
+    }
+
+    .sui-gurmukhi.sui-gurbani-display {
+      margin: 0;
+    }
+
+    .sui-gurbani-transliteration {
+      margin-top: -24px; // sits just under the Gurmukhi line, inside the gap
+      color: var(--sui-semantic-foreground-muted);
+    }
+
+    .sui-gurbani-translation {
+      margin: 0;
+      color: var(--sui-semantic-foreground-secondary);
+    }
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px 24px 24px;
+  }
+
+  &__counter {
+    min-width: 48px;
+    text-align: center;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-medium);
+    color: var(--sui-semantic-foreground-muted);
+  }
+}

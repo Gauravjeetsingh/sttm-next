@@ -37,7 +37,7 @@ export const SettingsBottomBar: React.FC<SettingsBottomBarProps> = ({
         variant="plain"
         size="sm"
         shape="rounded-sm"
-        leftIcon={<Icon name="font-style" className="settings-icon--display" size={24} />}
+        leftIcon={<Icon name="font-size" className="settings-icon--display" size={24} />}
         onClick={() => onOpenSection('display')}
       >
         Display

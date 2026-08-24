@@ -17,6 +17,7 @@
 "meta",
 "hukamnama-meta",
 "shabad-settings",
+"present",
 "related-shabads",
 "panktee",
 "printer",
@@ -350,10 +351,10 @@ select {
 }
 
 .logo-long {
-  margin: 0 auto 36px auto;
+  margin: 0 auto 16px auto;
 
   @include mobile {
-    max-width: 200px;
+    max-width: 250px;
     margin-bottom: 24px;
   }
 }

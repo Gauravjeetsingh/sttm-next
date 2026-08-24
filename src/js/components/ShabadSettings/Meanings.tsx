@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Checkbox, Toggle, Badge, Icon, Divider } from '@sikhi-ui/core';
+import { Checkbox, Toggle, Badge, Icon, FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ButtonCard } from '@sikhi-ui/core';
 
 import { useShabadContext } from '@/hooks';
 import {
@@ -40,6 +40,35 @@ const sourceLabel = (key: string, lang?: string) => {
   }
   return base;
 };
+
+// Selected-source badges show at most this many chips before collapsing the
+// rest into a "+N" overflow chip, so the row never keeps growing wider.
+const MAX_VISIBLE_BADGES = 2;
+
+// Shorter card heading + optional tagline for the source grid — the active
+// tab already establishes the language, so a BaniDB (EN)/(PB)-style
+// disambiguation suffix would be redundant clutter here.
+const CARD_LABEL_OVERRIDES: Record<string, { label: string; tagline: string }> = {
+  'prof sahib singh': { label: 'Pad Arth', tagline: 'by Prof Sahib Singh' },
+};
+const cardSourceLabel = (key: string): { label: string; tagline?: string } =>
+  CARD_LABEL_OVERRIDES[key] ?? { label: (TEXTS.TRANSLATION_SOURCES as Record<string, string>)[key] ?? key };
+
+// Two-letter initials shown in each source card's top-left badge. A lookup
+// rather than derived from the label — e.g. "Dr. Manmohan Singh" reads as
+// "MS" (skipping the honorific) while "Prof Sahib Singh" keeps its "P", so
+// there's no single consistent rule to derive these from the text.
+const CARD_INITIALS: Record<string, string> = {
+  BaniDB: 'BD',
+  'sahib singh': 'PS',
+  'sahib singh english': 'PS',
+  'prof sahib singh': 'PA',
+  fareedkot: 'FT',
+  'manmohan singh': 'MS',
+  'sant singh khalsa': 'SK',
+  'sant singh': 'SS',
+};
+const cardInitials = (key: string) => CARD_INITIALS[key] ?? key.slice(0, 2).toUpperCase();
 
 interface ChildGroup {
   options: string[];
@@ -90,8 +119,16 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
   const toggleLanguage = (lang: string) =>
     dispatch(setTranslationLanguages(selectItemInArray(lang, translationLanguages) as string[]));
 
-  // Flat list of currently-selected translation items, shown as removable
-  // badges above the translation checklist.
+  // How many sources are selected for one language's tab — the child's
+  // checked sources, or 1/0 for a sourceless language (Spanish).
+  const tabSourceCount = (lang: string) => {
+    const child = translationChildren[lang];
+    return child ? child.checked.length : translationLanguages.includes(lang) ? 1 : 0;
+  };
+
+  // Flat list of currently-selected translation items across every language,
+  // shown as removable badges — capped at MAX_VISIBLE_BADGES (see below) so
+  // the row doesn't keep widening as more sources get enabled.
   const selectedTranslations: { key: string; label: string; onRemove: () => void }[] = [];
   translationLanguages.forEach((lang) => {
     const child = translationChildren[lang];
@@ -111,6 +148,15 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
       });
     }
   });
+  const visibleBadges = selectedTranslations.slice(0, MAX_VISIBLE_BADGES);
+  const overflowBadgeCount = selectedTranslations.length - visibleBadges.length;
+
+  // Hide a language with no available sources (e.g. English when the shabad
+  // has none) rather than rendering an empty tab.
+  const visibleLanguages = TRANSLATION_ORDER.filter((lang) => {
+    const child = translationChildren[lang];
+    return !(child && child.options.length === 0);
+  });
 
   return (
     <div className={['meanings-settings', className].filter(Boolean).join(' ')}>
@@ -118,7 +164,7 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
         <h4 className="meanings-settings__heading">Translations</h4>
         {selectedTranslations.length > 0 && (
           <div className="meanings-settings__badges">
-            {selectedTranslations.map(({ key, label, onRemove }) => (
+            {visibleBadges.map(({ key, label, onRemove }) => (
               <Badge key={key} variant="subtle" className="meanings-settings__badge">
                 <span className="meanings-settings__badge-label">{label}</span>
                 <button
@@ -131,42 +177,77 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
                 </button>
               </Badge>
             ))}
+            {overflowBadgeCount > 0 && (
+              <Badge variant="subtle" className="meanings-settings__badge meanings-settings__badge--overflow">
+                +{overflowBadgeCount}
+              </Badge>
+            )}
           </div>
         )}
-        <div className="meanings-settings__langs">
-          {TRANSLATION_ORDER.map((lang) => {
+        <FatehTabs className="meanings-settings__lang-tabs">
+          <FatehTabList variant="underline">
+            {visibleLanguages.map((lang) => {
+              const count = tabSourceCount(lang);
+              return (
+                <FatehTab key={lang}>
+                  {titleCase(lang)}
+                  {count > 0 && <span className="meanings-settings__tab-count">{count}</span>}
+                </FatehTab>
+              );
+            })}
+          </FatehTabList>
+          {visibleLanguages.map((lang) => {
             const child = translationChildren[lang];
-            // Hide a language with no available sources (e.g. English when the
-            // shabad has none).
-            if (child && child.options.length === 0) return null;
             return (
-              <div key={lang} className="meanings-settings__lang">
-                <h5 className="meanings-settings__category">{lang}</h5>
-                <div className="meanings-settings__children">
+              <FatehTabPanel key={lang}>
+                <div className="meanings-settings__source-cards">
                   {child ? (
-                    child.options.map((source) => (
-                      <Checkbox
-                        key={source}
-                        label={sourceLabel(source, lang)}
-                        checked={child.checked.includes(source)}
-                        onChange={() => toggleTranslationSource(lang, child, source)}
-                      />
-                    ))
+                    child.options.map((source) => {
+                      const checked = child.checked.includes(source);
+                      const { label, tagline } = cardSourceLabel(source);
+                      return (
+                        <ButtonCard
+                          key={source}
+                          type="button"
+                          aria-pressed={checked}
+                          className={[
+                            'meanings-settings__source-card',
+                            checked && 'meanings-settings__source-card--selected',
+                          ].filter(Boolean).join(' ')}
+                          onClick={() => toggleTranslationSource(lang, child, source)}
+                        >
+                          <span className="meanings-settings__source-card-initials">{cardInitials(source)}</span>
+                          <span className="meanings-settings__source-card-status" aria-hidden="true">
+                            {checked && <Icon name="check" size={10} stroke="3" />}
+                          </span>
+                          <span className="meanings-settings__source-card-label">{label}</span>
+                          {tagline && <span className="meanings-settings__source-card-tagline">{tagline}</span>}
+                        </ButtonCard>
+                      );
+                    })
                   ) : (
-                    <Checkbox
-                      label="Spanish"
-                      checked={translationLanguages.includes(lang)}
-                      onChange={() => toggleLanguage(lang)}
-                    />
+                    <ButtonCard
+                      type="button"
+                      aria-pressed={translationLanguages.includes(lang)}
+                      className={[
+                        'meanings-settings__source-card',
+                        translationLanguages.includes(lang) && 'meanings-settings__source-card--selected',
+                      ].filter(Boolean).join(' ')}
+                      onClick={() => toggleLanguage(lang)}
+                    >
+                      <span className="meanings-settings__source-card-initials">SP</span>
+                      <span className="meanings-settings__source-card-status" aria-hidden="true">
+                        {translationLanguages.includes(lang) && <Icon name="check" size={10} stroke="3" />}
+                      </span>
+                      <span className="meanings-settings__source-card-label">Spanish</span>
+                    </ButtonCard>
                   )}
                 </div>
-              </div>
+              </FatehTabPanel>
             );
           })}
-        </div>
+        </FatehTabs>
       </section>
-
-      <Divider className="meanings-settings__divider" />
 
       <section className="meanings-settings__group">
         <h4 className="meanings-settings__heading">Transliterations</h4>
@@ -175,6 +256,7 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
             <Checkbox
               key={lang}
               label={titleCase(lang)}
+              size="md"
               checked={transliterationLanguages.includes(lang)}
               onChange={() =>
                 dispatch(setTransliterationLanguages(selectItemInArray(lang, transliterationLanguages) as string[]))
@@ -184,11 +266,11 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
         </div>
       </section>
 
-      <Divider className="meanings-settings__divider" />
-
       <section className="meanings-settings__group meanings-settings__mahankosh">
+        <h4 className="meanings-settings__heading">Other</h4>
         <Toggle
           label="Mahankosh word meaning"
+          size="md"
           checked={mahaanKoshTooltip}
           onChange={() => dispatch(toggleMahaanKoshTooltip())}
         />

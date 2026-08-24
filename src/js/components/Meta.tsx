@@ -74,7 +74,6 @@ const Meta: React.FC<MetaProps> = ({
       <Link href={toAngURL({ ang: 1, source: sourceId })}>
         {info.source.english}
       </Link>
-      {hasRaag && <>{' / '}{raag['english']}</>}
       {info.source.pageNo !== null && (
         <>
           {' / '}

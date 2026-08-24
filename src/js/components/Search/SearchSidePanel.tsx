@@ -466,7 +466,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
 
       <PrimaryButton
         className="search-side-panel__close"
-        variant="default"
+        variant="secondary"
         shape="circle"
         mode="icon"
         size="sm"

@@ -561,8 +561,8 @@
   gap: 4px;
 }
 
-// Dedicated mobile header for shabad-viewer pages: back button left,
-// Search / Khalis AI / Menu labeled buttons right.
+// Dedicated mobile header for shabad-viewer pages: the STTM mark (home link)
+// left, Search / Khalis AI / Menu labeled buttons right.
 .shabad-header {
   display: flex;
   align-items: center;
@@ -586,9 +586,11 @@
     gap: 12px;
   }
 
-  // Back arrow in accent-default (icon inherits currentColor).
-  &__back {
-    color: var(--sui-semantic-accent-default);
+  // Mark is a fixed-color SVG (not currentColor) — just center it inline
+  // with the header's other controls.
+  &__logo {
+    display: flex;
+    align-items: center;
   }
 
   // Labeled-button captions: Baloo Paaji 2 / 400 / 9px / lh 100% / accent.

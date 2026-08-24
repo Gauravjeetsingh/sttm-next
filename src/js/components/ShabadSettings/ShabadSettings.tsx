@@ -51,7 +51,7 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
               position="bottom-start"
               showClose
               showArrow={false}
-              maxWidth={600}
+              maxWidth={720}
               onOpenChange={(o) => setOpenPopup(o ? 'meanings' : null)}
               content={
                 <div className="shabad-settings__popup">
@@ -88,7 +88,7 @@ export const ShabadSettings: React.FC<ShabadSettingsProps> = ({ className }) => 
                 size="sm"
                 shape="rounded-sm"
                 className={openPopup === 'display' ? 'shabad-settings__btn--open' : undefined}
-                leftIcon={<Icon name="font-style" className="settings-icon--display" />}
+                leftIcon={<Icon name="font-size" className="settings-icon--display" />}
               >
                 Display
               </PrimaryButton>

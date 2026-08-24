@@ -5,7 +5,7 @@
 
   .sui-shortcut-tray {
     display: grid;
-    grid-template-columns: repeat(auto-fill, 48px);
+    grid-template-columns: repeat(auto-fill, 64px);
     gap: 36px;
     justify-content: space-between;
     padding: 12px 0 6px;
@@ -15,15 +15,15 @@
     }
 
     .sui-labeled-button {
-      width: 48px;
+      width: 64px;
       margin: 0 auto;
     }
 
     .sui-labeled-button__title {
-      max-width: 80px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      font-size: var(--sui-typography-font-sizes-sm);
     }
   }
 }
@@ -125,7 +125,7 @@
   // Standalone `.suggestion-list__title` paragraphs that the panels render
   // outside the `.suggestion-list` div (e.g. the section heading at the top
   // of each panel).
-  > .suggestion-list__title {
+  >.suggestion-list__title {
     margin: 0 0 12px;
     text-transform: uppercase;
     font-family: var(--sui-typography-fonts-primary);

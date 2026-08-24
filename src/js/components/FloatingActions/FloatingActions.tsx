@@ -201,8 +201,9 @@ export const FloatingActions: React.FC<Props> = ({
       {isShowScrollToTop && (
         <PrimaryButton
           mode="icon"
-          shape="circle"
+          shape="rounded-md"
           size="sm"
+          variant="secondary"
           aria-label="Scroll to top"
           onClick={handleScrollToTop}
         >
@@ -212,8 +213,9 @@ export const FloatingActions: React.FC<Props> = ({
       {isShowFullScreen && (
         <PrimaryButton
           mode="icon"
-          shape="circle"
+          shape="rounded-md"
           size="sm"
+          variant="secondary"
           aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
           onClick={handleFullScreen}
         >

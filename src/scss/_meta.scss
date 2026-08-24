@@ -102,7 +102,11 @@
 
     a {
       color: inherit;
-      text-decoration: underline;
+      text-decoration: none;
+
+      &:hover {
+        font-weight: var(--sui-typography-font-weights-semibold);
+      }
     }
   }
 }

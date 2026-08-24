@@ -110,12 +110,14 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
       defaultValue: String(SEARCH_TYPES.FIRST_LETTERS),
     },
     source: {
+      label: 'Source',
       options: Object.entries(
         type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SOURCES
       ).map(([value, label]) => ({ value, label: label as string })),
       defaultValue: 'all',
     },
     writer: {
+      label: 'Writer',
       options: writers
         ?.filter((e) =>
           source === 'G' || source === 'A'
@@ -132,6 +134,7 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
     },
     // Raag last so it sits at the bottom of the filter list.
     raag: {
+      label: 'Raag',
       options: raags
         ?.map((r) => ({
           value: String(r.raagID),

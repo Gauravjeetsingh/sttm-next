@@ -29,8 +29,14 @@ interface HeaderProps {
 
 const HeaderActions: React.FC = () => {
   const { user } = useGetUser<IUser>();
-  const { resolvedThemeKey, setTheme } = useTheme();
+  const { resolvedThemeKey, setTheme, themes } = useTheme();
   const isDarkMode = resolvedThemeKey.includes('dark');
+  // Cycle through every theme registered in the design system (light, dark,
+  // v2, saffron, ...) rather than a hardcoded two-way light/dark toggle.
+  const themeKeys = themes.map((t) => t.key);
+  const currentThemeIndex = themeKeys.indexOf(resolvedThemeKey);
+  const nextThemeKey = themeKeys[(currentThemeIndex + 1) % themeKeys.length] ?? themeKeys[0];
+  const nextTheme = themes.find((t) => t.key === nextThemeKey);
   const loginUrl = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
   const queryClient = useQueryClient();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -95,10 +101,10 @@ const HeaderActions: React.FC = () => {
       mode="icon"
       size="sm"
       className="header-darkmode-btn"
-      aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={nextTheme ? `Switch to ${nextTheme.name}` : 'Switch theme'}
       onClick={() => {
         clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'dark_mode_toggle' });
-        setTheme(isDarkMode ? 'khalis-blue-light' : 'khalis-blue-dark');
+        setTheme(nextThemeKey);
       }}
     >
       <Icon name={isDarkMode ? 'sun' : 'moon'} className="sui-icon--sm" />
