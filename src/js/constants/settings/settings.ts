@@ -436,9 +436,9 @@ export const ADVANCED_SETTINGS = ({
     isSundarGutkaRoute ? {
       type: 'dropdown',
       label: 'Sundar Gutka Baanis Length',
-      value: SG_BAANIS.find(({ length }) => sgBaaniLength == length).value,
+      value: SG_BAANIS.find(({ length }) => sgBaaniLength == length)?.value,
       action: (selectedSgBaaniValue: string) => {
-        const { length } = SG_BAANIS.find(({ value }) => value == selectedSgBaaniValue)
+        const { length } = SG_BAANIS.find(({ value }) => String(value) === selectedSgBaaniValue) ?? { length: DEFAULT_SG_BAANI_LENGTH }
         setSgBaaniLength(length ? length : DEFAULT_SG_BAANI_LENGTH);
       },
       options: SG_BAANIS.map(({ name }) => name),
