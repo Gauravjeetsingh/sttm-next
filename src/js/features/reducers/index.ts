@@ -103,8 +103,14 @@ import {
   saveToLocalStorage,
   clickEvent,
 } from '@/util';
+import type { AnyAction } from 'redux';
 
-export default function reducer(state, action) {
+// NOTE: `action` is typed; `state` is intentionally left untyped for now.
+// Typing `state` as RootState cascades — redux calls this reducer with
+// `undefined` on init and several tests pass partial states, so a proper fix
+// needs a default-param (state = <flat initial state>) plus test updates.
+// Tracked as a follow-up.
+export default function reducer(state, action: AnyAction) {
   switch (action.type) {
     case SET_MAHANKOSH_TOOLTIP_EXPLAINATION: {
       return {

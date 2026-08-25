@@ -33,6 +33,21 @@ export interface ShabadInfo {
 export type IShabad = {
   shabadid: string;
   id: string;
+  // Identity + location fields present on banidb shabad/verse payloads.
+  // shabadId/ceremonyID/baniID form getShabadId's fallback chain; verse/verseId
+  // are present on per-verse payloads (e.g. state.gurbaniVerses items).
+  pageNo?: number;
+  source: ShabadSource;
+  raag?: ShabadRaag;
+  writer?: ShabadWriter;
+  verse: {
+    gurmukhi: string;
+    unicode: string;
+  };
+  verseId: number;
+  shabadId?: number;
+  ceremonyID?: number;
+  baniID?: number;
   gurbani: {
     unicode: string;
   };

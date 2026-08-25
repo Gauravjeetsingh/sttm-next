@@ -125,7 +125,7 @@ const SearchResult: React.FC<IShabadResultProps> = ({
           ang={shabadPageNo || ''}
           writer={writerName}
           sourceLink={{ as: Link, href: filterBySource() }}
-          angLink={{ as: Link, href: toAngURL({ ang: shabadPageNo, source: sourceId }) }}
+          angLink={{ as: Link, href: toAngURL({ ang: Number(shabadPageNo) || 0, source: sourceId }) }}
           writerLink={{ as: Link, href: filterByWriter() }}
           displayOptions={{
             // Force Unicode text: these cards render in Baloo Paaji (a Unicode

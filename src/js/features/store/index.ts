@@ -4,6 +4,7 @@ import thunk from 'redux-thunk';
 import { persistStore, persistReducer } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 
+import type { IShabad } from '@/types/shabad';
 import reducer from '../reducers';
 import shortcutsReducer, { type ShortcutsState } from '../shortcuts/shortcutsSlice';
 import searchReducer, { type SearchState } from '../search/searchSlice';
@@ -241,7 +242,7 @@ export const initialState = {
   isSearchPanelOpen: false,
   isModalOpen: false,
   modalOpened: '',
-  gurbaniVerses: [],
+  gurbaniVerses: [] as IShabad[],
   showCartoonifiedPages: getBooleanFromLocalStorage(
     LOCAL_STORAGE_KEY_FOR_CARTOONIFIED_PAGES,
     DEFAULT_CARTOONIFIED_PAGES

@@ -60,7 +60,7 @@ const FavouriteBaniCard: React.FC<Props> = ({ bani, onRemove }) => {
             larivaar,
             larivaarAssist,
             fontSize: DEFAULT_FONT_SIZE / 16,
-            fontFamily,
+            fontFamily: fontFamily ?? undefined,
             lineHeight,
             translationFontSize: DEFAULT_TRANSLATION_FONT_SIZE / 16,
             transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,

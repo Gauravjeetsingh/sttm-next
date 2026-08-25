@@ -86,11 +86,11 @@ function getEffectiveTranslationLanguages(translationLanguages: string[], steekL
 // ---------------------------------------------------------------------------
 
 interface BaaniProps {
-  gurbani: any[];
+  gurbani?: any[];
   type: string;
   highlight: any;
   splitView: boolean;
-  showFullScreen: boolean;
+  showFullScreen?: boolean;
   isParagraphMode: boolean;
   isSundarGutkaRoute: boolean;
   isReadingMode: boolean;
@@ -100,9 +100,9 @@ interface BaaniProps {
   unicode: boolean;
   fontSize: any;
   lineHeight: any;
-  fontFamily: string;
   translationFontSize: any;
   transliterationFontSize: any;
+  fontFamily?: string | null;
   centerAlignGurbani: boolean;
   transliterationLanguages: string[];
   translationLanguages: string[];
@@ -120,7 +120,7 @@ interface BaaniProps {
 
 const Baani: React.FC<BaaniProps> = (props) => {
   const {
-    gurbani,
+    gurbani = [],
     type,
     highlight,
     splitView,
@@ -391,7 +391,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
         visraamStyle={visraamStyle as any}
         fontSize={fontSize / 16}
         lineHeight={lineHeight}
-        fontFamily={fontFamily}
+        fontFamily={fontFamily ?? 'inherit'}
         translationFontSize={translationFontSize / 16}
         transliterationFontSize={transliterationFontSize / 16}
         centerAlign={centerAlignGurbani || showFullScreen}
