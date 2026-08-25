@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
 import { ShabadCard, Icon, PrimaryButton } from '@sikhi-ui/core';
 import { useSelector } from 'react-redux';
@@ -29,11 +30,11 @@ interface Props {
 // bani reader, with a star action to remove it. A whole bani has no single
 // ang/writer/source, so those meta fields are intentionally omitted.
 const FavouriteBaniCard: React.FC<Props> = ({ bani, onRemove }) => {
-  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const larivaar = useSelector((state: any) => state.larivaar);
-  const unicode = useSelector((state: any) => state.unicode);
-  const fontFamily = useSelector((state: any) => state.fontFamily);
-  const lineHeight = useSelector((state: any) => state.lineHeight);
+  const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
+  const larivaar = useAppSelector((state) => state.larivaar);
+  const unicode = useAppSelector((state) => state.unicode);
+  const fontFamily = useAppSelector((state) => state.fontFamily);
+  const lineHeight = useAppSelector((state) => state.lineHeight);
 
   const { addBaniToMultiView, removeBaniFromMultiView, isBaniInMultiView } = useMultiView();
   const isInMultiView = isBaniInMultiView(bani.baniId);

@@ -5,14 +5,14 @@ import { persistStore, persistReducer } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 
 import reducer from '../reducers';
-import shortcutsReducer from '../shortcuts/shortcutsSlice';
-import searchReducer from '../search/searchSlice';
-import foldersReducer from '../folders/foldersSlice';
-import pothiReducer from '../pothi/pothiSlice';
-import homepageBackgroundReducer from '../homepageBackground/homepageBackgroundSlice';
-import controllerReducer from '../controller/controllerSlice';
-import controllerShortcutsReducer from '../controller/controllerShortcutsSlice';
-import syncReducer from '../sync/syncSlice';
+import shortcutsReducer, { type ShortcutsState } from '../shortcuts/shortcutsSlice';
+import searchReducer, { type SearchState } from '../search/searchSlice';
+import foldersReducer, { type FoldersState } from '../folders/foldersSlice';
+import pothiReducer, { type PothiState } from '../pothi/pothiSlice';
+import homepageBackgroundReducer, { type HomepageBackgroundState } from '../homepageBackground/homepageBackgroundSlice';
+import controllerReducer, { type ControllerState } from '../controller/controllerSlice';
+import controllerShortcutsReducer, { type ControllerShortcutsState } from '../controller/controllerShortcutsSlice';
+import syncReducer, { type SyncState } from '../sync/syncSlice';
 import {
   LOCAL_STORAGE_KEY_FOR_TRANSLATION_LANGUAGES,
   LOCAL_STORAGE_KEY_FOR_TRANSLITERATION_LANGUAGES,
@@ -284,7 +284,19 @@ const store = createStore(persistedReducer, initialState, enhancer);
 
 export const persistor = persistStore(store);
 
-export type RootState = typeof initialState;
+// The legacy flat state (typeof initialState) plus the eight combined slices
+// grafted on by rootReducer. Without the intersection, typed selectors reading
+// state.search.*, state.folders.*, etc. would not compile.
+export type RootState = typeof initialState & {
+  shortcuts: ShortcutsState;
+  search: SearchState;
+  folders: FoldersState;
+  pothi: PothiState;
+  homepageBackground: HomepageBackgroundState;
+  controller: ControllerState;
+  controllerShortcuts: ControllerShortcutsState;
+  sync: SyncState;
+};
 export type AppDispatch = typeof store.dispatch;
 
 export default store;

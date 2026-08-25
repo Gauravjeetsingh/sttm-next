@@ -1,4 +1,5 @@
 import React, { FormEvent, useMemo, useState } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useDispatch, useSelector } from 'react-redux';
 import { Dialog, Icon, PrimaryButton, SimpleSelect, CloseButton } from '@sikhi-ui/core';
 import { buildApiUrl } from '@sttm/banidb';
@@ -24,7 +25,7 @@ interface Props {
 
 const AddToPothiModal = (props: Props) => {
   const dispatch = useDispatch();
-  const gurbaniVerses = useSelector((state: any) => state.gurbaniVerses);
+  const gurbaniVerses = useAppSelector((state) => state.gurbaniVerses);
   const pothiFolders = useSelector(
     (state: any) => (state.pothi?.folders ?? []) as PothiFolder[],
   );

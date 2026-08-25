@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { toAngURL } from '../../util';
@@ -12,7 +13,7 @@ interface MultiPageBaaniProps {
 
 export const MultiPageBaani: React.FC<MultiPageBaaniProps> = React.memo(({ pages, isReadingMode, ...baaniProps }) => {
   const router = useRouter();
-  const sehajPaathMode = useSelector((state: any) => state.sehajPaathMode);
+  const sehajPaathMode = useAppSelector((state) => state.sehajPaathMode);
 
   return (
     <>

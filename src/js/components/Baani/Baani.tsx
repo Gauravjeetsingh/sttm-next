@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, useImperativeHandle, forwardRef } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
 import { useVerseCopyOverride } from '@/hooks/use-verse-copy-override';
@@ -153,10 +154,10 @@ const Baani: React.FC<BaaniProps> = (props) => {
 
   // Redux state
   const dispatch = useDispatch();
-  const isMahaanKoshTooltipEnabled = useSelector((state: any) => state.mahaanKoshTooltip);
-  const rightAlignGurbani = useSelector((state: any) => state.rightAlignGurbani);
+  const isMahaanKoshTooltipEnabled = useAppSelector((state) => state.mahaanKoshTooltip);
+  const rightAlignGurbani = useAppSelector((state) => state.rightAlignGurbani);
   const larivaarAssistColor = useSelector(getLarivaarAssistColor);
-  const isDarkMode = useSelector((state: any) => state.darkMode);
+  const isDarkMode = useAppSelector((state) => state.darkMode);
 
   const highlightedShabad = useMemo(() => {
     if (!gurbani?.length) return null;

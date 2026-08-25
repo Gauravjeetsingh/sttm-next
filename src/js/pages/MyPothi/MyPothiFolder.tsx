@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
 import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
@@ -66,26 +67,26 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
 
   // Display settings — same Redux signals ListOfShabads consumes so
   // the rendered shabads/banis pick up the user's reading prefs.
-  const splitView = useSelector((state: any) => state.splitView);
-  const translationLanguages = useSelector((state: any) => state.translationLanguages);
-  const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages);
-  const steekLanguages = useSelector((state: any) => state.steekLanguages);
-  const englishTranslationLanguages = useSelector((state: any) => state.englishTranslationLanguages);
-  const hindiTranslationLanguages = useSelector((state: any) => state.hindiTranslationLanguages);
-  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const larivaar = useSelector((state: any) => state.larivaar);
-  const unicode = useSelector((state: any) => state.unicode);
-  const fontSize = useSelector((state: any) => state.fontSize);
-  const lineHeight = useSelector((state: any) => state.lineHeight);
-  const transliterationFontSize = useSelector((state: any) => state.transliterationFontSize);
-  const translationFontSize = useSelector((state: any) => state.translationFontSize);
-  const fontFamily = useSelector((state: any) => state.fontFamily);
-  const centerAlignGurbani = useSelector((state: any) => state.centerAlignGurbani);
-  const readingMode = useSelector((state: any) => state.readingMode);
-  const visraams = useSelector((state: any) => state.visraams);
-  const visraamStyle = useSelector((state: any) => state.visraamStyle);
-  const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
-  const fullScreenMode = useSelector((state: any) => state.fullScreenMode);
+  const splitView = useAppSelector((state) => state.splitView);
+  const translationLanguages = useAppSelector((state) => state.translationLanguages);
+  const transliterationLanguages = useAppSelector((state) => state.transliterationLanguages);
+  const steekLanguages = useAppSelector((state) => state.steekLanguages);
+  const englishTranslationLanguages = useAppSelector((state) => state.englishTranslationLanguages);
+  const hindiTranslationLanguages = useAppSelector((state) => state.hindiTranslationLanguages);
+  const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
+  const larivaar = useAppSelector((state) => state.larivaar);
+  const unicode = useAppSelector((state) => state.unicode);
+  const fontSize = useAppSelector((state) => state.fontSize);
+  const lineHeight = useAppSelector((state) => state.lineHeight);
+  const transliterationFontSize = useAppSelector((state) => state.transliterationFontSize);
+  const translationFontSize = useAppSelector((state) => state.translationFontSize);
+  const fontFamily = useAppSelector((state) => state.fontFamily);
+  const centerAlignGurbani = useAppSelector((state) => state.centerAlignGurbani);
+  const readingMode = useAppSelector((state) => state.readingMode);
+  const visraams = useAppSelector((state) => state.visraams);
+  const visraamStyle = useAppSelector((state) => state.visraamStyle);
+  const sgBaaniLength = useAppSelector((state) => state.sgBaaniLength);
+  const fullScreenMode = useAppSelector((state) => state.fullScreenMode);
 
   // Fetched payloads are keyed by id (shabadId for shabads, baaniId for
   // banis) so the render loop can interleave them in stored item order

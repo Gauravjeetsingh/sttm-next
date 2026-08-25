@@ -1,4 +1,5 @@
 import React, { FormEvent, useState } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useDispatch, useSelector } from 'react-redux';
 import { Dialog, Icon, PrimaryButton, SimpleSelect, CloseButton } from '@sikhi-ui/core';
 
@@ -13,7 +14,7 @@ interface Props {
 
 const AddFavouriteShabadModal = (props: Props) => {
   const dispatch = useDispatch();
-  const gurbaniVerses = useSelector((state: any) => state.gurbaniVerses);
+  const gurbaniVerses = useAppSelector((state) => state.gurbaniVerses);
   // Native <option> elements ignore custom font-family in most
   // browsers, so feed Unicode Gurmukhi (which any OS font that supports
   // U+0A00 will render) instead of the legacy ASCII-mapped Gurmukhi.

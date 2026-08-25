@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { useGetUser } from './use-get-user';
 import { fetchShortcuts, saveShortcuts } from '@/util/shortcuts-api';
@@ -55,7 +56,7 @@ function mergeShortcuts(server: ShortcutsState, local: ShortcutsState): Shortcut
 export function useSyncShortcuts() {
   const dispatch = useDispatch();
   const { user } = useGetUser<IUser>();
-  const shortcuts = useSelector((state: any) => state.shortcuts) as ShortcutsState;
+  const shortcuts = useAppSelector((state) => state.shortcuts) as ShortcutsState;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initialSyncDone = useRef(false);
 

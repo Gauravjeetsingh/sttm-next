@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
 import { useSelector, useDispatch } from 'react-redux';
 import { PrimaryButton, Icon, ButtonCard, Badge, cn, PopupMenu, Dialog, useInteractionMode, CloseButton } from '@sikhi-ui/core';
@@ -25,7 +26,7 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
   const { folders, deleteFolder, renameFolder, removeBaani } = useFolders();
   const { baanies } = useSundarGutka();
   const { addBaniToMultiView } = useMultiView();
-  const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
+  const sgBaaniLength = useAppSelector((state) => state.sgBaaniLength);
   const lengthLabel = SG_BAANIS.find(({ length }: any) => length === sgBaaniLength)?.name;
   const [showPicker, setShowPicker] = useState(false);
   // Rename flow mirrors the MyPothi convention — small dialog asks for
@@ -281,7 +282,7 @@ export const FolderGrid: React.FC<FolderGridProps> = ({ className, onBaniClick }
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const dispatch = useDispatch();
-  const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
+  const sgBaaniLength = useAppSelector((state) => state.sgBaaniLength);
 
   return (
     <div className={cn('sg-folders', className)}>

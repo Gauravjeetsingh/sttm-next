@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -36,7 +37,7 @@ interface HomeProps {
 
 const Home: React.FC<HomeProps> = ({ history }) => {
   const dispatch = useDispatch();
-  const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
+  const searchTabIndex = useAppSelector((state) => state.search?.searchTabIndex ?? 0);
   const router = useRouter();
   const searchParams = useSearchParams();
 

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useSearchParams } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
@@ -39,7 +40,7 @@ export default function NextSearch() {
   const autoDetectGurmukhi = searchParams.get('autoDetectGurmukhi') || '';
 
   const dispatch = useDispatch();
-  const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
+  const searchTabIndex = useAppSelector((state) => state.search?.searchTabIndex ?? 0);
   const isChatBot = parseInt(type, 10) === SEARCH_TYPES.ASK_A_QUESTION;
 
   // Set initial tab based on URL search type

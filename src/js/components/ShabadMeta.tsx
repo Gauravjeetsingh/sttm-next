@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useSelector } from 'react-redux';
 import { useSearchParams, usePathname } from 'next/navigation';
 import Meta from '@/components/Meta';
@@ -9,10 +10,10 @@ import { baaniNameToIdMapper } from '@/pages/SundarGutka/utils';
 
 const ShabadMeta = () => {
   const { shabadData, isRephrasedTranslationLoading, rephrasedTranslation } = useShabadContext();
-  const fullScreenMode = useSelector((state: any) => state.fullScreenMode);
-  const unicode = useSelector((state: any) => state.unicode);
-  const translationLanguages = useSelector((state: any) => state.translationLanguages);
-  const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages);
+  const fullScreenMode = useAppSelector((state) => state.fullScreenMode);
+  const unicode = useAppSelector((state) => state.unicode);
+  const translationLanguages = useAppSelector((state) => state.translationLanguages);
+  const transliterationLanguages = useAppSelector((state) => state.transliterationLanguages);
   const pathname = usePathname();
   const { baanies } = useSundarGutka();
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon } from '@sikhi-ui/core';
@@ -43,12 +44,12 @@ const SidePanelSearchContent: React.FC<{
   const router = useRouter();
   const { query, type, source, writer, raag, autoDetectGurmukhi } = searchFormProps;
 
-  const larivaar = useSelector((state: any) => state.larivaar);
-  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const lineHeight = useSelector((state: any) => state.lineHeight);
+  const larivaar = useAppSelector((state) => state.larivaar);
+  const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
+  const lineHeight = useAppSelector((state) => state.lineHeight);
   // Result font sizes are fixed (see displayOptions) — not driven by settings.
-  const translationLanguages = useSelector((state: any) => state.translationLanguages) || [];
-  const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages) || [];
+  const translationLanguages = useAppSelector((state) => state.translationLanguages) || [];
+  const transliterationLanguages = useAppSelector((state) => state.transliterationLanguages) || [];
 
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -275,9 +276,9 @@ function useAIShabadDetail(
  */
 const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string }> = ({ shabadId, turnLocalId }) => {
   const { regenerateForShabad } = useShabadContext();
-  const larivaar = useSelector((state: any) => state.larivaar);
-  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const lineHeight = useSelector((state: any) => state.lineHeight);
+  const larivaar = useAppSelector((state) => state.larivaar);
+  const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
+  const lineHeight = useAppSelector((state) => state.lineHeight);
   const verse = useAIShabadDetail(shabadId);
   if (!verse) return null;
   return (
@@ -411,7 +412,7 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
 
 const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const isOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
-  const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
+  const searchTabIndex = useAppSelector((state) => state.search?.searchTabIndex ?? 0);
   const requestFiltersOpenInPanel = useSelector(
     (state: any) => state.search?.requestFiltersOpenInPanel ?? false,
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShabadCard, Icon, PrimaryButton } from '@sikhi-ui/core';
@@ -45,11 +46,11 @@ const SearchResult: React.FC<IShabadResultProps> = ({
   source,
   autoDetectGurmukhi,
 }) => {
-  const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages) || [];
-  const translationLanguages = useSelector((state: any) => state.translationLanguages) || [];
-  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const larivaar = useSelector((state: any) => state.larivaar);
-  const lineHeight = useSelector((state: any) => state.lineHeight);
+  const transliterationLanguages = useAppSelector((state) => state.transliterationLanguages) || [];
+  const translationLanguages = useAppSelector((state) => state.translationLanguages) || [];
+  const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
+  const larivaar = useAppSelector((state) => state.larivaar);
+  const lineHeight = useAppSelector((state) => state.lineHeight);
   // Font sizes are intentionally fixed for result cards — the reading-view
   // Shabad Settings sizes should not scale search results.
 

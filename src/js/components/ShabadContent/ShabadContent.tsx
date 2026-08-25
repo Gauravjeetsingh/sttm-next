@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useSelector } from 'react-redux';
 import { useRouter, usePathname } from 'next/navigation';
 import { GlobalHotKeys } from 'react-hotkeys';
@@ -214,27 +215,27 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   }, [type, info, processedGurbani, highlight, isAskQuestion, hideAddButton]);
 
   // Display settings from Redux
-  const splitView = useSelector((state: any) => state.splitView);
-  const translationLanguages = useSelector((state: any) => state.translationLanguages);
-  const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages);
-  const steekLanguages = useSelector((state: any) => state.steekLanguages);
-  const englishTranslationLanguages = useSelector((state: any) => state.englishTranslationLanguages);
-  const hindiTranslationLanguages = useSelector((state: any) => state.hindiTranslationLanguages);
-  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const larivaar = useSelector((state: any) => state.larivaar);
-  const unicode = useSelector((state: any) => state.unicode);
-  const fontSize = useSelector((state: any) => state.fontSize);
-  const lineHeight = useSelector((state: any) => state.lineHeight);
-  const transliterationFontSize = useSelector((state: any) => state.transliterationFontSize);
-  const translationFontSize = useSelector((state: any) => state.translationFontSize);
-  const fontFamily = useSelector((state: any) => state.fontFamily);
-  const centerAlignGurbani = useSelector((state: any) => state.centerAlignGurbani);
-  const paragraphMode = useSelector((state: any) => state.paragraphMode);
-  const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
-  const fullScreenMode = useSelector((state: any) => state.fullScreenMode);
-  const readingMode = useSelector((state: any) => state.readingMode);
-  const visraams = useSelector((state: any) => state.visraams);
-  const visraamStyle = useSelector((state: any) => state.visraamStyle);
+  const splitView = useAppSelector((state) => state.splitView);
+  const translationLanguages = useAppSelector((state) => state.translationLanguages);
+  const transliterationLanguages = useAppSelector((state) => state.transliterationLanguages);
+  const steekLanguages = useAppSelector((state) => state.steekLanguages);
+  const englishTranslationLanguages = useAppSelector((state) => state.englishTranslationLanguages);
+  const hindiTranslationLanguages = useAppSelector((state) => state.hindiTranslationLanguages);
+  const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
+  const larivaar = useAppSelector((state) => state.larivaar);
+  const unicode = useAppSelector((state) => state.unicode);
+  const fontSize = useAppSelector((state) => state.fontSize);
+  const lineHeight = useAppSelector((state) => state.lineHeight);
+  const transliterationFontSize = useAppSelector((state) => state.transliterationFontSize);
+  const translationFontSize = useAppSelector((state) => state.translationFontSize);
+  const fontFamily = useAppSelector((state) => state.fontFamily);
+  const centerAlignGurbani = useAppSelector((state) => state.centerAlignGurbani);
+  const paragraphMode = useAppSelector((state) => state.paragraphMode);
+  const sgBaaniLength = useAppSelector((state) => state.sgBaaniLength);
+  const fullScreenMode = useAppSelector((state) => state.fullScreenMode);
+  const readingMode = useAppSelector((state) => state.readingMode);
+  const visraams = useAppSelector((state) => state.visraams);
+  const visraamStyle = useAppSelector((state) => state.visraamStyle);
 
   const baniProps = {
     info,
