@@ -67,7 +67,10 @@ import { useVerseActions } from './use-verse-actions';
 // ---------------------------------------------------------------------------
 
 function filterGurbaniOnSgBaaniLength(gurbani: any[], sgBaaniLength: any): any[] {
-  const key = SG_BAANIS_LENGTH_TO_EXISTS_MAP[sgBaaniLength];
+  const key =
+    SG_BAANIS_LENGTH_TO_EXISTS_MAP[
+      sgBaaniLength as keyof typeof SG_BAANIS_LENGTH_TO_EXISTS_MAP
+    ];
   return gurbani.filter((c) => !!c[key]);
 }
 
@@ -94,6 +97,7 @@ interface BaaniProps {
   isParagraphMode: boolean;
   isSundarGutkaRoute: boolean;
   isReadingMode: boolean;
+  isSehajPaathMode?: boolean;
   sgBaaniLength: any;
   larivaarAssist: boolean;
   larivaar: boolean;

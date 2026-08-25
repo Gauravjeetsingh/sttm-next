@@ -32,7 +32,7 @@ interface DoodleData {
 
 interface HomeProps {
   isHome?: boolean;
-  history: { push: (path: string) => void };
+  history?: { push: (path: string) => void };
 }
 
 const Home: React.FC<HomeProps> = ({ history }) => {
@@ -102,7 +102,7 @@ const Home: React.FC<HomeProps> = ({ history }) => {
       searchParams.autoDetectGurmukhi = true;
     }
 
-    history.push(toSearchURL(searchParams));
+    history?.push(toSearchURL(searchParams));
   };
 
   return (

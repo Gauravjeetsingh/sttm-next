@@ -42,7 +42,7 @@ interface TabbedSearchProps {
   /** CSS class name */
   className?: string;
   /** Submit on filter change */
-  submitOnChangeOf?: string[];
+  submitOnChangeOf?: Array<'type' | 'source' | 'query' | 'writer' | 'raag'>;
   /** Router history for navigation */
   history?: { push: (path: string) => void };
   /** Custom render for the search tab content */

@@ -20,7 +20,7 @@ export const MultiPageBaani: React.FC<MultiPageBaaniProps> = React.memo(({ pages
       {pages.map(({ page: gurbani, source }) => (
         <div key={source.pageNo}>
           <Baani
-            {...baaniProps}
+            {...(baaniProps as React.ComponentProps<typeof Baani>)}
             source={source.sourceId}
             ang={source.pageNo}
             gurbani={gurbani}
@@ -28,7 +28,7 @@ export const MultiPageBaani: React.FC<MultiPageBaaniProps> = React.memo(({ pages
             isParagraphMode={false}
             isSehajPaathMode={sehajPaathMode}
             isSundarGutkaRoute={false}
-            isReadingMode={isReadingMode}
+            isReadingMode={!!isReadingMode}
             onBaaniLineClick={(highlightVerseId: string | number) => () => {
               const newUrl = toAngURL({
                 ang: source.pageNo,

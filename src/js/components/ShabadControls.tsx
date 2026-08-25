@@ -186,7 +186,7 @@ class ShabadControls extends React.PureComponent<ShabadControlsProps> {
     let advanced = [];
 
     if (isBaniController) {
-      settings = desktopSettings ? CONTROLLER_SETTINGS(updateSettings, desktopSettings) : [];
+      settings = desktopSettings && updateSettings ? CONTROLLER_SETTINGS(updateSettings, desktopSettings) : [];
       advanced = CONTROLLER_ADVANCED_SETTINGS();
     } else {
       settings = QUICK_SETTINGS(this.props as any);

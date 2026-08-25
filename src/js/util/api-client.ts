@@ -7,13 +7,16 @@ export const apiClient = async (
   endpoint: string,
   { token, data, method, ...customConfig }: Props = {}
 ) => {
-  const config = {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  const config: RequestInit = {
     method: method || (data ? 'POST' : 'GET'),
     body: data ? (typeof data === 'string' ? data : JSON.stringify(data)) : undefined,
-    headers: {
-      Authorization: token ? `Bearer ${token}` : undefined,
-      'Content-Type': 'application/json',
-    },
+    headers,
     ...customConfig,
   };
 

@@ -44,13 +44,6 @@ const GenericError = React.memo(({ title, description, image, showCartoonifiedPa
   );
 });
 
-GenericError.propTypes = {
-  title: PropTypes.node,
-  description: PropTypes.node,
-  image: PropTypes.oneOf([SachKaur, BalpreetSingh]),
-  showCartoonifiedPages: PropTypes.bool,
-};
-
 GenericError.displayName = 'GenericError';
 
 const mapStateToProps = (state: RootState) => ({ showCartoonifiedPages: state.showCartoonifiedPages })

@@ -3,9 +3,9 @@ import { ROUTES } from '@/routes';
 interface IToShabadUrlArguments {
   shabad: {
     shabadId: string | number;
-    verseId: string | number;
+    verseId?: string | number;
   };
-  q: string;
+  q?: string;
   type?: string | number;
   source?: string;
   autoDetectGurmukhi?: boolean;
