@@ -22,7 +22,7 @@ type Sources = keyof typeof SOURCES
 interface IAngProps {
   ang: number
   source: Sources
-  highlight: number
+  highlight?: number
   navArrows?: {
     hasPrevious: boolean;
     hasNext: boolean;
@@ -59,7 +59,7 @@ const Ang: React.FC<IAngProps> = ({
   const changeHighlightedPanktiHandler = useCallback(changeHighlightedPankti({
     ang,
     source,
-    highlight,
+    highlight: highlight || 1,
     angData,
     history: router
   }),
