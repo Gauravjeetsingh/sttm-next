@@ -5,14 +5,14 @@ import { ROUTES } from '@/routes';
 
 import { getParameterByName } from './get-parameter-by-name';
 
-const shortURLSource = (source) => {
+const shortURLSource = (source: string) => {
   const urlSource = {
     'G': 'g',
     'D': 'd',
     'B': 'v',
     'S': 'gs'
   }
-  return urlSource[source];
+  return urlSource[source as keyof typeof urlSource];
 }
 
 export const shortenURL = (url: string = window.location.href) => {
@@ -25,7 +25,7 @@ export const shortenURL = (url: string = window.location.href) => {
         'highlight'
       ) || ''}`;
     case ROUTES.ANG:
-      return `${URL}/${shortURLSource(getParameterByName('source'))}/${getParameterByName('ang')}`;
+      return `${URL}/${shortURLSource(getParameterByName('source') ?? '')}/${getParameterByName('ang')}`;
     case ROUTES.HUKAMNAMA:
       return `${URL}/h`;
     default:
