@@ -77,7 +77,6 @@ const ListOfShabads: React.FC<ListOfShabadsProps> = ({
     <GlobalHotKeys
       keyMap={ViewerShortcuts}
       handlers={ViewerShortcutHanders}
-      root
     >
       <>
         {shabads.map(({ shabadInfo: info, navigation: nav, verses: gurbani }, index) => {

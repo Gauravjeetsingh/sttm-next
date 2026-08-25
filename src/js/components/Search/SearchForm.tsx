@@ -45,9 +45,9 @@ interface SearchFormProps {
   defaultQuery?: string;
   defaultType?: number;
   defaultSource?: string;
-  defaultWriter?: number;
+  defaultWriter?: number | string;
   defaultRaag?: string;
-  defaultAutoDetectGurmukhi?: string;
+  defaultAutoDetectGurmukhi?: string | boolean;
   submitOnChangeOf?: Array<'type' | 'source' | 'query' | 'writer' | 'raag'>;
   onSubmit?: (state: SearchFormState) => void;
 }

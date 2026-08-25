@@ -2,79 +2,28 @@ import type { KeyMap } from 'react-hotkeys';
 import store from './features/store';
 import { selectItemInArray, toggleFullScreenMode as toggleFSMode } from './util';
 
-const ViewerShortcuts = {
-  toggleLarivar: {
-    name: 'Toggle Larivar',
-    sequences: ['l', 'f+l'],
-  },
-  toggleLarivarAssist: {
-    name: 'Toggle Larivar Assist',
-    sequences: ['shift+l'],
-  },
-  toggleVishraams: {
-    name: 'Toggle Vishraams',
-    sequences: ['v', 'f+v'],
-  },
-  toggleAutoScrollMode: {
-    name: 'Toggle AutoScroll Mode',
-    sequences: ['a','f+a'],
-  },
-  toggleDarkMode: {
-    name: 'Toggle Dark Mode',
-    sequences: ['o','f+o'],
-  },
-  toggleSplitMode: {
-    name: 'Toggle Split Mode',
-    sequences: ['/','f+/'],
-  },
-  toggleFullScreenMode: {
-    name: 'Toggle FullScreen Mode',
-    sequences: ['f'],
-  },
-  toggleReadingMode: {
-    name: 'Toggle Reading Mode', // SehajPaath Mode
-    sequences: ['r','f+r'],
-  },
-  unicode: {
-    name: 'Unicode',
-    sequences: ['u','f+u'],
-  },
-  centerAlign: {
-    name: 'Center Align',
-    sequences: ['meta+shift+c', 'ctrl+shift+c'],
-  },
-  toggleEngTranslation: {
-    name: 'Toggle English Translation',
-    sequences: ['e','f+e'], // alt + e = Dead, accoring to hotkeys handler
-  },
-  togglePunjabiTranslation: {
-    name: 'Toggle Punjabi Translation',
-    sequences: ['t','f+t'],
-  },
-  toggleSpanishTranslation: {
-    name: 'Toggle Spanish Translation',
-    sequences: ['s','f+s'],
-  },
-  toggleEngTranslit: {
-    name: 'Toggle English Transliteration',
-    sequences: ['shift+e','f+shift+e'],
-  },
-  toggleShahTranslit: {
-    name: 'Toggle Shahmukhi Transliteration',
-    sequences: ['shift+s','f+shift+s'],
-  },
-  toggleHinTranslit: {
-    name: 'Toggle Hindi Transliteration',
-    sequences: ['shift+h','f+shift+h'],
-  },
-  increaseFontSize: {
-    name: 'Increase Font Size',
-    sequences: ['+'],
-  },
-  decreaseFontSize: {
-    name: 'Decrease Font Size',
-    sequences: ['-'],
-  },
+// Array form = the key sequences that trigger each action (the typed
+// KeySequence form react-hotkeys' bundled .d.ts accepts). The former per-entry
+// `name` labels fed only getApplicationKeyMap, which is unused.
+const ViewerShortcuts: KeyMap = {
+  toggleLarivar: ['l', 'f+l'],
+  toggleLarivarAssist: ['shift+l'],
+  toggleVishraams: ['v', 'f+v'],
+  toggleAutoScrollMode: ['a', 'f+a'],
+  toggleDarkMode: ['o', 'f+o'],
+  toggleSplitMode: ['/', 'f+/'],
+  toggleFullScreenMode: ['f'],
+  toggleReadingMode: ['r', 'f+r'], // SehajPaath Mode
+  unicode: ['u', 'f+u'],
+  centerAlign: ['meta+shift+c', 'ctrl+shift+c'],
+  toggleEngTranslation: ['e', 'f+e'], // alt + e = Dead, according to hotkeys handler
+  togglePunjabiTranslation: ['t', 'f+t'],
+  toggleSpanishTranslation: ['s', 'f+s'],
+  toggleEngTranslit: ['shift+e', 'f+shift+e'],
+  toggleShahTranslit: ['shift+s', 'f+shift+s'],
+  toggleHinTranslit: ['shift+h', 'f+shift+h'],
+  increaseFontSize: ['+'],
+  decreaseFontSize: ['-'],
 };
 const GlobalShortcuts: KeyMap = {
   // Array form = the two key sequences that trigger this action. (react-hotkeys'

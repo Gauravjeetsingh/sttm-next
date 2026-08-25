@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector } from 'react-redux';
 import { useRouter, usePathname } from 'next/navigation';
-import { GlobalHotKeys, type KeyMap } from 'react-hotkeys';
+import { GlobalHotKeys } from 'react-hotkeys';
 import { PrimaryButton } from '@sikhi-ui/core';
 
 import FootNav from '@/components/FootNav';
@@ -319,7 +319,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
 
   return (
     <GlobalHotKeys
-      keyMap={ViewerShortcuts as unknown as KeyMap}
+      keyMap={ViewerShortcuts}
       handlers={ViewerShortcutHanders}
     >
       <>

@@ -22,10 +22,9 @@ export const dateMath = {
   isAfter: (date1: Date, date2: Date) => new Date(date1) > new Date(date2),
   expand: (date: Date | string, year: boolean = true) => {
     const inDate = new Date(date);
-    let options;
-    year ?
-      options = { year: 'numeric', month: 'short', day: 'numeric' } :
-      options = { month: 'short', day: 'numeric' };
+    const options: Intl.DateTimeFormatOptions = year
+      ? { year: 'numeric', month: 'short', day: 'numeric' }
+      : { month: 'short', day: 'numeric' };
     return inDate.toLocaleDateString('en', options);
   },
   isFuture: (date: Date | string) => dateMath.isBefore(new Date(), date),
