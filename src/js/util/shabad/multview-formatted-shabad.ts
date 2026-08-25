@@ -1,7 +1,7 @@
-import { IMultipleShabadsProps } from '@/types/multiple-shabads';
+import { IShabad } from '@/types/shabad';
 import { getShabadId, getUnicodeVerse, getVerseId } from '../api';
 
-export const multiviewFormattedShabad = (shabad: IMultipleShabadsProps) => ({
+export const multiviewFormattedShabad = (shabad: IShabad) => ({
   verseId: getVerseId(shabad),
   shabadId: getShabadId(shabad),
   verse: getUnicodeVerse(shabad),

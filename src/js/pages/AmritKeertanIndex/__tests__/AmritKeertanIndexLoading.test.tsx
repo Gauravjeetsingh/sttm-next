@@ -80,7 +80,7 @@ describe('Amrit Keertan index loading state', () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-    delete (global as typeof globalThis & { fetch?: typeof fetch }).fetch;
+    delete (global as Partial<typeof globalThis>).fetch;
   });
 
   it('renders an accessible chapter-list skeleton instead of the inner spinner', () => {

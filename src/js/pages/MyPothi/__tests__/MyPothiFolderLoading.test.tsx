@@ -83,7 +83,7 @@ import MyPothiFolder from '../MyPothiFolder';
 describe('My Pothi folder loading state', () => {
   afterEach(() => {
     jest.clearAllMocks();
-    delete (global as typeof globalThis & { fetch?: typeof fetch }).fetch;
+    delete (global as Partial<typeof globalThis>).fetch;
   });
 
   it('keeps folder metadata visible and replaces the content spinner with a capped reader skeleton', async () => {

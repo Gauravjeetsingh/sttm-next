@@ -50,7 +50,7 @@ import ShabadReview from '../ShabadReview';
 describe('Shabad review loading state', () => {
   afterEach(() => {
     jest.clearAllMocks();
-    delete (global as typeof globalThis & { fetch?: typeof fetch }).fetch;
+    delete (global as Partial<typeof globalThis>).fetch;
   });
 
   it('renders an accessible two-column review skeleton instead of the inner spinner', () => {

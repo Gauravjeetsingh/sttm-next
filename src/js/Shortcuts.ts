@@ -1,98 +1,50 @@
+import type { KeyMap } from 'react-hotkeys';
 import store from './features/store';
 import { selectItemInArray, toggleFullScreenMode as toggleFSMode } from './util';
 
-const ViewerShortcuts = {
-  toggleLarivar: {
-    name: 'Toggle Larivar',
-    sequences: ['l', 'f+l'],
-  },
-  toggleLarivarAssist: {
-    name: 'Toggle Larivar Assist',
-    sequences: ['shift+l'],
-  },
-  toggleVishraams: {
-    name: 'Toggle Vishraams',
-    sequences: ['v', 'f+v'],
-  },
-  toggleAutoScrollMode: {
-    name: 'Toggle AutoScroll Mode',
-    sequences: ['a','f+a'],
-  },
-  toggleDarkMode: {
-    name: 'Toggle Dark Mode',
-    sequences: ['o','f+o'],
-  },
-  toggleSplitMode: {
-    name: 'Toggle Split Mode',
-    sequences: ['/','f+/'],
-  },
-  toggleFullScreenMode: {
-    name: 'Toggle FullScreen Mode',
-    sequences: ['f'],
-  },
-  toggleReadingMode: {
-    name: 'Toggle Reading Mode', // SehajPaath Mode
-    sequences: ['r','f+r'],
-  },
-  unicode: {
-    name: 'Unicode',
-    sequences: ['u','f+u'],
-  },
-  centerAlign: {
-    name: 'Center Align',
-    sequences: ['meta+shift+c', 'ctrl+shift+c'],
-  },
-  toggleEngTranslation: {
-    name: 'Toggle English Translation',
-    sequences: ['e','f+e'], // alt + e = Dead, accoring to hotkeys handler
-  },
-  togglePunjabiTranslation: {
-    name: 'Toggle Punjabi Translation',
-    sequences: ['t','f+t'],
-  },
-  toggleSpanishTranslation: {
-    name: 'Toggle Spanish Translation',
-    sequences: ['s','f+s'],
-  },
-  toggleEngTranslit: {
-    name: 'Toggle English Transliteration',
-    sequences: ['shift+e','f+shift+e'],
-  },
-  toggleShahTranslit: {
-    name: 'Toggle Shahmukhi Transliteration',
-    sequences: ['shift+s','f+shift+s'],
-  },
-  toggleHinTranslit: {
-    name: 'Toggle Hindi Transliteration',
-    sequences: ['shift+h','f+shift+h'],
-  },
-  increaseFontSize: {
-    name: 'Increase Font Size',
-    sequences: ['+'],
-  },
-  decreaseFontSize: {
-    name: 'Decrease Font Size',
-    sequences: ['-'],
-  },
+// Array form = the key sequences that trigger each action (the typed
+// KeySequence form react-hotkeys' bundled .d.ts accepts). The former per-entry
+// `name` labels fed only getApplicationKeyMap, which is unused.
+const ViewerShortcuts: KeyMap = {
+  toggleLarivar: ['l', 'f+l'],
+  toggleLarivarAssist: ['shift+l'],
+  toggleVishraams: ['v', 'f+v'],
+  toggleAutoScrollMode: ['a', 'f+a'],
+  toggleDarkMode: ['o', 'f+o'],
+  toggleSplitMode: ['/', 'f+/'],
+  toggleFullScreenMode: ['f'],
+  toggleReadingMode: ['r', 'f+r'], // SehajPaath Mode
+  unicode: ['u', 'f+u'],
+  centerAlign: ['meta+shift+c', 'ctrl+shift+c'],
+  toggleEngTranslation: ['e', 'f+e'], // alt + e = Dead, according to hotkeys handler
+  togglePunjabiTranslation: ['t', 'f+t'],
+  toggleSpanishTranslation: ['s', 'f+s'],
+  toggleEngTranslit: ['shift+e', 'f+shift+e'],
+  toggleShahTranslit: ['shift+s', 'f+shift+s'],
+  toggleHinTranslit: ['shift+h', 'f+shift+h'],
+  increaseFontSize: ['+'],
+  decreaseFontSize: ['-'],
 };
-const GlobalShortcuts = {
-  toggleSearchBar: {
-    name: 'activate search bar',
-    sequences: ['meta+/', 'ctrl+/'],
-  },
+const GlobalShortcuts: KeyMap = {
+  // Array form = the two key sequences that trigger this action. (react-hotkeys'
+  // bundled types require `sequence`+`action` on the object form, which the
+  // runtime's `{ name, sequences }` shape doesn't; the array is the typed
+  // equivalent. The old `name` label fed only getApplicationKeyMap, which is
+  // unused here.)
+  toggleSearchBar: ['meta+/', 'ctrl+/'],
 };
 
 const GlobalHandlers = {
-  toggleSearchBar: (e) => {
-    e.preventDefault();
-    const searchbar = document.querySelector('#search');
-
+  toggleSearchBar: (e?: KeyboardEvent) => {
+    e?.preventDefault();
+    const searchbar = document.querySelector<HTMLInputElement>('#search');
+    if (!searchbar) return;
     searchbar.focus();
     searchbar.value = '';
   },
 };
 const ViewerShortcutHanders = {
-  toggleLarivar: (event) => {
+  toggleLarivar: (event?: KeyboardEvent) => {
     /*
       NOTE:
       added exception to handle Ctrl/command(mac)+l key combination.
@@ -121,7 +73,7 @@ const ViewerShortcutHanders = {
   toggleReadingMode: () => {
     store.dispatch({ type: 'TOGGLE_SEHAJ_PAATH_MODE' });
   },
-  toggleFullScreenMode: (e) => {
+  toggleFullScreenMode: () => {
     const state = store.getState();
     store.dispatch({
       type: 'SET_FULLSCREEN_MODE',
@@ -131,7 +83,7 @@ const ViewerShortcutHanders = {
       toggleFSMode(!state.fullScreenMode);
     } catch(err) {
       // eslint-disable-next-line no-console
-      console.warn(err.message,' SHORT CUT ERROR')
+      console.warn((err as Error).message, ' SHORT CUT ERROR')
     }
   },
   unicode: () => {
@@ -148,24 +100,24 @@ const ViewerShortcutHanders = {
       payload: !state.centerAlignGurbani,
     });
   },
-  toggleEngTranslation: (e) => {
-    e.preventDefault();
+  toggleEngTranslation: (e?: KeyboardEvent) => {
+    e?.preventDefault();
     const state = store.getState();
     store.dispatch({
       type: 'SET_TRANSLATION_LANGUAGES',
       payload: selectItemInArray('english', state.translationLanguages),
     });
   },
-  togglePunjabiTranslation: (e) => {
-    e.preventDefault();
+  togglePunjabiTranslation: (e?: KeyboardEvent) => {
+    e?.preventDefault();
     const state = store.getState();
     store.dispatch({
       type: 'SET_TRANSLATION_LANGUAGES',
       payload: selectItemInArray('punjabi', state.translationLanguages),
     });
   },
-  toggleSpanishTranslation: (e) => {
-    e.preventDefault();
+  toggleSpanishTranslation: (e?: KeyboardEvent) => {
+    e?.preventDefault();
     const state = store.getState();
     store.dispatch({
       type: 'SET_TRANSLATION_LANGUAGES',

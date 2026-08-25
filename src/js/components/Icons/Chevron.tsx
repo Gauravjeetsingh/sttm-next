@@ -11,6 +11,7 @@ type Direction = typeof DIRECTIONS[keyof typeof DIRECTIONS];
 
 interface ChevronProps extends React.SVGProps<SVGSVGElement> {
   direction?: Direction;
+  title?: string;
 }
 
 const getRotationStyles = (direction: Direction) => {

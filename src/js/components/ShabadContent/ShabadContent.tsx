@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useAppSelector } from '@/features/store/hooks';
 import { useRouter, usePathname } from 'next/navigation';
 import { GlobalHotKeys } from 'react-hotkeys';
 import { PrimaryButton } from '@sikhi-ui/core';
@@ -31,7 +31,9 @@ interface ShabadContentProps {
   nav?: {
     previous?: number | string;
     next?: number | string;
+    current?: number | string;
   };
+  source?: any;
   pages?: any[];
   isLoadingContent?: boolean;
   isMultiPage?: boolean;
@@ -214,27 +216,27 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   }, [type, info, processedGurbani, highlight, isAskQuestion, hideAddButton]);
 
   // Display settings from Redux
-  const splitView = useSelector((state: any) => state.splitView);
-  const translationLanguages = useSelector((state: any) => state.translationLanguages);
-  const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages);
-  const steekLanguages = useSelector((state: any) => state.steekLanguages);
-  const englishTranslationLanguages = useSelector((state: any) => state.englishTranslationLanguages);
-  const hindiTranslationLanguages = useSelector((state: any) => state.hindiTranslationLanguages);
-  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const larivaar = useSelector((state: any) => state.larivaar);
-  const unicode = useSelector((state: any) => state.unicode);
-  const fontSize = useSelector((state: any) => state.fontSize);
-  const lineHeight = useSelector((state: any) => state.lineHeight);
-  const transliterationFontSize = useSelector((state: any) => state.transliterationFontSize);
-  const translationFontSize = useSelector((state: any) => state.translationFontSize);
-  const fontFamily = useSelector((state: any) => state.fontFamily);
-  const centerAlignGurbani = useSelector((state: any) => state.centerAlignGurbani);
-  const paragraphMode = useSelector((state: any) => state.paragraphMode);
-  const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
-  const fullScreenMode = useSelector((state: any) => state.fullScreenMode);
-  const readingMode = useSelector((state: any) => state.readingMode);
-  const visraams = useSelector((state: any) => state.visraams);
-  const visraamStyle = useSelector((state: any) => state.visraamStyle);
+  const splitView = useAppSelector((state) => state.splitView);
+  const translationLanguages = useAppSelector((state) => state.translationLanguages);
+  const transliterationLanguages = useAppSelector((state) => state.transliterationLanguages);
+  const steekLanguages = useAppSelector((state) => state.steekLanguages);
+  const englishTranslationLanguages = useAppSelector((state) => state.englishTranslationLanguages);
+  const hindiTranslationLanguages = useAppSelector((state) => state.hindiTranslationLanguages);
+  const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
+  const larivaar = useAppSelector((state) => state.larivaar);
+  const unicode = useAppSelector((state) => state.unicode);
+  const fontSize = useAppSelector((state) => state.fontSize);
+  const lineHeight = useAppSelector((state) => state.lineHeight);
+  const transliterationFontSize = useAppSelector((state) => state.transliterationFontSize);
+  const translationFontSize = useAppSelector((state) => state.translationFontSize);
+  const fontFamily = useAppSelector((state) => state.fontFamily);
+  const centerAlignGurbani = useAppSelector((state) => state.centerAlignGurbani);
+  const paragraphMode = useAppSelector((state) => state.paragraphMode);
+  const sgBaaniLength = useAppSelector((state) => state.sgBaaniLength);
+  const fullScreenMode = useAppSelector((state) => state.fullScreenMode);
+  const readingMode = useAppSelector((state) => state.readingMode);
+  const visraams = useAppSelector((state) => state.visraams);
+  const visraamStyle = useAppSelector((state) => state.visraamStyle);
 
   const baniProps = {
     info,
@@ -268,7 +270,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     const lastPage = pages[pages.length - 1];
     const lastAng = lastPage.source.pageNo;
     const source = lastPage.source.sourceId;
-    const isMaxAngsReached = lastAng === (MAX_ANGS[source] || MAX_ANGS['G']);
+    const isMaxAngsReached = lastAng === (MAX_ANGS[source as keyof typeof MAX_ANGS] || MAX_ANGS['G']);
 
     if (isMaxAngsReached) return null;
 
@@ -318,7 +320,6 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     <GlobalHotKeys
       keyMap={ViewerShortcuts}
       handlers={ViewerShortcutHanders}
-      root
     >
       <>
         <div id="shabad" className={`shabad display display-${type}`}>
@@ -329,7 +330,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
                 <>
                   <MultiPageBaani
                     {...baniProps}
-                    pages={processedPages && processedPages.length > 0 ? processedPages : pages}
+                    pages={processedPages && processedPages.length > 0 ? processedPages : (pages ?? [])}
                     isParagraphMode={isParagraphMode}
                     isReadingMode={readingMode}
                   />

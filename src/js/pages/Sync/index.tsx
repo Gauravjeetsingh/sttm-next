@@ -72,7 +72,7 @@ const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
             </PrimaryButton>
           ) : ''}
         </Box>
-        {error && <p className="sync-form-error">{TEXTS.SYNC_ERROR}</p>}
+        {!!error && <p className="sync-form-error">{TEXTS.SYNC_ERROR}</p>}
         <PrimaryButton
           className="sync-form__connect-btn"
           type="submit"
@@ -163,10 +163,6 @@ const Sync: React.FC = () => {
     };
   }, []);
 
-  const fullScreenView = (event: React.ChangeEvent<HTMLInputElement>) => {
-    clickEvent({ action: ACTIONS.SYNC_FULLSCREEN_TOGGLED, label: event.currentTarget.checked ? 'on' : 'off' });
-    dispatch(setFullScreenMode(event.currentTarget.checked));
-  };
 
   const stopSync = () => {
     clickEvent({ action: ACTIONS.SYNC_EXITED });

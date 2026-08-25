@@ -103,8 +103,14 @@ import {
   saveToLocalStorage,
   clickEvent,
 } from '@/util';
+import type { AnyAction } from 'redux';
 
-export default function reducer(state, action) {
+// NOTE: `action` is typed; `state` is intentionally left untyped for now.
+// Typing `state` as RootState cascades — redux calls this reducer with
+// `undefined` on init and several tests pass partial states, so a proper fix
+// needs a default-param (state = <flat initial state>) plus test updates.
+// Tracked as a follow-up.
+export default function reducer(state, action: AnyAction) {
   switch (action.type) {
     case SET_MAHANKOSH_TOOLTIP_EXPLAINATION: {
       return {
@@ -468,7 +474,7 @@ export default function reducer(state, action) {
       };
     }
     case SET_FONT_SIZE: {
-      const fontSize = parseFloat(action.payload, 10);
+      const fontSize = parseFloat(action.payload);
 
       if (fontSize === state.fontSize) return state;
 
@@ -479,7 +485,7 @@ export default function reducer(state, action) {
       };
     }
     case SET_TRANSLATION_FONT_SIZE: {
-      const translationFontSize = parseFloat(action.payload, 10);
+      const translationFontSize = parseFloat(action.payload);
 
       if (translationFontSize === state.translationFontSize) return state;
 
@@ -493,7 +499,7 @@ export default function reducer(state, action) {
       };
     }
     case SET_TRANSLITERATION_FONT_SIZE: {
-      const transliterationFontSize = parseFloat(action.payload, 10);
+      const transliterationFontSize = parseFloat(action.payload);
 
       if (transliterationFontSize === state.transliterationFontSize)
         return state;
@@ -508,7 +514,7 @@ export default function reducer(state, action) {
       };
     }
     case SET_LINE_HEIGHT: {
-      const lineHeight = parseFloat(action.payload, 10);
+      const lineHeight = parseFloat(action.payload);
 
       if (lineHeight === state.lineHeight) return state;
 
@@ -631,7 +637,7 @@ export default function reducer(state, action) {
           : [...state.translationLanguages, PUNJABI_LANGUAGE];
       } else {
         translationLanguages = state.translationLanguages.filter(
-          (t) => t !== PUNJABI_LANGUAGE
+          (t: string) => t !== PUNJABI_LANGUAGE
         );
       }
 
@@ -669,7 +675,7 @@ export default function reducer(state, action) {
           : [...state.translationLanguages, ENGLISH_LANGUAGE];
       } else {
         translationLanguages = state.translationLanguages.filter(
-          (t) => t !== ENGLISH_LANGUAGE
+          (t: string) => t !== ENGLISH_LANGUAGE
         );
       }
 
@@ -707,7 +713,7 @@ export default function reducer(state, action) {
           : [...state.translationLanguages, HINDI_LANGUAGE];
       } else {
         translationLanguages = state.translationLanguages.filter(
-          (t) => t !== HINDI_LANGUAGE
+          (t: string) => t !== HINDI_LANGUAGE
         );
       }
 
@@ -897,7 +903,7 @@ export default function reducer(state, action) {
       const newType = newShabad.type ?? 'shabad';
       const multipleShabads =
         state.multipleShabads.findIndex(
-          (e) => (e.type ?? 'shabad') === newType && e.id === newShabad.id,
+          (e: { type?: string; id?: number }) => (e.type ?? 'shabad') === newType && e.id === newShabad.id,
         ) === -1
           ? [...state.multipleShabads, newShabad]
           : [...state.multipleShabads];
@@ -922,7 +928,7 @@ export default function reducer(state, action) {
         typeof payload === 'object' ? payload.type ?? 'shabad' : 'shabad';
       const targetId = typeof payload === 'object' ? payload.id : payload;
       const multipleShabads = state.multipleShabads.filter(
-        (item) => !((item.type ?? 'shabad') === targetType && item.id === targetId),
+        (item: { type?: string; id?: number }) => !((item.type ?? 'shabad') === targetType && item.id === targetId),
       );
 
       saveToLocalStorage(
@@ -937,11 +943,11 @@ export default function reducer(state, action) {
     }
 
     case CLEAR_MULTIPLE_SHABADS: {
-      const multipleShabads = [];
+      const multipleShabads: { type?: string; id?: number }[] = [];
 
       saveToLocalStorage(
         LOCAL_STORAGE_KEY_FOR_MULTIPLE_SHABADS,
-        multipleShabads
+        JSON.stringify(multipleShabads)
       );
       return {
         ...state,

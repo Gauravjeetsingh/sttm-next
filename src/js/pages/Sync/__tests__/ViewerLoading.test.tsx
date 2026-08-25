@@ -39,7 +39,7 @@ import Viewer from '../Viewer';
 describe('Sync viewer loading state', () => {
   afterEach(() => {
     jest.clearAllMocks();
-    delete (global as typeof globalThis & { fetch?: typeof fetch }).fetch;
+    delete (global as Partial<typeof globalThis>).fetch;
   });
 
   it('renders an accessible verse skeleton while synced content is fetched', () => {

@@ -48,7 +48,8 @@ interface SearchBarGroupProps {
   handleSearchWriterChange: (e: { target: { value: string } }) => void;
   handleSearchRaagChange: (e: { target: { value: string } }) => void;
   handleSubmit: () => void;
-  handleReset: (e: React.MouseEvent) => void;
+  handleReset: (e: React.SyntheticEvent) => void;
+  history?: { push: (path: string) => void };
   autoDetectGurmukhi: boolean;
   handleAutoDetectGurmukhiToggle?: () => void;
   className?: string;
@@ -121,9 +122,9 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
       options: writers
         ?.filter((e) =>
           source === 'G' || source === 'A'
-            ? !SOURCE_WRITER_FILTER[source].includes(e.writerID)
+            ? !SOURCE_WRITER_FILTER[source as keyof typeof SOURCE_WRITER_FILTER].includes(Number(e.writerID))
             : source !== 'all'
-              ? SOURCE_WRITER_FILTER[source].includes(e.writerID)
+              ? SOURCE_WRITER_FILTER[source as keyof typeof SOURCE_WRITER_FILTER].includes(Number(e.writerID))
               : true
         )
         .map((w) => ({

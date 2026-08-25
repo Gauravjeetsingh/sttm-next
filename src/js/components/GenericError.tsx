@@ -1,6 +1,6 @@
 import React from 'react';
 import { connect } from 'react-redux';
-import PropTypes from 'prop-types';
+import type { RootState } from '@/features/store';
 export const BalpreetSingh = 'Balpreet Singh';
 export const SachKaur = 'Sach Kaur';
 
@@ -15,8 +15,15 @@ const images = {
   },
 };
 
-const GenericError = React.memo(({ title, description, image, showCartoonifiedPages }) => {
-  const { url, alt } = images[image];
+interface GenericErrorProps {
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+  image?: typeof SachKaur | typeof BalpreetSingh;
+  showCartoonifiedPages?: boolean;
+}
+
+const GenericError = React.memo(({ title, description, image, showCartoonifiedPages }: GenericErrorProps) => {
+  const { url, alt } = images[image ?? SachKaur];
   return (
     <div className="error-message">
       <div>
@@ -36,15 +43,8 @@ const GenericError = React.memo(({ title, description, image, showCartoonifiedPa
   );
 });
 
-GenericError.propTypes = {
-  title: PropTypes.node,
-  description: PropTypes.node,
-  image: PropTypes.oneOf([SachKaur, BalpreetSingh]),
-  showCartoonifiedPages: PropTypes.bool,
-};
-
 GenericError.displayName = 'GenericError';
 
-const mapStateToProps = state => ({ showCartoonifiedPages: state.showCartoonifiedPages })
+const mapStateToProps = (state: RootState) => ({ showCartoonifiedPages: state.showCartoonifiedPages })
 
 export default connect(mapStateToProps)(GenericError);

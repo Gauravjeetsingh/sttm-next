@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon } from '@sikhi-ui/core';
@@ -8,7 +9,7 @@ import { SEARCH_TYPES } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
 import { KhalisAiTyping } from '@/components/KhalisAiTyping';
-import type { Suggestion } from './SearchAutocomplete';
+import type { ShabadListItem as Suggestion } from '@/util/shabad/get-shabad-list';
 import SearchForm from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
@@ -43,12 +44,12 @@ const SidePanelSearchContent: React.FC<{
   const router = useRouter();
   const { query, type, source, writer, raag, autoDetectGurmukhi } = searchFormProps;
 
-  const larivaar = useSelector((state: any) => state.larivaar);
-  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const lineHeight = useSelector((state: any) => state.lineHeight);
+  const larivaar = useAppSelector((state) => state.larivaar);
+  const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
+  const lineHeight = useAppSelector((state) => state.lineHeight);
   // Result font sizes are fixed (see displayOptions) — not driven by settings.
-  const translationLanguages = useSelector((state: any) => state.translationLanguages) || [];
-  const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages) || [];
+  const translationLanguages = useAppSelector((state) => state.translationLanguages) || [];
+  const transliterationLanguages = useAppSelector((state) => state.transliterationLanguages) || [];
 
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -168,7 +169,7 @@ const SidePanelSearchContent: React.FC<{
                 try {
                   const result = translationMap[lang]?.(s.raw);
                   if (!result) return null;
-                  if (lang === 'punjabi') return { language: lang, text: { unicode: result.unicode, gurmukhi: result.gurmukhi } };
+                  if (lang === 'punjabi' && typeof result !== 'string') return { language: lang, text: { unicode: result.unicode, gurmukhi: result.gurmukhi } };
                   return { language: lang, text: String(result) };
                 } catch { return null; }
               })
@@ -275,9 +276,9 @@ function useAIShabadDetail(
  */
 const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string }> = ({ shabadId, turnLocalId }) => {
   const { regenerateForShabad } = useShabadContext();
-  const larivaar = useSelector((state: any) => state.larivaar);
-  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const lineHeight = useSelector((state: any) => state.lineHeight);
+  const larivaar = useAppSelector((state) => state.larivaar);
+  const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
+  const lineHeight = useAppSelector((state) => state.lineHeight);
   const verse = useAIShabadDetail(shabadId);
   if (!verse) return null;
   return (
@@ -411,9 +412,9 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
 
 const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const isOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
-  const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
-  const requestFiltersOpenInPanel = useSelector(
-    (state: any) => state.search?.requestFiltersOpenInPanel ?? false,
+  const searchTabIndex = useAppSelector((state) => state.search?.searchTabIndex ?? 0);
+  const requestFiltersOpenInPanel = useAppSelector(
+    (state) => state.search?.requestFiltersOpenInPanel ?? false,
   );
   const searchParams = useSearchParams();
   const currentShabadId = searchParams.get('id') || '';

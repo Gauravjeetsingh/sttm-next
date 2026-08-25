@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { GlobalHotKeys, configure } from 'react-hotkeys';
+import { GlobalHotKeys, configure, type KeyMap } from 'react-hotkeys';
 import Layout from '@/components/Layout';
 import Ang from '@/pages/Ang';
 import { AppSidebar } from '@/components/AppSidebar';
@@ -28,7 +28,7 @@ export default function NextAng() {
   const source = searchParams.get('source') || 'G';
   const highlight = searchParams.get('highlight');
 
-  const maxAng = MAX_ANGS[source] || MAX_ANGS['G'];
+  const maxAng = MAX_ANGS[source as keyof typeof MAX_ANGS] || MAX_ANGS['G'];
   const hasPrevious = ang > 1;
   const hasNext = ang < maxAng;
 
@@ -40,18 +40,18 @@ export default function NextAng() {
   };
 
   const title = `Ang ${ang} of ${
-    SOURCES[source] || SOURCES.G
+    SOURCES[source as keyof typeof SOURCES] || SOURCES.G
   } Ang/Page Viewer - SikhiToTheMax`;
 
   return (
     <div id="app-root">
-      <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
+      <GlobalHotKeys keyMap={GlobalShortcuts as unknown as KeyMap} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout defaultQuery={String(ang)} title={title}>
             <BaaniPageLayout>
               <Ang
                 ang={ang}
-                source={source}
+                source={source as keyof typeof SOURCES}
                 highlight={highlight === null ? undefined : parseInt(highlight, 10)}
                 navArrows={{
                   hasPrevious,

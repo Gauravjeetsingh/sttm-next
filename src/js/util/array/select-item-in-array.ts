@@ -1,2 +1,4 @@
 export const selectItemInArray = (item: string | number, arr: string[] | number[]) =>
-  arr.includes(item) ? arr.filter(k => k !== item) : [...arr, item];
+  (arr as (string | number)[]).includes(item)
+    ? (arr as (string | number)[]).filter(k => k !== item)
+    : [...arr, item];

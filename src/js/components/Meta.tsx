@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { useSelector } from 'react-redux';
+import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -46,7 +46,7 @@ const Meta: React.FC<MetaProps> = ({
 }) => {
   const router = useRouter();
   const isMobile = useIsMobile();
-  const showShabadAudioPlayer = useSelector((state: any) => state.showShabadAudioPlayer);
+  const showShabadAudioPlayer = useAppSelector((state) => state.showShabadAudioPlayer);
   const { isShabadPlayable, shabadURL } = useShabadAudio(type, info);
 
   const wrapperRef = React.useRef<HTMLDivElement>(null);

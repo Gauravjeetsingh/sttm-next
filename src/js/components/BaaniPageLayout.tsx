@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useCallback, useRef } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Icon, PrimaryButton, SideNav, useIsMobile, cn, useEventListener } from '@sikhi-ui/core';
@@ -47,12 +48,12 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   const pathname = usePathname();
   const isMobile = useIsMobile();
   const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
-  const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
-  const railSidePanel = useSelector((state: any) => state.search?.railSidePanel ?? null) as RailSidePanel;
-  const autoScrollMode = useSelector((state: any) => state.autoScrollMode);
+  const searchTabIndex = useAppSelector((state) => state.search?.searchTabIndex ?? 0);
+  const railSidePanel = useAppSelector((state) => state.search?.railSidePanel ?? null) as RailSidePanel;
+  const autoScrollMode = useAppSelector((state) => state.autoScrollMode);
   const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
-  const immersiveReading = useSelector((state: any) => state.immersiveReading);
-  const fullScreenMode = useSelector((state: any) => state.fullScreenMode);
+  const immersiveReading = useAppSelector((state) => state.immersiveReading);
+  const fullScreenMode = useAppSelector((state) => state.fullScreenMode);
 
   // Hide-on-scroll reading mode: slides the chrome away on scroll-down and
   // back on scroll-up (no-op while the setting is off). Suspended while the

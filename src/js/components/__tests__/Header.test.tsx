@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import { QueryClient, QueryClientProvider } from 'react-query';
@@ -91,7 +91,7 @@ jest.mock('@sikhi-ui/core', () => {
     themeOptions: [],
     cssVariables: {},
   });
-  const PopupMenu = ({ children, items }: any) => (
+  const PopupMenu = ({ children }: any) => (
     <div data-testid="popup-menu">{children}</div>
   );
   const useIsMobile = () => false;

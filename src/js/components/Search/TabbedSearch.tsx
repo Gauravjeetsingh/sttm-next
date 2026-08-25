@@ -1,5 +1,6 @@
 import React from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useAppSelector } from '@/features/store/hooks';
+import { useDispatch } from 'react-redux';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon } from '@sikhi-ui/core';
 import type { SearchBarProps } from '@sikhi-ui/core';
 import { AskKhalisAI } from './AskKhalisAI';
@@ -41,7 +42,7 @@ interface TabbedSearchProps {
   /** CSS class name */
   className?: string;
   /** Submit on filter change */
-  submitOnChangeOf?: string[];
+  submitOnChangeOf?: Array<'type' | 'source' | 'query' | 'writer' | 'raag'>;
   /** Router history for navigation */
   history?: { push: (path: string) => void };
   /** Custom render for the search tab content */
@@ -71,7 +72,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
   compact = false,
 }) => {
   const dispatch = useDispatch();
-  const searchTabIndex = useSelector((state: any) => state.search?.searchTabIndex ?? 0);
+  const searchTabIndex = useAppSelector((state) => state.search?.searchTabIndex ?? 0);
   const activeTab = forceTab ?? searchTabIndex;
 
   const searchBar = (

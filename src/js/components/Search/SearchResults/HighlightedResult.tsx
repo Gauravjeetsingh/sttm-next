@@ -4,7 +4,8 @@ import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';
 
 interface Props {
   children: string;
-  highlightIndex: string[];
+  highlightIndex?: (string | number)[];
+  query?: string;
   visraams: any;
   mahankoshIndex?: number;
   activeWordIndex?: number;
@@ -14,7 +15,7 @@ interface Props {
   onMouseEnter?: (word: string, index: number) => void;
   onMouseLeave?: () => void;
   onClick?: () => void;
-  isShowMahankoshTooltip: boolean;
+  isShowMahankoshTooltip?: boolean;
   getMahankoshAnchorProps?: (content: ReactNode) => HTMLAttributes<HTMLElement>;
 }
 

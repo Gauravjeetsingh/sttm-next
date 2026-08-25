@@ -35,7 +35,7 @@ interface SearchFormRenderProps {
   handleSearchTypeChange: (e: { currentTarget: { value: string | number } }) => void;
   handleSearchWriterChange: (e: { target: { value: string } }) => void;
   handleSearchRaagChange: (e: { target: { value: string } }) => void;
-  handleReset: (e: React.MouseEvent) => void;
+  handleReset: (e: React.SyntheticEvent) => void;
   autoDetectGurmukhi: boolean;
   handleAutoDetectGurmukhiToggle: () => void;
 }

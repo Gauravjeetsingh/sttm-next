@@ -1,34 +1,31 @@
 import { useMemo, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
-import type { VerseAction } from '@sikhi-ui/core';
+// The verse handed to VerseAction callbacks is the library's GurbaniVerse, so
+// we read it with the library's own accessors/maps (identical to the app's
+// local copies) — that keeps the whole verse-actions boundary on one verse type
+// with no casts.
+import {
+  type VerseAction,
+  type GurbaniVerse,
+  transliterationMap,
+  translationMap,
+  steekMap,
+  getAng,
+  getSourceId,
+} from '@sikhi-ui/core';
 
 import { TEXTS } from '@/constants';
 import {
   clickEvent,
   ACTIONS,
-  transliterationMap,
-  translationMap,
-  steekMap,
   copyToClipboard,
   showToast,
   shortenURL,
   toShabadURL,
   toAngURL,
-  getAng,
-  getSourceId,
 } from '@/util';
 import { setGurbaniVerses, setModalOpen } from '@/features/actions';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
-
-interface GurbaniVerse {
-  verse: { unicode: string };
-  verseId: number;
-  shabadid?: string;
-  shabadId?: string;
-  pageNo?: number;
-  source?: { sourceId: string };
-  [key: string]: unknown;
-}
 
 interface UseVerseActionsOptions {
   type: string;
@@ -87,7 +84,7 @@ export function useVerseActions({
       label: 'Share',
       onClick: (verse) => {
         clickEvent({ action: ACTIONS.LINE_SHARER, label: 'share' });
-        const text = getShareLine(verse as GurbaniVerse) + '\n' + shortenURL();
+        const text = getShareLine(verse) + '\n' + shortenURL();
         if (navigator.share) {
           navigator.share({ text, url: shortenURL() });
         } else {
@@ -102,7 +99,7 @@ export function useVerseActions({
       icon: 'copy',
       label: 'Copy to clipboard',
       onClick: (verse) =>
-        copyToClipboard(getShareLine(verse as GurbaniVerse))
+        copyToClipboard(getShareLine(verse))
           .then(() => showToast(TEXTS.GURBAANI_COPIED))
           .then(() => {
             notifyAiCopyWarning();

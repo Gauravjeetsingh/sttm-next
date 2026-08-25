@@ -1,18 +1,19 @@
-import { compose, createStore, applyMiddleware } from 'redux';
+import { compose, createStore, applyMiddleware, type AnyAction } from 'redux';
 import createDebounce from 'redux-debounced';
 import thunk from 'redux-thunk';
 import { persistStore, persistReducer } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 
+import type { IShabad } from '@/types/shabad';
 import reducer from '../reducers';
-import shortcutsReducer from '../shortcuts/shortcutsSlice';
-import searchReducer from '../search/searchSlice';
-import foldersReducer from '../folders/foldersSlice';
-import pothiReducer from '../pothi/pothiSlice';
-import homepageBackgroundReducer from '../homepageBackground/homepageBackgroundSlice';
-import controllerReducer from '../controller/controllerSlice';
-import controllerShortcutsReducer from '../controller/controllerShortcutsSlice';
-import syncReducer from '../sync/syncSlice';
+import shortcutsReducer, { type ShortcutsState } from '../shortcuts/shortcutsSlice';
+import searchReducer, { type SearchState } from '../search/searchSlice';
+import foldersReducer, { type FoldersState } from '../folders/foldersSlice';
+import pothiReducer, { type PothiState } from '../pothi/pothiSlice';
+import homepageBackgroundReducer, { type HomepageBackgroundState } from '../homepageBackground/homepageBackgroundSlice';
+import controllerReducer, { type ControllerState } from '../controller/controllerSlice';
+import controllerShortcutsReducer, { type ControllerShortcutsState } from '../controller/controllerShortcutsSlice';
+import syncReducer, { type SyncState } from '../sync/syncSlice';
 import {
   LOCAL_STORAGE_KEY_FOR_TRANSLATION_LANGUAGES,
   LOCAL_STORAGE_KEY_FOR_TRANSLITERATION_LANGUAGES,
@@ -241,7 +242,7 @@ export const initialState = {
   isSearchPanelOpen: false,
   isModalOpen: false,
   modalOpened: '',
-  gurbaniVerses: [],
+  gurbaniVerses: [] as IShabad[],
   showCartoonifiedPages: getBooleanFromLocalStorage(
     LOCAL_STORAGE_KEY_FOR_CARTOONIFIED_PAGES,
     DEFAULT_CARTOONIFIED_PAGES
@@ -255,7 +256,7 @@ export const initialState = {
 // Compose legacy flat reducer with the new shortcuts slice.
 // Legacy state keys (darkMode, showMultiViewPanel, etc.) stay at the root,
 // while the shortcuts slice lives under state.shortcuts.
-function rootReducer(state, action) {
+function rootReducer(state, action: AnyAction) {
   const legacyState = reducer(state, action);
   return {
     ...legacyState,
@@ -278,13 +279,25 @@ const persistConfig = {
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 
-const composeEnhancers = (isBrowser && window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) || compose;
+const composeEnhancers = (isBrowser && (window as unknown as { __REDUX_DEVTOOLS_EXTENSION_COMPOSE__?: typeof compose }).__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) || compose;
 const enhancer = composeEnhancers(applyMiddleware(createDebounce(), thunk));
 const store = createStore(persistedReducer, initialState, enhancer);
 
 export const persistor = persistStore(store);
 
-export type RootState = typeof initialState;
+// The legacy flat state (typeof initialState) plus the eight combined slices
+// grafted on by rootReducer. Without the intersection, typed selectors reading
+// state.search.*, state.folders.*, etc. would not compile.
+export type RootState = typeof initialState & {
+  shortcuts: ShortcutsState;
+  search: SearchState;
+  folders: FoldersState;
+  pothi: PothiState;
+  homepageBackground: HomepageBackgroundState;
+  controller: ControllerState;
+  controllerShortcuts: ControllerShortcutsState;
+  sync: SyncState;
+};
 export type AppDispatch = typeof store.dispatch;
 
 export default store;

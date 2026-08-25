@@ -34,13 +34,13 @@ jest.mock('@/hooks', () => ({
 }));
 
 jest.mock('@sikhi-ui/core', () => ({
-  ShabadCard: ({ text, actions, ...props }: any) => (
+  ShabadCard: ({ text, actions }: any) => (
     <div data-testid="shabad-card" data-unicode={text?.unicode}>
       {actions && <div data-testid="shabad-card-actions">{actions}</div>}
     </div>
   ),
   Icon: ({ name }: any) => <span data-testid={`icon-${name}`} />,
-  PrimaryButton: ({ children, onClick, 'aria-label': label, ...props }: any) => (
+  PrimaryButton: ({ children, onClick, 'aria-label': label }: any) => (
     <button onClick={onClick} aria-label={label} data-testid={`btn-${label}`}>{children}</button>
   ),
 }));

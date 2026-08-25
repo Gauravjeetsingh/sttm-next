@@ -11,7 +11,7 @@ import HukamnamaSkeleton from './HukamnamaSkeleton';
 
 export const Stub = () => <HukamnamaSkeleton />;
 
-const Layout = ({ data }) => {
+const Layout = ({ data }: { data: { error?: unknown; data?: { errorDescription?: string }; shabads?: unknown; date?: unknown; [key: string]: unknown } }) => {
   const [error] = useState(data.error);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ const Layout = ({ data }) => {
 
   return error ? (
     <GenericError
-      title={data.data.errorDescription}
+      title={data.data?.errorDescription}
       description={
         <React.Fragment>
           {TEXTS.HUKAMNAMA_NOT_FOUND_DESCRIPTION}{' '}

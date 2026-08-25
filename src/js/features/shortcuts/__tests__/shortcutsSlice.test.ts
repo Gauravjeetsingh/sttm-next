@@ -68,7 +68,7 @@ describe('shortcutsSlice — adding shortcuts', () => {
   // ── Custom Shabads ───────────────────────────────────────────────────
 
   describe('addCustomShabad', () => {
-    const shabad = { shabadId: 42, title: 'Test Shabad', url: '/shabad?id=42' };
+    const shabad = { shabadId: 42, verseId: 42, title: 'Test Shabad' };
 
     it('adds shabad data and auto-enables its id', () => {
       const next = reducer(emptyState, addCustomShabad(shabad));
@@ -84,7 +84,7 @@ describe('shortcutsSlice — adding shortcuts', () => {
     });
 
     it('can add multiple different shabads', () => {
-      const shabad2 = { shabadId: 99, title: 'Another Shabad', url: '/shabad?id=99' };
+      const shabad2 = { shabadId: 99, verseId: 99, title: 'Another Shabad' };
       const once = reducer(emptyState, addCustomShabad(shabad));
       const twice = reducer(once, addCustomShabad(shabad2));
       expect(twice.customShabads).toHaveLength(2);
@@ -94,7 +94,7 @@ describe('shortcutsSlice — adding shortcuts', () => {
   });
 
   describe('removeCustomShabad', () => {
-    const shabad = { shabadId: 42, title: 'Test Shabad', url: '/shabad?id=42' };
+    const shabad = { shabadId: 42, verseId: 42, title: 'Test Shabad' };
 
     it('removes shabad data and its enabledId', () => {
       const withShabad = reducer(emptyState, addCustomShabad(shabad));
@@ -107,7 +107,7 @@ describe('shortcutsSlice — adding shortcuts', () => {
   // ── Custom Baanis ────────────────────────────────────────────────────
 
   describe('addCustomBaani', () => {
-    const baani = { baaniId: 7, title: 'Test Baani', url: '/sundar-gutka/test' };
+    const baani = { baaniId: 7, title: 'Test Baani', slug: 'slug-7' };
 
     it('adds baani data and auto-enables its id', () => {
       const next = reducer(emptyState, addCustomBaani(baani));
@@ -123,7 +123,7 @@ describe('shortcutsSlice — adding shortcuts', () => {
     });
 
     it('can add multiple different baanis', () => {
-      const baani2 = { baaniId: 15, title: 'Another Baani', url: '/sundar-gutka/another' };
+      const baani2 = { baaniId: 15, title: 'Another Baani', slug: 'slug-15' };
       const once = reducer(emptyState, addCustomBaani(baani));
       const twice = reducer(once, addCustomBaani(baani2));
       expect(twice.customBaanis).toHaveLength(2);
@@ -133,7 +133,7 @@ describe('shortcutsSlice — adding shortcuts', () => {
   });
 
   describe('removeCustomBaani', () => {
-    const baani = { baaniId: 7, title: 'Test Baani', url: '/sundar-gutka/test' };
+    const baani = { baaniId: 7, title: 'Test Baani', slug: 'slug-7' };
 
     it('removes baani data and its enabledId', () => {
       const withBaani = reducer(emptyState, addCustomBaani(baani));
@@ -185,8 +185,8 @@ describe('shortcutsSlice — default tray creation', () => {
     // Mutate state first
     let state = reducer(undefined, { type: '@@INIT' });
     state = reducer(state, removeEnabledId('hukamnama'));
-    state = reducer(state, addCustomShabad({ shabadId: 1, title: 'x', url: '/x' }));
-    state = reducer(state, addCustomBaani({ baaniId: 1, title: 'y', url: '/y' }));
+    state = reducer(state, addCustomShabad({ shabadId: 1, verseId: 1, title: 'x' }));
+    state = reducer(state, addCustomBaani({ baaniId: 1, title: 'y', slug: 'slug-1' }));
 
     // Reset
     const reset = reducer(state, resetShortcuts());
@@ -212,8 +212,8 @@ describe('shortcutsSlice — local persistence', () => {
   it('saves shortcuts state to localStorage and loads it back', () => {
     // Build a non-default state through reducer
     let state = reducer(undefined, { type: '@@INIT' });
-    state = reducer(state, addCustomShabad({ shabadId: 55, title: 'Saved Shabad', url: '/shabad?id=55' }));
-    state = reducer(state, addCustomBaani({ baaniId: 88, title: 'Saved Baani', url: '/sundar-gutka/saved' }));
+    state = reducer(state, addCustomShabad({ shabadId: 55, verseId: 55, title: 'Saved Shabad' }));
+    state = reducer(state, addCustomBaani({ baaniId: 88, title: 'Saved Baani', slug: 'slug-88' }));
     state = reducer(state, removeEnabledId('random'));
 
     // Simulate redux-persist writing to localStorage
@@ -246,8 +246,8 @@ describe('shortcutsSlice — local persistence', () => {
   it('survives a JSON round-trip without data loss', () => {
     const state: ShortcutsState = {
       enabledIds: ['sundar-gutka', 'custom-shabad-1', 'custom-baani-2'],
-      customShabads: [{ shabadId: 1, title: 'S1', url: '/s/1' }],
-      customBaanis: [{ baaniId: 2, title: 'B2', url: '/b/2' }],
+      customShabads: [{ shabadId: 1, verseId: 1, title: 'S1' }],
+      customBaanis: [{ baaniId: 2, title: 'B2', slug: 'slug-2' }],
     };
 
     const json = JSON.stringify(state);

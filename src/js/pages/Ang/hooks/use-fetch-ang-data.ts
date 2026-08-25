@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch } from 'react-redux'
+import { useAppSelector } from '@/features/store/hooks'
 import LRU from 'lru';
 import { buildApiUrl, SOURCES } from '@sttm/banidb';
 import { SET_LOADING_ANG, SET_PREFETCH_ANG } from '@/features/actions';
@@ -30,7 +31,7 @@ const _getFetchedAngs = (cacheAngsData: typeof LRU) => {
 
 export const useFetchAngData = ({ ang, source, isSehajPaathMode }: IUseFetchAngData) => {
   const dispatch = useDispatch();
-  const { prefetchAng } = useSelector(store => store);
+  const { prefetchAng } = useAppSelector(store => store);
   const [errorFetchingAngData, setErrorFetchingAngData] = useState<string>('');
   const [angsDataMap, setAngsDataMap] = useState<any>({});
   const angToFetch = prefetchAng || ang;

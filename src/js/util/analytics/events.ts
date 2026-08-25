@@ -1,7 +1,10 @@
+declare const ga: (command: string, ...args: unknown[]) => void;
+
 interface IEventArguments {
   category?: string,
   action: string,
-  label: string
+  // Callers pass boolean-ish toggles as 1/0 as well as string labels.
+  label?: string | number | boolean
 }
 
 export const CATEGORIES = {

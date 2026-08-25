@@ -10,7 +10,7 @@ export const BANI_LENGTH_COLS = {
   extralong: 'existsBuddhaDal',
 };
 
-export const TYPES = _TYPES.filter((value, index) =>
+export const TYPES = _TYPES.filter((_value, index) =>
   Object.values(SEARCH_TYPES).includes(index)
 );
 

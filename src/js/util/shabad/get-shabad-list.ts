@@ -3,7 +3,6 @@ import { SEARCH_TYPES } from '@/constants';
 import { toShabadURL } from '../url';
 import {
   translationMap,
-  transliterationMap,
   getGurmukhiVerse,
   getVerseId,
   getShabadId,
@@ -70,7 +69,7 @@ export const getShabadList = (q: string, { type, source, writer, raag, isGurmukh
         for (const shabad of verses) {
           let highlightPankti = getGurmukhiVerse(shabad);
           if (type === 3) {
-            highlightPankti = translationMap['english'](shabad);
+            highlightPankti = String(translationMap['english'](shabad));
           }
           if (isSearchTypeRomanizedFirstLetters) {
             // Live-search responses omit `transliteration`, so fall back to the
@@ -83,7 +82,7 @@ export const getShabadList = (q: string, { type, source, writer, raag, isGurmukh
 
           panktiList.push({
             pankti: getGurmukhiVerse(shabad),
-            translation: translationMap['english'](shabad),
+            translation: String(translationMap['english'](shabad)),
             query: q,
             url: toShabadURL({ shabad, q, type, source }),
             highlightIndex,

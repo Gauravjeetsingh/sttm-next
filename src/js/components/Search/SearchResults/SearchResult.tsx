@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShabadCard, Icon, PrimaryButton } from '@sikhi-ui/core';
@@ -26,7 +27,6 @@ import {
   getWriterId,
 } from '@/util/api/shabad';
 import { getQueryParams, toAngURL } from '@/util';
-import { useSelector } from 'react-redux';
 import { IUser } from '@/types/user';
 import { ROUTES } from '@/routes';
 
@@ -45,11 +45,11 @@ const SearchResult: React.FC<IShabadResultProps> = ({
   source,
   autoDetectGurmukhi,
 }) => {
-  const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages) || [];
-  const translationLanguages = useSelector((state: any) => state.translationLanguages) || [];
-  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const larivaar = useSelector((state: any) => state.larivaar);
-  const lineHeight = useSelector((state: any) => state.lineHeight);
+  const transliterationLanguages = useAppSelector((state) => state.transliterationLanguages) || [];
+  const translationLanguages = useAppSelector((state) => state.translationLanguages) || [];
+  const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
+  const larivaar = useAppSelector((state) => state.larivaar);
+  const lineHeight = useAppSelector((state) => state.lineHeight);
   // Font sizes are intentionally fixed for result cards — the reading-view
   // Shabad Settings sizes should not scale search results.
 
@@ -102,7 +102,7 @@ const SearchResult: React.FC<IShabadResultProps> = ({
       try {
         const result = translationMap[lang]?.(shabad);
         if (!result) return null;
-        if (lang === 'punjabi') {
+        if (lang === 'punjabi' && typeof result !== 'string') {
           return { language: lang, text: { unicode: result.unicode, gurmukhi: result.gurmukhi } };
         }
         return { language: lang, text: String(result) };
@@ -124,7 +124,7 @@ const SearchResult: React.FC<IShabadResultProps> = ({
           ang={shabadPageNo || ''}
           writer={writerName}
           sourceLink={{ as: Link, href: filterBySource() }}
-          angLink={{ as: Link, href: toAngURL({ ang: shabadPageNo, source: sourceId }) }}
+          angLink={{ as: Link, href: toAngURL({ ang: Number(shabadPageNo) || 0, source: sourceId }) }}
           writerLink={{ as: Link, href: filterByWriter() }}
           displayOptions={{
             // Force Unicode text: these cards render in Baloo Paaji (a Unicode

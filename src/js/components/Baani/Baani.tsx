@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, useImperativeHandle, forwardRef } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
 import { useVerseCopyOverride } from '@/hooks/use-verse-copy-override';
@@ -66,7 +67,10 @@ import { useVerseActions } from './use-verse-actions';
 // ---------------------------------------------------------------------------
 
 function filterGurbaniOnSgBaaniLength(gurbani: any[], sgBaaniLength: any): any[] {
-  const key = SG_BAANIS_LENGTH_TO_EXISTS_MAP[sgBaaniLength];
+  const key =
+    SG_BAANIS_LENGTH_TO_EXISTS_MAP[
+      sgBaaniLength as keyof typeof SG_BAANIS_LENGTH_TO_EXISTS_MAP
+    ];
   return gurbani.filter((c) => !!c[key]);
 }
 
@@ -85,23 +89,24 @@ function getEffectiveTranslationLanguages(translationLanguages: string[], steekL
 // ---------------------------------------------------------------------------
 
 interface BaaniProps {
-  gurbani: any[];
+  gurbani?: any[];
   type: string;
   highlight: any;
   splitView: boolean;
-  showFullScreen: boolean;
+  showFullScreen?: boolean;
   isParagraphMode: boolean;
   isSundarGutkaRoute: boolean;
   isReadingMode: boolean;
+  isSehajPaathMode?: boolean;
   sgBaaniLength: any;
   larivaarAssist: boolean;
   larivaar: boolean;
   unicode: boolean;
   fontSize: any;
   lineHeight: any;
-  fontFamily: string;
   translationFontSize: any;
   transliterationFontSize: any;
+  fontFamily?: string | null;
   centerAlignGurbani: boolean;
   transliterationLanguages: string[];
   translationLanguages: string[];
@@ -109,7 +114,7 @@ interface BaaniProps {
   hindiTranslationLanguages: string[];
   steekLanguages: string[];
   visraams: boolean;
-  visraamStyle: string;
+  visraamStyle: string | null;
   isScroll?: boolean;
   onBaaniLineClick?: any;
   source?: string;
@@ -119,7 +124,7 @@ interface BaaniProps {
 
 const Baani: React.FC<BaaniProps> = (props) => {
   const {
-    gurbani,
+    gurbani = [],
     type,
     highlight,
     splitView,
@@ -153,10 +158,10 @@ const Baani: React.FC<BaaniProps> = (props) => {
 
   // Redux state
   const dispatch = useDispatch();
-  const isMahaanKoshTooltipEnabled = useSelector((state: any) => state.mahaanKoshTooltip);
-  const rightAlignGurbani = useSelector((state: any) => state.rightAlignGurbani);
+  const isMahaanKoshTooltipEnabled = useAppSelector((state) => state.mahaanKoshTooltip);
+  const rightAlignGurbani = useAppSelector((state) => state.rightAlignGurbani);
   const larivaarAssistColor = useSelector(getLarivaarAssistColor);
-  const isDarkMode = useSelector((state: any) => state.darkMode);
+  const isDarkMode = useAppSelector((state) => state.darkMode);
 
   const highlightedShabad = useMemo(() => {
     if (!gurbani?.length) return null;
@@ -252,7 +257,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
   }, []);
 
   const handleMahankoshWordHover = useCallback(
-    (word: string, wordIndex: number, lineIndex: number) => {
+    (_word: string, wordIndex: number, lineIndex: number) => {
       // Don't change selection while tooltip is actively open
       if (activeElementRef.current) return;
       dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });
@@ -390,7 +395,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
         visraamStyle={visraamStyle as any}
         fontSize={fontSize / 16}
         lineHeight={lineHeight}
-        fontFamily={fontFamily}
+        fontFamily={fontFamily ?? 'inherit'}
         translationFontSize={translationFontSize / 16}
         transliterationFontSize={transliterationFontSize / 16}
         centerAlign={centerAlignGurbani || showFullScreen}

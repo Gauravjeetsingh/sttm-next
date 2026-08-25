@@ -1,6 +1,18 @@
 import { SEARCH_TYPES } from './search-types';
 
-export const PLACEHOLDERS = {
+// A per-mode placeholder set for the AUTO_DETECT search type.
+export interface AutoDetectPlaceholder {
+  type: 'gurmukhi' | 'english';
+  placeholders: string[];
+}
+
+// Each entry is either a `[sample]` / `[sample, isEnglishFlag]` tuple, or —
+// for AUTO_DETECT — a list of per-mode placeholder sets.
+export type PlaceholderEntry =
+  | Array<string | boolean>
+  | AutoDetectPlaceholder[];
+
+export const PLACEHOLDERS: Record<number, PlaceholderEntry> = {
   [SEARCH_TYPES.FIRST_LETTERS]: ['jmTAq'], // first letters
   [SEARCH_TYPES.FIRST_LETTERS_ANYWHERE]: ['mqjbe'], // first letter anywhere
   [SEARCH_TYPES.GURMUKHI_WORD]: ['jo mwgih Twkur Apuny qy'], // gurmukhi

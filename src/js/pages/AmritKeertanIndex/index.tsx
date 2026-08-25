@@ -165,7 +165,7 @@ const AmritKeertanTable: React.FC<{ headers: IAmritKeertanHeader[] }> = ({ heade
 };
 
 const AmritKeertanIndex: React.FC = () => {
-  const url = process.env.AMRIT_KEERTAN_API_URL;
+  const url = process.env.AMRIT_KEERTAN_API_URL ?? '';
   return (
     <PageLoader url={url}>
       {({ data, loading: isLoading }: { data: { headers: IAmritKeertanHeader[] }, loading: boolean }) => (

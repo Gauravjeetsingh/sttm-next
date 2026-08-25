@@ -20,7 +20,7 @@ interface Props {
   pathname: string;
 }
 
-export default function NextGranthIndex({ title, pathname }: Props) {
+export default function NextGranthIndex({ title }: Props) {
   return (
     <div id="app-root">
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>

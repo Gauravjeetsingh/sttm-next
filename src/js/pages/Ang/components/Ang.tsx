@@ -1,5 +1,5 @@
 import React, { useEffect, useCallback } from 'react';
-import { useSelector } from 'react-redux';
+import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 
@@ -22,7 +22,7 @@ type Sources = keyof typeof SOURCES
 interface IAngProps {
   ang: number
   source: Sources
-  highlight: number
+  highlight?: number
   navArrows?: {
     hasPrevious: boolean;
     hasNext: boolean;
@@ -41,8 +41,8 @@ const Ang: React.FC<IAngProps> = ({
 }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const sehajPaathMode = useSelector(state => state.sehajPaathMode);
-  const isLoadingAng = useSelector(state => state.isLoadingAng);
+  const sehajPaathMode = useAppSelector(state => state.sehajPaathMode);
+  const isLoadingAng = useAppSelector(state => state.isLoadingAng);
 
   // We keep track whether at this particular url/route can we make sehaj paath functional even if the global state for it is true
   const isSehajPaathModeRoute = isShowSehajPaathModeRoute(pathname);
@@ -59,7 +59,7 @@ const Ang: React.FC<IAngProps> = ({
   const changeHighlightedPanktiHandler = useCallback(changeHighlightedPankti({
     ang,
     source,
-    highlight,
+    highlight: highlight || 1,
     angData,
     history: router
   }),

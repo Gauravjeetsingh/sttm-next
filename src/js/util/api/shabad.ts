@@ -2,12 +2,15 @@ import { SOURCES } from '@sttm/banidb';
 import { IShabad } from '@/types/shabad'
 
 interface ITransProps {
-  [name: string]: (shabad: IShabad) => string | {}
+  // Most entries return a plain string; the punjabi translation/steek entries
+  // return the {gurmukhi, unicode} pair (with a toString to the unicode form).
+  [name: string]: (shabad: IShabad) => string | { unicode: string; gurmukhi: string }
 }
 
 export const getAng = (shabad: IShabad) => shabad.pageNo;
 
-export const getSource = (shabad: IShabad) => SOURCES[shabad.source.sourceId];
+export const getSource = (shabad: IShabad) =>
+  SOURCES[shabad.source.sourceId as keyof typeof SOURCES];
 
 export const getSourceId = (shabad: IShabad) => shabad.source.sourceId;
 
@@ -17,9 +20,9 @@ export const getGurmukhiVerse = (shabad: IShabad) => shabad.verse.gurmukhi;
 
 export const getVerseId = (shabad: IShabad) => shabad.verseId;
 
-export const getShabadId = (shabad: IShabad) => {
-  if (!shabad) return;
-  return shabad.shabadId || shabad.ceremonyID || shabad.baniID;
+export const getShabadId = (shabad: IShabad): number => {
+  if (!shabad) return 0;
+  return shabad.shabadId || shabad.ceremonyID || shabad.baniID || 0;
 }
 
 export const transliterationMap: ITransProps = {
@@ -129,7 +132,7 @@ export const hasTranslationSource = (
 
     if (!translation) return false;
 
-    const value = translation[config.field];
+    const value = translation[config.field as keyof typeof translation];
 
     return config.hasValue(value);
   });

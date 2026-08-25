@@ -15,5 +15,7 @@ export const toNavURL = ({ type, info }: IToNavURLArguments) => {
       return 'shabad?id=';
     case 'ang':
       return `ang?source=${info.source.sourceId}&ang=`;
+    default:
+      return '';
   }
 }

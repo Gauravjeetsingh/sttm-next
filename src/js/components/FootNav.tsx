@@ -5,14 +5,20 @@ import { toNavURL, dateMath } from '../util';
 import Chevron from './Icons/Chevron';
 import Hour24 from './Icons/Hour24';
 
-const FootNav = ({ info, type, nav }) => {
+interface FootNavProps {
+  info: { source: { sourceId: string } };
+  type: string;
+  nav: { next?: string | number; previous?: string | number; [key: string]: unknown };
+}
+
+const FootNav = ({ info, type, nav }: FootNavProps) => {
   const router = useRouter();
-  const link = toNavURL({ info, type, nav });
+  const link = toNavURL({ info, type });
   const isHukamnama = type === 'hukamnama';
   const isSync = type === 'sync';
 
   const goToNextAng = () => {
-    router.push(link + nav.next);
+    router.push(link + (nav.next ?? ''));
   };
 
   return (
@@ -28,7 +34,7 @@ const FootNav = ({ info, type, nav }) => {
             )}
             <span>
               {isHukamnama
-                ? dateMath.expand(nav.previous, false)
+                ? dateMath.expand(String(nav.previous), false)
                 : 'Previous'}
             </span>
           </Link>
@@ -53,7 +59,7 @@ const FootNav = ({ info, type, nav }) => {
         <div className="shabad-nav right">
           <a role="button" aria-label="next" onClick={goToNextAng}>
             <span>
-              {isHukamnama ? dateMath.expand(nav.next, false) : 'Next'}
+              {isHukamnama ? dateMath.expand(String(nav.next), false) : 'Next'}
             </span>
             {isHukamnama ? (
               <Hour24 direction="Next" />

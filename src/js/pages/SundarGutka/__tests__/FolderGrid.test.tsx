@@ -1,8 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { Provider } from 'react-redux';
-import configureStore from 'redux-mock-store';
 
 jest.mock('@sikhi-ui/core', () => ({
   PrimaryButton: ({ children, onClick, className, disabled, variant: _v, mode: _m, size: _s, shape: _sh, leftIcon: _li, ...rest }: any) => (

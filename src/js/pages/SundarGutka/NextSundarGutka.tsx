@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { GlobalHotKeys, configure } from 'react-hotkeys';
+import { GlobalHotKeys, configure, type KeyMap } from 'react-hotkeys';
 import Layout from '@/components/Layout';
 import SundarGutka from '@/pages/SundarGutka';
 import { AppSidebar } from '@/components/AppSidebar';
@@ -20,7 +20,7 @@ configure({
 export default function NextSundarGutka() {
   useEffect(() => {
     updateSmartAppBannerMetaTags({
-      appIdApple: 431446112,
+      appIdApple: '431446112',
       appIdGoogle: 'com.WahegurooNetwork.SundarGutka',
       appIconPath: '/assets/images/sundar-gutka-flat-icon.png',
     });
@@ -28,7 +28,7 @@ export default function NextSundarGutka() {
 
   return (
     <div id="app-root">
-      <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
+      <GlobalHotKeys keyMap={GlobalShortcuts as unknown as KeyMap} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout title="Sundar Gutka - SikhiToTheMax">
             <div className="sundar-gutka-layout">

@@ -3,7 +3,7 @@ import React from 'react';
 const Hour24 = ({
   direction,
   ...props
-}) => (
+}: { direction?: string } & React.SVGProps<SVGSVGElement>) => (
     <svg data-testid="hour24" className="Hour24" width="1em" height="1em" viewBox="0 0 612.001 612.001" {...props}>
       {direction === 'next' ? (
         <g id='next-day-icon'>

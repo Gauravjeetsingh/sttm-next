@@ -13,7 +13,33 @@ import ShabadSkeleton from '../Shabad/ShabadSkeleton';
  * @class Viewer
  * @augments {React.PureComponent<ViewerProps, { response: object}>}
  */
-export default class Viewer extends React.PureComponent {
+interface ViewerVerse {
+  mangalPosition?: string | null;
+  [key: string]: unknown;
+}
+interface ViewerData {
+  id?: number;
+  type?: string;
+  highlight?: number | string;
+  baniLength?: string | false;
+  [key: string]: unknown;
+}
+interface ViewerProps {
+  data: ViewerData;
+  showFullScreen?: boolean;
+}
+interface ViewerResponse {
+  verses?: ViewerVerse[];
+  baniInfo?: unknown;
+  shabadInfo?: unknown;
+  ceremonyInfo?: unknown;
+}
+interface ViewerState {
+  response: ViewerResponse | null;
+  type: string | null | undefined;
+}
+
+export default class Viewer extends React.PureComponent<ViewerProps, ViewerState> {
   /**
    * @typedef {object} ViewerProps
    * @property {{ shabadid: number, highlight: number }} data
@@ -23,31 +49,31 @@ export default class Viewer extends React.PureComponent {
     showFullScreen: PropTypes.bool,
   };
 
-  state = {
+  state: ViewerState = {
     response: null,
     type: null,
   };
 
-  _fetchShabad = id =>
+  _fetchShabad = (id: number | undefined) =>
     Promise.resolve(this.setState({ response: null }))
       .then(() => fetch(buildApiUrl({ id, API_URL: process.env.API_URL })))
       .then(r => r.json())
       .then(res => this.setState({ response: res }));
 
 
-  _fetchBani = id =>
+  _fetchBani = (id: number | undefined) =>
     Promise.resolve(this.setState({ response: null }))
       .then(() => fetch(`${process.env.BANIS_API_URL}/${id}`))
       .then(r => r.json())
       .then(res => this.setState({ response: res }));
 
-  _fetchCeremony = id =>
+  _fetchCeremony = (id: number | undefined) =>
     Promise.resolve(this.setState({ response: null }))
       .then(() => fetch(`${process.env.CEREMONIES_URL}${id}`))
       .then(r => r.json())
       .then(res => this.setState({ response: res }));
 
-  fetch = data => {
+  fetch = (data: ViewerData) => {
     const { type } = data;
     this.setState({ type });
     if (type === 'bani') {
@@ -67,7 +93,7 @@ export default class Viewer extends React.PureComponent {
     }
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps: ViewerProps) {
     if (prevProps.data.id !== this.props.data.id ||
       prevProps.data.type !== this.props.data.type) {
       this.setState({ response: null });
@@ -96,10 +122,10 @@ export default class Viewer extends React.PureComponent {
         return (
           <ShabadContent
             type="sync"
-            highlight={parseInt(data.highlight)}
+            highlight={parseInt(String(data.highlight))}
             gurbani={
               versesToGurbani(
-                response.verses.filter(v => v.mangalPosition !== 'above'),
+                (response.verses ?? []).filter((v) => v.mangalPosition !== 'above'),
                 data.baniLength)
             }
             info={response.baniInfo}
@@ -110,8 +136,8 @@ export default class Viewer extends React.PureComponent {
         return (
           <ShabadContent
             type="sync"
-            highlight={parseInt(data.highlight)}
-            gurbani={response.verses}
+            highlight={parseInt(String(data.highlight))}
+            gurbani={response.verses ?? []}
             info={response.shabadInfo}
             showFullScreen={showFullScreen}
           />
@@ -120,8 +146,8 @@ export default class Viewer extends React.PureComponent {
         return (
           <ShabadContent
             type="sync"
-            highlight={parseInt(data.highlight)}
-            gurbani={versesToGurbani(response.verses, false, 'ceremony')}
+            highlight={parseInt(String(data.highlight))}
+            gurbani={versesToGurbani(response.verses ?? [], false, 'ceremony')}
             info={response.ceremonyInfo}
             showFullScreen={showFullScreen}
           />

@@ -8,7 +8,7 @@ import { pageView } from '../../util/analytics';
 import { getBaaniUrl, getRouteValue, getPageView, getGurbani } from './utils';
 
 interface IRenderShabadsProps {
-  sundarGutkaBaaniId?: number;
+  sundarGutkaBaaniId?: string | number;
 }
 
 export const RenderShabads: React.FC<IRenderShabadsProps> = ({
@@ -21,7 +21,7 @@ export const RenderShabads: React.FC<IRenderShabadsProps> = ({
   const shabadIdIndex = pathParts.indexOf('shabads') + 1;
   const shabadId = shabadIdIndex > 0 ? pathParts[shabadIdIndex] : undefined;
 
-  const id = shabadId || sundarGutkaBaaniId;
+  const id = shabadId || sundarGutkaBaaniId || '';
   const routeValue = getRouteValue(pathname);
   const baaniUrl = getBaaniUrl({ id, routeValue });
   const pageViewUrl = getPageView({ id, routeValue });

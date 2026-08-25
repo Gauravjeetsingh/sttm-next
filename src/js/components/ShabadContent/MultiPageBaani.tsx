@@ -1,6 +1,6 @@
 import React from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useRouter } from 'next/navigation';
-import { useSelector } from 'react-redux';
 import { toAngURL } from '../../util';
 import Baani from '../Baani';
 
@@ -12,14 +12,14 @@ interface MultiPageBaaniProps {
 
 export const MultiPageBaani: React.FC<MultiPageBaaniProps> = React.memo(({ pages, isReadingMode, ...baaniProps }) => {
   const router = useRouter();
-  const sehajPaathMode = useSelector((state: any) => state.sehajPaathMode);
+  const sehajPaathMode = useAppSelector((state) => state.sehajPaathMode);
 
   return (
     <>
       {pages.map(({ page: gurbani, source }) => (
         <div key={source.pageNo}>
           <Baani
-            {...baaniProps}
+            {...(baaniProps as React.ComponentProps<typeof Baani>)}
             source={source.sourceId}
             ang={source.pageNo}
             gurbani={gurbani}
@@ -27,7 +27,7 @@ export const MultiPageBaani: React.FC<MultiPageBaaniProps> = React.memo(({ pages
             isParagraphMode={false}
             isSehajPaathMode={sehajPaathMode}
             isSundarGutkaRoute={false}
-            isReadingMode={isReadingMode}
+            isReadingMode={!!isReadingMode}
             onBaaniLineClick={(highlightVerseId: string | number) => () => {
               const newUrl = toAngURL({
                 ang: source.pageNo,
