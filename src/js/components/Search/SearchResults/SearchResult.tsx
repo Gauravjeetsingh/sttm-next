@@ -27,7 +27,6 @@ import {
   getWriterId,
 } from '@/util/api/shabad';
 import { getQueryParams, toAngURL } from '@/util';
-import { useSelector } from 'react-redux';
 import { IUser } from '@/types/user';
 import { ROUTES } from '@/routes';
 

@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSearchParams } from 'next/navigation';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { GlobalHotKeys, configure, type KeyMap } from 'react-hotkeys';
 import Layout from '@/components/Layout';

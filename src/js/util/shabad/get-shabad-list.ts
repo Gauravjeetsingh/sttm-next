@@ -3,7 +3,6 @@ import { SEARCH_TYPES } from '@/constants';
 import { toShabadURL } from '../url';
 import {
   translationMap,
-  transliterationMap,
   getGurmukhiVerse,
   getVerseId,
   getShabadId,

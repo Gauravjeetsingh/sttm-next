@@ -1,7 +1,6 @@
 import React from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useRouter } from 'next/navigation';
-import { useSelector } from 'react-redux';
 import { toAngURL } from '../../util';
 import Baani from '../Baani';
 

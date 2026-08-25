@@ -257,7 +257,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
   }, []);
 
   const handleMahankoshWordHover = useCallback(
-    (word: string, wordIndex: number, lineIndex: number) => {
+    (_word: string, wordIndex: number, lineIndex: number) => {
       // Don't change selection while tooltip is actively open
       if (activeElementRef.current) return;
       dispatch({ type: SET_MAHANKOSH_TOOLTIP_ACTIVE, payload: false });

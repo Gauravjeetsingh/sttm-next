@@ -9,7 +9,7 @@ interface IChangeAngArgs {
 // to the top of the first mounted Baani (an earlier ang).
 export const changeAng =
   ({ history, source, ang }: IChangeAngArgs) =>
-    (inView: boolean, observedPankti: IntersectionObserverEntry) => {
+    (_inView: boolean, observedPankti: IntersectionObserverEntry) => {
 
       const qParams = new URLSearchParams(window.location.search);
       const currentAng = Number(qParams.get('ang'));

@@ -2,7 +2,6 @@ import React from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
 import { ShabadCard, Icon, PrimaryButton } from '@sikhi-ui/core';
-import { useSelector } from 'react-redux';
 
 import { useMultiView } from '@/hooks';
 import {

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { useGetUser } from './use-get-user';
 import { fetchShortcuts, saveShortcuts } from '@/util/shortcuts-api';
 import { hydrateShortcuts, ShortcutsState } from '@/features/shortcuts/shortcutsSlice';

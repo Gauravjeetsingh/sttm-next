@@ -73,7 +73,7 @@ const ViewerShortcutHanders = {
   toggleReadingMode: () => {
     store.dispatch({ type: 'TOGGLE_SEHAJ_PAATH_MODE' });
   },
-  toggleFullScreenMode: (e?: KeyboardEvent) => {
+  toggleFullScreenMode: () => {
     const state = store.getState();
     store.dispatch({
       type: 'SET_FULLSCREEN_MODE',

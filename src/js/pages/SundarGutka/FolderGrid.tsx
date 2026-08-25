@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { PrimaryButton, Icon, ButtonCard, Badge, cn, PopupMenu, Dialog, useInteractionMode, CloseButton } from '@sikhi-ui/core';
 import { useFolders } from './use-folders';
 import { useSundarGutka } from './use-sundar-gutka';

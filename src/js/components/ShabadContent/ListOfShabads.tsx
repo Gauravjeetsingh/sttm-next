@@ -1,6 +1,5 @@
 import React from 'react';
 import { useAppSelector } from '@/features/store/hooks';
-import { useSelector } from 'react-redux';
 import { GlobalHotKeys } from 'react-hotkeys';
 import { Divider } from '@sikhi-ui/core';
 

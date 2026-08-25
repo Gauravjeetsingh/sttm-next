@@ -1,6 +1,5 @@
 import React from 'react';
 import { useAppSelector } from '@/features/store/hooks';
-import { useSelector } from 'react-redux';
 import { useSearchParams, usePathname } from 'next/navigation';
 import Meta from '@/components/Meta';
 import { useShabadContext } from '@/hooks';

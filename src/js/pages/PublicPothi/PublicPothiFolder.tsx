@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { Divider, Icon, PrimaryButton } from '@sikhi-ui/core';
 import { buildApiUrl } from '@sttm/banidb';

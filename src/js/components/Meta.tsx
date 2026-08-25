@@ -1,6 +1,5 @@
 import React, { useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
-import { useSelector } from 'react-redux';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
