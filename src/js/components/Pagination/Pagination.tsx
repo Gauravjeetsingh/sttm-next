@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import Chevron from '../../components/Icons/Chevron';
 import Page from './Page';
 
@@ -61,7 +60,7 @@ const Pagination = React.memo(({
             <Page page={1} onClick={() => onPageClick(1)} />
             {leftPage !== 2 && (
               <Page
-                title={leftEllipsisPage}
+                title={String(leftEllipsisPage)}
                 page="..."
                 onClick={() => onPageClick(leftEllipsisPage)}
               />
@@ -80,7 +79,7 @@ const Pagination = React.memo(({
           <React.Fragment>
             {rightPage !== lastPage - 1 && (
               <Page
-                title={rightEllipsisPage}
+                title={String(rightEllipsisPage)}
                 page="..."
                 onClick={() => onPageClick(rightEllipsisPage)}
               />
@@ -108,13 +107,5 @@ const Pagination = React.memo(({
 });
 
 Pagination.displayName = 'Pagination';
-
-Pagination.propTypes = {
-  pages: PropTypes.array,
-  currentPage: PropTypes.number,
-  onPageClick: PropTypes.func,
-  minPagesBeforeCurrent: PropTypes.number,
-  maxPages: PropTypes.number,
-};
 
 export default Pagination;
