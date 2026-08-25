@@ -2,7 +2,9 @@ import { SOURCES } from '@sttm/banidb';
 import { IShabad } from '@/types/shabad'
 
 interface ITransProps {
-  [name: string]: (shabad: IShabad) => string | {}
+  // Most entries return a plain string; the punjabi translation/steek entries
+  // return the {gurmukhi, unicode} pair (with a toString to the unicode form).
+  [name: string]: (shabad: IShabad) => string | { unicode: string; gurmukhi: string }
 }
 
 export const getAng = (shabad: IShabad) => shabad.pageNo;

@@ -9,7 +9,7 @@ import { SEARCH_TYPES } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
 import { KhalisAiTyping } from '@/components/KhalisAiTyping';
-import type { Suggestion } from './SearchAutocomplete';
+import type { ShabadListItem as Suggestion } from '@/util/shabad/get-shabad-list';
 import SearchForm from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
@@ -169,7 +169,7 @@ const SidePanelSearchContent: React.FC<{
                 try {
                   const result = translationMap[lang]?.(s.raw);
                   if (!result) return null;
-                  if (lang === 'punjabi') return { language: lang, text: { unicode: result.unicode, gurmukhi: result.gurmukhi } };
+                  if (lang === 'punjabi' && typeof result !== 'string') return { language: lang, text: { unicode: result.unicode, gurmukhi: result.gurmukhi } };
                   return { language: lang, text: String(result) };
                 } catch { return null; }
               })

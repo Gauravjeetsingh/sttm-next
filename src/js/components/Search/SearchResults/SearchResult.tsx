@@ -103,7 +103,7 @@ const SearchResult: React.FC<IShabadResultProps> = ({
       try {
         const result = translationMap[lang]?.(shabad);
         if (!result) return null;
-        if (lang === 'punjabi') {
+        if (lang === 'punjabi' && typeof result !== 'string') {
           return { language: lang, text: { unicode: result.unicode, gurmukhi: result.gurmukhi } };
         }
         return { language: lang, text: String(result) };
