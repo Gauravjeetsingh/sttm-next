@@ -24,3 +24,7 @@ next-env.d.ts
 
 plans/
 .claude/
+
+# local build output
+tsconfig.tsbuildinfo
+stats.json
