@@ -110,7 +110,7 @@ interface BaaniProps {
   hindiTranslationLanguages: string[];
   steekLanguages: string[];
   visraams: boolean;
-  visraamStyle: string;
+  visraamStyle: string | null;
   isScroll?: boolean;
   onBaaniLineClick?: any;
   source?: string;

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector } from 'react-redux';
 import { useRouter, usePathname } from 'next/navigation';
-import { GlobalHotKeys } from 'react-hotkeys';
+import { GlobalHotKeys, type KeyMap } from 'react-hotkeys';
 import { PrimaryButton } from '@sikhi-ui/core';
 
 import FootNav from '@/components/FootNav';
@@ -271,7 +271,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     const lastPage = pages[pages.length - 1];
     const lastAng = lastPage.source.pageNo;
     const source = lastPage.source.sourceId;
-    const isMaxAngsReached = lastAng === (MAX_ANGS[source] || MAX_ANGS['G']);
+    const isMaxAngsReached = lastAng === (MAX_ANGS[source as keyof typeof MAX_ANGS] || MAX_ANGS['G']);
 
     if (isMaxAngsReached) return null;
 
@@ -319,9 +319,8 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
 
   return (
     <GlobalHotKeys
-      keyMap={ViewerShortcuts}
+      keyMap={ViewerShortcuts as unknown as KeyMap}
       handlers={ViewerShortcutHanders}
-      root
     >
       <>
         <div id="shabad" className={`shabad display display-${type}`}>
@@ -332,7 +331,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
                 <>
                   <MultiPageBaani
                     {...baniProps}
-                    pages={processedPages && processedPages.length > 0 ? processedPages : pages}
+                    pages={processedPages && processedPages.length > 0 ? processedPages : (pages ?? [])}
                     isParagraphMode={isParagraphMode}
                     isReadingMode={readingMode}
                   />

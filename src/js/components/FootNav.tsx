@@ -8,7 +8,7 @@ import Hour24 from './Icons/Hour24';
 interface FootNavProps {
   info: { source: { sourceId: string } };
   type: string;
-  nav: { next?: string; previous?: string; [key: string]: unknown };
+  nav: { next?: string | number; previous?: string | number; [key: string]: unknown };
 }
 
 const FootNav = ({ info, type, nav }: FootNavProps) => {
@@ -34,7 +34,7 @@ const FootNav = ({ info, type, nav }: FootNavProps) => {
             )}
             <span>
               {isHukamnama
-                ? dateMath.expand(nav.previous, false)
+                ? dateMath.expand(String(nav.previous), false)
                 : 'Previous'}
             </span>
           </Link>
@@ -59,7 +59,7 @@ const FootNav = ({ info, type, nav }: FootNavProps) => {
         <div className="shabad-nav right">
           <a role="button" aria-label="next" onClick={goToNextAng}>
             <span>
-              {isHukamnama ? dateMath.expand(nav.next, false) : 'Next'}
+              {isHukamnama ? dateMath.expand(String(nav.next), false) : 'Next'}
             </span>
             {isHukamnama ? (
               <Hour24 direction="Next" />
