@@ -39,6 +39,7 @@ import {
 import { AddFavouriteShabadModal, AddToPothiModal } from './Modals';
 // import { MobileNavBar } from './MobileNavBar';
 import { ROUTES } from '@/routes';
+import type { RootState } from '../features/store';
 
 interface LayoutProps {
   title?: string;
@@ -294,7 +295,7 @@ const ConnectedLayout = connect(
     darkMode,
     autoScrollMode,
     modalOpened,
-  }: any) => ({
+  }: RootState) => ({
     online,
     darkMode,
     autoScrollMode,

@@ -3,4 +3,7 @@ import {
 } from '../../constants';
 
 export const readAng = (): number =>
-  parseInt(localStorage.getItem(LOCAL_STORAGE_KEY_FOR_PREVIOUSLY_READ_ANG));
+  parseInt(
+    localStorage.getItem(LOCAL_STORAGE_KEY_FOR_PREVIOUSLY_READ_ANG) ?? '',
+    10
+  );

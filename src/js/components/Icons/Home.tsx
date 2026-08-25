@@ -1,6 +1,6 @@
 import React from 'react';
 
-const HomeIcon = props => (
+const HomeIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg width="1em" height="1em" viewBox="0 0 460.298 460.297" {...props}>
     <g>
       <path d="M230.149,120.939L65.986,256.274c0,0.191-0.048,0.472-0.144,0.855c-0.094,0.38-0.144,0.656-0.144,0.852v137.041

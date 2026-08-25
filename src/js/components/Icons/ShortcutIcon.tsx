@@ -1,6 +1,6 @@
 import React from 'react';
 
-const ShortcutIcon = (props) => (
+const ShortcutIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
     version="1.0"
     xmlns="http://www.w3.org/2000/svg"

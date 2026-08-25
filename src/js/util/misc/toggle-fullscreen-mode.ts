@@ -12,6 +12,6 @@ export const toggleFullScreenMode = (isFullScreenMode: boolean) => {
     }
   } catch(err) {
     // eslint-disable-next-line no-console
-    console.warn(err.message)
+    console.warn((err as Error).message)
   }  
 }
