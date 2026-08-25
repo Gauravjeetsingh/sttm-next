@@ -94,9 +94,9 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
     switch (error.message) {
       case TEXTS.TIMEOUT_ERROR: {
         newState.errorProps = {
-          ...newState.errorProps,
           title: TEXTS.TIMEOUT_ERROR,
           description: TEXTS.TIMEOUT_ERROR_DESCRIPTION,
+          image: BalpreetSingh,
         };
         break;
       }
