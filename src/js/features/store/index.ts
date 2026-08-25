@@ -1,4 +1,4 @@
-import { compose, createStore, applyMiddleware } from 'redux';
+import { compose, createStore, applyMiddleware, type AnyAction } from 'redux';
 import createDebounce from 'redux-debounced';
 import thunk from 'redux-thunk';
 import { persistStore, persistReducer } from 'redux-persist';
@@ -256,7 +256,7 @@ export const initialState = {
 // Compose legacy flat reducer with the new shortcuts slice.
 // Legacy state keys (darkMode, showMultiViewPanel, etc.) stay at the root,
 // while the shortcuts slice lives under state.shortcuts.
-function rootReducer(state, action) {
+function rootReducer(state, action: AnyAction) {
   const legacyState = reducer(state, action);
   return {
     ...legacyState,
@@ -279,7 +279,7 @@ const persistConfig = {
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 
-const composeEnhancers = (isBrowser && window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) || compose;
+const composeEnhancers = (isBrowser && (window as unknown as { __REDUX_DEVTOOLS_EXTENSION_COMPOSE__?: typeof compose }).__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) || compose;
 const enhancer = composeEnhancers(applyMiddleware(createDebounce(), thunk));
 const store = createStore(persistedReducer, initialState, enhancer);
 
