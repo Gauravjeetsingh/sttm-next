@@ -39,7 +39,7 @@ export const PlusIcon = (props: IconProps) => (
 );
 PlusIcon.propTypes = propTypes;
 
-const fontControlCommonStyles = {
+const fontControlCommonStyles: React.CSSProperties = {
   height: '42px',
   marginBottom: 0,
   textAlignLast: 'center',
@@ -59,9 +59,9 @@ export const SizeControl = (props: IconProps) => {
       style={{ ...fontControlCommonStyles }}
       onChange={(e) => {
         const updatedSize = e.currentTarget.value;
-        onChange(updatedSize);
+        onChange?.(updatedSize);
       }}
-      value={value}
+      value={value as string | number | undefined}
     >
       {options.map((val) => (
         <option key={val}>{val}</option>
@@ -147,55 +147,6 @@ export const LarivaarAssistIcon = (props: IconProps) => (
   </span>
 );
 LarivaarAssistIcon.propTypes = iconPropTypes;
-
-export const CartoonIcon = (props: IconProps) => (
-  <span onClick={props.onClick} className={props.className}>
-    <svg
-      version="1.0"
-      xmlns="http://www.w3.org/2000/svg"
-      width="20px"
-      height="20px"
-      viewBox="0 0 346.000000 282.000000"
-      preserveAspectRatio="xMidYMid meet">
-      <g
-        transform="translate(0.000000,282.000000) scale(0.100000,-0.100000)"
-        stroke="none">
-        <path d="M2433 2520 c-151 -27 -289 -143 -347 -290 -22 -55 -31 -203 -18 -282
-      10 -62 8 -64 -33 -48 -136 52 -394 52 -531 0 -15 -6 -29 -8 -32 -6 -2 3 1 25
-      7 50 16 64 14 169 -5 234 -46 158 -142 261 -299 322 -54 20 -282 21 -345 0
-      -113 -36 -203 -92 -291 -179 -143 -143 -208 -285 -209 -456 0 -207 125 -384
-      320 -451 42 -15 82 -19 173 -19 64 1 117 0 117 0 0 0 -9 -25 -20 -55 -66 -179
-      -67 -406 -4 -599 87 -264 310 -481 580 -564 163 -50 285 -59 429 -32 345 66
-      606 298 712 633 26 82 28 97 27 262 -1 167 -2 179 -31 268 l-31 92 118 0 c86
-      0 131 5 172 18 153 51 258 158 308 316 18 56 15 220 -4 287 -67 228 -244 407
-      -480 484 -60 19 -213 27 -283 15z"/>
-      </g>
-    </svg>
-  </span>
-);
-
-CartoonIcon.propTypes = iconPropTypes;
-
-export const AudioPlayerIcon = ({ children, ...props }) => (
-  <span onClick={props.onClick} className={props.className}>
-    <svg
-      version="1.0"
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 512 512"
-      preserveAspectRatio="xMidYMid meet">
-      <path d="M256 31C115.39 31 0 145.39 0 286v120c0 24.814 20.186 45 45 45h15V301H45c-5.284 0-10.285 1.082-15 2.763V286C30 161.928 131.928 61 256 61s226 100.928 226 225v17.763c-4.715-1.681-9.716-2.763-15-2.763h-15v150h15c24.814 0 45-20.186 45-45V286c0-140.61-115.39-255-256-255z" /><path d="M135 271h-15c-16.569 0-30 13.431-30 30v150c0 16.569 13.431 30 30 30h15c8.284 0 15-6.716 15-15V286c0-8.284-6.716-15-15-15zM392 271h-15c-8.284 0-15 6.716-15 15v180c0 8.284 6.716 15 15 15h15c16.569 0 30-13.431 30-30V301c0-16.569-13.431-30-30-30z" />
-    </svg>
-    {children}
-  </span>
-);
-
-AudioPlayerIcon.propTypes = {
-  className: PropTypes.string,
-  onClick: PropTypes.func,
-  children: PropTypes.node,
-};
 
 export const DarkModeIcon = (props: IconProps) => {
   return (
@@ -309,9 +260,9 @@ export const SplitViewIcon = (props: IconProps) => (
         <g>
           <path
             d="M506.24,243.712l-96-80c-4.768-3.968-11.424-4.8-17.024-2.176C387.584,164.128,384,169.792,384,176v64h-64V16
-			c0-8.832-7.168-16-16-16c-8.832,0-16,7.168-16,16v480c0,8.832,7.168,16,16,16c8.832,0,16-7.168,16-16V272h64v64
-			c0,6.208,3.584,11.84,9.216,14.496c2.144,0.992,4.48,1.504,6.784,1.504c3.68,0,7.328-1.248,10.24-3.712l96-80
-			c3.68-3.04,5.76-7.552,5.76-12.288C512,251.264,509.92,246.752,506.24,243.712z"
+				c0-8.832-7.168-16-16-16c-8.832,0-16,7.168-16,16v480c0,8.832,7.168,16,16,16c8.832,0,16-7.168,16-16V272h64v64
+				c0,6.208,3.584,11.84,9.216,14.496c2.144,0.992,4.48,1.504,6.784,1.504c3.68,0,7.328-1.248,10.24-3.712l96-80
+				c3.68-3.04,5.76-7.552,5.76-12.288C512,251.264,509.92,246.752,506.24,243.712z"
           />
         </g>
       </g>
@@ -319,16 +270,15 @@ export const SplitViewIcon = (props: IconProps) => (
         <g>
           <path
             d="M208,0c-8.832,0-16,7.168-16,16v224h-64v-64c0-6.208-3.584-11.872-9.216-14.496c-5.568-2.592-12.256-1.76-17.024,2.208
-			l-96,80C2.112,246.752,0,251.264,0,256c0,4.736,2.112,9.248,5.76,12.288l96,80c2.912,2.464,6.56,3.712,10.24,3.712
-			c2.304,0,4.64-0.512,6.784-1.504C124.416,347.84,128,342.208,128,336v-64h64v224c0,8.832,7.168,16,16,16c8.832,0,16-7.168,16-16
-			V16C224,7.168,216.832,0,208,0z"
+				l-96,80C2.112,246.752,0,251.264,0,256c0,4.736,2.112,9.248,5.76,12.288l96,80c2.912,2.464,6.56,3.712,10.24,3.712
+				c2.304,0,4.64-0.512,6.784-1.504C124.416,347.84,128,342.208,128,336v-64h64v224c0,8.832,7.168,16,16,16c8.832,0,16-7.168,16-16
+				V16C224,7.168,216.832,0,208,0z"
           />
         </g>
       </g>
     </svg>
   </span>
 );
-
 SplitViewIcon.propTypes = iconPropTypes;
 
 export const VishraamIcon = (props: IconProps) => (
@@ -341,34 +291,6 @@ export const VishraamIcon = (props: IconProps) => (
   </span>
 );
 VishraamIcon.propTypes = iconPropTypes;
-
-export const AutoPlayIcon = (props: IconProps) => (
-  <span onClick={props.onClick} className={props.className}>
-    <svg version="1.1" viewBox="0 0 46.76 85.72" width="20" height="0.8em">
-      <g id="Layer_2" data-name="Layer 2">
-        <g id="Layer_1-2" data-name="Layer 1">
-          <path d="M42.86,0H3.9a3.9,3.9,0,1,0,0,7.79h39a3.9,3.9,0,1,0,0-7.79Z" />
-          <path d="M42.86,19.48H3.9a3.9,3.9,0,0,0,0,7.8h39a3.9,3.9,0,0,0,0-7.8Z" />
-          <path d="M42.86,39H3.9A3.89,3.89,0,0,0,.41,44.6l19.49,39a3.9,3.9,0,0,0,7,0l19.48-39A3.89,3.89,0,0,0,42.86,39ZM23.38,73.11,10.2,46.76H36.56Z" />
-        </g>
-      </g>
-    </svg>
-  </span>
-);
-AutoPlayIcon.propTypes = iconPropTypes;
-
-export const SteekIcon = (props: IconProps) => (
-  <span onClick={props.onClick} className={props.className}>
-    <svg version="1.1" viewBox="0 0 980 980" width="20" height="0.8em">
-      <g id="Layer_2" data-name="Layer 2">
-        <g id="Layer_1-2" data-name="Layer 1">
-          <path d="M179,980h-1a5.72,5.72,0,0,0,.16-1q0-108.4,0-216.81c0-1.46-.14-2.92-.25-5h-5.6c-14.32,0-28.65.11-43-.16-54.81-1-105.48-38.35-122.39-90.58C3.71,656.63,2.26,646.18,0,636V121a25.74,25.74,0,0,0,.9-3.28C8.65,62.94,39.42,26.58,90.49,7.1c10-3.79,21-4.8,31.51-7.1H858c1.28.3,2.56.7,3.86.88,55,7.61,91.45,38.48,111,89.66,3.8,9.94,4.8,20.95,7.09,31.46V636a28.58,28.58,0,0,0-.93,3.81c-1.81,17.11-6.45,33.44-15.32,48.17-27.19,45.16-66.53,69.46-120.1,69.4q-174.23-.23-348.45.08a16.69,16.69,0,0,0-9.1,2.89Q344.67,861.06,203.42,962C195.2,967.91,187.14,974,179,980Zm88-172.9c2.52-1.76,4-2.77,5.41-3.8q92.26-66,184.48-132A16.2,16.2,0,0,1,466.92,668q188.48.13,377,.06c28.07,0,47-18.76,47-46.48q0-243.23,0-486.45c0-27-19-46-45.89-46q-355,0-709.92,0C108.32,89.09,89,108.29,89,135q-.06,243.72,0,487.44a51.83,51.83,0,0,0,1.67,13.31c5.33,19.81,22.78,32.38,45,32.43,41.66.1,83.33,0,125,0H267Z" />
-        </g>
-      </g>
-    </svg>
-  </span>
-);
-SteekIcon.propTypes = iconPropTypes;
 
 export const AkhandPaathIcon = (props: IconProps) => (
   <span onClick={props.onClick} className={props.className}>
@@ -395,7 +317,6 @@ export const ParagraphIcon = (props: IconProps) => (
     </svg>
   </span>
 );
-
 ParagraphIcon.propTypes = iconPropTypes;
 
 export const GearsIcon = (props: IconProps) => (
@@ -431,67 +352,4 @@ export const DownArrowIcon = () => (
 export const IconLabel = (props: IconProps) => <span>{props.value}</span>;
 IconLabel.propTypes = {
   value: PropTypes.number,
-};
-
-export const GlobeIcon = () => (
-  <svg
-    version="1.1"
-    id="Capa_1"
-    xmlns="http://www.w3.org/2000/svg"
-    x="0px"
-    y="0px"
-    width="15px"
-    height="15px"
-    viewBox="0 0 31.416 31.416"
-  >
-    <g>
-      <path
-        d="M28.755,6.968l-0.47,0.149L25.782,7.34l-0.707,1.129l-0.513-0.163L22.57,6.51l-0.289-0.934L21.894,4.58l-1.252-1.123
-			l-1.477-0.289l-0.034,0.676l1.447,1.412l0.708,0.834L20.49,6.506l-0.648-0.191L18.871,5.91l0.033-0.783l-1.274-0.524l-0.423,1.841
-			l-1.284,0.291l0.127,1.027l1.673,0.322l0.289-1.641l1.381,0.204l0.642,0.376h1.03l0.705,1.412l1.869,1.896l-0.137,0.737
-			l-1.507-0.192l-2.604,1.315l-1.875,2.249l-0.244,0.996h-0.673l-1.254-0.578l-1.218,0.578l0.303,1.285l0.53-0.611l0.932-0.029
-			l-0.065,1.154l0.772,0.226l0.771,0.866l1.259-0.354l1.438,0.227l1.67,0.449l0.834,0.098l1.414,1.605l2.729,1.605l-1.765,3.372
-			l-1.863,0.866l-0.707,1.927l-2.696,1.8l-0.287,1.038c6.892-1.66,12.019-7.851,12.019-15.253
-			C31.413,12.474,30.433,9.465,28.755,6.968z"
-      />
-      <path
-        d="M17.515,23.917l-1.144-2.121l1.05-2.188l-1.05-0.314l-1.179-1.184l-2.612-0.586l-0.867-1.814v1.077h-0.382l-2.251-3.052
-			v-2.507L7.43,8.545L4.81,9.012H3.045L2.157,8.43L3.29,7.532L2.16,7.793c-1.362,2.326-2.156,5.025-2.156,7.916
-			c0,8.673,7.031,15.707,15.705,15.707c0.668,0,1.323-0.059,1.971-0.137l-0.164-1.903c0,0,0.721-2.826,0.721-2.922
-			C18.236,26.357,17.515,23.917,17.515,23.917z"
-      />
-      <path
-        d="M5.84,5.065l2.79-0.389l1.286-0.705l1.447,0.417l2.312-0.128l0.792-1.245l1.155,0.19l2.805-0.263L19.2,2.09l1.09-0.728
-			l1.542,0.232l0.562-0.085C20.363,0.553,18.103,0,15.708,0C10.833,0,6.474,2.222,3.596,5.711h0.008L5.84,5.065z M16.372,1.562
-			l1.604-0.883l1.03,0.595l-1.491,1.135l-1.424,0.143l-0.641-0.416L16.372,1.562z M11.621,1.691l0.708,0.295l0.927-0.295
-			l0.505,0.875l-2.14,0.562l-1.029-0.602C10.591,2.526,11.598,1.878,11.621,1.691z"
-      />
-    </g>
-  </svg>
-);
-
-export const MicrophoneIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="16px"
-    height="16px"
-    viewBox="0 0 30 30"
-  >
-    <path
-      fillRule="evenodd"
-      d="M274.326 63.683l-3.233 4.526a.5.5 0 0 0 .514.78l6.013-1.317c2.39 1.805 5.537 2.828 8.88 2.828 7.158 0 13-4.673 13-10.5s-5.842-10.5-13-10.5-13 4.673-13 10.5c0 1.376.333 2.694.826 3.683zM282 61a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm4.5 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm4.5 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"
-      transform="translate(-270 -45)"
-    />
-  </svg>
-);
-
-export const VishraamStyleIcon = ({ className = '', children, ...props }) => (
-  <span role="button" className={`button-style ${className}`} {...props}>
-    {children}
-  </span>
-);
-
-VishraamStyleIcon.propTypes = {
-  className: PropTypes.string,
-  children: PropTypes.node,
 };
