@@ -26,14 +26,14 @@ interface Props {
 const AddToPothiModal = (props: Props) => {
   const dispatch = useDispatch();
   const gurbaniVerses = useAppSelector((state) => state.gurbaniVerses);
-  const pothiFolders = useSelector(
-    (state: any) => (state.pothi?.folders ?? []) as PothiFolder[],
+  const pothiFolders = useAppSelector(
+    (state) => (state.pothi?.folders ?? []) as PothiFolder[],
   );
   const sgFolders = useSelector(
     (state: { folders?: FoldersState }) => state.folders?.folders ?? [],
   );
-  const stagedBani = useSelector(
-    (state: any) => (state.pothi?.stagedBani ?? null) as PothiBani | null,
+  const stagedBani = useAppSelector(
+    (state) => (state.pothi?.stagedBani ?? null) as PothiBani | null,
   );
 
   // The modal works in two modes:

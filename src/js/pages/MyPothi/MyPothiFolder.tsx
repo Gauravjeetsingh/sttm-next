@@ -41,8 +41,8 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
   // Folder lookup spans BOTH slices — MyPothi-owned (pothi slice) and
   // Sundar Gutka (folders slice) — so opening "the whole Pothi" works
   // for either source.
-  const pothiFolder = useSelector(
-    (state: any) =>
+  const pothiFolder = useAppSelector(
+    (state) =>
       (state.pothi?.folders ?? []).find((f: PothiFolder) => f.id === folderId) ??
       null,
   ) as PothiFolder | null;

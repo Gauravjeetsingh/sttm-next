@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useDispatch, useSelector } from 'react-redux';
+import { useAppSelector } from '@/features/store/hooks';
 import {
   Badge,
   DraggableList,
@@ -83,8 +84,8 @@ const MyPothi: React.FC = () => {
   // its PUT to its own `source`, so there's no overlap or race.
   useSyncFolders();
   useSyncPothi();
-  const pothiFolders = useSelector(
-    (state: any) => (state.pothi?.folders ?? []) as PothiFolder[],
+  const pothiFolders = useAppSelector(
+    (state) => (state.pothi?.folders ?? []) as PothiFolder[],
   );
   const sgFolders = useSelector(
     (state: { folders?: FoldersState }) => state.folders?.folders ?? [],
@@ -94,8 +95,8 @@ const MyPothi: React.FC = () => {
   // are synced. Logged-out users get no share controls.
   const { user } = useGetUser<IUser>();
   const isSignedIn = !!user?.nameID;
-  const pothiOwnerId = useSelector(
-    (state: any) => state.pothi?.ownerId as string | undefined,
+  const pothiOwnerId = useAppSelector(
+    (state) => state.pothi?.ownerId as string | undefined,
   );
   // Mixed inline: MyPothi folders first (the page's "owned" content),
   // then SG folders appended so the user has one combined view.

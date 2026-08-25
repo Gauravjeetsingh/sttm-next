@@ -413,8 +413,8 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
 const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const isOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
   const searchTabIndex = useAppSelector((state) => state.search?.searchTabIndex ?? 0);
-  const requestFiltersOpenInPanel = useSelector(
-    (state: any) => state.search?.requestFiltersOpenInPanel ?? false,
+  const requestFiltersOpenInPanel = useAppSelector(
+    (state) => state.search?.requestFiltersOpenInPanel ?? false,
   );
   const searchParams = useSearchParams();
   const currentShabadId = searchParams.get('id') || '';
