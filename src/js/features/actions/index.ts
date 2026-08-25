@@ -25,6 +25,7 @@ import {
   DEFAULT_CARTOONIFIED_PAGES,
   DEFAULT_SHABAD_AUDIO_PLAYER
 } from '../../constants';
+import type { AppDispatch } from '../store';
 
 export const createAction = (type: string, meta?: unknown) => (payload?: unknown) => ({
   type,
@@ -231,7 +232,7 @@ export const setModalOpen = createAction(SET_MODAL_OPENED);
 export const SET_GURBANI_VERSES = 'SET_GURBANI_VERSES';
 export const setGurbaniVerses = createAction(SET_GURBANI_VERSES);
 
-export const resetDisplayOptions = () => (dispatch) => {
+export const resetDisplayOptions = () => (dispatch: AppDispatch) => {
   dispatch(setTransliterationLanguages(DEFAULT_TRANSLITERATION_LANGUAGES));
   dispatch(setTranslationLanguages(DEFAULT_TRANSLATION_LANGUAGES));
   dispatch(
@@ -258,7 +259,7 @@ export const resetDisplayOptions = () => (dispatch) => {
 export const CHANGE_FONT = 'CHANGE_FONT';
 export const changeFont = createAction(CHANGE_FONT);
 
-export const resetFontOptions = () => (dispatch) => {
+export const resetFontOptions = () => (dispatch: AppDispatch) => {
   dispatch(setUnicode(DEFAULT_UNICODE));
   dispatch(setFontSize(DEFAULT_FONT_SIZE));
   dispatch(setTranslationFontSize(DEFAULT_TRANSLATION_FONT_SIZE));
@@ -278,11 +279,11 @@ export const toggleCenterAlignOption = () => (dispatch, getState) => {
 export const SET_RIGHT_ALIGN_OPTION = 'SET_RIGHT_ALIGN_OPTION';
 export const setRightAlignOption = createAction(SET_RIGHT_ALIGN_OPTION);
 
-export const closeSettingsPanel = () => (dispatch) => {
+export const closeSettingsPanel = () => (dispatch: AppDispatch) => {
   dispatch(setSettingsPanel(false));
   dispatch(setKeyboardShortcutsPanel(false));
 };
 
-export const closeMultiViewPanel = () => (dispatch) => {
+export const closeMultiViewPanel = () => (dispatch: AppDispatch) => {
   dispatch(setMultiViewPanel(false));
 };
