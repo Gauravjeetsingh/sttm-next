@@ -5,7 +5,7 @@ import { useAppSelector } from '@/features/store/hooks';
 import { useSearchParams } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
-import { GlobalHotKeys, configure } from 'react-hotkeys';
+import { GlobalHotKeys, configure, type KeyMap } from 'react-hotkeys';
 import Layout from '@/components/Layout';
 import Search from '@/pages/Search';
 import { AppSidebar } from '@/components/AppSidebar';
@@ -51,14 +51,14 @@ export default function NextSearch() {
   // Redirect ANG searches to the ang viewer
   if (parseInt(type, 10) === SEARCH_TYPES.ANG) {
     if (typeof window !== 'undefined') {
-      window.location.replace(toAngURL({ ang: q, source }));
+      window.location.replace(toAngURL({ ang: Number(q), source }));
     }
     return null;
   }
 
   return (
     <div id="app-root">
-      <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
+      <GlobalHotKeys keyMap={GlobalShortcuts as unknown as KeyMap} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout
             defaultQuery={isChatBot ? '' : q}
