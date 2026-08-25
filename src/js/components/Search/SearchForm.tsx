@@ -38,11 +38,50 @@ import { ROUTES } from '@/routes';
  * @class SearchForm
  * @augments {React.PureComponent<SearchFormProps>}
  */
-export default class SearchForm extends React.PureComponent {
+interface SearchFormProps {
+  // Render-prop: SearchForm exposes its form state/handlers to the child.
+  // Kept permissive since several consumers destructure different subsets.
+  children: (renderProps: any) => React.ReactNode;
+  defaultQuery?: string;
+  defaultType?: number;
+  defaultSource?: string;
+  defaultWriter?: number;
+  defaultRaag?: string;
+  defaultAutoDetectGurmukhi?: string;
+  submitOnChangeOf?: Array<'type' | 'source' | 'query' | 'writer'>;
+  onSubmit?: (state: SearchFormState) => void;
+}
+
+interface SearchFormState {
+  displayGurmukhiKeyboard: boolean;
+  query: string;
+  shouldSubmit: boolean;
+  type: number;
+  source: string;
+  writer: number | string;
+  writers: any[];
+  raag: string;
+  raags: any[];
+  isSourceChanged: boolean;
+  isWriterChanged: boolean;
+  isRaagChanged: boolean;
+  placeholder: string;
+  isAnimatingPlaceholder: boolean;
+  autoDetectGurmukhi: boolean | string;
+}
+
+export default class SearchForm extends React.PureComponent<
+  SearchFormProps,
+  SearchFormState
+> {
   static defaultProps = {
     defaultQuery: '',
     submitOnChangeOf: [],
   };
+
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private currentPlaceholderIndex = 0;
+  private _mounted = false;
 
   /**
    * @typedef {object} SearchFormRenderProps
@@ -85,7 +124,7 @@ export default class SearchForm extends React.PureComponent {
     submitOnChangeOf: PropTypes.arrayOf(
       PropTypes.oneOf(['type', 'source', 'query', 'writer'])
     ),
-    onSubmit: (props) => {
+    onSubmit: (props: any) => {
       if (
         props.submitOnChangeOf.length !== 0 &&
         typeof props.onSubmit !== 'function'
@@ -99,7 +138,7 @@ export default class SearchForm extends React.PureComponent {
 
   state = {
     displayGurmukhiKeyboard: false,
-    query: this.props.defaultQuery,
+    query: this.props.defaultQuery ?? '',
     shouldSubmit: false,
     type:
       this.props.defaultType ||
@@ -123,6 +162,7 @@ export default class SearchForm extends React.PureComponent {
     raags: DEFAULT_SEARCH_RAAGS,
     isSourceChanged: false,
     isWriterChanged: false,
+    isRaagChanged: false,
     placeholder: '',
     isAnimatingPlaceholder: false,
     autoDetectGurmukhi:
@@ -259,7 +299,7 @@ export default class SearchForm extends React.PureComponent {
     this._mounted = false;
   }
 
-  _isShowKeyboard(type) {
+  _isShowKeyboard(type: number) {
     const searchType = type || this.state.type;
     const { autoDetectGurmukhi } = this.state;
 
@@ -364,7 +404,7 @@ export default class SearchForm extends React.PureComponent {
     }
   }
 
-  isQueryAllowed = (query, type = this.state.type) => {
+  isQueryAllowed = (query: string, type = this.state.type) => {
     // Different search types have different criteria to tell
     // if it's allowed to be entered or not
     if (query) {
@@ -389,7 +429,7 @@ export default class SearchForm extends React.PureComponent {
   };
 
   // Retuns a function
-  setGurmukhiKeyboardVisibilityAs = (value) => () => {
+  setGurmukhiKeyboardVisibilityAs = (value: boolean) => () => {
     if (value !== this.state.displayGurmukhiKeyboard) {
       this.setState({ displayGurmukhiKeyboard: value }, () => {
         clickEvent({
@@ -400,7 +440,7 @@ export default class SearchForm extends React.PureComponent {
     }
   };
 
-  setQueryAs = (value) => () => {
+  setQueryAs = (value: string) => () => {
     return this.stopPlaceholderAnimation().then(() => {
       return this.setState(() => ({
         query: value,
@@ -410,7 +450,7 @@ export default class SearchForm extends React.PureComponent {
     });
   };
 
-  handleKeyDown = (e) => {
+  handleKeyDown = (e: React.KeyboardEvent) => {
     const { type } = this.state;
     switch (type) {
       case SEARCH_TYPES.MAIN_LETTERS:
@@ -571,7 +611,7 @@ export default class SearchForm extends React.PureComponent {
     );
   };
 
-  handleReset = (e) => {
+  handleReset = (e: React.SyntheticEvent) => {
     e.preventDefault();
     this.setState(
       {
@@ -636,7 +676,7 @@ export default class SearchForm extends React.PureComponent {
    * @param {number} type
    * @memberof SearchForm
    */
-  static getFormDetails = (type) =>
+  static getFormDetails = (type: number) =>
     type === SEARCH_TYPES.ANG
       ? [ROUTES.ANG, 'ang', 'number']
       : [ROUTES.SEARCH, 'q', 'search'];

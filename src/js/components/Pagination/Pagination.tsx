@@ -3,13 +3,21 @@ import PropTypes from 'prop-types';
 import Chevron from '../../components/Icons/Chevron';
 import Page from './Page';
 
+interface PaginationProps {
+  pages: number[];
+  currentPage: number;
+  minPagesBeforeCurrent?: number;
+  maxPages?: number;
+  onPageClick: (page: number) => void;
+}
+
 const Pagination = React.memo(({
   pages: _pages,
   currentPage,
   minPagesBeforeCurrent = 5,
   maxPages = 10,
   onPageClick,
-}) => {
+}: PaginationProps) => {
   if (_pages.length < 2) {
     return null;
   }
@@ -25,8 +33,8 @@ const Pagination = React.memo(({
     currentPage + maxPages - minPagesBeforeCurrent - 1 < lastPage;
 
 
-  const leftEllipsisPage = parseInt(leftPage / 2);
-  const rightEllipsisPage = rightPage + parseInt((lastPage - rightPage) / 2);
+  const leftEllipsisPage = Math.floor(leftPage / 2);
+  const rightEllipsisPage = rightPage + Math.floor((lastPage - rightPage) / 2);
 
   // Instead of showing all the pages, we show a slice of it around currentPage.
   const pages = _pages.slice(leftPage - 1, rightPage);

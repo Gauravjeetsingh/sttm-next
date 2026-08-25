@@ -5,7 +5,20 @@ import { clearVisraamClass } from '../util';
 import { QUICK_SETTINGS, ADVANCED_SETTINGS, CONTROLLER_SETTINGS, CONTROLLER_ADVANCED_SETTINGS } from '../constants/settings';
 import { Divider } from '@sikhi-ui/core';
 import { MultiSelect } from './MultiSelect';
-class ShabadControls extends React.PureComponent {
+interface ShabadControlsProps {
+  visraams?: boolean;
+  visraamSource?: string;
+  visraamStyle?: string;
+  isBaniController?: boolean;
+  updateSettings?: (...args: any[]) => void;
+  toggleAdvancedOptions?: (...args: any[]) => void;
+  desktopSettings?: any;
+  showAdvancedOptions?: boolean;
+  sgBaani?: string;
+  [key: string]: any;
+}
+
+class ShabadControls extends React.PureComponent<ShabadControlsProps> {
   static propTypes = {
     setTranslationLanguages: PropTypes.func,
     setTransliterationLanguages: PropTypes.func,
@@ -62,11 +75,10 @@ class ShabadControls extends React.PureComponent {
     desktopSettings: PropTypes.object,
     isBaniController: PropTypes.bool,
     updateSettings: PropTypes.func,
-    desktopSettings: PropTypes.object,
-    sgBaani: PropTypes.string,
+        sgBaani: PropTypes.string,
   };
 
-  bakeSettings = settingsObj => {
+  bakeSettings = (settingsObj: any) => {
     let controlsMarkup, options, Icon;
     const isBetaFeature = settingsObj.stage === 'beta';
     switch (settingsObj.type) {
@@ -102,7 +114,7 @@ class ShabadControls extends React.PureComponent {
           </>
         )
       case 'icon-toggle':
-        controlsMarkup = settingsObj.controlsList.map((c, idx) => {
+        controlsMarkup = settingsObj.controlsList.map((c: any, idx: number) => {
           const { icon, control, controlOptions, value, action, actionType } = c;
           const CustomControl = icon || control;
           const isOnChange = actionType === 'change';
@@ -177,8 +189,8 @@ class ShabadControls extends React.PureComponent {
       settings = desktopSettings ? CONTROLLER_SETTINGS(updateSettings, desktopSettings) : [];
       advanced = CONTROLLER_ADVANCED_SETTINGS();
     } else {
-      settings = QUICK_SETTINGS(this.props);
-      advanced = ADVANCED_SETTINGS(this.props);
+      settings = QUICK_SETTINGS(this.props as any);
+      advanced = ADVANCED_SETTINGS(this.props as any);
     }
 
     const quickSettingsPanel = (
