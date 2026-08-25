@@ -1,4 +1,4 @@
 import configureMockStore from 'redux-mock-store';
 
-const middlewares = [];
+const middlewares: [] = [];
 export const mockStore = configureMockStore(middlewares);

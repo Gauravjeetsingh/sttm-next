@@ -25,7 +25,7 @@ import {
   DEFAULT_CARTOONIFIED_PAGES,
   DEFAULT_SHABAD_AUDIO_PLAYER
 } from '../../constants';
-import type { AppDispatch } from '../store';
+import type { AppDispatch, RootState } from '../store';
 
 export const createAction = (type: string, meta?: unknown) => (payload?: unknown) => ({
   type,
@@ -271,7 +271,7 @@ export const resetFontOptions = () => (dispatch: AppDispatch) => {
 export const SET_CENTER_ALIGN_OPTION = 'SET_CENTER_ALIGN_OPTION';
 export const setCenterAlignOption = createAction(SET_CENTER_ALIGN_OPTION);
 
-export const toggleCenterAlignOption = () => (dispatch, getState) => {
+export const toggleCenterAlignOption = () => (dispatch: AppDispatch, getState: () => RootState) => {
   const state = getState();
   dispatch(setCenterAlignOption(!state.centerAlignGurbani));
 };

@@ -14,7 +14,7 @@ export const changeHighlightedPankti = ({
   highlight,
   angData,
   history
-}: IChangeHighlighedPanktiArguments) => (e: React.KeyboardEventHandler) => {
+}: IChangeHighlighedPanktiArguments) => (e: React.KeyboardEvent) => {
   if (highlight) {
     if (e.key === 'ArrowDown') {
       const nextHighlightVerse = highlight + 1;
