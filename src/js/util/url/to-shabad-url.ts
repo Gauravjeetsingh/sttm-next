@@ -3,10 +3,10 @@ import { ROUTES } from '@/routes';
 interface IToShabadUrlArguments {
   shabad: {
     shabadId: string | number;
-    verseId: string;
+    verseId: string | number;
   };
   q: string;
-  type?: string;
+  type?: string | number;
   source?: string;
   autoDetectGurmukhi?: boolean;
 }

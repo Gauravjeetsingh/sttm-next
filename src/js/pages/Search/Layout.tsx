@@ -19,22 +19,22 @@ export function Stub() {
 }
 
 interface LayoutProps {
-  pages: number;
+  pages: number[];
   offset: number;
   q: string;
   type: number;
   source: string;
   resultsCount: number | string;
-  shabads: any[];
+  shabads: Array<{ shabadId: string | number; verseId: string | number; [key: string]: unknown }>;
   autoDetectGurmukhi?: boolean;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 const Layout: React.FC<LayoutProps> = ({ pages, offset, q, type, source, resultsCount, shabads, autoDetectGurmukhi, ...props }) => {
   const router = useRouter();
 
   useEffect(() => {
-    pageView(toSearchURL({ q, type, source, offset, autoDetectGurmukhi }));
+    pageView(toSearchURL({ query: q, type, source, offset, autoDetectGurmukhi }));
   }, []);
 
   const handlePageClick = (pageNumber: number) => {
@@ -72,7 +72,7 @@ const Layout: React.FC<LayoutProps> = ({ pages, offset, q, type, source, results
         }
         description={
           <>
-            {TEXTS.NO_RESULTS_FOUND_DESCRIPTION(SOURCES[source], TYPES[type])}
+            {TEXTS.NO_RESULTS_FOUND_DESCRIPTION(SOURCES[source as keyof typeof SOURCES], TYPES[type])}
             <a
               href="https://support.khalisfoundation.org/support/home"
               rel="noopener"

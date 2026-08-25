@@ -9,11 +9,11 @@ import { objectToQueryParams } from '../misc';
 import { ROUTES } from '@/routes';
 interface IToSearchURLArguments {
   query: string;
-  type: number;
-  source: string;
-  writer: string;
+  type?: number;
+  source?: string;
+  writer?: string;
   raag?: string;
-  offset?: string;
+  offset?: string | number;
   isGurmukhi?: boolean;
   autoDetectGurmukhi?: boolean;
 }

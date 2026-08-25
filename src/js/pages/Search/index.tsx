@@ -115,7 +115,7 @@ const Search: React.FC<SearchProps> = ({
   if (isChatBot && searchURL === 'empty') {
     return (
       <Layout
-        pages={0}
+        pages={[]}
         totalResults={0}
         resultsCount={0}
         offset={offset}
