@@ -947,7 +947,7 @@ export default function reducer(state, action: AnyAction) {
 
       saveToLocalStorage(
         LOCAL_STORAGE_KEY_FOR_MULTIPLE_SHABADS,
-        multipleShabads
+        JSON.stringify(multipleShabads)
       );
       return {
         ...state,
