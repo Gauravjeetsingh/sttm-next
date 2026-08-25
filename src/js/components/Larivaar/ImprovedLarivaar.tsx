@@ -1,4 +1,5 @@
 import React, { memo, useContext } from 'react';
+import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 
 import LarivaarWord from './Word';
@@ -40,10 +41,10 @@ export const Larivaar = ({
     currentLine,
     setMahankoshInformation
   } = useContext(MahankoshContext);
-  const larivaarAssistColor = useSelector((state) =>
+  const larivaarAssistColor = useAppSelector((state) =>
     getLarivaarAssistColor(state)
   );
-  const isDarkMode = useSelector((state) => state.darkMode);
+  const isDarkMode = useAppSelector((state) => state.darkMode);
   const isMahaanKoshTooltipEnabled = useSelector(
     (state) => state.mahaanKoshTooltip
   );

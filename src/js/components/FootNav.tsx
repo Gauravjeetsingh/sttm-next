@@ -5,14 +5,20 @@ import { toNavURL, dateMath } from '../util';
 import Chevron from './Icons/Chevron';
 import Hour24 from './Icons/Hour24';
 
-const FootNav = ({ info, type, nav }) => {
+interface FootNavProps {
+  info: { source: { sourceId: string } };
+  type: string;
+  nav: { next?: string; previous?: string; [key: string]: unknown };
+}
+
+const FootNav = ({ info, type, nav }: FootNavProps) => {
   const router = useRouter();
-  const link = toNavURL({ info, type, nav });
+  const link = toNavURL({ info, type });
   const isHukamnama = type === 'hukamnama';
   const isSync = type === 'sync';
 
   const goToNextAng = () => {
-    router.push(link + nav.next);
+    router.push(link + (nav.next ?? ''));
   };
 
   return (

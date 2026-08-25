@@ -3,7 +3,7 @@ export const getVisraamClass = ({
 }: {
   isBothLarivaarAssistAndVisraam?: boolean,
   akharIndex: number,
-  visraams: Object,
+  visraams: Record<string, Array<{ p: string; t: string }>>,
 }) => {
   let visraamClass = '';
 
