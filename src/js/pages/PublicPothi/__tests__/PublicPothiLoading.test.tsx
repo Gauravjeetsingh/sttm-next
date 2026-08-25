@@ -69,7 +69,7 @@ import PublicPothiFolder from '../PublicPothiFolder';
 describe('Public Pothi loading states', () => {
   afterEach(() => {
     jest.clearAllMocks();
-    delete (global as typeof globalThis & { fetch?: typeof fetch }).fetch;
+    delete (global as Partial<typeof globalThis>).fetch;
   });
 
   it('renders an accessible reader skeleton while the shared Pothi loads', () => {
