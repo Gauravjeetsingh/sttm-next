@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import ControllerPane from '../ControllerPane';
+import { type GurbaniVerse } from '@sikhi-ui/core';
 
 jest.mock('@sikhi-ui/core', () => ({
   GurbaniVerseList: ({ verses, fontSize }: any) => (
@@ -40,11 +41,11 @@ jest.mock('@/components/ShabadControls', () => {
   return { __esModule: true, default: Mock };
 });
 
-const VERSES = [
+const VERSES = ([
   { verseId: 100, gurmukhi: 'A' },
   { verseId: 101, gurmukhi: 'B' },
   { verseId: 102, gurmukhi: 'C' },
-];
+] as unknown as GurbaniVerse[]);
 
 describe('ControllerPane', () => {
   it('renders the highlighted verse only', () => {

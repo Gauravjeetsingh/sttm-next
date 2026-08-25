@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, fireEvent, screen, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import ControllerShabad from '../shabad';
+import ControllerShabad, { type ControllerVerse } from '../shabad';
 
 jest.mock('@sikhi-ui/core', () => ({
   GurbaniVerseList: ({ verses, onVerseClick, highlight }: any) => (
@@ -25,11 +25,11 @@ jest.mock('@sikhi-ui/core', () => ({
   ),
 }));
 
-const VERSES = [
+const VERSES = ([
   { verseId: 100, shabadId: 5, gurmukhi: 'A' },
   { verseId: 101, shabadId: 5, gurmukhi: 'B' },
   { verseId: 102, shabadId: 5, gurmukhi: 'C' },
-];
+] as unknown as ControllerVerse[]);
 
 const buildSocket = () => {
   const handlers: Record<string, ((d: any) => void)[]> = {};
