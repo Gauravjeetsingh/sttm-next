@@ -5,9 +5,9 @@ interface IconProps {
   className?: string;
   value?: string | number | boolean;
   onClick?: React.MouseEventHandler;
-  onChange?: (value: any) => void;
+  onChange?: (value: string) => void;
   options?: number[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 const propTypes = {

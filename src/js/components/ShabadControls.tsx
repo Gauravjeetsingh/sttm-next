@@ -10,12 +10,12 @@ interface ShabadControlsProps {
   visraamSource?: string;
   visraamStyle?: string;
   isBaniController?: boolean;
-  updateSettings?: (...args: any[]) => void;
-  toggleAdvancedOptions?: (...args: any[]) => void;
-  desktopSettings?: any;
+  updateSettings?: (...args: unknown[]) => void;
+  toggleAdvancedOptions?: (...args: unknown[]) => void;
+  desktopSettings?: unknown;
   showAdvancedOptions?: boolean;
   sgBaani?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 class ShabadControls extends React.PureComponent<ShabadControlsProps> {

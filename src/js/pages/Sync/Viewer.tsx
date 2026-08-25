@@ -13,17 +13,29 @@ import ShabadSkeleton from '../Shabad/ShabadSkeleton';
  * @class Viewer
  * @augments {React.PureComponent<ViewerProps, { response: object}>}
  */
+interface ViewerVerse {
+  mangalPosition?: string | null;
+  [key: string]: unknown;
+}
 interface ViewerData {
   id?: number;
   type?: string;
-  [key: string]: any;
+  highlight?: number | string;
+  baniLength?: string | false;
+  [key: string]: unknown;
 }
 interface ViewerProps {
   data: ViewerData;
   showFullScreen?: boolean;
 }
+interface ViewerResponse {
+  verses?: ViewerVerse[];
+  baniInfo?: unknown;
+  shabadInfo?: unknown;
+  ceremonyInfo?: unknown;
+}
 interface ViewerState {
-  response: any;
+  response: ViewerResponse | null;
   type: string | null | undefined;
 }
 
@@ -110,10 +122,10 @@ export default class Viewer extends React.PureComponent<ViewerProps, ViewerState
         return (
           <ShabadContent
             type="sync"
-            highlight={parseInt(data.highlight)}
+            highlight={parseInt(String(data.highlight))}
             gurbani={
               versesToGurbani(
-                response.verses.filter((v: any) => v.mangalPosition !== 'above'),
+                (response.verses ?? []).filter((v) => v.mangalPosition !== 'above'),
                 data.baniLength)
             }
             info={response.baniInfo}
@@ -124,8 +136,8 @@ export default class Viewer extends React.PureComponent<ViewerProps, ViewerState
         return (
           <ShabadContent
             type="sync"
-            highlight={parseInt(data.highlight)}
-            gurbani={response.verses}
+            highlight={parseInt(String(data.highlight))}
+            gurbani={response.verses ?? []}
             info={response.shabadInfo}
             showFullScreen={showFullScreen}
           />
@@ -134,8 +146,8 @@ export default class Viewer extends React.PureComponent<ViewerProps, ViewerState
         return (
           <ShabadContent
             type="sync"
-            highlight={parseInt(data.highlight)}
-            gurbani={versesToGurbani(response.verses, false, 'ceremony')}
+            highlight={parseInt(String(data.highlight))}
+            gurbani={versesToGurbani(response.verses ?? [], false, 'ceremony')}
             info={response.ceremonyInfo}
             showFullScreen={showFullScreen}
           />
