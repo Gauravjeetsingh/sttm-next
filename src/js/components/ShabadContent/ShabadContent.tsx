@@ -32,7 +32,9 @@ interface ShabadContentProps {
   nav?: {
     previous?: number | string;
     next?: number | string;
+    current?: number | string;
   };
+  source?: any;
   pages?: any[];
   isLoadingContent?: boolean;
   isMultiPage?: boolean;
