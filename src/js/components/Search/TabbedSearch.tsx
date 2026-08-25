@@ -1,6 +1,6 @@
 import React from 'react';
 import { useAppSelector } from '@/features/store/hooks';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon } from '@sikhi-ui/core';
 import type { SearchBarProps } from '@sikhi-ui/core';
 import { AskKhalisAI } from './AskKhalisAI';

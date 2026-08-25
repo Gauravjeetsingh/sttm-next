@@ -1,7 +1,6 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import type { RootState } from '@/features/store';
-import PropTypes from 'prop-types';
 export const BalpreetSingh = 'Balpreet Singh';
 export const SachKaur = 'Sach Kaur';
 
