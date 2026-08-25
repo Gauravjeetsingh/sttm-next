@@ -93,8 +93,11 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
 
     switch (error.message) {
       case TEXTS.TIMEOUT_ERROR: {
-        newState.errorProps.title = TEXTS.TIMEOUT_ERROR;
-        newState.errorProps.description = TEXTS.TIMEOUT_ERROR_DESCRIPTION;
+        newState.errorProps = {
+          ...newState.errorProps,
+          title: TEXTS.TIMEOUT_ERROR,
+          description: TEXTS.TIMEOUT_ERROR_DESCRIPTION,
+        };
         break;
       }
     }
@@ -227,7 +230,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
       this.props.pathname !== ROUTES.SHABAD &&
       this.props.pathname !== ROUTES.SEARCH
     ) {
-      this.props.closeSettingsPanel();
+      this.props.closeSettingsPanel?.();
     }
     this.processAuth();
     window.addEventListener('online', this.onOnline);
@@ -243,7 +246,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
       verifyOnline().then((reachable) => this.props.setOnlineMode(reachable));
     }
 
-    document.title = this.props.title;
+    document.title = this.props.title ?? '';
     addVisraamClass();
 
   }
