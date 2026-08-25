@@ -13,7 +13,21 @@ import ShabadSkeleton from '../Shabad/ShabadSkeleton';
  * @class Viewer
  * @augments {React.PureComponent<ViewerProps, { response: object}>}
  */
-export default class Viewer extends React.PureComponent {
+interface ViewerData {
+  id?: number;
+  type?: string;
+  [key: string]: any;
+}
+interface ViewerProps {
+  data: ViewerData;
+  showFullScreen?: boolean;
+}
+interface ViewerState {
+  response: any;
+  type: string | null | undefined;
+}
+
+export default class Viewer extends React.PureComponent<ViewerProps, ViewerState> {
   /**
    * @typedef {object} ViewerProps
    * @property {{ shabadid: number, highlight: number }} data
@@ -23,31 +37,31 @@ export default class Viewer extends React.PureComponent {
     showFullScreen: PropTypes.bool,
   };
 
-  state = {
+  state: ViewerState = {
     response: null,
     type: null,
   };
 
-  _fetchShabad = id =>
+  _fetchShabad = (id: number | undefined) =>
     Promise.resolve(this.setState({ response: null }))
       .then(() => fetch(buildApiUrl({ id, API_URL: process.env.API_URL })))
       .then(r => r.json())
       .then(res => this.setState({ response: res }));
 
 
-  _fetchBani = id =>
+  _fetchBani = (id: number | undefined) =>
     Promise.resolve(this.setState({ response: null }))
       .then(() => fetch(`${process.env.BANIS_API_URL}/${id}`))
       .then(r => r.json())
       .then(res => this.setState({ response: res }));
 
-  _fetchCeremony = id =>
+  _fetchCeremony = (id: number | undefined) =>
     Promise.resolve(this.setState({ response: null }))
       .then(() => fetch(`${process.env.CEREMONIES_URL}${id}`))
       .then(r => r.json())
       .then(res => this.setState({ response: res }));
 
-  fetch = data => {
+  fetch = (data: ViewerData) => {
     const { type } = data;
     this.setState({ type });
     if (type === 'bani') {
@@ -67,7 +81,7 @@ export default class Viewer extends React.PureComponent {
     }
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps: ViewerProps) {
     if (prevProps.data.id !== this.props.data.id ||
       prevProps.data.type !== this.props.data.type) {
       this.setState({ response: null });
@@ -99,7 +113,7 @@ export default class Viewer extends React.PureComponent {
             highlight={parseInt(data.highlight)}
             gurbani={
               versesToGurbani(
-                response.verses.filter(v => v.mangalPosition !== 'above'),
+                response.verses.filter((v: any) => v.mangalPosition !== 'above'),
                 data.baniLength)
             }
             info={response.baniInfo}
