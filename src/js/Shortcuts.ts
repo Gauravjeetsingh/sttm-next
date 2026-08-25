@@ -83,16 +83,16 @@ const GlobalShortcuts = {
 };
 
 const GlobalHandlers = {
-  toggleSearchBar: (e) => {
-    e.preventDefault();
-    const searchbar = document.querySelector('#search');
-
+  toggleSearchBar: (e?: KeyboardEvent) => {
+    e?.preventDefault();
+    const searchbar = document.querySelector<HTMLInputElement>('#search');
+    if (!searchbar) return;
     searchbar.focus();
     searchbar.value = '';
   },
 };
 const ViewerShortcutHanders = {
-  toggleLarivar: (event) => {
+  toggleLarivar: (event?: KeyboardEvent) => {
     /*
       NOTE:
       added exception to handle Ctrl/command(mac)+l key combination.
@@ -121,7 +121,7 @@ const ViewerShortcutHanders = {
   toggleReadingMode: () => {
     store.dispatch({ type: 'TOGGLE_SEHAJ_PAATH_MODE' });
   },
-  toggleFullScreenMode: (e) => {
+  toggleFullScreenMode: (e?: KeyboardEvent) => {
     const state = store.getState();
     store.dispatch({
       type: 'SET_FULLSCREEN_MODE',
@@ -131,7 +131,7 @@ const ViewerShortcutHanders = {
       toggleFSMode(!state.fullScreenMode);
     } catch(err) {
       // eslint-disable-next-line no-console
-      console.warn(err.message,' SHORT CUT ERROR')
+      console.warn((err as Error).message, ' SHORT CUT ERROR')
     }
   },
   unicode: () => {
@@ -148,24 +148,24 @@ const ViewerShortcutHanders = {
       payload: !state.centerAlignGurbani,
     });
   },
-  toggleEngTranslation: (e) => {
-    e.preventDefault();
+  toggleEngTranslation: (e?: KeyboardEvent) => {
+    e?.preventDefault();
     const state = store.getState();
     store.dispatch({
       type: 'SET_TRANSLATION_LANGUAGES',
       payload: selectItemInArray('english', state.translationLanguages),
     });
   },
-  togglePunjabiTranslation: (e) => {
-    e.preventDefault();
+  togglePunjabiTranslation: (e?: KeyboardEvent) => {
+    e?.preventDefault();
     const state = store.getState();
     store.dispatch({
       type: 'SET_TRANSLATION_LANGUAGES',
       payload: selectItemInArray('punjabi', state.translationLanguages),
     });
   },
-  toggleSpanishTranslation: (e) => {
-    e.preventDefault();
+  toggleSpanishTranslation: (e?: KeyboardEvent) => {
+    e?.preventDefault();
     const state = store.getState();
     store.dispatch({
       type: 'SET_TRANSLATION_LANGUAGES',
