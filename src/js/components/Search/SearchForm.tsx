@@ -30,6 +30,7 @@ import {
   getRaagList,
 } from '@/util';
 import { ROUTES } from '@/routes';
+import type { AutoDetectPlaceholder } from '@/constants/placeholders';
 
 /**
  *
@@ -49,7 +50,9 @@ interface SearchFormProps {
   defaultRaag?: string;
   defaultAutoDetectGurmukhi?: string | boolean;
   submitOnChangeOf?: Array<'type' | 'source' | 'query' | 'writer' | 'raag'>;
-  onSubmit?: (state: SearchFormState) => void;
+  onSubmit?: (
+    state: Pick<SearchFormState, 'source' | 'type' | 'query' | 'writer'>
+  ) => void;
 }
 
 interface SearchFormState {
@@ -59,9 +62,9 @@ interface SearchFormState {
   type: number;
   source: string;
   writer: number | string;
-  writers: any[];
+  writers: unknown[];
   raag: string;
-  raags: any[];
+  raags: unknown[];
   isSourceChanged: boolean;
   isWriterChanged: boolean;
   isRaagChanged: boolean;
@@ -176,23 +179,25 @@ export default class SearchForm extends React.PureComponent<
 
   animatePlaceholder = () => {
     const { type, autoDetectGurmukhi } = this.state;
-    let placeholderData = PLACEHOLDERS[type];
-    let placeholderArray = [];
+    const placeholderData = PLACEHOLDERS[type];
+    let placeholderArray: string[] = [];
 
     if (type === SEARCH_TYPES.AUTO_DETECT) {
+      const autoData = placeholderData as AutoDetectPlaceholder[];
       const modeData = autoDetectGurmukhi
-        ? placeholderData.find((item) => item.type === 'gurmukhi')
-        : placeholderData.find((item) => item.type === 'english');
+        ? autoData.find((item) => item.type === 'gurmukhi')
+        : autoData.find((item) => item.type === 'english');
       placeholderArray = modeData
         ? modeData.placeholders
         : ['Enter your search query'];
     } else {
-      const [firstElement] = placeholderData;
-      placeholderArray = [firstElement];
+      const [firstElement] = placeholderData as Array<string | boolean>;
+      placeholderArray = [String(firstElement)];
     }
 
     this.currentPlaceholderIndex = this.currentPlaceholderIndex || 0;
     const finalPlaceholder = placeholderArray[this.currentPlaceholderIndex];
+    if (!finalPlaceholder) return;
 
     const millisecondPerLetter = 2000 / finalPlaceholder.length;
     const tick = () => {
@@ -220,6 +225,7 @@ export default class SearchForm extends React.PureComponent<
                     placeholder + finalPlaceholder[placeholder.length],
                 };
               }
+              return null;
             },
             () => {
               if (this.state.isAnimatingPlaceholder) {
@@ -248,7 +254,7 @@ export default class SearchForm extends React.PureComponent<
   };
 
   stopPlaceholderAnimation = () =>
-    new Promise((resolve) =>
+    new Promise<void>((resolve) =>
       this.setState({ isAnimatingPlaceholder: false }, () => {
         clearTimeout(this.timer);
         resolve();
@@ -258,7 +264,7 @@ export default class SearchForm extends React.PureComponent<
   fetchWriters = () => {
     getWriterList()
       .then((writersData) => {
-        this._setState({ writers: writersData });
+        this._setState({ writers: writersData as unknown[] });
       })
       .catch((err) => {
         console.error('Failed to fetch writers:', err);
@@ -269,7 +275,7 @@ export default class SearchForm extends React.PureComponent<
   fetchRaags = () => {
     getRaagList()
       .then((raagsData) => {
-        this._setState({ raags: raagsData });
+        this._setState({ raags: raagsData as unknown[] });
       })
       .catch((err) => {
         console.error('Failed to fetch raags:', err);
@@ -285,7 +291,20 @@ export default class SearchForm extends React.PureComponent<
     });
   };
 
-  _setState = (...args) => (this._mounted ? this.setState(...args) : null);
+  // Guarded setState: no-ops once unmounted. Accepts a partial patch or a
+  // functional updater returning a partial (or null to skip).
+  _setState = (
+    update:
+      | Partial<SearchFormState>
+      | ((prev: SearchFormState) => Partial<SearchFormState> | null),
+    callback?: () => void
+  ) => {
+    if (!this._mounted) return;
+    this.setState(
+      update as Parameters<SearchForm['setState']>[0],
+      callback
+    );
+  };
 
   componentDidMount() {
     this._mounted = true;
@@ -299,7 +318,7 @@ export default class SearchForm extends React.PureComponent<
     this._mounted = false;
   }
 
-  _isShowKeyboard(type: number) {
+  _isShowKeyboard(type?: number) {
     const searchType = type || this.state.type;
     const { autoDetectGurmukhi } = this.state;
 
@@ -328,14 +347,16 @@ export default class SearchForm extends React.PureComponent<
     } = this;
 
     const { type, query, autoDetectGurmukhi } = this.state;
-    const typeInt = parseInt(type);
+    const typeInt = Number(type);
 
     let useEnglish = false;
     if (typeInt === SEARCH_TYPES.AUTO_DETECT) {
       useEnglish = !autoDetectGurmukhi;
     } else {
-      const [, englishFlag = false] = PLACEHOLDERS[type];
-      useEnglish = englishFlag;
+      const [, englishFlag = false] = PLACEHOLDERS[type] as Array<
+        string | boolean
+      >;
+      useEnglish = Boolean(englishFlag);
     }
 
     let className = '';
@@ -393,7 +414,7 @@ export default class SearchForm extends React.PureComponent<
         },
         () => {
           this.handleSubmit();
-          onSubmit({
+          onSubmit?.({
             source,
             type,
             query,
@@ -445,7 +466,7 @@ export default class SearchForm extends React.PureComponent<
       return this.setState(() => ({
         query: value,
         shouldSubmit:
-          this.props.submitOnChangeOf.includes('query') && value !== '',
+          (this.props.submitOnChangeOf ?? []).includes('query') && value !== '',
       }));
     });
   };
@@ -473,7 +494,7 @@ export default class SearchForm extends React.PureComponent<
 
     return true;
   };
-  handleSearchChange = ({ target }) => {
+  handleSearchChange = ({ target }: React.ChangeEvent<HTMLInputElement>) => {
     const query = target.value;
     if (this.isQueryAllowed(query)) {
       const cursorStart = target.selectionStart;
@@ -486,13 +507,15 @@ export default class SearchForm extends React.PureComponent<
     }
   };
 
-  handleSearchSourceChange = ({ target }) => {
+  handleSearchSourceChange = ({
+    target,
+  }: React.ChangeEvent<HTMLSelectElement>) => {
     const source = target.value;
     this.setState(
       {
         source,
         shouldSubmit:
-          this.props.submitOnChangeOf.includes('source') &&
+          (this.props.submitOnChangeOf ?? []).includes('source') &&
           this.state.query !== '',
         isSourceChanged: source !== DEFAULT_SEARCH_SOURCE,
       },
@@ -507,7 +530,9 @@ export default class SearchForm extends React.PureComponent<
     );
   };
 
-  handleSearchTypeChange = ({ currentTarget: { value } }) => {
+  handleSearchTypeChange = ({
+    currentTarget: { value },
+  }: React.ChangeEvent<HTMLSelectElement>) => {
     const {
       type: currentSearchType,
       query,
@@ -547,7 +572,7 @@ export default class SearchForm extends React.PureComponent<
           query: isQueryToBeCleared ? '' : prevState.query,
           shouldSubmit: isSearchTypeToAngSearchType
             ? false
-            : this.props.submitOnChangeOf.includes('type') &&
+            : (this.props.submitOnChangeOf ?? []).includes('type') &&
               prevState.query !== '',
           displayGurmukhiKeyboard: isShowKeyboard,
         }),
@@ -557,7 +582,7 @@ export default class SearchForm extends React.PureComponent<
           clickEvent({ action: ACTIONS.SEARCH_TYPE, label: newSearchType });
           localStorage.setItem(
             LOCAL_STORAGE_KEY_FOR_SEARCH_TYPE,
-            newSearchType
+            String(newSearchType)
           );
           localStorage.setItem(
             LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE,
@@ -569,13 +594,15 @@ export default class SearchForm extends React.PureComponent<
     );
   };
 
-  handleSearchWriterChange = ({ target }) => {
+  handleSearchWriterChange = ({
+    target,
+  }: React.ChangeEvent<HTMLSelectElement>) => {
     const writer = target.value;
     this.setState(
       {
         writer,
         shouldSubmit:
-          this.props.submitOnChangeOf.includes('writer') &&
+          (this.props.submitOnChangeOf ?? []).includes('writer') &&
           this.state.query !== '',
         isWriterChanged: writer !== DEFAULT_SEARCH_WRITER,
       },
@@ -584,24 +611,26 @@ export default class SearchForm extends React.PureComponent<
         clickEvent({ action: ACTIONS.FILTERS_CHANGED, label: `writer:${this.state.writer}` });
         localStorage.setItem(
           LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER,
-          this.state.writer
+          String(this.state.writer)
         );
       }
     );
   };
 
-  handleSearchRaagChange = ({ target }) => {
+  handleSearchRaagChange = ({
+    target,
+  }: React.ChangeEvent<HTMLSelectElement>) => {
     const raag = target.value;
     this.setState(
       {
         raag,
         shouldSubmit:
-          this.props.submitOnChangeOf.includes('raag') &&
+          (this.props.submitOnChangeOf ?? []).includes('raag') &&
           this.state.query !== '',
         isRaagChanged: raag !== DEFAULT_SEARCH_RAAG,
       },
       () => {
-        clickEvent({ action: ACTIONS.SEARCH_RAAG || 'search-raag', label: this.state.raag });
+        clickEvent({ action: ACTIONS.SEARCH_RAAG, label: this.state.raag });
         clickEvent({ action: ACTIONS.FILTERS_CHANGED, label: `raag:${this.state.raag}` });
         localStorage.setItem(
           LOCAL_STORAGE_KEY_FOR_SEARCH_RAAG,
@@ -623,8 +652,8 @@ export default class SearchForm extends React.PureComponent<
         isWriterChanged: false,
         isRaagChanged: false,
         shouldSubmit:
-          this.props.submitOnChangeOf.includes('source') &&
-          this.props.submitOnChangeOf.includes('writer') &&
+          (this.props.submitOnChangeOf ?? []).includes('source') &&
+          (this.props.submitOnChangeOf ?? []).includes('writer') &&
           this.state.query !== '',
       },
       () => {
