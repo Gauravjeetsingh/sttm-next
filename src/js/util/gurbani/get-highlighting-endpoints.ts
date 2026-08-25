@@ -1,7 +1,7 @@
 
 export const getHighlightingEndpoints = (baani: string, query: string) => {
   const startChar = baani.indexOf(query);
-  let start;
+  let start = 0;
   let end;
   const baaniWords = baani.split(' ');
   let manualCount = 0;

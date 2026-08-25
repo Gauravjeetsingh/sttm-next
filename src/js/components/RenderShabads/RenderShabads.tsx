@@ -8,7 +8,7 @@ import { pageView } from '../../util/analytics';
 import { getBaaniUrl, getRouteValue, getPageView, getGurbani } from './utils';
 
 interface IRenderShabadsProps {
-  sundarGutkaBaaniId?: number;
+  sundarGutkaBaaniId?: string | number;
 }
 
 export const RenderShabads: React.FC<IRenderShabadsProps> = ({
