@@ -1,3 +1,4 @@
+import type { KeyMap } from 'react-hotkeys';
 import store from './features/store';
 import { selectItemInArray, toggleFullScreenMode as toggleFSMode } from './util';
 
@@ -75,11 +76,13 @@ const ViewerShortcuts = {
     sequences: ['-'],
   },
 };
-const GlobalShortcuts = {
-  toggleSearchBar: {
-    name: 'activate search bar',
-    sequences: ['meta+/', 'ctrl+/'],
-  },
+const GlobalShortcuts: KeyMap = {
+  // Array form = the two key sequences that trigger this action. (react-hotkeys'
+  // bundled types require `sequence`+`action` on the object form, which the
+  // runtime's `{ name, sequences }` shape doesn't; the array is the typed
+  // equivalent. The old `name` label fed only getApplicationKeyMap, which is
+  // unused here.)
+  toggleSearchBar: ['meta+/', 'ctrl+/'],
 };
 
 const GlobalHandlers = {
