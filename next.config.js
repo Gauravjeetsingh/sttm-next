@@ -74,6 +74,35 @@ const nextConfig = {
       { source: '/tabla.asp', destination: 'https://tabla.pro', permanent: true },
     ];
   },
+
+  // Site-wide security response headers.
+  //
+  // NOTE: X-Frame-Options / CSP `frame-ancestors` are intentionally OMITTED.
+  // The /embed.js feature frames the site cross-origin
+  // (`<iframe src="https://sttm.co/?ang=…">`) from arbitrary third-party pages,
+  // and it frames the root route — so a SAMEORIGIN / frame-ancestors policy
+  // would break every third-party embed. Clickjacking hardening requires moving
+  // the embed to a dedicated frameable route first, then framing can be locked
+  // down everywhere else.
+  //
+  // Permissions-Policy leaves microphone at its default (self) because in-app
+  // voice input needs it; camera/geolocation are unused and blocked.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=31536000; includeSubDomains',
+          },
+          { key: 'Permissions-Policy', value: 'camera=(), geolocation=()' },
+        ],
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;

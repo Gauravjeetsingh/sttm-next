@@ -1,7 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+const allowedOrigins =
+  process.env.NODE_ENV === 'development'
+    ? [
+        'http://localhost:8081',
+        'http://localhost:3000',
+        'https://www.sikhitothemax.org',
+        'https://sikhitothemax.org',
+        'https://next.sikhitothemax.org',
+        'https://dev.sikhitothemax.org',
+        'https://www.dev.sikhitothemax.org',
+      ]
+    : [
+        'https://www.sikhitothemax.org',
+        'https://sikhitothemax.org',
+        'https://next.sikhitothemax.org',
+        'https://dev.sikhitothemax.org',
+        'https://www.dev.sikhitothemax.org',
+      ];
+
 export async function POST(request: NextRequest) {
   try {
+    // This proxies a *paid* transcription service, so the origin check is
+    // stricter than the softer feedback/ai-translations ones: reject when the
+    // Origin/Referer is missing as well as when it isn't allowlisted. Browsers
+    // always send Origin on a POST, so genuine in-app voice input is
+    // unaffected; this blocks direct server-side / curl calls that would
+    // otherwise burn the paid quota.
+    const origin =
+      request.headers.get('origin') || request.headers.get('referer');
+    if (!origin || !allowedOrigins.some((allowed) => origin.startsWith(allowed))) {
+      return NextResponse.json(
+        { status: 'error', message: 'Access denied' },
+        { status: 403 }
+      );
+    }
+
     const { audioData } = await request.json();
 
     if (!audioData) {

@@ -7,22 +7,28 @@ const allowedOrigins =
         'http://localhost:3000',
         'https://www.sikhitothemax.org',
         'https://sikhitothemax.org',
+        'https://next.sikhitothemax.org',
         'https://dev.sikhitothemax.org',
         'https://www.dev.sikhitothemax.org',
       ]
     : [
         'https://www.sikhitothemax.org',
         'https://sikhitothemax.org',
+        'https://next.sikhitothemax.org',
         'https://dev.sikhitothemax.org',
         'https://www.dev.sikhitothemax.org',
       ];
 
 export async function POST(request: NextRequest) {
   try {
+    // State-changing route: reject when the Origin/Referer is missing as well
+    // as when it isn't allowlisted (a bare `origin && …` check is bypassable by
+    // simply omitting the header). Browsers always send Origin on a POST, so
+    // in-app submissions are unaffected.
     const origin = request.headers.get('origin') || request.headers.get('referer');
-    if (origin && !allowedOrigins.some((allowed) => origin.startsWith(allowed))) {
+    if (!origin || !allowedOrigins.some((allowed) => origin.startsWith(allowed))) {
       return NextResponse.json(
-        { status: 'error', message: `Access denied from ${origin}` },
+        { status: 'error', message: 'Access denied' },
         { status: 403 },
       );
     }
