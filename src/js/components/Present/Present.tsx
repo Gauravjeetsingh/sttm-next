@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import { useAppSelector } from '@/features/store/hooks';
 import { usePathname } from 'next/navigation';
 import { PrimaryButton, Icon, Tooltip, cn } from '@sikhi-ui/core';
 
@@ -18,8 +19,13 @@ const IDLE_DELAY_MS = 3000;
 
 // Mirrors Baani's own (unexported) Sundar-Gutka bani-length filter, so the
 // verse count/index here always matches what Baani itself renders.
-function filterGurbaniOnSgBaaniLength(gurbani: any[], sgBaaniLength: string): any[] {
-  const key = (SG_BAANIS_LENGTH_TO_EXISTS_MAP as Record<string, string>)[sgBaaniLength];
+function filterGurbaniOnSgBaaniLength<T extends Record<string, unknown>>(
+  gurbani: T[],
+  sgBaaniLength: string | null,
+): T[] {
+  const key = sgBaaniLength
+    ? (SG_BAANIS_LENGTH_TO_EXISTS_MAP as Record<string, string>)[sgBaaniLength]
+    : undefined;
   return key ? gurbani.filter((verse) => !!verse[key]) : gurbani;
 }
 
@@ -62,24 +68,24 @@ export const Present: React.FC = () => {
   const { shabadData } = useShabadContext();
   const isSundarGutkaRoute = pathname.includes(ROUTES.SUNDAR_GUTKA);
 
-  const translationLanguages = useSelector((state: any) => state.translationLanguages);
-  const transliterationLanguages = useSelector((state: any) => state.transliterationLanguages);
-  const steekLanguages = useSelector((state: any) => state.steekLanguages);
-  const englishTranslationLanguages = useSelector((state: any) => state.englishTranslationLanguages);
-  const hindiTranslationLanguages = useSelector((state: any) => state.hindiTranslationLanguages);
-  const larivaarAssist = useSelector((state: any) => state.larivaarAssist);
-  const larivaar = useSelector((state: any) => state.larivaar);
-  const unicode = useSelector((state: any) => state.unicode);
-  const fontSize = useSelector((state: any) => state.fontSize);
-  const lineHeight = useSelector((state: any) => state.lineHeight);
-  const transliterationFontSize = useSelector((state: any) => state.transliterationFontSize);
-  const translationFontSize = useSelector((state: any) => state.translationFontSize);
-  const fontFamily = useSelector((state: any) => state.fontFamily);
-  const centerAlignGurbani = useSelector((state: any) => state.centerAlignGurbani);
-  const sgBaaniLength = useSelector((state: any) => state.sgBaaniLength);
-  const visraams = useSelector((state: any) => state.visraams);
-  const visraamStyle = useSelector((state: any) => state.visraamStyle);
-  const showSettingsPanel = useSelector((state: any) => state.showSettingsPanel);
+  const translationLanguages = useAppSelector((state) => state.translationLanguages);
+  const transliterationLanguages = useAppSelector((state) => state.transliterationLanguages);
+  const steekLanguages = useAppSelector((state) => state.steekLanguages);
+  const englishTranslationLanguages = useAppSelector((state) => state.englishTranslationLanguages);
+  const hindiTranslationLanguages = useAppSelector((state) => state.hindiTranslationLanguages);
+  const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
+  const larivaar = useAppSelector((state) => state.larivaar);
+  const unicode = useAppSelector((state) => state.unicode);
+  const fontSize = useAppSelector((state) => state.fontSize);
+  const lineHeight = useAppSelector((state) => state.lineHeight);
+  const transliterationFontSize = useAppSelector((state) => state.transliterationFontSize);
+  const translationFontSize = useAppSelector((state) => state.translationFontSize);
+  const fontFamily = useAppSelector((state) => state.fontFamily);
+  const centerAlignGurbani = useAppSelector((state) => state.centerAlignGurbani);
+  const sgBaaniLength = useAppSelector((state) => state.sgBaaniLength);
+  const visraams = useAppSelector((state) => state.visraams);
+  const visraamStyle = useAppSelector((state) => state.visraamStyle);
+  const showSettingsPanel = useAppSelector((state) => state.showSettingsPanel);
 
   const verses = useMemo(() => {
     const raw = shabadData?.gurbani ?? [];
