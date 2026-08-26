@@ -1,7 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { isAllowedOrigin } from '../_lib/allowed-origins';
+
 export async function POST(request: NextRequest) {
   try {
+    // This proxies a *paid* transcription service, so reject any request whose
+    // Origin/Referer isn't allowlisted (a missing header included) — that blocks
+    // direct server-side / curl calls that would otherwise burn the paid quota.
+    // Browsers always send Origin on a POST, so in-app voice input is unaffected.
+    if (!isAllowedOrigin(request)) {
+      return NextResponse.json(
+        { status: 'error', message: 'Access denied' },
+        { status: 403 }
+      );
+    }
+
     const { audioData } = await request.json();
 
     if (!audioData) {
