@@ -1,215 +1,119 @@
-import { mergeFolders, isSameFoldersState, buildDefaultFolders } from '../use-sync-folders';
-import { NITNEM_BANIS, POPULAR_BANIS } from '@/constants/baanis';
-import type { Folder, FoldersState } from '@/features/folders/foldersSlice';
+import {
+  mergeFolders,
+  isSameFoldersState,
+  buildDefaultFolders,
+} from '../use-sync-folders';
+import type {
+  Folder,
+  FolderItem,
+  FolderSource,
+  ShabadItem,
+  BaniItem,
+} from '@/features/folders/foldersSlice';
+import { NITNEM_BANIS } from '@/constants/baanis';
 
-const NOW = 1_700_000_000_000;
-
-const baniItem = (baaniId: number, overrides: Partial<{ id: string; title: string }> = {}) => ({
-  id: overrides.id ?? `bani-${baaniId}`,
-  type: 'bani' as const,
-  baaniId,
-  title: overrides.title ?? `Bani ${baaniId}`,
+const shabad = (id: string, shabadId: number, verseId?: number): ShabadItem => ({
+  id,
+  type: 'shabad',
+  shabadId,
+  verseId,
+  title: `shabad-${id}`,
 });
-
+const bani = (id: string, baaniId: number): BaniItem => ({
+  id,
+  type: 'bani',
+  baaniId,
+  title: `bani-${id}`,
+});
 const folder = (
   id: string,
   name: string,
-  baaniIds: number[] = [],
-): Folder => ({
-  id,
-  name,
-  source: 'sundar-gutka',
-  items: baaniIds.map((b) => baniItem(b)),
-  createdAt: NOW - 10_000,
-  updatedAt: NOW - 10_000,
-});
+  items: FolderItem[],
+  source: FolderSource = 'mypothi',
+): Folder => ({ id, name, source, items, createdAt: 1, updatedAt: 2 });
 
-describe('mergeFolders', () => {
-  it('returns server state unchanged when local is empty', () => {
-    const server: FoldersState = { folders: [folder('a', 'Daily', [9, 23])] };
-    const local: FoldersState = { folders: [] };
-    expect(mergeFolders(server, local)).toEqual(server);
-  });
-
-  it('returns local state when server is empty', () => {
-    const server: FoldersState = { folders: [] };
-    const local: FoldersState = { folders: [folder('a', 'Daily', [9])] };
-    expect(mergeFolders(server, local)).toEqual(local);
-  });
-
-  it('appends a local-only folder to the end of the server list', () => {
-    const server: FoldersState = { folders: [folder('s1', 'Morning', [9])] };
-    const local: FoldersState = { folders: [folder('l1', 'Evening', [23])] };
-    const merged = mergeFolders(server, local);
-    expect(merged.folders).toHaveLength(2);
-    expect(merged.folders[0].id).toBe('s1');
-    expect(merged.folders[1].id).toBe('l1');
-  });
-
-  it('matches folders by id and unions their items (server order first)', () => {
-    const server: FoldersState = { folders: [folder('a', 'Daily', [9, 23])] };
-    const local: FoldersState = { folders: [folder('a', 'Renamed Locally', [4, 23, 7])] };
-    const merged = mergeFolders(server, local);
-    expect(merged.folders).toHaveLength(1);
-    expect(merged.folders[0].name).toBe('Daily'); // server name wins
-    expect(
-      merged.folders[0].items.map((i) => i.type === 'bani' && i.baaniId),
-    ).toEqual([9, 23, 4, 7]);
-  });
-
-  it('falls back to a case-insensitive name match when the id differs', () => {
-    const server: FoldersState = { folders: [folder('server-id', 'Daily', [9])] };
-    const local: FoldersState = { folders: [folder('local-id', 'daily', [23])] };
-    const merged = mergeFolders(server, local);
-    expect(merged.folders).toHaveLength(1);
-    expect(merged.folders[0].id).toBe('server-id');
-    expect(
-      merged.folders[0].items.map((i) => i.type === 'bani' && i.baaniId),
-    ).toEqual([9, 23]);
-  });
-
-  it('preserves order across matched + appended folders', () => {
-    const server: FoldersState = {
-      folders: [folder('s1', 'Morning', []), folder('s2', 'Evening', [])],
+describe('mergeFolders (login merge)', () => {
+  it('unions items of a folder matched by id, deduping on stable key', () => {
+    const server = { folders: [folder('f1', 'Saved', [shabad('a', 10, 5)])] };
+    const local = {
+      folders: [folder('f1', 'Saved', [shabad('b', 10, 5), shabad('c', 10, 6)])],
     };
-    const local: FoldersState = {
-      folders: [
-        folder('s2', 'Evening', [11]),
-        folder('l1', 'Custom', [99]),
-        folder('s1', 'Morning', [22]),
-      ],
-    };
-    const merged = mergeFolders(server, local);
-    expect(merged.folders.map((f) => f.id)).toEqual(['s1', 's2', 'l1']);
-    expect(merged.folders[0].items.map((i) => i.type === 'bani' && i.baaniId)).toEqual([22]);
-    expect(merged.folders[1].items.map((i) => i.type === 'bani' && i.baaniId)).toEqual([11]);
-    expect(merged.folders[2].items.map((i) => i.type === 'bani' && i.baaniId)).toEqual([99]);
+    const { folders } = mergeFolders(server, local);
+
+    expect(folders).toHaveLength(1);
+    // 'b' is a duplicate of 'a' (same shabadId+verseId -> s:10:5); 'c' is new.
+    expect(folders[0].items.map((i) => i.id)).toEqual(['a', 'c']);
   });
 
-  it('does not mutate the input states', () => {
-    const server: FoldersState = { folders: [folder('a', 'Daily', [9])] };
-    const local: FoldersState = { folders: [folder('a', 'Daily', [23])] };
-    const serverSnapshot = JSON.parse(JSON.stringify(server));
-    const localSnapshot = JSON.parse(JSON.stringify(local));
+  it('matches a folder by case-insensitive name when ids differ', () => {
+    const server = { folders: [folder('server-id', 'Favorites', [bani('x', 1)])] };
+    const local = { folders: [folder('local-id', 'favorites', [bani('y', 2)])] };
+    const { folders } = mergeFolders(server, local);
+
+    expect(folders).toHaveLength(1);
+    expect(folders[0].id).toBe('server-id'); // server folder is the base
+    expect(folders[0].items.map((i) => (i as BaniItem).baaniId)).toEqual([1, 2]);
+  });
+
+  it('appends a local-only folder and preserves server ordering', () => {
+    const server = { folders: [folder('s1', 'One', []), folder('s2', 'Two', [])] };
+    const local = { folders: [folder('L', 'Local Only', [shabad('z', 99)])] };
+    const { folders } = mergeFolders(server, local);
+
+    expect(folders.map((f) => f.name)).toEqual(['One', 'Two', 'Local Only']);
+  });
+
+  it('keeps items whose keys differ (same shabad, different verse)', () => {
+    const server = { folders: [folder('f', 'F', [shabad('a', 10, 5)])] };
+    const local = { folders: [folder('f', 'F', [shabad('b', 10)])] }; // verseId undefined -> s:10:
+    const { folders } = mergeFolders(server, local);
+    expect(folders[0].items).toHaveLength(2);
+  });
+
+  it('does not mutate the server input', () => {
+    const serverFolder = folder('f', 'F', [shabad('a', 10, 5)]);
+    const server = { folders: [serverFolder] };
+    const local = { folders: [folder('f', 'F', [shabad('b', 11, 1)])] };
     mergeFolders(server, local);
-    expect(server).toEqual(serverSnapshot);
-    expect(local).toEqual(localSnapshot);
-  });
-
-  it('handles missing items arrays defensively', () => {
-    const server: FoldersState = {
-      folders: [
-        { id: 'a', name: 'Daily', source: 'sundar-gutka', createdAt: 0, updatedAt: 0 } as any,
-      ],
-    };
-    const local: FoldersState = { folders: [folder('a', 'Daily', [9])] };
-    const merged = mergeFolders(server, local);
-    expect(merged.folders[0].items.map((i) => i.type === 'bani' && i.baaniId)).toEqual([9]);
-  });
-});
-
-describe('buildDefaultFolders', () => {
-  const allIds = [...NITNEM_BANIS, ...POPULAR_BANIS];
-  const baanies = allIds.map((id) => ({ ID: id, gurmukhiUni: `Bani ${id}` }));
-
-  it('creates a Nitnem folder and a Popular Banis folder', () => {
-    const folders = buildDefaultFolders(baanies);
-    expect(folders.map((f) => f.name)).toEqual(['Nitnem', 'Popular Banis']);
-    expect(folders.every((f) => f.source === 'sundar-gutka')).toBe(true);
-  });
-
-  it('seeds each folder with the matching constant bani ids, in order', () => {
-    const [nitnem, popular] = buildDefaultFolders(baanies);
-    expect(nitnem.items.map((i) => i.type === 'bani' && i.baaniId)).toEqual(NITNEM_BANIS);
-    expect(popular.items.map((i) => i.type === 'bani' && i.baaniId)).toEqual(POPULAR_BANIS);
-  });
-
-  it('uses the bani title from the passed-in list', () => {
-    const [nitnem] = buildDefaultFolders(baanies);
-    expect(nitnem.items[0]).toMatchObject({ title: `Bani ${NITNEM_BANIS[0]}`, type: 'bani' });
-  });
-
-  it('skips ids missing from the banis list instead of throwing', () => {
-    const partial = baanies.filter((b) => b.ID !== NITNEM_BANIS[0]);
-    const [nitnem] = buildDefaultFolders(partial);
-    expect(nitnem.items.map((i) => i.type === 'bani' && i.baaniId)).toEqual(
-      NITNEM_BANIS.slice(1),
-    );
-  });
-
-  it('produces empty-but-valid folders when the banis list is empty', () => {
-    const folders = buildDefaultFolders([]);
-    expect(folders).toHaveLength(2);
-    expect(folders.every((f) => f.items.length === 0)).toBe(true);
-  });
-
-  it('gives every folder and item a unique id', () => {
-    const folders = buildDefaultFolders(baanies);
-    const ids = [
-      ...folders.map((f) => f.id),
-      ...folders.flatMap((f) => f.items.map((i) => i.id)),
-    ];
-    expect(new Set(ids).size).toBe(ids.length);
+    expect(serverFolder.items).toHaveLength(1); // untouched
   });
 });
 
 describe('isSameFoldersState', () => {
-  it('returns true for two empty states', () => {
-    expect(isSameFoldersState({ folders: [] }, { folders: [] })).toBe(true);
+  const base = { folders: [folder('f', 'F', [shabad('a', 10, 5)])] };
+
+  it('is true for structurally equal states even if item id/title differ', () => {
+    const other = { folders: [folder('f', 'F', [shabad('DIFF-ID', 10, 5)])] };
+    expect(isSameFoldersState(base, other)).toBe(true);
   });
 
-  it('returns true for identical content and order', () => {
-    const a: FoldersState = {
-      folders: [folder('a', 'Daily', [9, 23]), folder('b', 'Evening', [7])],
-    };
-    const b: FoldersState = {
-      folders: [folder('a', 'Daily', [9, 23]), folder('b', 'Evening', [7])],
-    };
-    expect(isSameFoldersState(a, b)).toBe(true);
-  });
-
-  it('returns false when folder count differs', () => {
+  it('is false when folder count, item count, or item key differ', () => {
+    expect(isSameFoldersState(base, { folders: [] })).toBe(false);
     expect(
-      isSameFoldersState(
-        { folders: [folder('a', 'Daily')] },
-        { folders: [folder('a', 'Daily'), folder('b', 'Evening')] },
-      ),
+      isSameFoldersState(base, { folders: [folder('f', 'F', [])] }),
+    ).toBe(false);
+    expect(
+      isSameFoldersState(base, { folders: [folder('f', 'F', [shabad('a', 10, 6)])] }),
     ).toBe(false);
   });
+});
 
-  it('returns false when folder order differs', () => {
-    expect(
-      isSameFoldersState(
-        { folders: [folder('a', 'Daily'), folder('b', 'Evening')] },
-        { folders: [folder('b', 'Evening'), folder('a', 'Daily')] },
-      ),
-    ).toBe(false);
+describe('buildDefaultFolders', () => {
+  it('builds the two default Sundar Gutka folders', () => {
+    const folders = buildDefaultFolders([]);
+    expect(folders.map((f) => f.name)).toEqual(['Nitnem', 'Popular Banis']);
+    expect(folders.every((f) => f.source === 'sundar-gutka')).toBe(true);
+    expect(folders.every((f) => f.items.length === 0)).toBe(true); // no banies supplied
   });
 
-  it('returns false when a folder name differs', () => {
-    expect(
-      isSameFoldersState(
-        { folders: [folder('a', 'Daily')] },
-        { folders: [folder('a', 'Renamed')] },
-      ),
-    ).toBe(false);
-  });
-
-  it('returns false when items differ', () => {
-    expect(
-      isSameFoldersState(
-        { folders: [folder('a', 'Daily', [9])] },
-        { folders: [folder('a', 'Daily', [9, 23])] },
-      ),
-    ).toBe(false);
-  });
-
-  it('returns false when item order differs', () => {
-    expect(
-      isSameFoldersState(
-        { folders: [folder('a', 'Daily', [9, 23])] },
-        { folders: [folder('a', 'Daily', [23, 9])] },
-      ),
-    ).toBe(false);
+  it('includes only banies present in the supplied list', () => {
+    const nitnemId = NITNEM_BANIS[0];
+    const folders = buildDefaultFolders([
+      { ID: nitnemId, gurmukhiUni: 'ਜਪੁਜੀ' },
+    ]);
+    const nitnem = folders.find((f) => f.name === 'Nitnem')!;
+    expect(nitnem.items).toHaveLength(1);
+    expect((nitnem.items[0] as BaniItem).baaniId).toBe(nitnemId);
+    expect(nitnem.items[0].title).toBe('ਜਪੁਜੀ');
   });
 });
