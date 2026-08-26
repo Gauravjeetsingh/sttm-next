@@ -1,6 +1,13 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { askTurn, regenerateTurn, resetKhalisAiSession, TurnEvent, TurnStage } from '@/util/khalis-ai-api';
 import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from '@/util/khalis-ai-ids';
+import { runLegacyKhalisAiTurn, runLegacyKhalisAiRegeneration } from './use-legacy-khalis-ai-turn';
+
+// Swaps the Khalis AI request backend from the newer streaming service to the
+// older gurbanichatbot.sikhitothemax.org search+rephrase API — same UI, same
+// ConversationTurn shape, different source for the data (see
+// use-legacy-khalis-ai-turn.ts).
+const USE_LEGACY_CHATBOT = process.env.USE_LEGACY_CHATBOT === 'true';
 
 export type KhalisAiStatus =
   | 'idle'
@@ -8,7 +15,11 @@ export type KhalisAiStatus =
   | 'answered'
   | 'no_match'
   | 'refused'
-  | 'error';
+  | 'error'
+  // Backend was never called — the asker wasn't logged in. Never persisted
+  // (see isTerminalStatus), and cleared outright once logged in (see the
+  // effect below) rather than replayed — the asker just asks again.
+  | 'login_required';
 
 export interface KhalisAiTurnState {
   status: KhalisAiStatus;
@@ -29,6 +40,13 @@ export interface KhalisAiTurnState {
   // a different shabad (optimistic concurrency uses the version).
   turnId: string | null;
   turnVersion: number | null;
+  // Legacy-backend-only bookkeeping (unset when USE_LEGACY_CHATBOT is false):
+  // the banidb VerseID used to ground each candidate ShabadID from the original
+  // search, and the full ordered candidate list — both needed to regenerate the
+  // answer grounded in a different one of this turn's own related shabads,
+  // since the legacy backend has no server-side turn/session to ask again.
+  legacyVerseIds?: Record<string, string>;
+  legacyAllShabadIds?: string[];
 }
 
 const INITIAL: KhalisAiTurnState = {
@@ -277,7 +295,10 @@ function persistTurns(turns: ConversationTurn[]): void {
 
 // Manages a Khalis AI chat as a growing thread of turns. `ask` appends a
 // follow-up within the same session; `start` begins a new chat (new session).
-export function useKhalisAiConversation(): KhalisAiConversation {
+// `isLoggedIn` gates the actual backend call — a logged-out asker gets a
+// 'login_required' turn back instead (see KhalisAiStatus), so the composer
+// still visibly "sends" but no question ever reaches the backend unauthenticated.
+export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversation {
   const [turns, setTurns] = useState<ConversationTurn[]>([]);
   const [hydrated, setHydrated] = useState(false);
   // One controller per in-flight turn (keyed by id) so a new follow-up never
@@ -291,6 +312,17 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     if (stored.length) setTurns(stored);
     setHydrated(true);
   }, []);
+
+  // Clear any login-prompt turn once the asker is logged in — it isn't
+  // replayed, just removed, so the composer is ready for them to ask again.
+  // Mainly matters for a token that's already present but whose /user fetch
+  // hadn't resolved yet when they asked (isLoggedIn briefly false, then true
+  // within the same mount); a real login always redirects through SSO, so it
+  // reloads the page and there's nothing lingering to clear in that case.
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    setTurns((prev) => prev.filter((t) => t.status !== 'login_required'));
+  }, [isLoggedIn]);
 
   // Persist settled turns whenever they change — but skip the initial
   // pre-hydration commit (it would clobber storage with the empty starting
@@ -314,7 +346,8 @@ export function useKhalisAiConversation(): KhalisAiConversation {
   const runFor = useCallback((id: string, question: string) => {
     const controller = new AbortController();
     controllersRef.current.set(id, controller);
-    void runKhalisAiTurn(
+    const run = USE_LEGACY_CHATBOT ? runLegacyKhalisAiTurn : runKhalisAiTurn;
+    void run(
       question,
       (state) => {
         setTurns((prev) => prev.map((t) => (t.id === id ? { ...t, ...state } : t)));
@@ -335,10 +368,14 @@ export function useKhalisAiConversation(): KhalisAiConversation {
       const q = question.trim();
       if (!q) return;
       const id = conversationTurnId();
+      if (!isLoggedIn) {
+        setTurns((prev) => [...prev, { id, question: q, ...INITIAL, status: 'login_required' }]);
+        return;
+      }
       setTurns((prev) => [...prev, { id, question: q, ...INITIAL, status: 'loading' }]);
       runFor(id, q);
     },
-    [runFor],
+    [runFor, isLoggedIn],
   );
 
   const start = useCallback(
@@ -351,10 +388,14 @@ export function useKhalisAiConversation(): KhalisAiConversation {
         return;
       }
       const id = conversationTurnId();
+      if (!isLoggedIn) {
+        setTurns([{ id, question: q, ...INITIAL, status: 'login_required' }]);
+        return;
+      }
       setTurns([{ id, question: q, ...INITIAL, status: 'loading' }]);
       runFor(id, q);
     },
-    [abortAll, runFor],
+    [abortAll, runFor, isLoggedIn],
   );
 
   const reset = useCallback(() => {
@@ -379,6 +420,29 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     controllersRef.current.get(turnLocalId)?.abort();
     const controller = new AbortController();
     controllersRef.current.set(turnLocalId, controller);
+
+    if (USE_LEGACY_CHATBOT) {
+      // Grounded only in this turn's own original candidates — the legacy
+      // backend has no server-side turn to ask for a different shabad.
+      const verseId = turn.legacyVerseIds?.[banidbShabadId];
+      if (!verseId) return;
+      void runLegacyKhalisAiRegeneration(
+        turn.question,
+        banidbShabadId,
+        verseId,
+        (turn.legacyAllShabadIds ?? []).filter((id) => id !== banidbShabadId),
+        turn.legacyVerseIds ?? {},
+        turn.legacyAllShabadIds ?? [],
+        (state) => {
+          setTurns((prev) => prev.map((t) => (t.id === turnLocalId ? { ...t, ...state } : t)));
+        },
+        controller.signal,
+      ).finally(() => {
+        controllersRef.current.delete(turnLocalId);
+      });
+      return;
+    }
+
     void runKhalisAiRegeneration(
       turn.turnId,
       turn.turnVersion,

@@ -46,10 +46,16 @@ export const ACTIONS = {
   ASK_VOICE_INPUT_FAILED: 'ask_voice_input_failed',
   ASK_REQUEST_FAILED: 'ask_request_failed',
   ASK_CLEAR_CHAT: 'ask_clear_chat',
+  ASK_LOGIN_REQUIRED_LOGIN_CLICKED: 'ask_login_required_login_clicked',
 
   // Footer
   FOOTER_LINK_CLICKED: 'footer_link_clicked',
   FOOTER_NEED_HELP: 'footer_need_help',
+
+  // New design banner
+  NEW_DESIGN_BANNER_DISMISSED: 'new_design_banner_dismissed',
+  NEW_DESIGN_BANNER_FEEDBACK_CLICKED: 'new_design_banner_feedback_clicked',
+  NEW_DESIGN_BANNER_OLD_VERSION_CLICKED: 'new_design_banner_old_version_clicked',
 
   // Mobile NavBar
   MOBILE_NAV_CLICKED: 'mobile_nav_clicked',

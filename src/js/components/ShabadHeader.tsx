@@ -32,7 +32,7 @@ export const ShabadHeader: React.FC = () => {
     <header className="shabad-header">
       <div className="shabad-header__left">
         <Link href="/" aria-label="Home" className="shabad-header__logo">
-          <SttmMark theme={isDarkMode ? 'dark' : 'light'} width={48} height={48} />
+          <SttmMark theme={isDarkMode ? 'dark' : 'light'} width={36} height={36} className="sttm-mark-logo" />
         </Link>
       </div>
 

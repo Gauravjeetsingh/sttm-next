@@ -12,9 +12,11 @@ exports[`Header — snapshots snapshot: logged in with unread badge + online ind
       style="opacity: 1; pointer-events: auto;"
     >
       <div
-        data-testid="doodle-logo"
-        height="48"
-        width="150"
+        class="sttm-mark-logo"
+        data-testid="sttm-mark"
+        data-theme="light"
+        height="36"
+        width="36"
       />
     </a>
     <div
@@ -106,9 +108,11 @@ exports[`Header — snapshots snapshot: logged out nav layout 1`] = `
       style="opacity: 1; pointer-events: auto;"
     >
       <div
-        data-testid="doodle-logo"
-        height="48"
-        width="150"
+        class="sttm-mark-logo"
+        data-testid="sttm-mark"
+        data-theme="light"
+        height="36"
+        width="36"
       />
     </a>
     <div

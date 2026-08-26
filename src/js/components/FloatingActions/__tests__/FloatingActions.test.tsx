@@ -49,9 +49,13 @@ describe('FloatingActions', () => {
     expect(screen.getByLabelText('Enter fullscreen')).toBeInTheDocument();
   });
 
-  it('shows exit fullscreen when in fullscreen mode', () => {
+  it('hides the fullscreen toggle once already in fullscreen mode', () => {
+    // Present (rendered for fullScreenMode) has its own exit button — this
+    // floating one would just be a redundant second "Exit fullscreen"
+    // control, so it's hidden rather than relabeled once fullScreenMode is on.
     renderFA({ isShowFullScreen: true }, { fullScreenMode: true });
-    expect(screen.getByLabelText('Exit fullscreen')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Exit fullscreen')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Enter fullscreen')).not.toBeInTheDocument();
   });
 
   it('scroll to top dispatches setAutoScrolling(false)', () => {

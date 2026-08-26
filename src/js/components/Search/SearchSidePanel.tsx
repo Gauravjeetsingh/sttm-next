@@ -27,6 +27,7 @@ import {
   AI_RELATED_GURBANI_FONT_SIZE,
   AI_RELATED_TRANSLATION_FONT_SIZE,
 } from '@/constants';
+import { KhalisAiLoginPrompt } from './KhalisAiLoginPrompt';
 
 interface SearchSidePanelProps {
   defaultQuery?: string;
@@ -274,12 +275,14 @@ function useAIShabadDetail(
  * it in the reading pane while keeping the Khalis AI panel open (type=ASK, no
  * `q`, so the thread isn't re-seeded).
  */
-const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string }> = ({ shabadId, turnLocalId }) => {
+const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string; preferVerseId?: string }> = ({ shabadId, turnLocalId, preferVerseId }) => {
   const { regenerateForShabad } = useShabadContext();
   const larivaar = useAppSelector((state) => state.larivaar);
   const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
   const lineHeight = useAppSelector((state) => state.lineHeight);
-  const verse = useAIShabadDetail(shabadId);
+  // Legacy backend: show the verse the search actually matched, not the
+  // shabad's first line (preferVerseId comes from the turn's legacyVerseIds).
+  const verse = useAIShabadDetail(shabadId, preferVerseId ?? null);
   if (!verse) return null;
   return (
     <ShabadCard
@@ -344,8 +347,10 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
       {/* Grounding readout: the answer verse the reading pane highlights and the
           resolved shabad. Debug aid — always rendered for now so
           answerVerses → highlight is easy to eyeball; re-gate behind NODE_ENV
-          once verified. */}
-      {turn.answer && (
+          once verified. Hidden for legacy-backend turns (turn.legacyVerseIds
+          is only set there) — that debug data is specific to the newer
+          backend's grounding/highlight machinery. */}
+      {turn.answer && !turn.legacyVerseIds && (
         <p className="ai-answer-card__debug">
           grounded → verse {turn.groundedVerseId ?? '—'} · shabad{' '}
           {turn.selectedShabadId ?? '—'}
@@ -364,7 +369,12 @@ const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
       <p className="search-side-panel__other-answers">Other Answers</p>
       <div className="search-side-panel__results">
         {ids.map((id) => (
-          <AIShabadCard key={id} shabadId={id} turnLocalId={turn.id} />
+          <AIShabadCard
+            key={id}
+            shabadId={id}
+            turnLocalId={turn.id}
+            preferVerseId={turn.legacyVerseIds?.[id]}
+          />
         ))}
       </div>
     </>
@@ -389,6 +399,13 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
         {turn.status === 'loading' ? (
           <KhalisAiTyping
             label={process.env.NODE_ENV === 'development' ? aiTurnStageLabel(turn) : undefined}
+          />
+        ) : turn.status === 'login_required' ? (
+          <KhalisAiLoginPrompt
+            onLogin={() => {
+              clickEvent({ action: ACTIONS.ASK_LOGIN_REQUIRED_LOGIN_CLICKED, label: 'follow_up' });
+              window.location.href = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.href)}`;
+            }}
           />
         ) : isTerminalEmpty ? (
           <div className="ai-answer-card">

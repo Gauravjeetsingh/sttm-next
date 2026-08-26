@@ -473,11 +473,7 @@
     align-items: flex-start;
     justify-content: flex-end;
     gap: 4px;
-    // No left padding — the wrapping .display-settings__block-row doesn't
-    // have the Larivaar header row's negative-margin trick, so the card's
-    // own left padding would otherwise double up and indent this content
-    // past the Larivaar label above it.
-    padding: 10px 12px 10px 0;
+    padding: 8px;
     border: none;
     border-radius: var(--sui-radii-md);
     background: var(--sui-semantic-background-page);

@@ -222,8 +222,11 @@ const Baani: React.FC<BaaniProps> = (props) => {
   else if (splitView) viewMode = 'split';
   else if (isReadingMode && !isSehajPaathMode) viewMode = 'reading';
 
-  // Filter gurbani
+  // Filter gurbani. gurbani can be momentarily undefined while shabad data is
+  // still loading (see the `gurbani?.length` guard above) — default to an
+  // empty array so the `.length` reads below don't throw during that window.
   const filteredGurbani = useMemo(() => {
+    if (!gurbani) return [];
     return isSundarGutkaRoute
       ? filterGurbaniOnSgBaaniLength(gurbani, sgBaaniLength)
       : gurbani;

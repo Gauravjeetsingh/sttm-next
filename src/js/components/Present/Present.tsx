@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { PrimaryButton, Icon, Tooltip, cn } from '@sikhi-ui/core';
 
 import Baani from '@/components/Baani';
 import { Meanings, Display } from '@/components/ShabadSettings';
-import { useShabadContext } from '@/hooks';
-import { toggleSettingsPanel } from '@/features/actions';
+import { ShabadNavArrowLeft, ShabadNavArrowRight } from '@/components/ShabadNavArrows';
+import { useShabadContext, useShabadNavigation } from '@/hooks';
+import { toggleSettingsPanel, setFullScreenMode } from '@/features/actions';
+import { toggleFullScreenMode } from '@/util';
 import { ROUTES } from '@/routes';
 import { SG_BAANIS_LENGTH_TO_EXISTS_MAP } from '@/constants';
 
@@ -51,14 +53,17 @@ function useControlsVisible(active: boolean): boolean {
   return visible;
 }
 
-// Fullscreen "present" mode: one verse at a time, arrow-key navigation, and
-// an auto-hiding top bar (Meanings/Display/All Options) + bottom slide
-// counter. Mounted by BaaniPageLayout whenever `fullScreenMode` is on —
-// entering fullscreen (via the Actions "Present" button or the floating
-// maximize button) always starts back at the shabad's first verse.
+// Fullscreen "present" mode: the whole shabad at once (not one verse at a
+// time), arrow-key/footer navigation between adjacent shabads, and an
+// auto-hiding top bar (Meanings/Display/All Options). Mounted by
+// BaaniPageLayout whenever `fullScreenMode` is on — entering fullscreen (via
+// the Actions "Present" button or the floating maximize button) shows the
+// shabad currently open.
 export const Present: React.FC = () => {
   const dispatch = useDispatch();
   const pathname = usePathname() ?? '';
+  const searchParams = useSearchParams();
+  const shabadId = searchParams.get('id') ?? '';
   const { shabadData } = useShabadContext();
   const isSundarGutkaRoute = pathname.includes(ROUTES.SUNDAR_GUTKA);
 
@@ -86,16 +91,11 @@ export const Present: React.FC = () => {
     return isSundarGutkaRoute ? filterGurbaniOnSgBaaniLength(raw, sgBaaniLength) : raw;
   }, [shabadData?.gurbani, isSundarGutkaRoute, sgBaaniLength]);
 
-  // Always the first verse on mount — Present remounts fresh each time
-  // fullscreen is entered (see BaaniPageLayout), so this never needs a reset
-  // effect for a shabad change mid-session.
-  const [verseIndex, setVerseIndex] = useState(0);
   const total = verses.length;
-  const hasPrevious = verseIndex > 0;
-  const hasNext = verseIndex < total - 1;
-
-  const goToPrevious = useCallback(() => setVerseIndex((i) => Math.max(0, i - 1)), []);
-  const goToNext = useCallback(() => setVerseIndex((i) => Math.min(total - 1, i + 1)), [total]);
+  // Previous/next SHABAD (not verse) — fullScreenMode is plain redux state,
+  // untouched by route changes, so goToPrevious/goToNext (a router.push to
+  // the adjacent shabad's id) keeps Present mounted and open across the nav.
+  const { hasPrevious, hasNext, goToPrevious, goToNext } = useShabadNavigation(shabadId);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -109,9 +109,15 @@ export const Present: React.FC = () => {
   const controlsVisible = useControlsVisible(total > 0);
   const [openPopup, setOpenPopup] = useState<'meanings' | 'display' | null>(null);
 
-  if (!shabadData || total === 0) return null;
+  // Mirrors the Actions "Present" button's enter path (see
+  // ShabadSettings/Actions.tsx) in reverse: drop the redux flag and exit the
+  // native Fullscreen API / body class together.
+  const handleExit = () => {
+    dispatch(setFullScreenMode(false));
+    toggleFullScreenMode(false);
+  };
 
-  const currentVerseId = verses[verseIndex]?.verseId;
+  if (!shabadData || total === 0) return null;
 
   return (
     <div className="present-overlay">
@@ -191,13 +197,28 @@ export const Present: React.FC = () => {
         </div>
       </div>
 
+      {/* Outside the topbar (which fades on idle) and pinned to the page's own
+          top-right corner, so it's reachable at all times, not just while the
+          rest of the controls are visible. */}
+      <PrimaryButton
+        className="present-overlay__exit"
+        variant="secondary"
+        mode="icon"
+        shape="circle"
+        size="sm"
+        aria-label="Exit presentation"
+        onClick={handleExit}
+      >
+        <Icon name="x" className="sui-icon--base" />
+      </PrimaryButton>
+
       <div className="present-overlay__stage">
         <Baani
           gurbani={verses}
           type={shabadData.type}
-          highlight={currentVerseId}
+          highlight={undefined}
           splitView={false}
-          showFullScreen
+          showFullScreen={false}
           isParagraphMode={false}
           isSundarGutkaRoute={isSundarGutkaRoute}
           isReadingMode={false}
@@ -218,41 +239,23 @@ export const Present: React.FC = () => {
           steekLanguages={steekLanguages}
           visraams={visraams}
           visraamStyle={visraamStyle}
-          isScroll={false}
         />
-      </div>
 
-      <div
-        className={cn(
-          'present-overlay__footer',
-          controlsVisible && 'present-overlay__footer--visible',
-        )}
-      >
-        <PrimaryButton
-          mode="icon"
-          shape="circle"
-          size="sm"
-          variant="ghost"
-          aria-label="Previous verse"
-          disabled={!hasPrevious}
-          onClick={goToPrevious}
-        >
-          <Icon name="chevron-left" className="sui-icon--base" />
-        </PrimaryButton>
-        <span className="present-overlay__counter">
-          {verseIndex + 1}/{total}
-        </span>
-        <PrimaryButton
-          mode="icon"
-          shape="circle"
-          size="sm"
-          variant="ghost"
-          aria-label="Next verse"
-          disabled={!hasNext}
-          onClick={goToNext}
-        >
-          <Icon name="chevron-right" className="sui-icon--base" />
-        </PrimaryButton>
+        {/* Inline at the end of the shabad's own content (scrolls with it),
+            not a floating/fixed bar — reached naturally once you've read to
+            the end, rather than hovering over the reading area at all times. */}
+        <div className="present-overlay__nav">
+          <ShabadNavArrowLeft
+            hasPrevious={hasPrevious}
+            onPrevious={goToPrevious}
+            previousLabel="Previous Shabad"
+          />
+          <ShabadNavArrowRight
+            hasNext={hasNext}
+            onNext={goToNext}
+            nextLabel="Next Shabad"
+          />
+        </div>
       </div>
     </div>
   );

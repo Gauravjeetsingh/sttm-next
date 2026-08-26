@@ -43,6 +43,11 @@ const nextConfig = {
     SHABAD_REVIEW_API: process.env.SHABAD_REVIEW_API || 'https://sodh-api.banidb.com',
     SODH_API: process.env.SODH_API || 'https://sodh-api.banidb.com',
     PRODUCTION: process.env.NODE_ENV === 'production' ? 'true' : 'false',
+    // When 'true', Khalis AI requests go to the legacy gurbanichatbot
+    // search+rephrase API (GURBANIBOT_URL above) instead of the newer
+    // streaming backend — same chat UI either way. See
+    // hooks/use-legacy-khalis-ai-turn.ts.
+    USE_LEGACY_CHATBOT: process.env.USE_LEGACY_CHATBOT === 'true' ? 'true' : 'false',
   },
 
   // Transpile legacy modules if needed

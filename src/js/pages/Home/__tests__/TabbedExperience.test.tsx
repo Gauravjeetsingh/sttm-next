@@ -76,6 +76,18 @@ jest.mock('@sikhi-ui/core', () => {
 
   const IconImpl = ({ name, size }: any) => <span data-testid={`icon-${name}`} data-size={size} />;
 
+  const BoxImpl = ({ children, className, variant }: any) => (
+    <div data-testid="box" data-variant={variant} className={className}>{children}</div>
+  );
+
+  const PrimaryButtonImpl = ({ children, className, onClick, ...rest }: any) => (
+    <button className={className} onClick={onClick} {...rest}>{children}</button>
+  );
+
+  const CloseButtonImpl = ({ className, onClick, label = 'Close' }: any) => (
+    <button aria-label={label} className={className} onClick={onClick} />
+  );
+
   const SearchBarImpl = (props: any) => {
     mockCapturedProps = props;
     return (
@@ -126,6 +138,9 @@ jest.mock('@sikhi-ui/core', () => {
     DoodleLogo: DoodleLogoImpl,
     Icon: IconImpl,
     SearchBar: SearchBarImpl,
+    Box: BoxImpl,
+    PrimaryButton: PrimaryButtonImpl,
+    CloseButton: CloseButtonImpl,
     useSpeechRecognition: useSpeechRecognitionImpl,
   };
 });

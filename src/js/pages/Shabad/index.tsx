@@ -155,6 +155,11 @@ const Shabad = (props: Props) => {
   // Ask mode, turn hasn't resolved a shabad yet: skeleton, or a message on a
   // terminal outcome that yields no shabad.
   if (isFromAskQuestion && !resolvedId) {
+    // The login prompt itself only shows in the side panel's chat thread —
+    // this pane just stays blank instead of duplicating it.
+    if (currentTurn?.status === 'login_required') {
+      return null;
+    }
     if (
       currentTurn?.status === 'no_match' ||
       currentTurn?.status === 'refused' ||

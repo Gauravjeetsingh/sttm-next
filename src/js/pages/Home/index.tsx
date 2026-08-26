@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import SearchForm from '@/components/Search/SearchForm';
 import SearchBarGroup from '@/components/Search/SearchBarGroup';
 import { Shortcuts } from './Shortcuts';
+import { NewDesignBanner } from './NewDesignBanner';
 import { HomepageBackgroundEffect } from '@/components/HomepageBackgroundFab';
 import type { HomepageBackgroundState } from '@/features/homepageBackground/homepageBackgroundSlice';
 import { SEARCH_TYPES } from '../../constants';
@@ -271,6 +272,7 @@ const Home: React.FC<HomeProps> = ({ history }) => {
           <HomepageBackgroundEffect />
           {/* Change-background feature hidden for now. */}
           {/* <HomepageBackgroundFab /> */}
+          <NewDesignBanner />
         </>
       )
       }

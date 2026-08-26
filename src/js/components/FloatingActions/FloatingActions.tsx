@@ -210,7 +210,11 @@ export const FloatingActions: React.FC<Props> = ({
           <Icon name="chevron-up" className="sui-icon--base" />
         </PrimaryButton>
       )}
-      {isShowFullScreen && (
+      {/* Hidden once already in fullscreen — Present (rendered for
+          fullScreenMode) has its own exit button, so this floating one would
+          just be a redundant second "Exit fullscreen" control. Still shown
+          as the entry point on normal pages, where fullScreenMode is false. */}
+      {isShowFullScreen && !fullScreenMode && (
         <PrimaryButton
           mode="icon"
           shape="rounded-md"
