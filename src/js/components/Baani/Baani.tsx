@@ -66,12 +66,16 @@ import { useVerseActions } from './use-verse-actions';
 // Helpers
 // ---------------------------------------------------------------------------
 
-function filterGurbaniOnSgBaaniLength(gurbani: any[], sgBaaniLength: any): any[] {
-  const key =
-    SG_BAANIS_LENGTH_TO_EXISTS_MAP[
-      sgBaaniLength as keyof typeof SG_BAANIS_LENGTH_TO_EXISTS_MAP
-    ];
-  return gurbani.filter((c) => !!c[key]);
+function filterGurbaniOnSgBaaniLength<T extends Record<string, unknown>>(
+  gurbani: T[],
+  sgBaaniLength: string | null,
+): T[] {
+  const key = sgBaaniLength
+    ? SG_BAANIS_LENGTH_TO_EXISTS_MAP[
+        sgBaaniLength as keyof typeof SG_BAANIS_LENGTH_TO_EXISTS_MAP
+      ]
+    : undefined;
+  return key ? gurbani.filter((c) => !!c[key]) : gurbani;
 }
 
 function getOrderedSteekLanguages(selected: string[]): string[] {
@@ -91,21 +95,21 @@ function getEffectiveTranslationLanguages(translationLanguages: string[], steekL
 interface BaaniProps {
   gurbani?: any[];
   type: string;
-  highlight: any;
+  highlight?: string | number;
   splitView: boolean;
   showFullScreen?: boolean;
   isParagraphMode: boolean;
   isSundarGutkaRoute: boolean;
   isReadingMode: boolean;
   isSehajPaathMode?: boolean;
-  sgBaaniLength: any;
+  sgBaaniLength: string | null;
   larivaarAssist: boolean;
   larivaar: boolean;
   unicode: boolean;
-  fontSize: any;
-  lineHeight: any;
-  translationFontSize: any;
-  transliterationFontSize: any;
+  fontSize: number;
+  lineHeight: number;
+  translationFontSize: number;
+  transliterationFontSize: number;
   fontFamily?: string | null;
   centerAlignGurbani: boolean;
   transliterationLanguages: string[];
@@ -116,9 +120,9 @@ interface BaaniProps {
   visraams: boolean;
   visraamStyle: string | null;
   isScroll?: boolean;
-  onBaaniLineClick?: any;
+  onBaaniLineClick?: (verseId: number) => () => void;
   source?: string;
-  history?: any;
+  history?: { push: (url: string, options?: { scroll?: boolean }) => void };
   ang?: number;
 }
 
@@ -384,7 +388,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
       <div ref={verseContainerRef} style={{ display: 'contents' }}>
       <GurbaniVerseList
         verses={filteredGurbani}
-        highlight={highlight != null ? parseInt(highlight, 10) : undefined}
+        highlight={highlight != null ? parseInt(String(highlight), 10) : undefined}
         activeVerse={filteredGurbani.length > 0 ? getVerseId(filteredGurbani[0]) : undefined}
         viewMode={viewMode as any}
         unicode={unicode}
@@ -451,7 +455,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
         ]}
         onVerseClick={
           onBaaniLineClick
-            ? (verseId: any) => onBaaniLineClick(verseId)()
+            ? (verseId: number) => onBaaniLineClick(verseId)()
             : undefined
         }
         highlightRef={setHighlightRef}
@@ -462,7 +466,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
           <InView onChange={prefetchAng}>
             <div data-first-paragraph data-ang={ang} />
           </InView>
-          <InView onChange={changeAng({ history, source, ang })}>
+          <InView onChange={history ? changeAng({ history, source, ang }) : undefined}>
             <div data-middle-paragraph data-ang={ang} />
           </InView>
           <div className="ang-separator">
