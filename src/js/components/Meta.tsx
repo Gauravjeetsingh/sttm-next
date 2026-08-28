@@ -8,7 +8,6 @@ import {
   toNavURL,
   getSourceId,
   getWriter,
-  getRaag,
   clickEvent,
   ACTIONS,
 } from '@/util';
@@ -63,8 +62,6 @@ const Meta: React.FC<MetaProps> = ({
   // Two-row text for the audio player (replaces the old .meta-info line):
   // row 1 — source / raag / ang with hyperlinks; row 2 — the author link.
   const sourceId = getSourceId(info);
-  const raag = getRaag(info);
-  const hasRaag = raag && raag['english'] && raag['english'] !== 'null';
   const writer = getWriter(info);
   const angLabel = sourceId === 'G' || sourceId === 'D' ? 'Ang' : 'Pannaa';
 
