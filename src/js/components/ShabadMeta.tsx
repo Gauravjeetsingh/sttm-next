@@ -3,7 +3,7 @@ import { useAppSelector } from '@/features/store/hooks';
 import { useSearchParams, usePathname } from 'next/navigation';
 import Meta from '@/components/Meta';
 import { useShabadContext } from '@/hooks';
-import { SEARCH_TYPES } from '@/constants';
+import { SEARCH_TYPES, SG_MULTIPLE_VERSION_BAANIS } from '@/constants';
 import { useSundarGutka } from '@/pages/SundarGutka/use-sundar-gutka';
 import { baaniNameToIdMapper } from '@/pages/SundarGutka/utils';
 
@@ -33,6 +33,12 @@ const ShabadMeta = () => {
   const sgBaani = baanies?.find((b) => String(b.ID) === String(sgBaaniId));
   const baniTitle = sgBaani ? sgBaani.gurmukhiUni : null;
 
+  // Some Sundar Gutka banis ship in multiple lengths (Short → Extra Long).
+  // Only those get the length dropdown next to the bani header.
+  const hasMultipleBaaniLengths = sgBaani
+    ? SG_MULTIPLE_VERSION_BAANIS.some((id) => String(id) === String(sgBaani.ID))
+    : false;
+
   return (
     <Meta
       isArrowsHidden={isMultiPage || type === 'shabad'}
@@ -41,6 +47,7 @@ const ShabadMeta = () => {
       nav={nav}
       type={type}
       baniTitle={baniTitle}
+      showBaaniLengthSelector={hasMultipleBaaniLengths}
       translationLanguages={translationLanguages}
       transliterationLanguages={transliterationLanguages}
     />

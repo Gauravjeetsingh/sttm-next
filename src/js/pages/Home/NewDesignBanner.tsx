@@ -1,21 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, PrimaryButton, CloseButton } from '@sikhi-ui/core';
-import { getBooleanFromLocalStorage, saveToLocalStorage } from '@/util/localstorage';
 import { openFreshworksWidget } from '@/util/freshworks';
 import { clickEvent, ACTIONS } from '@/util/analytics';
-
-const DISMISSED_KEY = 'newDesignBannerDismissed';
+import {
+  isNewDesignBannerDismissed,
+  dismissNewDesignBanner,
+  setNewDesignBannerVisible,
+} from '@/util/new-design-banner';
 
 export const NewDesignBanner: React.FC = () => {
-  const [dismissed, setDismissed] = useState(() =>
-    getBooleanFromLocalStorage(DISMISSED_KEY, false)
-  );
+  const [dismissed, setDismissed] = useState(isNewDesignBannerDismissed);
+
+  // Keep the shared visibility store in sync so the footer can hide its own
+  // copy of these links while the banner is showing.
+  useEffect(() => {
+    setNewDesignBannerVisible(!dismissed);
+    return () => setNewDesignBannerVisible(false);
+  }, [dismissed]);
 
   if (dismissed) return null;
 
   const handleDismiss = () => {
     clickEvent({ action: ACTIONS.NEW_DESIGN_BANNER_DISMISSED, label: 'home' });
-    saveToLocalStorage(DISMISSED_KEY, true);
+    dismissNewDesignBanner();
     setDismissed(true);
   };
 

@@ -17,6 +17,7 @@ import { useShabadAudio } from '@/hooks';
 import { ShabadActions } from '@/components/ShabadSettings';
 import MetaAudioPlayer from './MetaAudioPlayer';
 import HukamnamaMeta from './HukamnamaMeta';
+import BaaniLengthSelect from './BaaniLengthSelect';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
@@ -36,6 +37,11 @@ interface MetaProps {
   isArrowsHidden?: boolean;
   /** Bani name (Gurmukhi) shown as the meta title for banis with no shabad source/audio. */
   baniTitle?: string | null;
+  /**
+   * Show the Sundar Gutka baani-length dropdown to the right of the bani
+   * header. Only set for banis that have more than one length available.
+   */
+  showBaaniLengthSelector?: boolean;
 }
 
 const Meta: React.FC<MetaProps> = ({
@@ -43,6 +49,7 @@ const Meta: React.FC<MetaProps> = ({
   info,
   nav = {},
   baniTitle,
+  showBaaniLengthSelector = false,
 }) => {
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -59,7 +66,7 @@ const Meta: React.FC<MetaProps> = ({
   const raag = getRaag(info);
   const hasRaag = raag && raag['english'] && raag['english'] !== 'null';
   const writer = getWriter(info);
-  const angLabel = sourceId === 'G' ? 'Ang' : 'Pannaa';
+  const angLabel = sourceId === 'G' || sourceId === 'D' ? 'Ang' : 'Pannaa';
 
   const hasWriter = writer && writer['english'] && writer['english'] !== 'null';
 
@@ -98,8 +105,29 @@ const Meta: React.FC<MetaProps> = ({
 
   const todayDate = new Date(new Date().toDateString());
 
+  // Right-of-header actions: the Sundar Gutka baani-length dropdown (only for
+  // multi-length banis) and, on mobile, the shabad actions menu.
+  const baaniLengthSelect =
+    baniTitle && showBaaniLengthSelector ? (
+      <BaaniLengthSelect className="meta-audio__baani-length" />
+    ) : null;
+  const mobileActions = isMobile ? <ShabadActions mode="menu" /> : null;
+  const metaActions =
+    baaniLengthSelect || mobileActions ? (
+      <>
+        {baaniLengthSelect}
+        {mobileActions}
+      </>
+    ) : undefined;
+
   return (
-    <div ref={wrapperRef} id="metadata" className={`metadata-${type}`}>
+    <div
+      ref={wrapperRef}
+      id="metadata"
+      className={[`metadata-${type}`, baniTitle ? 'metadata--sundar-gutka' : '']
+        .filter(Boolean)
+        .join(' ')}
+    >
       {isHukamnama && (
         <div className="meta">
           <HukamnamaMeta
@@ -116,7 +144,7 @@ const Meta: React.FC<MetaProps> = ({
         title={audioTitle}
         author={audioAuthor}
         showPlayer={isShabadPlayable && showShabadAudioPlayer}
-        actions={isMobile ? <ShabadActions mode="menu" /> : undefined}
+        actions={metaActions}
       />
     </div>
   );

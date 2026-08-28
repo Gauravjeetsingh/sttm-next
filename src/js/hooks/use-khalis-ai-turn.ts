@@ -16,9 +16,10 @@ export type KhalisAiStatus =
   | 'no_match'
   | 'refused'
   | 'error'
-  // Backend was never called — the asker wasn't logged in. Never persisted
-  // (see isTerminalStatus), and cleared outright once logged in (see the
-  // effect below) rather than replayed — the asker just asks again.
+  // Backend was never called — the asker wasn't logged in and has already used
+  // their one free question (see grantFreeQuestion). Never persisted (see
+  // isTerminalStatus), and cleared outright once logged in (see the effect
+  // below) rather than replayed — the asker just asks again.
   | 'login_required';
 
 export interface KhalisAiTurnState {
@@ -258,6 +259,35 @@ function conversationTurnId(): string {
 
 const CONVERSATION_STORAGE_KEY = 'khalis-ai:conversation';
 
+// Set once a logged-out visitor has spent their single free question. Persisted
+// (separately from the thread, which drops login_required turns) so reloading
+// the page can't hand out another free question.
+const FREE_QUESTION_STORAGE_KEY = 'khalis-ai:free-question-used';
+
+function freeQuestionUsed(): boolean {
+  try {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem(FREE_QUESTION_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+// Consumes the one free question a logged-out visitor is allowed before the
+// login prompt: returns true at most once per browser, marking it spent.
+function grantFreeQuestion(): boolean {
+  if (freeQuestionUsed()) return false;
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(FREE_QUESTION_STORAGE_KEY, 'true');
+    }
+  } catch {
+    // Ignore storage failures (private mode / quota) — the visitor still gets
+    // this answer; they just may get another free one on reload.
+  }
+  return true;
+}
+
 function isTerminalStatus(status: KhalisAiStatus): boolean {
   return (
     status === 'answered' ||
@@ -295,9 +325,11 @@ function persistTurns(turns: ConversationTurn[]): void {
 
 // Manages a Khalis AI chat as a growing thread of turns. `ask` appends a
 // follow-up within the same session; `start` begins a new chat (new session).
-// `isLoggedIn` gates the actual backend call — a logged-out asker gets a
-// 'login_required' turn back instead (see KhalisAiStatus), so the composer
-// still visibly "sends" but no question ever reaches the backend unauthenticated.
+// `isLoggedIn` gates the actual backend call — a logged-out asker gets one
+// question answered (see grantFreeQuestion) and then a 'login_required' turn
+// back instead (see KhalisAiStatus) for every question after that, so the
+// composer still visibly "sends" but no further question reaches the backend
+// unauthenticated.
 export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversation {
   const [turns, setTurns] = useState<ConversationTurn[]>([]);
   const [hydrated, setHydrated] = useState(false);
@@ -368,7 +400,7 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
       const q = question.trim();
       if (!q) return;
       const id = conversationTurnId();
-      if (!isLoggedIn) {
+      if (!isLoggedIn && !grantFreeQuestion()) {
         setTurns((prev) => [...prev, { id, question: q, ...INITIAL, status: 'login_required' }]);
         return;
       }
@@ -388,7 +420,7 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
         return;
       }
       const id = conversationTurnId();
-      if (!isLoggedIn) {
+      if (!isLoggedIn && !grantFreeQuestion()) {
         setTurns([{ id, question: q, ...INITIAL, status: 'login_required' }]);
         return;
       }

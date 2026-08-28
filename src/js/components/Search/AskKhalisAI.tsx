@@ -168,6 +168,7 @@ export const AskKhalisAI = ({
         autoComplete: 'off',
         autoCorrect: 'off',
         spellCheck: false,
+        rows: 2,
       }}
     />
   );

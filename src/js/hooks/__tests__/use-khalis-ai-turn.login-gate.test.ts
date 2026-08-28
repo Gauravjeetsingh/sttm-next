@@ -22,6 +22,8 @@ jest.mock('../use-legacy-khalis-ai-turn', () => ({
 
 import { useKhalisAiConversation } from '../use-khalis-ai-turn';
 
+const FREE_QUESTION_KEY = 'khalis-ai:free-question-used';
+
 describe('useKhalisAiConversation — login gating', () => {
   beforeEach(() => {
     mockAskTurn.mockClear();
@@ -29,7 +31,24 @@ describe('useKhalisAiConversation — login gating', () => {
     window.localStorage.clear();
   });
 
-  it('start(): logged out — pushes a login_required turn and never calls the backend', () => {
+  it('start(): logged out, first question — answers it via the backend (one free question)', () => {
+    const { result } = renderHook(() => useKhalisAiConversation(false));
+
+    act(() => {
+      result.current.start('what is peace?');
+    });
+
+    expect(result.current.turns).toHaveLength(1);
+    expect(result.current.turns[0]).toMatchObject({
+      question: 'what is peace?',
+      status: 'loading',
+    });
+    expect(mockAskTurn).toHaveBeenCalledTimes(1);
+    expect(window.localStorage.getItem(FREE_QUESTION_KEY)).toBe('true');
+  });
+
+  it('start(): logged out, after the free question is spent — pushes login_required, no backend call', () => {
+    window.localStorage.setItem(FREE_QUESTION_KEY, 'true');
     const { result } = renderHook(() => useKhalisAiConversation(false));
 
     act(() => {
@@ -59,19 +78,41 @@ describe('useKhalisAiConversation — login gating', () => {
     expect(mockAskTurn).toHaveBeenCalledTimes(1);
   });
 
-  it('ask(): logged out — appends a login_required turn without calling the backend', () => {
+  it('ask(): logged out — answers the first question, then gates every follow-up on login', () => {
     const { result } = renderHook(() => useKhalisAiConversation(false));
+
+    act(() => {
+      result.current.ask('what is peace?');
+    });
+    expect(result.current.turns[0].status).toBe('loading');
+    expect(mockAskTurn).toHaveBeenCalledTimes(1);
 
     act(() => {
       result.current.ask('and what about suffering?');
     });
+    expect(result.current.turns).toHaveLength(2);
+    expect(result.current.turns[1].status).toBe('login_required');
+    expect(mockAskTurn).toHaveBeenCalledTimes(1);
+  });
 
-    expect(result.current.turns).toHaveLength(1);
-    expect(result.current.turns[0].status).toBe('login_required');
-    expect(mockAskTurn).not.toHaveBeenCalled();
+  it('the spent-free-question flag survives a remount, so a reload cannot hand out another', () => {
+    const first = renderHook(() => useKhalisAiConversation(false));
+    act(() => {
+      first.result.current.start('what is peace?');
+    });
+    expect(first.result.current.turns[0].status).toBe('loading');
+
+    // A fresh mount (as after a page reload) with the flag still in storage.
+    const second = renderHook(() => useKhalisAiConversation(false));
+    act(() => {
+      second.result.current.start('what else brings peace?');
+    });
+    expect(second.result.current.turns[0].status).toBe('login_required');
+    expect(mockAskTurn).toHaveBeenCalledTimes(1);
   });
 
   it('a login_required turn is not persisted to localStorage (so it never survives a reload)', () => {
+    window.localStorage.setItem(FREE_QUESTION_KEY, 'true');
     const { result } = renderHook(() => useKhalisAiConversation(false));
 
     act(() => {
@@ -84,6 +125,7 @@ describe('useKhalisAiConversation — login gating', () => {
   });
 
   it('clears a login_required turn once isLoggedIn flips true, without calling the backend', () => {
+    window.localStorage.setItem(FREE_QUESTION_KEY, 'true');
     const { result, rerender } = renderHook(
       ({ isLoggedIn }) => useKhalisAiConversation(isLoggedIn),
       { initialProps: { isLoggedIn: false } },
@@ -102,6 +144,7 @@ describe('useKhalisAiConversation — login gating', () => {
   });
 
   it('re-running start() after login succeeds runs the real backend for the same question', () => {
+    window.localStorage.setItem(FREE_QUESTION_KEY, 'true');
     const { result, rerender } = renderHook(
       ({ isLoggedIn }) => useKhalisAiConversation(isLoggedIn),
       { initialProps: { isLoggedIn: false } },
@@ -123,6 +166,7 @@ describe('useKhalisAiConversation — login gating', () => {
   });
 
   it('only clears login_required turns, leaving other turns in the thread alone', () => {
+    window.localStorage.setItem(FREE_QUESTION_KEY, 'true');
     const { result, rerender } = renderHook(
       ({ isLoggedIn }) => useKhalisAiConversation(isLoggedIn),
       { initialProps: { isLoggedIn: true } },

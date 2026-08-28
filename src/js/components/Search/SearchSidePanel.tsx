@@ -404,7 +404,13 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
           <KhalisAiLoginPrompt
             onLogin={() => {
               clickEvent({ action: ACTIONS.ASK_LOGIN_REQUIRED_LOGIN_CLICKED, label: 'follow_up' });
-              window.location.href = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.href)}`;
+              // Return to the exact page (with its ?type/?q). The SSO service
+              // appends `?token=…` even onto a redirect_url that already has a
+              // query string; Layout.processAuth normalises that stray `?` and
+              // keeps us here rather than bouncing to the home page.
+              window.location.href = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(
+                window.location.href,
+              )}`;
             }}
           />
         ) : isTerminalEmpty ? (
