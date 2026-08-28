@@ -9,7 +9,15 @@ jest.mock('next/navigation', () => ({
 }));
 
 jest.mock('@sikhi-ui/core', () => ({
-  PrimaryButton: ({ children, onClick, ...rest }) => {
+  PrimaryButton: ({ children, onClick, ...rest }: React.PropsWithChildren<{
+    onClick?: () => void;
+    leftIcon?: React.ReactNode;
+    rightIcon?: React.ReactNode;
+    variant?: string;
+    mode?: string;
+    size?: string;
+    shape?: string;
+  }> & React.HTMLAttributes<HTMLButtonElement>) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { variant, mode, size, shape, leftIcon, rightIcon, ...domRest } = rest;
     return (
@@ -20,9 +28,9 @@ jest.mock('@sikhi-ui/core', () => ({
       </button>
     );
   },
-  Icon: ({ name, size }) => <span data-icon={name} data-size={size} />,
+  Icon: ({ name, size }: { name?: string; size?: string }) => <span data-icon={name} data-size={size} />,
   Divider: () => <hr />,
-  Dialog: ({ children, isOpen, headerLeft, headerRight }) =>
+  Dialog: ({ children, isOpen, headerLeft, headerRight }: { children?: React.ReactNode; isOpen?: boolean; headerLeft?: React.ReactNode; headerRight?: React.ReactNode }) =>
     isOpen ? (
       <div>
         {headerLeft}
