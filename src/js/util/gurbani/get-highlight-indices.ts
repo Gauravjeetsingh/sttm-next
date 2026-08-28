@@ -50,10 +50,10 @@ export const getHighlightIndices = (
       // remove i from start of words
       baaniWords = baaniWords.map((w) => (w.startsWith('i') ? w.slice(1) : w));
       const baaniLetters = baaniWords.map((word) => word[0]).join('');
-      let q = mainQuery.split('+');
+      const q = mainQuery.split('+');
       q.forEach((subQuery) => {
         if (subQuery.includes('*')) {
-          let subWords = subQuery.split('*');
+          const subWords = subQuery.split('*');
           subWords.forEach((sw) => {
             start = baaniLetters.indexOf(sw);
             end = start + sw.length;
@@ -117,10 +117,10 @@ export const getHighlightIndices = (
         // baaniWords = baaniWords.map(w => (w.startsWith('i') ? w.slice(1) : w));
         const baaniLetters = baaniWords.map((word) => word[0]).join('');
 
-        let q = mainQuery.split('+');
+        const q = mainQuery.split('+');
         q.forEach((subQuery) => {
           if (subQuery.includes('*')) {
-            let subWords = subQuery.split('*');
+            const subWords = subQuery.split('*');
             subWords.forEach((sw) => {
               start = baaniLetters.indexOf(sw);
               end = start + sw.length;

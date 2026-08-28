@@ -10,9 +10,12 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-jest.mock('@/components/Meta', () => ({ type, info }: any) => (
-  <div data-testid="meta" data-type={type} data-source={info?.source?.english} />
-));
+jest.mock('@/components/Meta', () => {
+  const Meta = ({ type, info }: any) => (
+    <div data-testid="meta" data-type={type} data-source={info?.source?.english} />
+  );
+  return Meta;
+});
 
 jest.mock('@/pages/SundarGutka/use-sundar-gutka', () => ({
   useSundarGutka: () => ({ baanies: [], isLoading: false }),

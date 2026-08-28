@@ -120,6 +120,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
       isHome = false,
       autoScrollMode,
       pathname = '/',
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- destructured to omit `search` from ...props
       search = '',
       ...props
     } = this.props;

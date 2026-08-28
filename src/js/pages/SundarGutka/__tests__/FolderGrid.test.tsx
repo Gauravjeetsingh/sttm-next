@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 jest.mock('@sikhi-ui/core', () => ({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- destructured to omit these props from ...rest so they are not spread onto the DOM button.
   PrimaryButton: ({ children, onClick, className, disabled, variant: _v, mode: _m, size: _s, shape: _sh, leftIcon: _li, ...rest }: any) => (
     <button onClick={onClick} className={className} disabled={disabled} {...rest}>{children}</button>
   ),
@@ -36,7 +37,10 @@ jest.mock('@sikhi-ui/core', () => ({
   cn: (...inputs: unknown[]) => inputs.filter(Boolean).join(' '),
 }));
 
-jest.mock('next/link', () => ({ children, href }: any) => <a href={href}>{children}</a>);
+jest.mock('next/link', () => {
+  const Link = ({ children, href }: any) => <a href={href}>{children}</a>;
+  return Link;
+});
 jest.mock('react-redux', () => ({
   ...jest.requireActual('react-redux'),
   useDispatch: () => jest.fn(),

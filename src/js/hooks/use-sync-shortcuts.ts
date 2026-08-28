@@ -99,7 +99,6 @@ export function useSyncShortcuts() {
       cancelled = true;
     };
     // Only run on user login/logout, not on every shortcuts change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.nameID]);
 
   // On Redux shortcuts changes: debounced PUT to server

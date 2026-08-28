@@ -16,7 +16,10 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-jest.mock('react-date-picker', () => () => <div>react calendar</div>)
+jest.mock('react-date-picker', () => {
+  const DatePicker = () => <div>react calendar</div>;
+  return DatePicker;
+})
 
 // Avoid dragging the linked @sikhi-ui/core (its own React copy) into the
 // snapshot test. MetaAudioPlayer uses CircularProgress / PrimaryButton / Icon

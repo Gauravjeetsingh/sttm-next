@@ -280,7 +280,6 @@ export function useSyncPothi() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.nameID]);
 
   // On pothi.folders changes: debounced PUT.
@@ -332,6 +331,5 @@ export function useSyncPothi() {
     };
     // We only want to debounce on folder changes; stagedBani is UI
     // transient and shouldn't trigger a PUT.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pothi?.folders, user?.nameID]);
 }

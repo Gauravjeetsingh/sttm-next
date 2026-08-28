@@ -204,7 +204,6 @@ export function useSyncFolders() {
     };
     // Only re-check when login state changes — not on every folders update
     // (this effect's own dispatch would otherwise re-trigger it).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.nameID]);
 
   // On user login: fetch from server and merge.
@@ -291,7 +290,6 @@ export function useSyncFolders() {
       cancelled = true;
     };
     // Only run on user login/logout, not on every folders change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.nameID]);
 
   // On Redux folders changes: debounced PUT to server.
