@@ -62,10 +62,12 @@ export const AppSidebar = () => {
   };
 
   const handleLogin = () => {
+    clickEvent({ action: ACTIONS.SIDEBAR_LOGIN, label: `page:${pathname}` });
     window.location.href = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
   };
 
   const handleLogout = () => {
+    clickEvent({ action: ACTIONS.SIDEBAR_LOGOUT, label: `page:${pathname}` });
     window.location.href = '/?logout=success';
   };
 

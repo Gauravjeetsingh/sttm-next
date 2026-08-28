@@ -192,6 +192,7 @@ export const Shortcuts = () => {
                           icon={<Icon name="plus" className="sui-icon--base" />}
                           aria-label="Add Shabad"
                           onClick={() => {
+                            clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPTION_SELECTED, label: 'option:shabad' });
                             clickEvent({ action: ACTIONS.ADD_SHABAD_MODAL_OPENED, label: 'add_shabad' });
                             setDialogView('search-shabad');
                           }}
@@ -201,6 +202,7 @@ export const Shortcuts = () => {
                           icon={<Icon name="plus" className="sui-icon--base" />}
                           aria-label="Add Bani"
                           onClick={() => {
+                            clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPTION_SELECTED, label: 'option:bani' });
                             clickEvent({ action: ACTIONS.ADD_BANI_MODAL_OPENED, label: 'add_bani' });
                             setDialogView('search-bani');
                           }}
