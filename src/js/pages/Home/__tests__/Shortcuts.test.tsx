@@ -114,8 +114,11 @@ jest.mock('@/util', () => ({
 }));
 
 jest.mock('@/util/analytics', () => ({
-  ACTIONS: { SEHAJ_PAATH_LINK: 'sehaj_paath_link' },
+  ...jest.requireActual('@/util/analytics'),
   clickEvent: jest.fn(),
+  trackEvent: jest.fn(),
+  errorEvent: jest.fn(),
+  useFlow: () => ({ flowId: 'test-flow', start: jest.fn(), track: jest.fn(), end: jest.fn() }),
 }));
 
 jest.mock('@/constants', () => ({
