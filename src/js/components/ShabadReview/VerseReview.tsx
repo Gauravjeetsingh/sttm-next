@@ -49,18 +49,21 @@ const VerseReview: React.FC<VerseReviewProps> = ({
     fetch('/api/ai-translations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ verse_id: [verse.verseId] }),
+      // bani_type is always "shabad" here; review runs on shabads, not Sundar Gutka baanies.
+      body: JSON.stringify({ verse_id: [verse.verseId], bani_type: 'shabad' }),
     })
       .then((response) => response.json())
       .then((data) => {
         if (cancelled) return;
-        const aiTranslation = data?.verses?.[verse.verseId];
-        if (!aiTranslation) return;
+        const entries = data?.verses?.[verse.verseId];
+        if (!Array.isArray(entries)) return;
         let text = '';
-        (aiTranslation.text || []).forEach((item: AI_Translation_Text) => {
-          text += item.translation_text + ' ';
-          setTranslationId(item.translation_id);
-        });
+        entries
+          .filter((item: AI_Translation_Text) => item.type === 'pss')
+          .forEach((item: AI_Translation_Text) => {
+            text += item.translation_text + ' ';
+            setTranslationId(item.translation_id);
+          });
         const trimmed = text.trim();
         setTranslationText(trimmed);
         setSuggested(trimmed);

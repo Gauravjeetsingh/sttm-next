@@ -6,6 +6,7 @@ import Fetch from '../Fetch';
 import ShabadSkeleton from '@/pages/Shabad/ShabadSkeleton';
 import { pageView } from '../../util/analytics';
 import { getBaaniUrl, getRouteValue, getPageView, getGurbani } from './utils';
+import { routes } from './constants';
 
 interface IRenderShabadsProps {
   sundarGutkaBaaniId?: string | number;
@@ -42,6 +43,8 @@ export const RenderShabads: React.FC<IRenderShabadsProps> = ({
         return (
           <ShabadContent
             type="shabad"
+            // "bani" for Sundar Gutka baanies, "shabad" for Amrit Keertan shabads.
+            baniType={routeValue === routes.sundarGutka ? 'bani' : 'shabad'}
             info={data.baniInfo || data.shabadInfo}
             nav={data.nav}
             gurbani={getGurbani({ data, routeValue })}

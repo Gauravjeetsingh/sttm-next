@@ -77,6 +77,9 @@ jest.mock('@sikhi-ui/core', () => {
   const DoodleLogo = ({ className, ...rest }: any) => (
     <div data-testid="doodle-logo" className={className} {...rest} />
   );
+  const SttmMark = ({ theme, ...rest }: any) => (
+    <div data-testid="sttm-mark" data-theme={theme} {...rest} />
+  );
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const Adorner = ({ children, bottomLeft, className, placement: _p, ...rest }: any) => (
     <div data-testid="adorner" className={className} {...rest}>
@@ -109,6 +112,7 @@ jest.mock('@sikhi-ui/core', () => {
     SideLabeledButton,
     PrimaryButton,
     DoodleLogo,
+    SttmMark,
     Adorner,
     Indicator,
     useTheme,

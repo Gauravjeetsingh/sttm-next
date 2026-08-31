@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { PrimaryButton, Icon, FatehLinkBar } from '@sikhi-ui/core';
 import DonateButton from './DonateButton';
 import { ROUTES } from '@/routes';
 import { openFreshworksWidget } from '@/util/freshworks';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import {
+  isNewDesignBannerVisible,
+  subscribeNewDesignBannerVisibility,
+} from '@/util/new-design-banner';
 
 const footerLinks = [
   { id: 'help', label: 'Help', href: 'https://support.khalisfoundation.org/' },
@@ -12,7 +16,20 @@ const footerLinks = [
   { id: 'download', label: 'Download', href: 'https://khalisfoundation.org/portfolio/sikhitothemax/' },
 ];
 
+// Old (pre-redesign) SikhiToTheMax web app.
+const OLD_VERSION_URL = 'https://sikhitothemax.org';
+
 const Footer: React.FC = () => {
+  // The home-page "new design" banner carries the same two links; while it's
+  // visible, don't show the footer copy as well.
+  const [bannerVisible, setBannerVisible] = useState(isNewDesignBannerVisible);
+  useEffect(() => subscribeNewDesignBannerVisibility(setBannerVisible), []);
+
+  const handleFeedback = () => {
+    clickEvent({ action: ACTIONS.NEW_DESIGN_BANNER_FEEDBACK_CLICKED, label: 'footer' });
+    openFreshworksWidget();
+  };
+
   return (
     <footer className="footer">
       <div className="footer__left">
@@ -31,6 +48,23 @@ const Footer: React.FC = () => {
           onChange={(id) => clickEvent({ action: ACTIONS.FOOTER_LINK_CLICKED, label: id })}
         />
       </div>
+      {!bannerVisible && (
+        <div className="footer__whatsnew">
+          <button type="button" className="footer__whatsnew-link" onClick={handleFeedback}>
+            Give feedback
+          </button>
+          <span className="footer__whatsnew-sep" aria-hidden="true">&middot;</span>
+          <a
+            className="footer__whatsnew-link"
+            href={OLD_VERSION_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => clickEvent({ action: ACTIONS.NEW_DESIGN_BANNER_OLD_VERSION_CLICKED, label: 'footer' })}
+          >
+            Go back to old version
+          </a>
+        </div>
+      )}
       <div className="footer__right">
         <span className="footer__copyright">
           Copyright &copy; 2026 Khalis Foundation,<br />

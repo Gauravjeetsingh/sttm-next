@@ -46,3 +46,38 @@
   font-weight: var(--sui-typography-font-weights-bold);
   color: var(--sui-semantic-accent-default);
 }
+
+// New-design banner: same glass card, but two actions (a feedback button
+// plus a plain link) side by side instead of the single .banner-glass-link.
+// Floats fixed rather than sitting in the page's normal flow, so it doesn't
+// grow the home page's height and push the (sticky-to-viewport-bottom on
+// short pages) footer below the fold. The bottom offset clears the
+// single-row footer's own height (~73px) plus a gap, so the two don't
+// overlap — the footer is hidden below the `mobile` breakpoint, so no
+// separate offset is needed there.
+.new-design-banner {
+  position: fixed;
+  bottom: 108px;
+  right: 24px;
+  z-index: 100;
+  max-width: 360px;
+  animation: banner-slide-in 0.3s ease-out;
+
+  @include mobile {
+    bottom: 24px;
+    left: 16px;
+    right: 16px;
+    max-width: none;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 12px;
+
+    .banner-glass-link {
+      margin-top: 0;
+    }
+  }
+}

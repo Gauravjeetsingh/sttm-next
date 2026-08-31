@@ -25,10 +25,13 @@ export interface FeedbackData {
 }
 
 export interface AI_Translation_Text {
+  // "pss" (full translation), "pss_simple" (short) or "pss-padarth" (word meanings).
+  type?: string;
   prompt_id: number;
   run_id: number;
   translation_id: number;
   translation_text: string;
+  is_scholar_reviewed?: number;
 }
 
 export type RatingType = 'accuracy' | 'readability' | 'tone' | 'appropriateness';

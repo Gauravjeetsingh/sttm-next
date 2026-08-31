@@ -241,7 +241,7 @@ export const SundarGutkaSidePanel: React.FC<SundarGutkaSidePanelProps> = ({ tabb
         <PrimaryInput
           className="sundar-gutka-side-panel__search-input"
           placeholder="Search banis..."
-          shape="rounded-lg"
+          shape="rounded-xl"
           rightActions={
             <PrimaryButton variant="ghost" mode="icon" size="xs" className="sui-gurmukhi-keyboard-toggle" onClick={() => { setIsKeyboardOpen((v) => !v); setGurmukhiMode(true); }}>
               <Icon name="keyboard" className="sui-icon--sm sundar-gutka-side-panel__keyboard-icon" />

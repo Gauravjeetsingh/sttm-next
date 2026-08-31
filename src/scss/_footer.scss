@@ -2,6 +2,7 @@
 
 .footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   padding: 12px 24px;
@@ -9,7 +10,7 @@
   border-radius: 0 0 var(--sui-radii-lg) var(--sui-radii-lg);
   margin-top: auto;
   background: var(--sui-semantic-background-page);
-  gap: 24px;
+  gap: 12px 24px;
 
   &__help-button {
     padding-left: 6px;
@@ -34,6 +35,35 @@
     display: flex;
     align-items: center;
     gap: 12px;
+  }
+
+  // Persistent "new design" links — feedback + revert-to-old-version. Hidden
+  // while the home-page banner (which carries the same links) is showing.
+  &__whatsnew {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--sui-typography-font-sizes-xs);
+    color: var(--sui-semantic-foreground-disabled);
+  }
+
+  &__whatsnew-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    color: var(--sui-semantic-foreground-tertiary);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--sui-semantic-accent-default);
+      text-decoration: underline;
+    }
+  }
+
+  &__whatsnew-sep {
+    color: var(--sui-semantic-border-muted);
   }
 
   &__copyright {

@@ -1,6 +1,8 @@
-// Fullscreen "Present" mode: one verse at a time, centered, with an
-// auto-hiding top bar (Meanings/Display/All Options) and bottom slide
-// counter. See src/js/components/Present/Present.tsx.
+// Fullscreen "Present" mode: the whole shabad, scrollable, with an
+// auto-hiding top bar (Meanings/Display/All Options), an always-visible exit
+// button pinned to the top-left corner, and previous/next-shabad links
+// inline at the end of the shabad's own content. See
+// src/js/components/Present/Present.tsx.
 
 .present-overlay {
   position: fixed;
@@ -13,9 +15,12 @@
   background: var(--sui-semantic-background-page);
   overflow: hidden;
 
-  &__topbar,
-  &__footer {
+  &__topbar {
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 24px;
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--sui-transitions-duration-normal, 200ms) ease;
@@ -26,71 +31,40 @@
     }
   }
 
-  &__topbar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 18px 24px;
+  // Always reachable, independent of the topbar's idle fade — pinned past
+  // the topbar's own right edge (not inside it) so it stays put regardless of
+  // whether Meanings/Display/All Options are showing.
+  &__exit {
+    position: absolute;
+    top: 18px;
+    right: 24px;
+    z-index: 1;
   }
 
   &__stage {
     flex: 1;
     min-height: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px 48px;
-    overflow: hidden;
-  }
-
-  // The library's FullscreenView renders exactly one verse but carries no
-  // layout of its own — style it here for the centered, evenly-spaced
-  // presentation look.
-  .sui-full-screen-baani {
-    display: flex;
     flex-direction: column;
+    // Top-aligned (not centered) and scrollable — the whole shabad can run
+    // taller than the viewport, unlike the old single-verse view.
     align-items: center;
-    width: 100%;
-    max-width: 900px;
-
-    .sui-gurbani-line {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 40px;
-      text-align: center;
-      width: 100%;
-    }
-
-    .sui-gurmukhi.sui-gurbani-display {
-      margin: 0;
-    }
-
-    .sui-gurbani-transliteration {
-      margin-top: -24px; // sits just under the Gurmukhi line, inside the gap
-      color: var(--sui-semantic-foreground-muted);
-    }
-
-    .sui-gurbani-translation {
-      margin: 0;
-      color: var(--sui-semantic-foreground-secondary);
-    }
+    justify-content: flex-start;
+    padding: 24px 48px;
+    overflow-y: auto;
+    @include scrollbar;
   }
 
-  &__footer {
+  // Previous/next shabad links, right after the last verse — scrolls with
+  // the content instead of floating over it, so it's reached by finishing
+  // the shabad rather than being on screen the whole time.
+  &__nav {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 16px;
-    padding: 16px 24px 24px;
-  }
-
-  &__counter {
-    min-width: 48px;
-    text-align: center;
-    font-family: var(--sui-typography-fonts-primary);
-    font-size: var(--sui-typography-font-sizes-sm);
-    font-weight: var(--sui-typography-font-weights-medium);
-    color: var(--sui-semantic-foreground-muted);
+    margin-top: 48px;
+    padding-bottom: 24px;
   }
 }
