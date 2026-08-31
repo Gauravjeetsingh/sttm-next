@@ -5,7 +5,7 @@ import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 import AutoScrollControl, { __resetAutoScrollEngineForTests } from '../AutoScrollControl';
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Box: ({ children, className }: any) => (
     <div data-testid="box" className={className}>
       {children}

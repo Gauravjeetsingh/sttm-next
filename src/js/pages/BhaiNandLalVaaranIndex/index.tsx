@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import { DataTable } from '@sikhi-ui/core';
-import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
+import { DataTable } from '@khalisfoundation/sikhi-ui';
+import type { DataTableColumn, DataTableRow } from '@khalisfoundation/sikhi-ui';
 import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { PrimaryButton } from '@sikhi-ui/core';
-import { SearchBar } from '@sikhi-ui/core';
-import { AutoCompleteList } from '@sikhi-ui/core';
+import { PrimaryButton } from '@khalisfoundation/sikhi-ui';
+import { SearchBar } from '@khalisfoundation/sikhi-ui';
+import { AutoCompleteList } from '@khalisfoundation/sikhi-ui';
 import { unicode } from 'anvaad-js';
 import { CustomBaaniData } from './shortcut-types';
 import { clickEvent, ACTIONS } from '@/util/analytics';

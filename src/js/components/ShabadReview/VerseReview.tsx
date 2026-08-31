@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Dialog, Icon, PrimaryButton, CloseButton } from '@sikhi-ui/core';
+import { Box, Dialog, Icon, PrimaryButton, CloseButton } from '@khalisfoundation/sikhi-ui';
 
 import { Verse } from './interfaces';
 import { DiffInput } from '../DiffInput';

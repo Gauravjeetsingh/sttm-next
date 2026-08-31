@@ -62,7 +62,7 @@ jest.mock('@sttm/banidb', () => ({
   buildApiUrl: ({ id }: any) => `https://api/shabad/${id}`,
 }));
 
-jest.mock('@sikhi-ui/core', () => {
+jest.mock('@khalisfoundation/sikhi-ui', () => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires -- jest.mock factories are hoisted and may not reference out-of-scope imports; require is required here.
   const React = require('react');
   return {

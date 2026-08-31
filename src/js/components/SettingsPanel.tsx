@@ -13,7 +13,7 @@ import {
   ScrollRow,
   useIsMobile,
   useScrollSpy,
-} from '@sikhi-ui/core';
+} from '@khalisfoundation/sikhi-ui';
 import { RESET_SETTING } from './ControlsSettings/ControlSettings';
 import {
   Meanings,

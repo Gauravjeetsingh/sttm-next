@@ -10,7 +10,7 @@ jest.mock('next/navigation', () => ({
 let capturedOnSelect: any;
 let capturedOnIconClick: any;
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   AutoCompleteList: (props: any) => {
     capturedOnSelect = props.onSelect;
     capturedOnIconClick = props.onIconClick;

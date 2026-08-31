@@ -12,7 +12,7 @@ jest.mock('next/link', () => {
   return Link;
 });
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   FatehLinkBar: ({ links }: any) => (
     <nav data-testid="fateh-link-bar">
       {links?.map((l: any) => <a key={l.id} href={l.href}>{l.label}</a>)}

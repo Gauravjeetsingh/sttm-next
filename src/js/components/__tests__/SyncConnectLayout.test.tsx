@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   FatehTabs: ({ children, index, className }: any) => (
     <div data-testid="fateh-tabs" data-index={index} className={className}>{children}</div>
   ),

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, PrimaryButton, CloseButton } from '@sikhi-ui/core';
+import { Box, PrimaryButton, CloseButton } from '@khalisfoundation/sikhi-ui';
 import { openFreshworksWidget } from '@/util/freshworks';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {

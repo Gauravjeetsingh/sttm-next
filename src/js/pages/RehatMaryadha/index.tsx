@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import parse from 'html-react-parser';
-import { FatehLinkBar, PrimaryButton, Icon, Accordion, AccordionItem } from '@sikhi-ui/core';
+import { FatehLinkBar, PrimaryButton, Icon, Accordion, AccordionItem } from '@khalisfoundation/sikhi-ui';
 
 import PageLoader from '../PageLoader';
 

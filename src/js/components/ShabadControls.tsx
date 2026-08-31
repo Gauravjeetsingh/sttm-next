@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { VISRAAM } from '../constants';
 import { clearVisraamClass } from '../util';
 import { QUICK_SETTINGS, ADVANCED_SETTINGS, CONTROLLER_SETTINGS, CONTROLLER_ADVANCED_SETTINGS } from '../constants/settings';
-import { Divider } from '@sikhi-ui/core';
+import { Divider } from '@khalisfoundation/sikhi-ui';
 import { MultiSelect } from './MultiSelect';
 interface ShabadControlsProps {
   visraams?: boolean;

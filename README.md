@@ -18,7 +18,7 @@ Powered by [<img height="30" src="http://www.banidb.com/wp-content/uploads/2018/
 ## Tech stack
 
 - **[Next.js 15](https://nextjs.org/)** (React 18) — the app is a Next.js project (`next dev` / `next build` / `next start`).
-- **`@sikhi-ui/core`** — the Khalis design system, developed in a **separate repo** ([khalis-design-system](https://github.com/KhalisFoundation/khalis-design-system)) and **linked in locally** during development.
+- **`@khalisfoundation/sikhi-ui`** — the Khalis design system, developed in a **separate repo** ([khalis-design-system](https://github.com/KhalisFoundation/khalis-design-system)) and installed as a **private npm package**.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ Powered by [<img height="30" src="http://www.banidb.com/wp-content/uploads/2018/
 
 ## Build Instructions
 
-The setup is: get Node 22, build & link the design system, install with `--legacy-peer-deps`, then run.
+The setup is: get Node 22, set up npm auth for the private design-system package, install with `--legacy-peer-deps`, then run.
 
 ### 1. Clone the repo
 
@@ -59,21 +59,15 @@ node --version   # v22.x
 npm --version    # 10.x or newer
 ```
 
-### 3. Set up the `@sikhi-ui/core` design system (required)
+### 3. Set up npm auth for the design system (required)
 
-`@sikhi-ui/core` is consumed from a **local build** of the design system. Clone and build it **as a sibling folder** of this project (named `sikhi-ui-library`), then register it for linking:
+`@khalisfoundation/sikhi-ui` is a **private npm package** (published to npmjs.com under the `@khalisfoundation` scope). Installing it needs an npm token with read access to that scope. The repo's `.npmrc` already reads the token from the `NPM_TOKEN` env var, so just export yours before installing:
 
 ```bash
-cd ..   # the folder that contains this project
-git clone https://github.com/KhalisFoundation/khalis-design-system.git sikhi-ui-library
-cd sikhi-ui-library
-nvm use            # Node 20 — the design system's own .nvmrc
-yarn install
-yarn build         # builds packages/core into dist/
-cd packages/core && npm link && cd -   # registers @sikhi-ui/core globally
+export NPM_TOKEN=<your npm token>
 ```
 
-> The design system is a **Yarn** monorepo — see its README for details. Rebuild it (`yarn build`, or `yarn dev` to watch) whenever you change design-system code.
+> Don't commit the token — the `.npmrc` only references the env var (`${NPM_TOKEN}`). You can also add it to your personal `~/.npmrc` (`//registry.npmjs.org/:_authToken=<token>`) instead of exporting it each session.
 
 ### 4. Install dependencies
 
@@ -87,13 +81,15 @@ npm install --legacy-peer-deps
 
 > `--legacy-peer-deps` is **required** — the dependency tree has peer-dependency conflicts that make a plain `npm install` (or `npm ci`) fail.
 
-### 5. Link the local design system
+### 5. (Optional) Link a local design-system build
+
+Only if you're **developing the design system itself**. Clone and build it (see its [README](https://github.com/KhalisFoundation/khalis-design-system)), then link it in:
 
 ```bash
-npm link @sikhi-ui/core
+npm link @khalisfoundation/sikhi-ui
 ```
 
-This points `node_modules/@sikhi-ui/core` at your local `sikhi-ui-library` build instead of the published package. Re-run it if a later `npm install` replaces the link.
+This points `node_modules/@khalisfoundation/sikhi-ui` at your local build instead of the published package. Re-run it if a later `npm install` replaces the link. Otherwise skip this — the published package from step 4 is all you need.
 
 ### 6. Run the app
 

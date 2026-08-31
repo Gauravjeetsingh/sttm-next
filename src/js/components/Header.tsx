@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
 import { useQuery, useQueryClient } from 'react-query';
-import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, SttmMark, useTheme, PopupMenu, useIsMobile } from '@sikhi-ui/core';
+import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, SttmMark, useTheme, PopupMenu, useIsMobile } from '@khalisfoundation/sikhi-ui';
 
 import { fetchProfile, updateProfile, uploadAvatar, deleteAvatar } from '@/util/profile-api';
 

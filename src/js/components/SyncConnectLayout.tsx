@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { FatehTabs, FatehTabList, FatehTab } from '@sikhi-ui/core';
+import { FatehTabs, FatehTabList, FatehTab } from '@khalisfoundation/sikhi-ui';
 import { ROUTES } from '@/routes';
 
 interface SyncConnectLayoutProps {

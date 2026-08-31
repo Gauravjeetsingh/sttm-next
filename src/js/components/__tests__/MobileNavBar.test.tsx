@@ -10,7 +10,7 @@ jest.mock('next/navigation', () => ({
   usePathname: () => mockPathname,
 }));
 
-jest.mock('@sikhi-ui/core', () => {
+jest.mock('@khalisfoundation/sikhi-ui', () => {
   const NavBarImpl = ({ children, className }: any) => (
     <nav data-testid="navbar" className={className}>{children}</nav>
   );

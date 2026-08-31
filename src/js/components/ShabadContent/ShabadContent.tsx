@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useRouter, usePathname } from 'next/navigation';
 import { GlobalHotKeys } from 'react-hotkeys';
-import { PrimaryButton } from '@sikhi-ui/core';
+import { PrimaryButton } from '@khalisfoundation/sikhi-ui';
 
 import FootNav from '@/components/FootNav';
 import Baani from '@/components/Baani';

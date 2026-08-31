@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useTheme } from '@sikhi-ui/core';
+import { useTheme } from '@khalisfoundation/sikhi-ui';
 
 import { setDarkMode } from '@/features/actions';
 

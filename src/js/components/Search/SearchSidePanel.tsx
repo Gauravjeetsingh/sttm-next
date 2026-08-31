@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon } from '@sikhi-ui/core';
+import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon } from '@khalisfoundation/sikhi-ui';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { setSearchPanelOpen } from '@/features/actions';
 import { SEARCH_TYPES } from '@/constants';

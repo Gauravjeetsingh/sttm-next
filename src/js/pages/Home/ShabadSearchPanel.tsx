@@ -1,5 +1,5 @@
 import React from 'react';
-import { PrimaryButton } from '@sikhi-ui/core';
+import { PrimaryButton } from '@khalisfoundation/sikhi-ui';
 import _SearchForm from '@/components/Search/SearchForm';
 import SearchBarGroup from '@/components/Search/SearchBarGroup';
 import type { ShabadListItem } from '@/util/shabad/get-shabad-list';

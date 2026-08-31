@@ -12,7 +12,7 @@ jest.mock('@sttm/banidb', () => ({
   },
 }));
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   AutoCompleteList: ({ items, isLoading, loadingMessage, emptyMessage, onSelect }: any) => (
     <ul data-testid="autocomplete">
       {isLoading && <li data-testid="loading">{loadingMessage}</li>}

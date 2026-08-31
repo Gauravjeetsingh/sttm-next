@@ -4,7 +4,7 @@ import React, { useEffect, useCallback, useRef } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Icon, PrimaryButton, SideNav, useIsMobile, cn, useEventListener } from '@sikhi-ui/core';
+import { Icon, PrimaryButton, SideNav, useIsMobile, cn, useEventListener } from '@khalisfoundation/sikhi-ui';
 import SearchSidePanel from '@/components/Search/SearchSidePanel';
 import { SundarGutkaSidePanel } from '@/pages/SundarGutka/SundarGutkaSidePanel';
 import { BaniIndexSidePanel } from '@/pages/BaniIndex/BaniIndexSidePanel';

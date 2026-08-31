@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dialog, PrimaryButton, PrimaryInput, CloseButton } from '@sikhi-ui/core';
+import { Dialog, PrimaryButton, PrimaryInput, CloseButton } from '@khalisfoundation/sikhi-ui';
 import { useFolders } from './use-folders';
 
 interface CreateFolderDialogProps {

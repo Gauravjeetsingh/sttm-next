@@ -1,6 +1,6 @@
 import React from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { useIsMobile, useMediaQuery } from '@sikhi-ui/core';
+import { useIsMobile, useMediaQuery } from '@khalisfoundation/sikhi-ui';
 import { Header } from './Header';
 import ShabadHeader from './ShabadHeader';
 import ThemeBridge from './ThemeBridge';

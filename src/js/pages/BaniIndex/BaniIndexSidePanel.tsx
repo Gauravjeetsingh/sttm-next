@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { LabeledImage } from '@sikhi-ui/core';
+import { LabeledImage } from '@khalisfoundation/sikhi-ui';
 
 import { baniLinks } from './index';
 

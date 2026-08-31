@@ -85,7 +85,7 @@
     ]
   },
   "dependencies": {
-    "@sikhi-ui/core": "npm:@sikhi-ui/core@*",
+    "@khalisfoundation/sikhi-ui": "*",
     "@reduxjs/toolkit": "^2.11.2",
     "@sttm/banidb": "^3.0.1",
     "anvaad-js": "^1.5.0",

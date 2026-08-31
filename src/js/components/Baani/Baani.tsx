@@ -3,7 +3,7 @@ import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
 import { useVerseCopyOverride } from '@/hooks/use-verse-copy-override';
-import { Divider, GurbaniVerseList, useSharedTooltip, Icon } from '@sikhi-ui/core';
+import { Divider, GurbaniVerseList, useSharedTooltip, Icon } from '@khalisfoundation/sikhi-ui';
 
 import HighlightedSearchResult from '../Search/SearchResults/HighlightedResult';
 import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';

@@ -4,7 +4,7 @@ import Script from 'next/script';
 import { GaPageView } from '@/components/GaPageView';
 import { Providers } from './providers';
 import { INITIAL_THEME_SCRIPT } from '../common/constants';
-import '@sikhi-ui/core/styles.css';
+import '@khalisfoundation/sikhi-ui/styles.css';
 import '../src/scss/style.scss';
 
 export const metadata: Metadata = {

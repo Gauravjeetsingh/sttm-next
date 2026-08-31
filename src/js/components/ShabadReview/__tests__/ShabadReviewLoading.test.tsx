@@ -29,7 +29,7 @@ jest.mock('@/util', () => ({ showToast: jest.fn() }));
 jest.mock('../VerseReview', () => () => null);
 jest.mock('../ShabadRating', () => () => null);
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Box: ({ children, className }: { children: React.ReactNode; className?: string }) => (
     <div className={className}>{children}</div>
   ),

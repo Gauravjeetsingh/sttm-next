@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- destructured to omit these props from ...rest so they are not spread onto the DOM button.
   PrimaryButton: ({ children, onClick, className, disabled, variant: _v, mode: _m, size: _s, shape: _sh, leftIcon: _li, ...rest }: any) => (
     <button onClick={onClick} className={className} disabled={disabled} {...rest}>{children}</button>

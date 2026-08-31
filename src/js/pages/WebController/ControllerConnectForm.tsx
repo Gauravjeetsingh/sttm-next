@@ -1,6 +1,6 @@
 import React from 'react';
 import cx from 'classnames';
-import { OtpInput, PrimaryButton, Box, Icon, useIsMobile } from '@sikhi-ui/core';
+import { OtpInput, PrimaryButton, Box, Icon, useIsMobile } from '@khalisfoundation/sikhi-ui';
 
 import { TEXTS } from '../../constants';
 import { clickEvent, ACTIONS } from '../../util/analytics';

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { buildApiUrl } from '@sttm/banidb';
-import { Box, Icon, PrimaryButton } from '@sikhi-ui/core';
+import { Box, Icon, PrimaryButton } from '@khalisfoundation/sikhi-ui';
 
 import VerseReview from './VerseReview';
 import ShabadRating from './ShabadRating';

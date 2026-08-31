@@ -12,7 +12,7 @@ import {
   Badge,
   useIsDesktop,
   type GurbaniVerse,
-} from '@sikhi-ui/core';
+} from '@khalisfoundation/sikhi-ui';
 import GurmukhiSearchInput from './gurmukhi-search-input';
 
 import { TEXTS } from '../../constants';

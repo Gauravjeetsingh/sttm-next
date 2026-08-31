@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useDispatch, useSelector } from 'react-redux';
-import { LabeledButton, Icon, SttmMark, useTheme } from '@sikhi-ui/core';
+import { LabeledButton, Icon, SttmMark, useTheme } from '@khalisfoundation/sikhi-ui';
 
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
 import { setSearchTabIndex, setRailSidePanel } from '@/features/search/searchSlice';

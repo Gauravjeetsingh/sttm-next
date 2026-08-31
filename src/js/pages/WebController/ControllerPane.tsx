@@ -1,5 +1,5 @@
 import React from 'react';
-import { GurbaniVerseList, Icon, PrimaryButton, Tooltip, type GurbaniVerse } from '@sikhi-ui/core';
+import { GurbaniVerseList, Icon, PrimaryButton, Tooltip, type GurbaniVerse } from '@khalisfoundation/sikhi-ui';
 import ShabadControls from '@/components/ShabadControls';
 
 interface ControllerPaneShabadData {

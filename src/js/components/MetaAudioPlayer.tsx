@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { CircularProgress, PrimaryButton, Icon, ProgressBar } from '@sikhi-ui/core';
+import { CircularProgress, PrimaryButton, Icon, ProgressBar } from '@khalisfoundation/sikhi-ui';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface MetaAudioPlayerProps {

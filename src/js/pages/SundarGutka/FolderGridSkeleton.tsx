@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Skeleton } from '@sikhi-ui/core';
+import { Skeleton } from '@khalisfoundation/sikhi-ui';
 
 // Stand-in for the FolderGrid while baanis load. Reuses the real folder/card
 // classes so spacing + wrapping match, with card skeletons sized to the

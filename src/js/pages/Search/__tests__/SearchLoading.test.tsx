@@ -7,7 +7,7 @@ interface SkeletonMockProps {
   variant?: string;
 }
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Pagination: () => null,
   Skeleton: ({ variant = 'text', className }: SkeletonMockProps) => (
     <div

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useDispatch } from 'react-redux';
-import { SimpleSelect } from '@sikhi-ui/core';
+import { SimpleSelect } from '@khalisfoundation/sikhi-ui';
 
 import { useAppSelector } from '@/features/store/hooks';
 import { setSgBaaniLength } from '@/features/actions';

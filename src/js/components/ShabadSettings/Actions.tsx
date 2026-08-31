@@ -3,7 +3,7 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
-import { PrimaryButton, Icon, ScrollRow } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, ScrollRow } from '@khalisfoundation/sikhi-ui';
 
 import { useShabadContext, useShabadFavouriteAction, useMultiView } from '@/hooks';
 import {

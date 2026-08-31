@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Icon, PrimaryButton } from '@sikhi-ui/core';
+import { Box, Icon, PrimaryButton } from '@khalisfoundation/sikhi-ui';
 
 export const updateLastSeen = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
   e.currentTarget.parentElement?.remove();

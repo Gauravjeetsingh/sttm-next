@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PrimaryButton } from '@sikhi-ui/core';
+import { PrimaryButton } from '@khalisfoundation/sikhi-ui';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface AnnouncementComposerProps {

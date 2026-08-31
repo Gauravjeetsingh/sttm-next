@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
-import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps, DraggableGroup, useInteractionMode, CloseButton, useTheme } from '@sikhi-ui/core';
-import type { DraggableGroupRef } from '@sikhi-ui/core';
-import { Adorner, Divider } from '@sikhi-ui/core';
+import { Icon, LabeledButton, ShortcutTray, Dialog, PrimaryButton, IconProps, DraggableGroup, useInteractionMode, CloseButton, useTheme } from '@khalisfoundation/sikhi-ui';
+import type { DraggableGroupRef } from '@khalisfoundation/sikhi-ui';
+import { Adorner, Divider } from '@khalisfoundation/sikhi-ui';
 import { useShortcutTray } from './use-shortcut-tray';
 import { ShortcutDefinition, CustomShabadData, CustomBaaniData } from './shortcut-types';
 import type { HomepageBackgroundState } from '@/features/homepageBackground/homepageBackgroundSlice';

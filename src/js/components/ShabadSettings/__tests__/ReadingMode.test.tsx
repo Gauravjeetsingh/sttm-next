@@ -11,7 +11,7 @@ jest.mock('next/navigation', () => ({
 }));
 
 // Stub Toggle as a labelled checkbox so each row is findable by its label.
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Toggle: ({ label, checked, onChange }: any) => (
     <input type="checkbox" aria-label={label} checked={checked} onChange={onChange} />
   ),

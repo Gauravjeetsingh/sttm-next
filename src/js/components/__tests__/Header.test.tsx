@@ -62,7 +62,7 @@ jest.mock('next/link', () => {
   return MockLink;
 });
 
-jest.mock('@sikhi-ui/core', () => {
+jest.mock('@khalisfoundation/sikhi-ui', () => {
   const Icon = ({ name, size, ...rest }: any) => (
     <span data-testid={`icon-${name}`} data-size={size} {...rest} />
   );

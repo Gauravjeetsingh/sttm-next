@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Toggle } from '@sikhi-ui/core';
+import { Toggle } from '@khalisfoundation/sikhi-ui';
 
 import { toggleShabadAudioPlayer } from '@/features/actions';
 

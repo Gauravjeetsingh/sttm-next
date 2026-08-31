@@ -34,7 +34,7 @@ jest.mock('@/hooks', () => ({
   useGetUser: () => ({ user: null }),
 }));
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   ShabadCard: ({ text, actions }: any) => (
     <div data-testid="shabad-card" data-unicode={text?.unicode}>
       {actions && <div data-testid="shabad-card-actions">{actions}</div>}

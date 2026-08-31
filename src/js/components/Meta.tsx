@@ -11,7 +11,7 @@ import {
   clickEvent,
   ACTIONS,
 } from '@/util';
-import { useIsMobile } from '@sikhi-ui/core';
+import { useIsMobile } from '@khalisfoundation/sikhi-ui';
 import { useShabadAudio } from '@/hooks';
 import { ShabadActions } from '@/components/ShabadSettings';
 import MetaAudioPlayer from './MetaAudioPlayer';
