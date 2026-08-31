@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import {
@@ -101,12 +101,30 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
   const autocompleteRef = useRef<SearchAutocompleteHandle>(null);
   const [voiceError, setVoiceError] = useState<string | null>(null);
 
-  const filters = {
-    type: {
-      options: reformatSearchTypes(TYPES).map(({ type: label, value }: { type: string; value: number }) => ({
+  // Build the search-type options defensively: if the list can't be assembled
+  // (malformed / missing TYPES), fall back to an empty list rather than throwing
+  // in render. The unavailable case is reported below via errorEvent, mirroring
+  // the writers/raags FILTER_LIST_UNAVAILABLE handling in SearchForm.
+  const typeOptions = useMemo(() => {
+    try {
+      return reformatSearchTypes(TYPES).map(({ type: label, value }: { type: string; value: number }) => ({
         value: String(value),
         label,
-      })),
+      }));
+    } catch {
+      return [] as { value: string; label: string }[];
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeOptions.length === 0) {
+      errorEvent({ action: ACTIONS.SEARCH_TYPE_LIST_UNAVAILABLE, label: 'types:empty' });
+    }
+  }, [typeOptions]);
+
+  const filters = {
+    type: {
+      options: typeOptions,
       position: 'left' as const,
       defaultValue: String(SEARCH_TYPES.FIRST_LETTERS),
     },

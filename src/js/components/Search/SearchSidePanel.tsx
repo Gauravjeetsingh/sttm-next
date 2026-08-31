@@ -472,7 +472,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
         mode="icon"
         size="sm"
         aria-label="Close panel"
-        onClick={() => dispatch(setSearchPanelOpen(false))}
+        onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_CLOSED, label: `tab:${searchTabIndex === 1 ? 'khalis-ai' : 'search'}` }); dispatch(setSearchPanelOpen(false)); }}
       >
         <Icon name="panel-left-close" size={18} />
       </PrimaryButton>

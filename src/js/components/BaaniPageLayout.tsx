@@ -139,11 +139,13 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   const openRailPanel = (key: RailKey) => {
     switch (key) {
       case 'search':
+        clickEvent({ action: ACTIONS.SIDE_PANEL_TAB_CHANGED, label: 'tab:search' });
         dispatch(setRailSidePanel(null));
         dispatch(setSearchTabIndex(0));
         dispatch(setSearchPanelOpen(true));
         break;
       case 'khalis-ai':
+        clickEvent({ action: ACTIONS.SIDE_PANEL_TAB_CHANGED, label: 'tab:khalis-ai' });
         dispatch(setRailSidePanel(null));
         dispatch(setSearchTabIndex(1));
         dispatch(setSearchPanelOpen(true));
