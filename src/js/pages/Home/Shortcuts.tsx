@@ -9,7 +9,7 @@ import { ShortcutDefinition, CustomShabadData, CustomBaaniData } from './shortcu
 import type { HomepageBackgroundState } from '@/features/homepageBackground/homepageBackgroundSlice';
 import { ShabadSearchPanel } from './ShabadSearchPanel';
 import { BaaniSearchPanel } from './BaaniSearchPanel';
-import { clickEvent, ACTIONS } from '@/util/analytics';
+import { trackEvent, useFlow, ACTIONS } from '@/util/analytics';
 
 type DialogView = 'browse' | 'search-shabad' | 'search-bani';
 
@@ -41,6 +41,11 @@ export const Shortcuts = () => {
   const [dialogView, setDialogView] = useState<DialogView>('browse');
   const draggableGroupRef = useRef<DraggableGroupRef>(null);
 
+  // Analytics: the edit dialog is one "flow" (open -> add/remove/reorder -> close).
+  // flow.start() mints a fresh flow_id per open; editCounts feeds the close summary.
+  const flow = useFlow('shortcut_tray');
+  const editCounts = useRef({ added: 0, removed: 0, reordered: 0 });
+
   const {
     trayShortcuts,
     enabledShortcuts,
@@ -71,7 +76,7 @@ export const Shortcuts = () => {
   }, [sortableItems, addableItems]);
 
   useEffect(() => {
-    clickEvent({ action: ACTIONS.SHORTCUT_TRAY_LOADED, label: `count:${trayShortcuts.length}` });
+    trackEvent(ACTIONS.SHORTCUT_TRAY_LOADED, { count: trayShortcuts.length });
   }, []);
 
   // Label used inside the edit dialog — some shortcuts read differently there
@@ -80,11 +85,24 @@ export const Shortcuts = () => {
     shortcut.getEditTitle?.() ?? shortcut.getTitle();
 
   const runAction = (shortcut: ShortcutDefinition) => {
-    clickEvent({ action: ACTIONS.SHORTCUT_CLICKED, label: `id:${shortcut.id}` });
+    trackEvent(ACTIONS.SHORTCUT_CLICKED, { shortcut_id: shortcut.id });
     shortcut.getAction(router, { dispatch, showMultiViewPanel });
   };
 
+  // Opens the edit dialog — the start of a shortcut-tray flow.
+  const openEditDialog = (source: string) => {
+    editCounts.current = { added: 0, removed: 0, reordered: 0 };
+    flow.start();
+    flow.track(ACTIONS.SHORTCUT_ADD_MODAL_OPENED, { source });
+    setIsAddDialogOpen(true);
+  };
+
   const handleClose = () => {
+    flow.end(ACTIONS.SHORTCUT_EDIT_COMPLETED, {
+      added_count: editCounts.current.added,
+      removed_count: editCounts.current.removed,
+      reordered_count: editCounts.current.reordered,
+    });
     setIsAddDialogOpen(false);
     setDialogView('browse');
   };
@@ -99,13 +117,15 @@ export const Shortcuts = () => {
 
   const handleAddShabad = (data: CustomShabadData) => {
     addCustomShabad(data);
-    clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${data.shabadId},type:custom-shabad` });
+    editCounts.current.added += 1;
+    flow.track(ACTIONS.SHORTCUT_ADDED, { item_type: 'shabad', item_id: data.shabadId, kind: 'custom' });
     setDialogView('browse');
   };
 
   const handleAddBaani = (data: CustomBaaniData) => {
     addCustomBaani(data);
-    clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${data.baaniId},type:custom-baani` });
+    editCounts.current.added += 1;
+    flow.track(ACTIONS.SHORTCUT_ADDED, { item_type: 'bani', item_id: data.baaniId, kind: 'custom' });
     setDialogView('browse');
   };
 
@@ -115,14 +135,8 @@ export const Shortcuts = () => {
         variant="default"
         className='shortcut-tray'
         title='SHORTCUTS'
-        onAdd={() => {
-          clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPENED, label: 'home_tray' });
-          setIsAddDialogOpen(true);
-        }}
-        onEdit={() => {
-          clickEvent({ action: ACTIONS.SHORTCUT_ADD_MODAL_OPENED, label: 'home_tray_edit' });
-          setIsAddDialogOpen(true);
-        }}
+        onAdd={() => openEditDialog('home_tray')}
+        onEdit={() => openEditDialog('home_tray_edit')}
       >
         {trayShortcuts.map((shortcut) => {
           return (
@@ -172,6 +186,8 @@ export const Shortcuts = () => {
               onReorder={(result) => {
                 setContainerMap(result as Record<string, any[]>);
                 reorderShortcuts(result.enabled.map((s: any) => s.id as string));
+                editCounts.current.reordered += 1;
+                flow.track(ACTIONS.SHORTCUT_REORDERED, { count: result.enabled?.length ?? 0 });
               }}
               renderContainer={(children, container, droppableProps) => (
                 <>
@@ -192,7 +208,8 @@ export const Shortcuts = () => {
                           icon={<Icon name="plus" className="sui-icon--base" />}
                           aria-label="Add Shabad"
                           onClick={() => {
-                            clickEvent({ action: ACTIONS.ADD_SHABAD_MODAL_OPENED, label: 'add_shabad' });
+                            flow.track(ACTIONS.SHORTCUT_ADD_MODAL_OPTION_SELECTED, { item_type: 'shabad' });
+                            flow.track(ACTIONS.ADD_SHABAD_MODAL_OPENED, { item_type: 'shabad' });
                             setDialogView('search-shabad');
                           }}
                         />
@@ -201,7 +218,8 @@ export const Shortcuts = () => {
                           icon={<Icon name="plus" className="sui-icon--base" />}
                           aria-label="Add Bani"
                           onClick={() => {
-                            clickEvent({ action: ACTIONS.ADD_BANI_MODAL_OPENED, label: 'add_bani' });
+                            flow.track(ACTIONS.SHORTCUT_ADD_MODAL_OPTION_SELECTED, { item_type: 'bani' });
+                            flow.track(ACTIONS.ADD_BANI_MODAL_OPENED, { item_type: 'bani' });
                             setDialogView('search-bani');
                           }}
                         />
@@ -223,10 +241,12 @@ export const Shortcuts = () => {
                         shape="circle"
                         onClick={() => {
                           if (isEnabled) {
-                            clickEvent({ action: ACTIONS.SHORTCUT_REMOVED, label: `id:${shortcut.id}` });
+                            editCounts.current.removed += 1;
+                            flow.track(ACTIONS.SHORTCUT_REMOVED, { shortcut_id: shortcut.id });
                             draggableGroupRef.current?.transferItem(shortcut.id, 'addable');
                           } else {
-                            clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${shortcut.id},type:predefined` });
+                            editCounts.current.added += 1;
+                            flow.track(ACTIONS.SHORTCUT_ADDED, { item_id: shortcut.id, kind: 'predefined' });
                             draggableGroupRef.current?.transferItem(shortcut.id, 'enabled');
                           }
                         }}
@@ -246,10 +266,12 @@ export const Shortcuts = () => {
                       aria-label={dialogTitle(shortcut)}
                       onClick={() => {
                         if (isEnabled) {
-                          clickEvent({ action: ACTIONS.SHORTCUT_REMOVED, label: `id:${shortcut.id}` });
+                          editCounts.current.removed += 1;
+                          flow.track(ACTIONS.SHORTCUT_REMOVED, { shortcut_id: shortcut.id });
                           draggableGroupRef.current?.transferItem(shortcut.id, 'addable');
                         } else {
-                          clickEvent({ action: ACTIONS.SHORTCUT_ADDED, label: `id:${shortcut.id},type:predefined` });
+                          editCounts.current.added += 1;
+                          flow.track(ACTIONS.SHORTCUT_ADDED, { item_id: shortcut.id, kind: 'predefined' });
                           draggableGroupRef.current?.transferItem(shortcut.id, 'enabled');
                         }
                       }}

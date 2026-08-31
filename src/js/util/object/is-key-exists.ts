@@ -4,5 +4,5 @@ interface IIsKeyExists {
   };
 }
 export const isKeyExists = (object: IIsKeyExists, key: string) => {
-  return object.hasOwnProperty(key)
+  return Object.prototype.hasOwnProperty.call(object, key)
 }

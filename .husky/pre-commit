@@ -1,2 +1,10 @@
+# Lint staged JS/TS files: auto-fix, then block the commit if any ERROR remains
+# (warnings, e.g. no-explicit-any, are allowed). Dependency-free (no lint-staged).
+files="$(git diff --cached --name-only --diff-filter=ACMR -- '*.js' '*.jsx' '*.ts' '*.tsx')"
+if [ -n "$files" ]; then
+  echo "$files" | xargs npx eslint --fix || exit 1
+  echo "$files" | xargs git add
+fi
+
 npm test
 npm run test:lint

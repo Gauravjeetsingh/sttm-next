@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 jest.mock('@sikhi-ui/core', () => ({
-  DataTable: ({ columns, rows, onRowClick, stickyHeader: _sh }: any) => (
+  DataTable: ({ columns, rows, onRowClick }: any) => (
     <table data-testid="data-table">
       <thead>
         <tr>{columns.map((c: any, i: number) => <th key={i}>{c.header}</th>)}</tr>
@@ -26,7 +26,10 @@ jest.mock('@sikhi-ui/core', () => ({
   useIsMobile: () => false,
 }));
 
-jest.mock('next/link', () => ({ children, href, onClick }: any) => <a href={href} onClick={onClick}>{children}</a>);
+jest.mock('next/link', () => {
+  const Link = ({ children, href, onClick }: any) => <a href={href} onClick={onClick}>{children}</a>;
+  return Link;
+});
 jest.mock('next/navigation', () => ({
   usePathname: () => '/index/sri-guru-granth-sahib',
 }));
@@ -37,9 +40,12 @@ jest.mock('@/util', () => ({
   toSearchURL: ({ writer }: any) => `/search?writer=${writer}`,
 }));
 
-jest.mock('@/components/Breadcrumb', () => ({ links }: any) => (
-  <nav data-testid="breadcrumb">{links.map((l: any) => l.title).join(' > ')}</nav>
-));
+jest.mock('@/components/Breadcrumb', () => {
+  const Breadcrumb = ({ links }: any) => (
+    <nav data-testid="breadcrumb">{links.map((l: any) => l.title).join(' > ')}</nav>
+  );
+  return Breadcrumb;
+});
 
 jest.mock('@/constants', () => ({
   TEXTS: { URIS: { INDEX: 'Index' } },

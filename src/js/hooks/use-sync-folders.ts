@@ -6,6 +6,8 @@ import { getSharedFolders } from './folders-sync-cache';
 import { consumeFolderSaveSkip } from './folders-sync-control';
 import {
   hydrateFolders,
+  resetFolders,
+  setFoldersSyncedUser,
   Folder,
   FolderItem,
   FoldersState,
@@ -204,7 +206,6 @@ export function useSyncFolders() {
     };
     // Only re-check when login state changes — not on every folders update
     // (this effect's own dispatch would otherwise re-trigger it).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.nameID]);
 
   // On user login: fetch from server and merge.
@@ -215,7 +216,17 @@ export function useSyncFolders() {
     }
 
     let cancelled = false;
-    const localState: FoldersState = folders ?? { folders: [] };
+    const currentUserId = user.nameID;
+    let localState: FoldersState = folders ?? { folders: [] };
+
+    // Account guard: if this persisted state belongs to a different user (they
+    // logged out, or the session expired and someone else signed in — neither
+    // hits the logout URL), clear it before merging so the previous account's
+    // folders can't leak in. Keyed on whose data this is, not on a logout path.
+    if (localState.syncedUserId && localState.syncedUserId !== currentUserId) {
+      dispatch(resetFolders());
+      localState = { folders: [] };
+    }
 
     (async () => {
       try {
@@ -273,6 +284,8 @@ export function useSyncFolders() {
             await saveFolders('sundar-gutka', merged.folders);
           }
         }
+        // Stamp the account so the next sync can detect a user change.
+        dispatch(setFoldersSyncedUser(currentUserId));
         clickEvent({ action: ACTIONS.FOLDERS_SYNC_SUCCEEDED, label: 'type:initial' });
       } catch (err) {
         console.error('Failed to sync folders:', err);
@@ -291,7 +304,6 @@ export function useSyncFolders() {
       cancelled = true;
     };
     // Only run on user login/logout, not on every folders change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.nameID]);
 
   // On Redux folders changes: debounced PUT to server.

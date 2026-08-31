@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
 import { showToast } from '@/util';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import { khalisUserStore } from '@/util/api/khalis-user-store';
 import type { components } from '@/util/api/khalis-user-store';
 
@@ -62,7 +63,11 @@ function useCreateFavouriteShabad() {
         }
         return { oldShabads };
       },
-      onSuccess: () => {
+      onSuccess: (_data, variables) => {
+        clickEvent({
+          action: ACTIONS.FAVOURITE_ADDED,
+          label: variables.baniId != null ? `bani:${variables.baniId}` : `shabad:${variables.shabadId}`,
+        });
         showToast('Added to your favourites.', 2500, 'success');
       },
       onError: (err: any, _variables, recover) => {
@@ -99,7 +104,8 @@ function useRemoveFavouriteShabad() {
         }
         return { oldShabads };
       },
-      onSuccess: () => {
+      onSuccess: (_data, shabadId) => {
+        clickEvent({ action: ACTIONS.FAVOURITE_REMOVED, label: `shabad:${shabadId}` });
         showToast('Shabad removed from your favourites.', 2500, 'success');
       },
       onError: (err: any, _variables, recover) => {
@@ -136,7 +142,8 @@ function useRemoveFavouriteBani() {
         }
         return { oldShabads };
       },
-      onSuccess: () => {
+      onSuccess: (_data, baniId) => {
+        clickEvent({ action: ACTIONS.FAVOURITE_REMOVED, label: `bani:${baniId}` });
         showToast('Bani removed from your favourites.', 2500, 'success');
       },
       onError: (err: any, _variables, recover) => {

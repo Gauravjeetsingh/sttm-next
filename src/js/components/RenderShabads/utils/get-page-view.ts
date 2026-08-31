@@ -7,7 +7,7 @@ export const getPageView = ({
   routeValue
 }: IUtilArguments) => {
   switch (routeValue) {
-    case routes.sundarGutka: `${ROUTES.SUNDAR_GUTKA}/${id}`
-    case routes.amritKeertan: `${ROUTES.AMRIT_KEERTAN}/shabads/${id}`
+    case routes.sundarGutka: `${ROUTES.SUNDAR_GUTKA}/${id}`; break;
+    case routes.amritKeertan: `${ROUTES.AMRIT_KEERTAN}/shabads/${id}`; break;
   }
 }

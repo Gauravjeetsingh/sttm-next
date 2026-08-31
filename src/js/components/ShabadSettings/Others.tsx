@@ -11,6 +11,7 @@ import {
   setSgBaaniLength,
 } from '@/features/actions';
 import { SG_BAANIS, DEFAULT_SG_BAANI_LENGTH } from '@/constants';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface OthersProps {
   className?: string;
@@ -40,7 +41,9 @@ export const Others: React.FC<OthersProps> = ({ className }) => {
 
   const handleBaaniLength = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selected = SG_BAANIS.find((b) => b.value === parseInt(e.target.value, 10));
-    dispatch(setSgBaaniLength(selected ? selected.length : DEFAULT_SG_BAANI_LENGTH));
+    const length = selected ? selected.length : DEFAULT_SG_BAANI_LENGTH;
+    clickEvent({ action: ACTIONS.SETTINGS_CHANGED, label: `sg_baani_length:${length}` });
+    dispatch(setSgBaaniLength(length));
   };
 
   return (
@@ -67,7 +70,7 @@ export const Others: React.FC<OthersProps> = ({ className }) => {
             labelPosition="left"
             size="md"
             checked={paragraphMode}
-            onChange={() => dispatch(toggleParagraphMode())}
+            onChange={() => { clickEvent({ action: ACTIONS.SETTINGS_CHANGED, label: `paragraph_mode:${!paragraphMode ? 'on' : 'off'}` }); dispatch(toggleParagraphMode()); }}
           />
         )}
 
@@ -76,7 +79,7 @@ export const Others: React.FC<OthersProps> = ({ className }) => {
           labelPosition="left"
           size="md"
           checked={showCartoonifiedPages}
-          onChange={() => dispatch(toggleCartoonifiedPages())}
+          onChange={() => { clickEvent({ action: ACTIONS.SETTINGS_CHANGED, label: `cartoon_images:${!showCartoonifiedPages ? 'on' : 'off'}` }); dispatch(toggleCartoonifiedPages()); }}
         />
 
         <Toggle
@@ -84,7 +87,7 @@ export const Others: React.FC<OthersProps> = ({ className }) => {
           labelPosition="left"
           size="md"
           checked={isDarkMode}
-          onChange={() => setTheme(isDarkMode ? 'khalis-blue-light' : 'khalis-blue-dark')}
+          onChange={() => { clickEvent({ action: ACTIONS.SETTINGS_CHANGED, label: `dark_mode:${!isDarkMode ? 'on' : 'off'}` }); setTheme(isDarkMode ? 'khalis-blue-light' : 'khalis-blue-dark'); }}
         />
       </section>
     </div>

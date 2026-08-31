@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { CircularProgress, PrimaryButton, Icon, ProgressBar } from '@sikhi-ui/core';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 
 interface MetaAudioPlayerProps {
   /** Audio source URL. */
@@ -35,8 +36,10 @@ const MetaAudioPlayer: React.FC<MetaAudioPlayerProps> = ({
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
+      clickEvent({ action: ACTIONS.AUDIO_PLAY_TOGGLED, label: 'playing' });
       void audio.play();
     } else {
+      clickEvent({ action: ACTIONS.AUDIO_PLAY_TOGGLED, label: 'paused' });
       audio.pause();
     }
   };
@@ -64,6 +67,7 @@ const MetaAudioPlayer: React.FC<MetaAudioPlayerProps> = ({
     if (audio && Number.isFinite(audio.duration)) {
       audio.currentTime = Math.min(Math.max(0, value), audio.duration);
     }
+    clickEvent({ action: ACTIONS.AUDIO_SEEKED, label: `position:${Math.round(value)}` });
     setCurrentTime(value);
     setIsScrubbing(false);
   };

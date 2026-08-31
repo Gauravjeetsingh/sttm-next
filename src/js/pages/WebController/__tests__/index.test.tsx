@@ -63,6 +63,7 @@ jest.mock('@sttm/banidb', () => ({
 }));
 
 jest.mock('@sikhi-ui/core', () => {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires -- jest.mock factories are hoisted and may not reference out-of-scope imports; require is required here.
   const React = require('react');
   return {
     PrimaryButton: ({ children, onClick, 'aria-label': ariaLabel, ...rest }: any) => (
@@ -75,7 +76,7 @@ jest.mock('@sikhi-ui/core', () => {
     ),
     Icon: ({ name }: any) => <span data-testid="icon" data-name={name} />,
     Spinner: () => <div data-testid="spinner" />,
-    Badge: ({ children, className, variant: _v, shape: _sh, size: _s }: any) => (
+    Badge: ({ children, className }: any) => (
       <span data-testid="badge" className={className}>{children}</span>
     ),
     FatehTabs: ({ children, onChange, className }: any) => {

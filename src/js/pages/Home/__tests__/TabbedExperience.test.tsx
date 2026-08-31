@@ -16,6 +16,7 @@ let mockSearchQuery = '';
 
 // FatehTabs: use require('react') inside factory to avoid out-of-scope error
 jest.mock('@sikhi-ui/core', () => {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires -- jest.mock factories are hoisted and may not reference out-of-scope imports; require is required here.
   const R = require('react');
 
   const injectTabProps = (node: any, props: any): any => {
@@ -179,9 +180,10 @@ jest.mock('@/components/Search/SearchForm', () => {
   return MockSearchForm;
 });
 
-jest.mock('@/components/Search/SearchBarGroup', () => () => (
-  <div data-testid="search-bar-group">Search Gurbani Panel</div>
-));
+jest.mock('@/components/Search/SearchBarGroup', () => {
+  const SearchBarGroup = () => <div data-testid="search-bar-group">Search Gurbani Panel</div>;
+  return SearchBarGroup;
+});
 
 jest.mock('@/util', () => ({
   toSearchURL: jest.fn(({ query, type, source, writer, raag }: any) =>

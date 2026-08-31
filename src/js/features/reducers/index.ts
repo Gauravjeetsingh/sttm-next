@@ -664,7 +664,7 @@ export default function reducer(state, action: AnyAction) {
     }
 
     case SET_ENGLISH_TRANSLATION_LANGUAGES: {
-      let englishTranslationLanguages = action.payload || [];
+      const englishTranslationLanguages = action.payload || [];
 
       let translationLanguages = [];
       if (englishTranslationLanguages.length > 0) {
@@ -702,7 +702,7 @@ export default function reducer(state, action: AnyAction) {
     }
 
     case SET_HINDI_TRANSLATION_LANGUAGES: {
-      let hindiTranslationLanguages = action.payload || [];
+      const hindiTranslationLanguages = action.payload || [];
 
       let translationLanguages = [];
       if (hindiTranslationLanguages.length > 0) {

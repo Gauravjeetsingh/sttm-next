@@ -110,6 +110,8 @@ export const ACTIONS = {
   SHORTCUT_TRAY_LOADED: 'shortcut_tray_loaded',
   SHORTCUT_ADDED: 'shortcut_added',
   SHORTCUT_REMOVED: 'shortcut_removed',
+  SHORTCUT_REORDERED: 'shortcut_reordered',
+  SHORTCUT_EDIT_COMPLETED: 'shortcut_edit_completed',
   SHORTCUT_CLICKED: 'shortcut_clicked',
   SHORTCUT_ADD_MODAL_OPENED: 'shortcut_add_modal_opened',
   SHORTCUT_ADD_MODAL_OPTION_SELECTED: 'shortcut_add_modal_option_selected',

@@ -9,6 +9,7 @@ import { Shortcuts } from '../Shortcuts';
 // ── Mocks ──────────────────────────────────────────────────────────────
 
 jest.mock('@sikhi-ui/core', () => ({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   ShortcutTray: ({ children, title, className, onAdd, titleVariant: _tv, variant: _v, showAdd: _sa, ...rest }: any) => (
     <div data-testid="shortcut-tray" data-title={title} className={className} {...rest}>
       {title && <span>{title}</span>}
@@ -16,13 +17,14 @@ jest.mock('@sikhi-ui/core', () => ({
       {children}
     </div>
   ),
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   LabeledButton: ({ title, icon, onClick, titleClassName: _tc, variant: _v, ...rest }: any) => (
     <button data-testid="labeled-btn" onClick={onClick} {...rest}>
       {icon}
       {title}
     </button>
   ),
-  Dialog: ({ children, isOpen, className, headerLeft, headerRight, variant: _v, onClose: _oc }: any) =>
+  Dialog: ({ children, isOpen, className, headerLeft, headerRight }: any) =>
     isOpen ? (
       <div data-testid="dialog" className={className}>
         {headerLeft && <div data-testid="dialog-header-left">{headerLeft}</div>}
@@ -31,6 +33,7 @@ jest.mock('@sikhi-ui/core', () => ({
       </div>
     ) : null,
   Icon: ({ name, size }: any) => <span data-testid="icon" data-name={name} data-size={size} />,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   PrimaryButton: ({ children, onClick, variant: _v, mode: _m, size: _s, shape: _sh, ...rest }: any) => (
     <button data-testid="primary-btn" onClick={onClick} {...rest}>
       {children}
@@ -39,7 +42,8 @@ jest.mock('@sikhi-ui/core', () => ({
   CloseButton: ({ label, onClick, ...rest }: any) => (
     <button data-testid="close-btn" aria-label={label} onClick={onClick} {...rest} />
   ),
-  DraggableGroup: require('react').forwardRef(({ containers, renderItem, renderContainer }: any, _ref: any) => (
+  // eslint-disable-next-line @typescript-eslint/no-var-requires -- jest.mock factory must lazily require react (cannot reference out-of-scope import)
+  DraggableGroup: require('react').forwardRef(({ containers, renderItem, renderContainer }: any) => (
     <div data-testid="draggable-group">
       {containers.map((c: any) => {
         const children = c.items.map((item: any, index: number) => renderItem(item, index, {}, c.id));
@@ -56,14 +60,14 @@ jest.mock('@sikhi-ui/core', () => ({
       {items.map((i: any) => <li key={i.id}>{i.text}</li>)}
     </ul>
   ),
-  Adorner: ({ children, topRight, revealOn: _r }: any) => (
+  Adorner: ({ children, topRight }: any) => (
     <div data-testid="adorner">
       {topRight && <div data-testid="adorner-action">{topRight}</div>}
       {children}
     </div>
   ),
-  Divider: ({ variant: _v }: any) => <hr />,
-  SearchBar: ({ placeholder, dropdown, onChange: _oc, onDropdownClose: _odc, wrapperVariant: _wv, values: _vals }: any) => (
+  Divider: () => <hr />,
+  SearchBar: ({ placeholder, dropdown }: any) => (
     <div data-testid="search-bar" data-placeholder={placeholder}>{dropdown}</div>
   ),
 }));
@@ -100,9 +104,13 @@ jest.mock('@/components/Search/SearchForm', () => {
   return MockSearchForm;
 });
 
-jest.mock('@/components/Search/SearchBarGroup', () => (props: any) => (
-  <div data-testid="search-bar-group" data-query={props.query} />
-));
+jest.mock('@/components/Search/SearchBarGroup', () => {
+  const MockSearchBarGroup = (props: any) => (
+    <div data-testid="search-bar-group" data-query={props.query} />
+  );
+  MockSearchBarGroup.displayName = 'MockSearchBarGroup';
+  return MockSearchBarGroup;
+});
 
 jest.mock('@/util', () => ({
   toAngURL: jest.fn(() => '/ang?ang=1&source=G'),
@@ -114,8 +122,11 @@ jest.mock('@/util', () => ({
 }));
 
 jest.mock('@/util/analytics', () => ({
-  ACTIONS: { SEHAJ_PAATH_LINK: 'sehaj_paath_link' },
+  ...jest.requireActual('@/util/analytics'),
   clickEvent: jest.fn(),
+  trackEvent: jest.fn(),
+  errorEvent: jest.fn(),
+  useFlow: () => ({ flowId: 'test-flow', start: jest.fn(), track: jest.fn(), end: jest.fn() }),
 }));
 
 jest.mock('@/constants', () => ({

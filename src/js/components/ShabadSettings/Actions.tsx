@@ -97,7 +97,7 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
       navigator.share({ url });
     } else {
       copyToClipboard(url)
-        .then(() => showToast(TEXTS.LINK_COPIED))
+        .then(() => { clickEvent({ action: ACTIONS.COPY_SHORT_URL, label: 'shabad-share' }); showToast(TEXTS.LINK_COPIED); })
         .catch(() => showToast(TEXTS.COPY_FAILURE));
     }
   };
