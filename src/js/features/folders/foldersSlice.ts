@@ -63,6 +63,11 @@ export interface FoldersState {
    *  to build public share links, which are keyed by (ownerId, folderId).
    *  Optional — absent until the first server sync. */
   ownerId?: string;
+  /** The user this persisted state belongs to (their `nameID`), stamped on each
+   *  sync. Compared on the next sync; a mismatch means a different account is
+   *  signed in (or the session expired and someone else logged in) → reset
+   *  before merging, so a previous user's folders can't leak in. */
+  syncedUserId?: string;
 }
 
 const initialState: FoldersState = {
@@ -229,6 +234,16 @@ const foldersSlice = createSlice({
     hydrateFolders(_state, action: PayloadAction<FoldersState>) {
       return action.payload;
     },
+    // Clear all folder state — dispatched when a different account signs in (or
+    // on logout) so the next user's sync doesn't merge/leak the previous user's
+    // folders (a session ending drops only the token, not this persisted slice).
+    resetFolders() {
+      return { folders: [] };
+    },
+    // Stamp the account this state belongs to (set after a successful sync).
+    setFoldersSyncedUser(state, action: PayloadAction<string>) {
+      state.syncedUserId = action.payload;
+    },
   },
 });
 
@@ -243,6 +258,8 @@ export const {
   reorderFolders,
   setFolderPublic,
   hydrateFolders,
+  resetFolders,
+  setFoldersSyncedUser,
 } = foldersSlice.actions;
 
 export default foldersSlice.reducer;
