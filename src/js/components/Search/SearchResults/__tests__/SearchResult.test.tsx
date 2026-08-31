@@ -11,9 +11,10 @@ jest.mock('next/navigation', () => ({
 }));
 
 jest.mock('next/link', () => {
-  return ({ children, href, ...props }: any) => (
+  const Link = ({ children, href, ...props }: any) => (
     <a href={href} {...props}>{children}</a>
   );
+  return Link;
 });
 
 const mockAddToMultiView = jest.fn();

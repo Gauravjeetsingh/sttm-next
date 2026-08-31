@@ -28,9 +28,10 @@ jest.mock('@/components/Search/SearchBarWithVoice', () => ({
 }));
 
 jest.mock('@/components/Search/SearchAutocomplete', () => {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires -- jest.mock factories are hoisted and may not reference out-of-scope imports; require is required here.
   const R = require('react');
   return {
-    SearchAutocomplete: R.forwardRef((_props: any, _ref: any) => (
+    SearchAutocomplete: R.forwardRef(() => (
       <div data-testid="autocomplete" />
     )),
   };

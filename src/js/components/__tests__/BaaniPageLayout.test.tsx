@@ -43,16 +43,19 @@ jest.mock('@/pages/BaniIndex/BaniIndexSidePanel', () => ({
   BaniIndexSidePanel: () => <div data-testid="bani-index-side-panel" />,
 }));
 
-jest.mock('@/components/AutoScrollControl', () => () => (
-  <div data-testid="auto-scroll-control" />
-));
-jest.mock('@/components/ReviewTranslationsBanner', () => () => (
-  <div data-testid="review-translations-banner" />
-));
+jest.mock('@/components/AutoScrollControl', () => {
+  const AutoScrollControl = () => <div data-testid="auto-scroll-control" />;
+  return AutoScrollControl;
+});
+jest.mock('@/components/ReviewTranslationsBanner', () => {
+  const ReviewTranslationsBanner = () => <div data-testid="review-translations-banner" />;
+  return ReviewTranslationsBanner;
+});
 
-jest.mock('@/components/Search/SearchSidePanel', () => () => (
-  <div data-testid="search-side-panel" />
-));
+jest.mock('@/components/Search/SearchSidePanel', () => {
+  const SearchSidePanel = () => <div data-testid="search-side-panel" />;
+  return SearchSidePanel;
+});
 jest.mock('@/components/ShabadSettings', () => ({
   ShabadSettings: () => <div data-testid="shabad-settings" />,
   Meanings: () => <div data-testid="meanings" />,
@@ -61,15 +64,18 @@ jest.mock('@/components/ShabadSettings', () => ({
   AudioControls: () => <div data-testid="audio-controls" />,
   Others: () => <div data-testid="others" />,
 }));
-jest.mock('@/components/ShabadMeta', () => () => (
-  <div data-testid="shabad-meta" />
-));
-jest.mock('@/components/SettingsPanel', () => () => (
-  <div data-testid="settings-panel" />
-));
-jest.mock('@/components/ProgressBar', () => () => (
-  <div data-testid="progress-bar" />
-));
+jest.mock('@/components/ShabadMeta', () => {
+  const ShabadMeta = () => <div data-testid="shabad-meta" />;
+  return ShabadMeta;
+});
+jest.mock('@/components/SettingsPanel', () => {
+  const SettingsPanel = () => <div data-testid="settings-panel" />;
+  return SettingsPanel;
+});
+jest.mock('@/components/ProgressBar', () => {
+  const ProgressBar = () => <div data-testid="progress-bar" />;
+  return ProgressBar;
+});
 jest.mock('@/hooks', () => ({
   ShabadProvider: ({ children }: any) => <div data-testid="shabad-provider">{children}</div>,
   useImmersiveReading: jest.fn(),

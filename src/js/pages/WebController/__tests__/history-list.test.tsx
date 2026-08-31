@@ -4,7 +4,7 @@ import '@testing-library/jest-dom';
 import { HistoryList, type HistoryEntry } from '../history-list';
 
 jest.mock('@sikhi-ui/core', () => ({
-  Badge: ({ children, variant, size: _s, shape: _sh, className }: any) => (
+  Badge: ({ children, variant, className }: any) => (
     <span data-testid="badge" data-variant={variant} className={className}>
       {children}
     </span>

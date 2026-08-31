@@ -8,7 +8,8 @@ jest.mock('next/navigation', () => ({
 }));
 
 jest.mock('next/link', () => {
-  return ({ children, href }: any) => <a href={href}>{children}</a>;
+  const Link = ({ children, href }: any) => <a href={href}>{children}</a>;
+  return Link;
 });
 
 jest.mock('@sikhi-ui/core', () => ({
@@ -23,7 +24,10 @@ jest.mock('@sikhi-ui/core', () => ({
   Icon: ({ name }: any) => <span data-testid={`icon-${name}`} />,
 }));
 
-jest.mock('../DonateButton', () => () => <div data-testid="donate-button">Donate</div>);
+jest.mock('../DonateButton', () => {
+  const DonateButton = () => <div data-testid="donate-button">Donate</div>;
+  return DonateButton;
+});
 
 const mockOpenFreshworks = jest.fn();
 jest.mock('@/util/freshworks', () => ({
