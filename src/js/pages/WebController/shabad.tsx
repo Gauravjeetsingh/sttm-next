@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect } from 'react';
-import { GurbaniVerseList, type GurbaniVerse } from '@sikhi-ui/core';
+import { GurbaniVerseList, type GurbaniVerse } from '@khalisfoundation/sikhi-ui';
 
 export interface ControllerVerse extends GurbaniVerse {
   [key: string]: unknown;

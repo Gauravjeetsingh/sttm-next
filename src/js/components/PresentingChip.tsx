@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Icon, PrimaryButton } from '@sikhi-ui/core';
+import { Box, Icon, PrimaryButton } from '@khalisfoundation/sikhi-ui';
 
 interface PresentingChipProps {
   /** Bold prefix label, e.g. "Bani Controller" or "Sangat Sync". */

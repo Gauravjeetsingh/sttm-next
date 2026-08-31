@@ -9,7 +9,7 @@ interface SkeletonMockProps {
 
 const mockUseSelector = jest.fn();
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Skeleton: ({ className, variant = 'text' }: SkeletonMockProps) => (
     <div
       aria-hidden="true"

@@ -3,7 +3,7 @@ import { render, fireEvent, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import GurmukhiSearchInput from '../gurmukhi-search-input';
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Icon: ({ name, className }: any) => (
     <span data-testid="icon" data-name={name} className={className} />
   ),

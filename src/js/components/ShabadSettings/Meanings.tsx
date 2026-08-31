@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Checkbox, Toggle, Badge, Icon, FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ButtonCard } from '@sikhi-ui/core';
+import { Checkbox, Toggle, Badge, Icon, FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ButtonCard } from '@khalisfoundation/sikhi-ui';
 
 import { useShabadContext } from '@/hooks';
 import {

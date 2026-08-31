@@ -1,5 +1,5 @@
 import React from 'react';
-import { PrimaryButton, Icon } from '@sikhi-ui/core';
+import { PrimaryButton, Icon } from '@khalisfoundation/sikhi-ui';
 
 interface ShabadNavArrowsProps {
   hasPrevious: boolean;

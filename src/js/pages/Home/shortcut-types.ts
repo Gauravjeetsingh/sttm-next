@@ -1,4 +1,4 @@
-import { IconProps } from '@sikhi-ui/core';
+import { IconProps } from '@khalisfoundation/sikhi-ui';
 import { TIMED_BAANI_LINKS, TEXTS, LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
 import { toAngURL, readAng, timeMath } from '@/util';
 import { ACTIONS, clickEvent } from '@/util/analytics';

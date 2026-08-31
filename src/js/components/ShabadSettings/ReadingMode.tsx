@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
-import { Toggle, Range } from '@sikhi-ui/core';
+import { Toggle, Range } from '@khalisfoundation/sikhi-ui';
 
 import {
   toggleSplitViewOption,

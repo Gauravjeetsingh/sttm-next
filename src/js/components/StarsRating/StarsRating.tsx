@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Icon } from '@sikhi-ui/core';
+import { Icon } from '@khalisfoundation/sikhi-ui';
 import { RatingType } from '@/types/shabad-review';
 
 interface StarsRatingProps {

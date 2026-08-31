@@ -21,12 +21,12 @@ jest.mock('react-date-picker', () => {
   return DatePicker;
 })
 
-// Avoid dragging the linked @sikhi-ui/core (its own React copy) into the
+// Avoid dragging the linked @khalisfoundation/sikhi-ui (its own React copy) into the
 // snapshot test. MetaAudioPlayer uses CircularProgress / PrimaryButton / Icon
 // from that package, which would otherwise blow up with
 // "Cannot read properties of null (reading 'useRef')" because of the
 // dual-React-instance situation jest hits with linked packages.
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Box: ({ children, className }: { children?: React.ReactNode; className?: string }) => (
     <div data-testid="box" className={className}>{children}</div>
   ),

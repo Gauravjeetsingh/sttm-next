@@ -64,7 +64,7 @@ jest.mock('@/components/PothiToc', () => ({
 jest.mock('@/components/Meta', () => () => null);
 jest.mock('@/components/Baani', () => () => null);
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Divider: () => <hr />,
   Icon: () => null,
   PrimaryButton: ({ children }: { children: React.ReactNode }) => <button>{children}</button>,

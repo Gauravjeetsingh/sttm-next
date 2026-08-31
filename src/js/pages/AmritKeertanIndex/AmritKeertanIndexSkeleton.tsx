@@ -1,6 +1,6 @@
 import React from 'react';
-import { DataTable, Skeleton } from '@sikhi-ui/core';
-import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
+import { DataTable, Skeleton } from '@khalisfoundation/sikhi-ui';
+import type { DataTableColumn, DataTableRow } from '@khalisfoundation/sikhi-ui';
 
 interface Props {
   columns: DataTableColumn<DataTableRow>[];

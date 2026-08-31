@@ -1,4 +1,4 @@
-import { toast, type ToastPosition, type ToastVariant } from '@sikhi-ui/core';
+import { toast, type ToastPosition, type ToastVariant } from '@khalisfoundation/sikhi-ui';
 
 // Legacy className strings the existing call sites pass for positioning.
 // Anything else is treated as a variant hint ('success', 'error', etc).
@@ -16,7 +16,7 @@ const classToVariant = (className: string): ToastVariant => {
 /**
  * Show a toast notification.
  *
- * Thin shim around the `toast` API from `@sikhi-ui/core` so the
+ * Thin shim around the `toast` API from `@khalisfoundation/sikhi-ui` so the
  * existing app call sites keep working with the legacy positional
  * className convention.
  *

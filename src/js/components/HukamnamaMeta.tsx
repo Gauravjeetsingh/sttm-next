@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { PrimaryButton, Icon, Tooltip, Calendar } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, Tooltip, Calendar } from '@khalisfoundation/sikhi-ui';
 
 import { FIRST_HUKAMNAMA_DATE } from '@/constants';
 

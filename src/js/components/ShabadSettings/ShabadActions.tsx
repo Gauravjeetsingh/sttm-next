@@ -3,7 +3,7 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
-import { PrimaryButton, Icon, PopupMenu } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, PopupMenu } from '@khalisfoundation/sikhi-ui';
 
 import { useShabadContext, useShabadFavouriteAction, useMultiView } from '@/hooks';
 import { setGurbaniVerses, setModalOpen, setFullScreenMode, closeSettingsPanel } from '@/features/actions';

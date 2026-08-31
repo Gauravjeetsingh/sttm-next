@@ -19,7 +19,7 @@ jest.mock('../../PageLoader', () => ({
   }),
 }));
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Accordion: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   AccordionItem: ({ children, title }: { children: React.ReactNode; title: React.ReactNode }) => (
     <div>{title}{children}</div>

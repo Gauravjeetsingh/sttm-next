@@ -5,7 +5,7 @@ import {
   PrimaryInput,
   GurmukhiKeyboard,
   type PrimaryInputProps,
-} from '@sikhi-ui/core';
+} from '@khalisfoundation/sikhi-ui';
 
 type Shape = NonNullable<PrimaryInputProps['shape']>;
 

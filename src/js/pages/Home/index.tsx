@@ -13,7 +13,7 @@ import { SEARCH_TYPES } from '../../constants';
 import { toSearchURL } from '../../util';
 import { pageView, clickEvent, ACTIONS } from '../../util/analytics';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo, Icon } from '@sikhi-ui/core';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo, Icon } from '@khalisfoundation/sikhi-ui';
 import { AskKhalisAI } from '@/components/Search/AskKhalisAI';
 import { useSyncShortcuts } from '@/hooks/use-sync-shortcuts';
 

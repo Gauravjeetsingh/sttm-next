@@ -45,7 +45,7 @@ jest.mock('@/components/Breadcrumb', () => ({
   default: () => <nav aria-label="Breadcrumb">Amrit Keertan</nav>,
 }));
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   DataTable: ({ columns, rows }: DataTableMockProps) => (
     <div role="table">
       <div role="row">

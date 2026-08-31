@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { usePathname } from 'next/navigation';
-import { PrimaryButton, Icon } from '@sikhi-ui/core';
+import { PrimaryButton, Icon } from '@khalisfoundation/sikhi-ui';
 import {
   setAutoScrolling,
   setFullScreenMode as setFullScreenModeAction,

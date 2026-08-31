@@ -21,7 +21,7 @@ const render = (
   return { ...utils, store };
 };
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   PrimaryButton: ({ children, onClick, id, className, leftIcon, 'aria-label': ariaLabel }: any) => (
     <button
       data-testid="shortcut-btn"

@@ -11,7 +11,7 @@ import {
 } from '../../constants';
 
 import { unicode } from 'anvaad-js';
-import type { SearchBarProps } from '@sikhi-ui/core';
+import type { SearchBarProps } from '@khalisfoundation/sikhi-ui';
 import { SearchBarWithVoice } from './SearchBarWithVoice';
 import { SearchAutocomplete, SearchAutocompleteHandle } from './SearchAutocomplete';
 import { toSearchURL, reformatSearchTypes, clickEvent, errorEvent, ACTIONS } from '@/util';

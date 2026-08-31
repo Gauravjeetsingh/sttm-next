@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@/features/store/hooks';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { PrimaryButton, Icon, Tooltip, cn } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, Tooltip, cn } from '@khalisfoundation/sikhi-ui';
 
 import Baani from '@/components/Baani';
 import { Meanings, Display } from '@/components/ShabadSettings';

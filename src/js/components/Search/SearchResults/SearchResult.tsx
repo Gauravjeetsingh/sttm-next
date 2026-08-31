@@ -2,7 +2,7 @@ import React from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShabadCard, Icon, PrimaryButton } from '@sikhi-ui/core';
+import { ShabadCard, Icon, PrimaryButton } from '@khalisfoundation/sikhi-ui';
 import {
   DEFAULT_FONT_SIZE,
   DEFAULT_TRANSLATION_FONT_SIZE,

@@ -8,7 +8,7 @@ jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
 }));
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   PrimaryButton: ({ children, onClick, ...rest }: React.PropsWithChildren<{
     onClick?: () => void;
     leftIcon?: React.ReactNode;

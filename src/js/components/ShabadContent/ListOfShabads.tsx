@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { GlobalHotKeys } from 'react-hotkeys';
-import { Divider } from '@sikhi-ui/core';
+import { Divider } from '@khalisfoundation/sikhi-ui';
 
 import Meta from '@/components/Meta';
 import ProgressBar from '@/components/ProgressBar';

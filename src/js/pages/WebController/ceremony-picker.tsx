@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Badge } from '@sikhi-ui/core';
+import { Badge } from '@khalisfoundation/sikhi-ui';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import { useCeremonies, type Ceremony } from './use-ceremonies';
 import ControllerListSkeleton from './ControllerListSkeleton';

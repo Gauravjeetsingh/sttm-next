@@ -8,7 +8,7 @@ import { Shortcuts } from '../Shortcuts';
 
 // ── Mocks ──────────────────────────────────────────────────────────────
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   ShortcutTray: ({ children, title, className, onAdd, titleVariant: _tv, variant: _v, showAdd: _sa, ...rest }: any) => (
     <div data-testid="shortcut-tray" data-title={title} className={className} {...rest}>

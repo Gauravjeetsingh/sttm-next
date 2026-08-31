@@ -10,7 +10,7 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Icon: ({ name }: any) => <span data-testid={`icon-${name}`} />,
   PrimaryButton: ({ children, className, onClick, 'aria-label': ariaLabel }: any) => (
     <button type="button" className={className} onClick={onClick} aria-label={ariaLabel}>

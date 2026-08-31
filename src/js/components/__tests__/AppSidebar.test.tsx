@@ -12,7 +12,7 @@ jest.mock('next/navigation', () => ({
 }));
 
 // Mock library components — render children and labels without styles/icons
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Sidebar: Object.assign(
     ({ children }: { children: React.ReactNode }) => (
       <aside data-testid="sidebar">{children}</aside>

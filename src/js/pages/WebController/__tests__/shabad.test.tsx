@@ -3,7 +3,7 @@ import { render, fireEvent, screen, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import ControllerShabad, { type ControllerVerse } from '../shabad';
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   GurbaniVerseList: ({ verses, onVerseClick, highlight }: any) => (
     <ul data-testid="verse-list" data-highlight={highlight ?? ''}>
       {(verses ?? []).map((v: any) => (

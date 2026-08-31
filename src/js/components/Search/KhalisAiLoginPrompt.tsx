@@ -1,5 +1,5 @@
 import React from 'react';
-import { PrimaryButton } from '@sikhi-ui/core';
+import { PrimaryButton } from '@khalisfoundation/sikhi-ui';
 
 interface KhalisAiLoginPromptProps {
   onLogin: () => void;

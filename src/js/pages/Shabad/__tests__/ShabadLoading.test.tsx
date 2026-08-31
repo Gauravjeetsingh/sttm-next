@@ -20,7 +20,7 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams('type=9&q=Initial%20question&id=1'),
 }));
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Divider: ({ className, variant }: SikhiPrimitiveMockProps) => (
     <div className={className} data-testid="divider" data-variant={variant} />
   ),

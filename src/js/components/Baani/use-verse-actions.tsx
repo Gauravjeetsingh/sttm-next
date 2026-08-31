@@ -12,7 +12,7 @@ import {
   steekMap,
   getAng,
   getSourceId,
-} from '@sikhi-ui/core';
+} from '@khalisfoundation/sikhi-ui';
 
 import { TEXTS } from '@/constants';
 import {

@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Dialog, Icon, PrimaryButton, CloseButton } from '@sikhi-ui/core';
-import type { IconName } from '@sikhi-ui/core';
+import { Dialog, Icon, PrimaryButton, CloseButton } from '@khalisfoundation/sikhi-ui';
+import type { IconName } from '@khalisfoundation/sikhi-ui';
 
 interface NameInputDialogProps {
   isOpen: boolean;

@@ -4,7 +4,7 @@ import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   PrimaryButton: ({ children, onClick, 'aria-label': label }: any) => (
     <button onClick={onClick} aria-label={label}>{children}</button>
   ),

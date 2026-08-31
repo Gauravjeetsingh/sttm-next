@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Toggle, Range, SimpleSelect, Icon, PrimaryButton, Divider, Checkbox, ButtonCard } from '@sikhi-ui/core';
+import { Toggle, Range, SimpleSelect, Icon, PrimaryButton, Divider, Checkbox, ButtonCard } from '@khalisfoundation/sikhi-ui';
 
 import {
   toggleLarivaarOption,

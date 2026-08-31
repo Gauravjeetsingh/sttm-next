@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import Link from 'next/link';
-import { Divider, PrimaryButton, ShabadCard } from '@sikhi-ui/core';
+import { Divider, PrimaryButton, ShabadCard } from '@khalisfoundation/sikhi-ui';
 import Fetch from '../Fetch';
 import { TEXTS } from '@/constants';
 import { IStore } from '@/features/types';

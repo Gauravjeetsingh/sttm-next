@@ -1,5 +1,5 @@
 import React from 'react';
-import { Divider, Skeleton } from '@sikhi-ui/core';
+import { Divider, Skeleton } from '@khalisfoundation/sikhi-ui';
 
 interface Props {
   itemCount?: number;

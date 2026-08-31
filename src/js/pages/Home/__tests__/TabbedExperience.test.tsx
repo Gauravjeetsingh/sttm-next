@@ -15,7 +15,7 @@ let mockSearchQuery = '';
 // ── Mocks ──────────────────────────────────────────────────────────────
 
 // FatehTabs: use require('react') inside factory to avoid out-of-scope error
-jest.mock('@sikhi-ui/core', () => {
+jest.mock('@khalisfoundation/sikhi-ui', () => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires -- jest.mock factories are hoisted and may not reference out-of-scope imports; require is required here.
   const R = require('react');
 

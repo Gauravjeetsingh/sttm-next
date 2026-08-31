@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { PrimaryButton, Icon, FatehLinkBar } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, FatehLinkBar } from '@khalisfoundation/sikhi-ui';
 import DonateButton from './DonateButton';
 import { ROUTES } from '@/routes';
 import { openFreshworksWidget } from '@/util/freshworks';

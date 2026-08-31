@@ -7,7 +7,7 @@ import {
   getUnicodeVerse,
   getVerseId,
   getGurmukhiVerse,
-} from '@sikhi-ui/core';
+} from '@khalisfoundation/sikhi-ui';
 import { getShabadId } from '@/util/api/shabad';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import type { IShabad } from '@/types/shabad';

@@ -37,7 +37,7 @@ jest.mock('../../utils/getFormattedFavShabads', () => jest.fn());
 jest.mock('@/components/Search/SearchResults/SearchResult', () => () => null);
 jest.mock('../FavouriteBaniCard', () => () => null);
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Skeleton: ({ className, variant = 'text' }: SkeletonMockProps) => (
     <div
       aria-hidden="true"

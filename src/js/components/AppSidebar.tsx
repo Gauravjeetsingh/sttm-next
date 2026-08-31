@@ -1,7 +1,7 @@
 import React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
-import { Sidebar, Icon, DoodleLogo, PrimaryButton, useKeyboardShortcut } from '@sikhi-ui/core';
+import { Sidebar, Icon, DoodleLogo, PrimaryButton, useKeyboardShortcut } from '@khalisfoundation/sikhi-ui';
 import { setSidebarOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';

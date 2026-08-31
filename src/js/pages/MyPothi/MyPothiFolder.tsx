@@ -5,7 +5,7 @@ import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
 import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
-import { Divider, Icon, PrimaryButton } from '@sikhi-ui/core';
+import { Divider, Icon, PrimaryButton } from '@khalisfoundation/sikhi-ui';
 import { buildApiUrl } from '@sttm/banidb';
 
 import { ROUTES } from '@/routes';

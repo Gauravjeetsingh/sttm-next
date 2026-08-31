@@ -3,7 +3,7 @@
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
-import { Toggle, SimpleSelect, useTheme } from '@sikhi-ui/core';
+import { Toggle, SimpleSelect, useTheme } from '@khalisfoundation/sikhi-ui';
 
 import {
   toggleParagraphMode,

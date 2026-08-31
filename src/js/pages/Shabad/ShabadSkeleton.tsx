@@ -1,5 +1,5 @@
 import React from 'react';
-import { Divider, Skeleton } from '@sikhi-ui/core';
+import { Divider, Skeleton } from '@khalisfoundation/sikhi-ui';
 
 const VERSE_PLACEHOLDER_COUNT = 6;
 const MAX_SHABAD_PLACEHOLDER_GROUPS = 3;
