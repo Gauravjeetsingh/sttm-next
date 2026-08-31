@@ -420,6 +420,17 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       .then((data: ShabadData) => {
         if (seq !== navSeqRef.current) return;
         if (!data) return;
+        // The controller emits `verse.shabadId` per verse, but BaniDB's shabad
+        // response doesn't reliably put shabadId on every verse row — so it can
+        // be undefined, and emitting `shabadId: undefined` crashes the desktop on
+        // select. Stamp the loaded shabad id onto each verse (all verses in a
+        // shabad share it). The old app passed the id explicitly; this restores
+        // that guarantee.
+        const verses =
+          (data.verses as Array<Record<string, unknown>> | undefined) ?? [];
+        for (const v of verses) {
+          if (v.shabadId == null) v.shabadId = Number(shabadId);
+        }
         const firstVerseId = data.verses?.[0]?.verseId;
         const processed: ShabadData = {
           ...data,
