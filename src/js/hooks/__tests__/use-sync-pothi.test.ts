@@ -78,6 +78,70 @@ describe('mergePothi', () => {
     expect(folders.map((f) => f.name)).toEqual(['Server', 'Local']);
     expect(stagedBani).toEqual({ baaniId: 1, title: 'x' });
   });
+
+  describe('cross-device deletes (the unsynced flag)', () => {
+    it('drops a confirmed-synced folder (unsynced:false) the server no longer has (deleted on another app)', () => {
+      // A,B,C were synced; another device (Sundar Gutka) deleted C → server has A,B.
+      const server = state([pFolder('a', 'A', []), pFolder('b', 'B', [])]);
+      const local = state([
+        pFolder('a', 'A', []),
+        pFolder('b', 'B', []),
+        pFolder('c', 'C', [], { unsynced: false }),
+      ]);
+      const { folders } = mergePothi(server, local);
+      expect(folders.map((f) => f.id)).toEqual(['a', 'b']); // C is NOT resurrected
+    });
+
+    it('keeps an unsynced folder (unsynced:true) not on the server (created offline, never synced)', () => {
+      const server = state([pFolder('a', 'A', []), pFolder('b', 'B', [])]);
+      const local = state([pFolder('a', 'A', []), pFolder('d', 'D', [], { unsynced: true })]);
+      const { folders } = mergePothi(server, local);
+      expect(folders.map((f) => f.id).sort()).toEqual(['a', 'b', 'd']);
+    });
+
+    it('drops every folder when the server is empty and all were confirmed-synced (all deleted remotely)', () => {
+      const server = state([]);
+      const local = state([
+        pFolder('a', 'A', [], { unsynced: false }),
+        pFolder('b', 'B', [], { unsynced: false }),
+      ]);
+      const { folders } = mergePothi(server, local);
+      expect(folders).toEqual([]);
+    });
+
+    it('keeps a pre-flag folder (unsynced undefined) not on the server, so migration never drops it', () => {
+      const server = state([pFolder('a', 'A', [])]);
+      const local = state([pFolder('a', 'A', []), pFolder('c', 'C', [])]); // C has no unsynced
+      const { folders } = mergePothi(server, local);
+      expect(folders.map((f) => f.id)).toEqual(['a', 'c']);
+    });
+
+    // Same rules, one level down — items inside a matched folder.
+    it('drops a confirmed-synced ITEM (unsynced:false) the server no longer has (removed on another app)', () => {
+      const server = state([pFolder('f', 'F', [pShabad('a', 10, 5)])]);
+      const local = state([
+        pFolder('f', 'F', [pShabad('a', 10, 5), { ...pShabad('b', 11, 1), unsynced: false }]),
+      ]);
+      const { folders } = mergePothi(server, local);
+      expect(folders[0].items.map((i) => i.id)).toEqual(['a']); // b is NOT resurrected
+    });
+
+    it('keeps an unsynced ITEM (unsynced:true) not on the server', () => {
+      const server = state([pFolder('f', 'F', [pShabad('a', 10, 5)])]);
+      const local = state([
+        pFolder('f', 'F', [pShabad('a', 10, 5), { ...pShabad('b', 11, 1), unsynced: true }]),
+      ]);
+      const { folders } = mergePothi(server, local);
+      expect(folders[0].items.map((i) => i.id).sort()).toEqual(['a', 'b']);
+    });
+
+    it('keeps a pre-flag ITEM (undefined) not on the server, so migration never drops it', () => {
+      const server = state([pFolder('f', 'F', [pShabad('a', 10, 5)])]);
+      const local = state([pFolder('f', 'F', [pShabad('a', 10, 5), pShabad('b', 11, 1)])]);
+      const { folders } = mergePothi(server, local);
+      expect(folders[0].items.map((i) => i.id)).toEqual(['a', 'b']);
+    });
+  });
 });
 
 describe('isSamePothiState', () => {

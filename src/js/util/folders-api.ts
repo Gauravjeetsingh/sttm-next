@@ -14,7 +14,13 @@ const toServerFolder = (f: Folder): ServerFolder => {
     id: f.id,
     name: f.name,
     source: f.source,
-    items: f.items,
+    // Strip the client-only `unsynced` flag (MyPothi items carry it) so it never
+    // reaches the server or round-trips back.
+    items: f.items.map((it) => {
+      const rest = { ...it } as Record<string, unknown>;
+      delete rest.unsynced;
+      return rest as unknown as typeof it;
+    }),
     createdAt: f.createdAt,
     updatedAt: f.updatedAt,
   };

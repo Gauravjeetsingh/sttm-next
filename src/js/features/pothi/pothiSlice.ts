@@ -19,6 +19,11 @@ export interface PothiShabadItem {
   preview?: string;
   /** Pinned to the top of the folder (kept at the front of `items`). */
   pinned?: boolean;
+  /** Client-only. `true` = added on this device, not yet confirmed synced.
+   *  Same role as the folder flag, one level down: lets the item merge drop a
+   *  remotely-deleted item instead of resurrecting it. Stripped at the API
+   *  boundary; `undefined` (pre-flag) = kept, never dropped. */
+  unsynced?: boolean;
 }
 
 export interface PothiBaniItem {
@@ -32,6 +37,11 @@ export interface PothiBaniItem {
   preview?: string;
   /** Pinned to the top of the folder (kept at the front of `items`). */
   pinned?: boolean;
+  /** Client-only. `true` = added on this device, not yet confirmed synced.
+   *  Same role as the folder flag, one level down: lets the item merge drop a
+   *  remotely-deleted item instead of resurrecting it. Stripped at the API
+   *  boundary; `undefined` (pre-flag) = kept, never dropped. */
+  unsynced?: boolean;
 }
 
 export type PothiItem = PothiShabadItem | PothiBaniItem;
@@ -62,6 +72,15 @@ export interface PothiFolder {
   isPublic?: boolean;
   /** Pinned to the top of the folder list (kept at the front of `folders`). */
   pinned?: boolean;
+  /** Client-only. `true` = created on this device and not yet confirmed synced
+   *  to the server. Cleared to `false` once a sync/save round-trips it. Used by
+   *  the sync merge to tell a fresh offline folder (keep & push) apart from one
+   *  the server dropped since we last synced (deleted on another device → drop),
+   *  so a cross-device delete isn't resurrected. `undefined` = a folder from
+   *  before this flag existed → treated as "keep" (never dropped) so no
+   *  pre-existing folder is lost; the next sync marks it `false`. Stripped at the
+   *  API boundary (`toServerFolder`), so it never reaches the server. */
+  unsynced?: boolean;
 }
 
 export interface PothiState {
@@ -70,6 +89,12 @@ export interface PothiState {
    *  (ownerId, folderId), so we keep it here to build them. Optional —
    *  populated on the first server sync. */
   ownerId?: string;
+  /** The user this persisted state belongs to (their `nameID`), stamped on each
+   *  sync. On the next sync we compare it to the current user; a mismatch means
+   *  a different account is now signed in (or the session expired and someone
+   *  else logged in), so the state is reset before merging — the account, not
+   *  the logout URL, is what triggers clearing. */
+  syncedUserId?: string;
   // Transient: holds a bani about to be added via AddToPothiModal. The
   // modal switches into "bani mode" when this is non-null; cleared on
   // close. Lives on pothi (which is persisted) but resets on every
@@ -108,6 +133,8 @@ const pothiSlice = createSlice({
           createdAt: ts,
           updatedAt: ts,
           isPublic: false,
+          // New here, not yet on the server. Cleared once a sync/save confirms it.
+          unsynced: true,
         });
       },
       // Callers can pass `name` and get an auto-generated id, or
@@ -168,7 +195,8 @@ const pothiSlice = createSlice({
           return false;
         });
         if (dup) return;
-        folder.items.push(item);
+        // Added here, not yet on the server. Cleared once a sync/save confirms it.
+        folder.items.push({ ...item, unsynced: true });
         folder.updatedAt = now();
       },
       // Caller passes the item without an id and gets a fresh UUID,
@@ -299,6 +327,27 @@ const pothiSlice = createSlice({
     hydratePothi(_state, action: PayloadAction<PothiState>) {
       return action.payload;
     },
+    // Mark the given folders AND their listed items as confirmed-synced (clears
+    // `unsynced`). Called after a successful sync/save with the exact folder +
+    // item ids that round-tripped, so anything created during an in-flight push
+    // (not in the payload) keeps `unsynced: true` and isn't lost.
+    markPothiSynced(state, action: PayloadAction<{ id: string; itemIds: string[] }[]>) {
+      const byId = new Map(action.payload.map((e) => [e.id, new Set(e.itemIds)]));
+      for (const f of state.folders) {
+        const itemIds = byId.get(f.id);
+        if (!itemIds) continue;
+        f.unsynced = false;
+        for (const item of f.items) {
+          if (itemIds.has(item.id)) item.unsynced = false;
+        }
+      }
+    },
+    // Clear all pothi state — dispatched on logout so the next user's sync
+    // doesn't merge/leak the previous user's folders (logout only drops the
+    // session token, not this persisted slice).
+    resetPothi() {
+      return { folders: [], stagedBani: null };
+    },
   },
 });
 
@@ -318,6 +367,8 @@ export const {
   setPothiOwnerId,
   addClonedPothiFolder,
   hydratePothi,
+  markPothiSynced,
+  resetPothi,
 } = pothiSlice.actions;
 
 export default pothiSlice.reducer;
