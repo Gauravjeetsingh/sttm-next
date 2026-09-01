@@ -16,6 +16,7 @@ import { setStagedBani } from '@/features/pothi/pothiSlice';
 import {
   getAng,
   getSourceId,
+  getShabadId,
   toAngURL,
   shortenURL,
   copyToClipboard,
@@ -49,9 +50,46 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
   const { isUserFavourite, handleFavourite } = useShabadFavouriteAction();
 
   // Multi View: add/remove the current shabad, keyed off its first verse.
-  const { addShabadToMultiView, removeShabadFromMultiView, isShabadInMultiView } = useMultiView();
+  const {
+    addShabadToMultiView,
+    removeShabadFromMultiView,
+    isShabadInMultiView,
+    addBaniToMultiView,
+    removeBaniFromMultiView,
+    isBaniInMultiView,
+  } = useMultiView();
   const multiViewShabad = gurbani[0] ? multiviewFormattedShabad(gurbani[0]) : null;
   const isInMultiView = !!multiViewShabad && isShabadInMultiView(multiViewShabad.verseId);
+
+  // On a Sundar Gutka bani page the shabad-based save actions don't apply (a
+  // bani spans multiple angs, with no single shabadId), but Add to Pothi /
+  // Multi View still work in their bani-based form. On a bani `getShabadId`
+  // resolves to the baniId (baniInfo.baniID) — the same identity path
+  // useShabadFavouriteAction uses; the title comes off the same baniInfo.
+  const sgBaaniId =
+    isSundarGutka && info ? Number(getShabadId(info)) || undefined : undefined;
+  // Use the unicode Gurmukhi title (baniInfo.unicode). `baniInfo.gurmukhi` is
+  // the legacy ASCII form (e.g. "Sbd hzwry") and renders as latin text, so it's
+  // only a last-resort fallback.
+  const sgTitle: string =
+    info?.unicode || info?.gurmukhiUni || info?.baniName || info?.gurmukhi || '';
+  const isSgBaniInMultiView = sgBaaniId != null && isBaniInMultiView(sgBaaniId);
+
+  const handleAddBaaniToPothi = () => {
+    if (sgBaaniId == null) return;
+    dispatch(setStagedBani({ baaniId: sgBaaniId, title: sgTitle }));
+    clickEvent({ action: ACTIONS.ADD_TO_POTHI_CLICKED, label: `sundar-gutka-actions:bani:${sgBaaniId}` });
+    dispatch(setModalOpen('addToPothi'));
+  };
+
+  const handleBaaniMultiView = () => {
+    if (sgBaaniId == null) return;
+    if (isSgBaniInMultiView) {
+      removeBaniFromMultiView(sgBaaniId);
+    } else {
+      addBaniToMultiView({ baaniId: sgBaaniId, title: sgTitle, url: pathname ?? '' });
+    }
+  };
 
   const handleMultiView = () => {
     if (!multiViewShabad) return;
@@ -102,19 +140,30 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
     }
   };
 
-  // Add to Pothi / Add to Multi View / Open Ang all key off a single
-  // shabadId/ang, so they're hidden on Sundar Gutka banis (which span
-  // multiple angs, with no one shabad to save/jump to).
-  const saveActions: { name: IconName; label: string; onClick: () => void }[] = isSundarGutka
-    ? []
-    : [
-        { name: 'pothi', label: 'Add to Pothi', onClick: handleAddToPothi },
-        {
-          name: isInMultiView ? 'x-circle-solid' : 'plus-circle',
-          label: isInMultiView ? 'Remove from Multi View' : 'Add to Multi View',
-          onClick: handleMultiView,
-        },
-      ];
+  // Add to Pothi / Multi View: shabad-based on a regular shabad; bani-based on
+  // Sundar Gutka (see above). Open Ang stays hidden on Sundar Gutka — a bani
+  // spans multiple angs, with no single ang to jump to.
+  let saveActions: { name: IconName; label: string; onClick: () => void }[] = [
+    { name: 'pothi', label: 'Add to Pothi', onClick: handleAddToPothi },
+    {
+      name: isInMultiView ? 'x-circle-solid' : 'plus-circle',
+      label: isInMultiView ? 'Remove from Multi View' : 'Add to Multi View',
+      onClick: handleMultiView,
+    },
+  ];
+  if (isSundarGutka) {
+    saveActions =
+      sgBaaniId != null
+        ? [
+            { name: 'pothi', label: 'Add to Pothi', onClick: handleAddBaaniToPothi },
+            {
+              name: isSgBaniInMultiView ? 'x-circle-solid' : 'plus-circle',
+              label: isSgBaniInMultiView ? 'Remove from Multi View' : 'Add to Multi View',
+              onClick: handleBaaniMultiView,
+            },
+          ]
+        : [];
+  }
   const openAngAction: { name: IconName; label: string; onClick: () => void }[] = isSundarGutka
     ? []
     : [{ name: 'book-home', label: 'Open Ang', onClick: handleOpenAng }];
