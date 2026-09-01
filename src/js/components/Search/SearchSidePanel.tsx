@@ -28,6 +28,7 @@ import {
   AI_RELATED_TRANSLATION_FONT_SIZE,
 } from '@/constants';
 import { KhalisAiLoginPrompt } from './KhalisAiLoginPrompt';
+import { KhalisAiRateLimitNotice } from './KhalisAiRateLimitNotice';
 
 interface SearchSidePanelProps {
   defaultQuery?: string;
@@ -413,6 +414,8 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
               )}`;
             }}
           />
+        ) : turn.status === 'rate_limited' ? (
+          <KhalisAiRateLimitNotice quota={turn.quota} />
         ) : isTerminalEmpty ? (
           <div className="ai-answer-card">
             <p className="ai-answer-card__answer">

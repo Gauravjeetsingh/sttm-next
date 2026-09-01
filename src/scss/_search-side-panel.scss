@@ -410,3 +410,11 @@
     opacity: 1;
   }
 }
+
+// Small "N questions left today" hint under the Khalis AI composer.
+.khalis-ai-quota-hint {
+  margin: 12px 0 0;
+  font-size: 0.75rem;
+  text-align: center;
+  opacity: 0.6;
+}

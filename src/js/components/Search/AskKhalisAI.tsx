@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { SearchBar, useSpeechRecognition } from '@khalisfoundation/sikhi-ui';
 import type { SearchBarProps } from '@khalisfoundation/sikhi-ui';
+import { fetchQuota, type QuotaInfo } from '@/util/khalis-ai-api';
 // Filters (source / writer / raag) are hidden for Khalis AI for now. The code is
 // kept, commented, so it can be re-enabled — imports, state, the writer/raag
 // fetch, the `filters` object, and the SearchBar props are all commented below.
@@ -48,6 +49,18 @@ export const AskKhalisAI = ({
   const router = useRouter();
   const [query, setQuery] = useState(defaultQuery);
   const [source] = useState(defaultSource);
+
+  // Small "N questions left today" hint. Fetched read-only (no consume) on mount,
+  // and refreshed shortly after asking a follow-up in place.
+  const [quota, setQuota] = useState<QuotaInfo | null>(null);
+  const refreshQuota = useCallback(() => {
+    fetchQuota().then((q) => {
+      if (q) setQuota(q);
+    });
+  }, []);
+  useEffect(() => {
+    refreshQuota();
+  }, [refreshQuota]);
   // Filters hidden for now — writer/raag selection state + option lists commented.
   // const [source, setSource] = useState(defaultSource);
   // const [writer, setWriter] = useState(defaultWriter);
@@ -119,6 +132,8 @@ export const AskKhalisAI = ({
     if (onSubmit) {
       onSubmit(activeQuery.trim());
       setQuery('');
+      // The turn consumes one server-side; reflect the new count shortly after.
+      setTimeout(refreshQuota, 1500);
       return;
     }
 
@@ -144,32 +159,45 @@ export const AskKhalisAI = ({
   });
 
   return (
-    <SearchBar
-      className={className}
-      variant="chat"
-      wrapperVariant={wrapperVariant}
-      values={{ query, source }}
-      // Filters hidden for Khalis AI for now.
-      // filters={filters}
-      onChange={handleChange}
-      onSearch={() => handleSearch()}
-      onMicClick={speech.isSupported ? () => {
-        clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' });
-        speech.toggle();
-      } : undefined}
-      isRecording={speech.isListening}
-      stream={speech.stream}
-      placeholder="Ask a question from Gurbani..."
-      // enableFilters
-      textareaProps={{
-        'aria-label': 'Ask a question from Gurbani',
-        autoFocus: true,
-        autoCapitalize: 'none',
-        autoComplete: 'off',
-        autoCorrect: 'off',
-        spellCheck: false,
-        rows: 2,
-      }}
-    />
+    <>
+      <SearchBar
+        className={className}
+        variant="chat"
+        wrapperVariant={wrapperVariant}
+        values={{ query, source }}
+        // Filters hidden for Khalis AI for now.
+        // filters={filters}
+        onChange={handleChange}
+        onSearch={() => handleSearch()}
+        onMicClick={speech.isSupported ? () => {
+          clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' });
+          speech.toggle();
+        } : undefined}
+        isRecording={speech.isListening}
+        stream={speech.stream}
+        placeholder="Ask a question from Gurbani..."
+        // enableFilters
+        textareaProps={{
+          'aria-label': 'Ask a question from Gurbani',
+          autoFocus: true,
+          autoCapitalize: 'none',
+          autoComplete: 'off',
+          autoCorrect: 'off',
+          spellCheck: false,
+          rows: 2,
+        }}
+      />
+      {quota && (
+        <p className="khalis-ai-quota-hint">
+          {quotaHintText(quota)}
+        </p>
+      )}
+    </>
   );
 };
+
+function quotaHintText(quota: QuotaInfo): string {
+  if (quota.remaining <= 0) return 'No questions left today';
+  if (quota.remaining === 1) return '1 question left today';
+  return `${quota.remaining} questions left today`;
+}

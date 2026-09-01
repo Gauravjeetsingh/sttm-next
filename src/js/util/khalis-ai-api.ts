@@ -6,12 +6,75 @@
 // Flow: GET /sessions/csrf -> POST /sessions (establish session, get a CSRF
 // token) -> POST /chat/turn (ask a question, stream typed SSE events).
 
+import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
+
 const BASE = '/api/khalis-ai';
 
 function uuid(): string {
   return typeof crypto !== 'undefined' && crypto.randomUUID
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+// The proxy route reads this to identify a logged-in user for the daily question
+// limit (5/day vs 1/day anonymous). Verified server-side, so an absent/invalid
+// token just falls back to the anonymous limit.
+function authHeader(): Record<string, string> {
+  if (typeof window === 'undefined') return {};
+  const token = window.localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN);
+  return token ? { authorization: `Bearer ${token}` } : {};
+}
+
+export interface QuotaInfo {
+  limit: number;
+  remaining: number;
+  resetsAt: number; // epoch ms
+}
+
+// Thrown by askTurn when the daily question limit is hit (HTTP 429 with the
+// `x-quota-exceeded: daily` marker). Distinct from the backend's burst limiter.
+export class KhalisAiQuotaError extends Error {
+  readonly quota: QuotaInfo;
+  constructor(quota: QuotaInfo) {
+    super('daily_question_limit');
+    this.name = 'KhalisAiQuotaError';
+    this.quota = quota;
+  }
+}
+
+function readQuota(response: Response): QuotaInfo | null {
+  const limit = response.headers.get('x-quota-limit');
+  if (limit === null) return null;
+  return {
+    limit: Number(limit),
+    remaining: Number(response.headers.get('x-quota-remaining') ?? 0),
+    resetsAt: Number(response.headers.get('x-quota-reset') ?? 0) * 1000,
+  };
+}
+
+// Read-only current quota for the UI ("N of M left today"). Doesn't consume one.
+// Returns null if quota isn't enabled/available.
+export async function fetchQuota(): Promise<QuotaInfo | null> {
+  try {
+    const res = await fetch(`${BASE}/quota`, {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { ...authHeader() },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      limit: number;
+      remaining: number;
+      resetsAt: number;
+    };
+    return {
+      limit: data.limit,
+      remaining: data.remaining,
+      resetsAt: data.resetsAt,
+    };
+  } catch {
+    return null;
+  }
 }
 
 // The CSRF token for the active session, echoed back on every turn. Cleared and
@@ -123,6 +186,7 @@ function postTurn(
       accept: 'text/event-stream',
       'x-csrf-token': csrf,
       'idempotency-key': clientRequestId,
+      ...authHeader(),
     },
     body: JSON.stringify({ clientRequestId, question }),
     signal,
@@ -136,6 +200,7 @@ export async function askTurn(
   question: string,
   onEvent: (event: TurnEvent) => void,
   signal?: AbortSignal,
+  onQuota?: (quota: QuotaInfo) => void,
 ): Promise<void> {
   let csrf = await ensureSession();
   let response = await postTurn(question, csrf, signal);
@@ -144,6 +209,15 @@ export async function askTurn(
     setSessionCsrfToken(null);
     csrf = await establishSession();
     response = await postTurn(question, csrf, signal);
+  }
+
+  const quota = readQuota(response);
+  if (quota && onQuota) onQuota(quota);
+
+  // Daily question limit (our proxy's 429, marked to distinguish it from the
+  // backend's burst-limit 429). Surface a typed error the hook can render.
+  if (response.status === 429 && response.headers.get('x-quota-exceeded') === 'daily') {
+    throw new KhalisAiQuotaError(quota ?? { limit: 0, remaining: 0, resetsAt: 0 });
   }
   if (!response.ok || !response.body) {
     throw new Error(`khalis-ai turn failed: ${response.status}`);
