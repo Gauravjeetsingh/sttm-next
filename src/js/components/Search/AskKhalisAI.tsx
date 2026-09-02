@@ -34,6 +34,12 @@ interface AskKhalisAIProps {
    * Used by the side-panel composer to continue an existing chat.
    */
   onSubmit?: (question: string) => void;
+  /**
+   * Changes whenever an in-place turn settles (e.g. the parent's conversation
+   * status). The composer refetches the "N left today" hint when it does, so the
+   * count reflects the server-side consume instead of racing a fixed timeout.
+   */
+  refreshSignal?: string | number;
 }
 
 export const AskKhalisAI = ({
@@ -42,6 +48,7 @@ export const AskKhalisAI = ({
   defaultQuery = '',
   defaultSource = 'all',
   onSubmit,
+  refreshSignal,
   // Filters hidden — defaultWriter / defaultRaag unused for now.
   // defaultWriter = 'all',
   // defaultRaag = 'all',
@@ -61,6 +68,11 @@ export const AskKhalisAI = ({
   useEffect(() => {
     refreshQuota();
   }, [refreshQuota]);
+  // Refetch when the parent signals a turn settled (post-consume), so the count
+  // is authoritative rather than timed against the in-flight request.
+  useEffect(() => {
+    if (refreshSignal !== undefined) refreshQuota();
+  }, [refreshSignal, refreshQuota]);
   // Filters hidden for now — writer/raag selection state + option lists commented.
   // const [source, setSource] = useState(defaultSource);
   // const [writer, setWriter] = useState(defaultWriter);
@@ -132,8 +144,8 @@ export const AskKhalisAI = ({
     if (onSubmit) {
       onSubmit(activeQuery.trim());
       setQuery('');
-      // The turn consumes one server-side; reflect the new count shortly after.
-      setTimeout(refreshQuota, 1500);
+      // The count refreshes via `refreshSignal` when the turn settles (the
+      // consume has landed by then), so no need to time it here.
       return;
     }
 

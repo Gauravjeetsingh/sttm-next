@@ -73,13 +73,20 @@ async function proxy(
     });
   }
 
+  const served = upstream.status >= 200 && upstream.status < 300;
+
+  // For a `search` question, read the JSON so we can count only a real answer:
+  // if no result clears the score threshold it's a "no match", which shouldn't
+  // consume a question. (Kept in sync with legacy-chatbot-api's SCORE_THRESHOLD.)
+  let bodyText: string | null = null;
+  let hasMatch = true;
+  if (QUOTA_ENABLED && isQuestion && served) {
+    bodyText = await upstream.text();
+    hasMatch = searchHasMatch(bodyText);
+  }
+
   let quota: QuotaResult | null = null;
-  if (
-    QUOTA_ENABLED &&
-    isQuestion &&
-    upstream.status >= 200 &&
-    upstream.status < 300
-  ) {
+  if (QUOTA_ENABLED && isQuestion && served && hasMatch) {
     ({ quota } = await consumeQuota(request));
   }
 
@@ -89,10 +96,25 @@ async function proxy(
   if (quota) setQuotaHeaders(responseHeaders, quota);
   if (newDeviceId) responseHeaders.append('set-cookie', deviceCookie(newDeviceId));
 
-  return new Response(upstream.body, {
+  // If we read the body for the match check, return it (the stream is consumed).
+  return new Response(bodyText ?? upstream.body, {
     status: upstream.status,
     headers: responseHeaders,
   });
+}
+
+// Legacy search "no match" = no result under the score threshold. Mirrors
+// legacy-chatbot-api.ts's SCORE_THRESHOLD so the count matches what the user
+// actually sees as an answer.
+const SCORE_THRESHOLD = 1.15;
+function searchHasMatch(bodyText: string): boolean {
+  try {
+    const data = JSON.parse(bodyText) as { results?: { Score: number }[] };
+    return (data.results ?? []).some((r) => r.Score < SCORE_THRESHOLD);
+  } catch {
+    // Unparseable — treat as a match so we don't silently give free questions.
+    return true;
+  }
 }
 
 export const GET = proxy;

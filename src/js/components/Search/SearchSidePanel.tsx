@@ -801,6 +801,10 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                     wrapperVariant="default"
                     defaultSource={urlSource}
                     onSubmit={askFollowUp}
+                    // Bumps whenever a turn's status changes (e.g. loading →
+                    // answered) so the "N left today" hint refetches once the
+                    // server-side consume has landed.
+                    refreshSignal={conversation.map((turn) => turn.status).join('|')}
                   />
                 </div>
               </div>
