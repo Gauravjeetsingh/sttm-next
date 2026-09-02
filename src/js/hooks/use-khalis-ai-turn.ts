@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { askTurn, regenerateTurn, resetKhalisAiSession, TurnEvent, TurnStage, KhalisAiQuotaError, type QuotaInfo } from '@/util/khalis-ai-api';
+import { useUserRole } from './use-user-role';
 import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from '@/util/khalis-ai-ids';
 import { runLegacyKhalisAiTurn, runLegacyKhalisAiRegeneration } from './use-legacy-khalis-ai-turn';
 
@@ -341,6 +342,15 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
     setTurns((prev) => prev.filter((t) => t.status !== 'login_required'));
   }, [isLoggedIn]);
 
+  // Which AI serves a turn: logged-in testers get the new AI, everyone else the
+  // legacy AI (USE_LEGACY_CHATBOT forces legacy for all as a global override).
+  // A ref so runFor/regenerate read the latest without being recreated. Until
+  // the role resolves we default to legacy (non-testers' path), so a turn never
+  // waits on the /roles fetch.
+  const { isTester } = useUserRole();
+  const useNewAiRef = useRef(false);
+  useNewAiRef.current = !USE_LEGACY_CHATBOT && isLoggedIn && isTester;
+
   // Persist settled turns whenever they change — but skip the initial
   // pre-hydration commit (it would clobber storage with the empty starting
   // state). Only terminal turns are stored (a mid-stream 'loading' turn is
@@ -363,7 +373,7 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
   const runFor = useCallback((id: string, question: string) => {
     const controller = new AbortController();
     controllersRef.current.set(id, controller);
-    const run = USE_LEGACY_CHATBOT ? runLegacyKhalisAiTurn : runKhalisAiTurn;
+    const run = useNewAiRef.current ? runKhalisAiTurn : runLegacyKhalisAiTurn;
     void run(
       question,
       (state) => {
@@ -433,7 +443,7 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
     const controller = new AbortController();
     controllersRef.current.set(turnLocalId, controller);
 
-    if (USE_LEGACY_CHATBOT) {
+    if (!useNewAiRef.current) {
       // Grounded only in this turn's own original candidates — the legacy
       // backend has no server-side turn to ask for a different shabad.
       const verseId = turn.legacyVerseIds?.[banidbShabadId];

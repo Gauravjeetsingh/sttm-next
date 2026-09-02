@@ -1,7 +1,9 @@
 import { renderHook, act } from '@testing-library/react';
 
 const mockAskTurn = jest.fn();
+const mockLegacyTurn = jest.fn();
 const mockResetKhalisAiSession = jest.fn();
+const mockUseUserRole = jest.fn(() => ({ isTester: false, resolved: true }));
 
 jest.mock('@/util/khalis-ai-api', () => ({
   askTurn: (...args: unknown[]) => mockAskTurn(...args),
@@ -17,74 +19,72 @@ jest.mock('@/util/khalis-ai-ids', () => ({
 }));
 
 jest.mock('../use-legacy-khalis-ai-turn', () => ({
-  runLegacyKhalisAiTurn: jest.fn(),
+  runLegacyKhalisAiTurn: (...args: unknown[]) => {
+    mockLegacyTurn(...args);
+    return Promise.resolve();
+  },
   runLegacyKhalisAiRegeneration: jest.fn(),
 }));
 
+jest.mock('../use-user-role', () => ({ useUserRole: () => mockUseUserRole() }));
+
 import { useKhalisAiConversation } from '../use-khalis-ai-turn';
 
-// The daily question limit (5/day logged in, 1/day anonymous) is enforced
-// server-side (see khalis-ai-quota). The client sends every turn to the backend
-// regardless of login state and renders the 'rate_limited' notice if the server
-// rejects it — there is no client-side free-question gate anymore.
-describe('useKhalisAiConversation — turn dispatch', () => {
+// The daily limit is enforced server-side (see khalis-ai-quota) for BOTH AIs, so
+// the client always dispatches a turn. Which AI serves it: logged-in testers get
+// the new AI, everyone else the legacy AI.
+describe('useKhalisAiConversation — AI routing + dispatch', () => {
   beforeEach(() => {
     mockAskTurn.mockClear();
+    mockLegacyTurn.mockClear();
     mockResetKhalisAiSession.mockClear();
+    mockUseUserRole.mockReturnValue({ isTester: false, resolved: true });
     window.localStorage.clear();
   });
 
-  it('start(): logged out — sends the turn to the backend', () => {
+  it('logged out → legacy AI', () => {
     const { result } = renderHook(() => useKhalisAiConversation(false));
-
     act(() => {
       result.current.start('what is peace?');
     });
-
-    expect(result.current.turns).toHaveLength(1);
     expect(result.current.turns[0]).toMatchObject({
       question: 'what is peace?',
       status: 'loading',
     });
-    expect(mockAskTurn).toHaveBeenCalledTimes(1);
+    expect(mockLegacyTurn).toHaveBeenCalledTimes(1);
+    expect(mockAskTurn).not.toHaveBeenCalled();
   });
 
-  it('start(): logged in — sends the turn to the backend', () => {
+  it('logged in but not a tester → legacy AI', () => {
+    mockUseUserRole.mockReturnValue({ isTester: false, resolved: true });
     const { result } = renderHook(() => useKhalisAiConversation(true));
-
     act(() => {
       result.current.start('what is peace?');
     });
-
-    expect(result.current.turns[0].status).toBe('loading');
-    expect(mockAskTurn).toHaveBeenCalledTimes(1);
+    expect(mockLegacyTurn).toHaveBeenCalledTimes(1);
+    expect(mockAskTurn).not.toHaveBeenCalled();
   });
 
-  it('ask(): logged out — sends every follow-up to the backend (no client gate)', () => {
-    const { result } = renderHook(() => useKhalisAiConversation(false));
+  it('logged in and a tester → new AI', () => {
+    mockUseUserRole.mockReturnValue({ isTester: true, resolved: true });
+    const { result } = renderHook(() => useKhalisAiConversation(true));
+    act(() => {
+      result.current.start('what is peace?');
+    });
+    expect(mockAskTurn).toHaveBeenCalledTimes(1);
+    expect(mockLegacyTurn).not.toHaveBeenCalled();
+  });
 
+  it('ask(): every follow-up is dispatched (no client-side gate)', () => {
+    const { result } = renderHook(() => useKhalisAiConversation(false));
     act(() => {
       result.current.ask('what is peace?');
     });
     act(() => {
       result.current.ask('and what about suffering?');
     });
-
     expect(result.current.turns).toHaveLength(2);
-    expect(result.current.turns[0].status).toBe('loading');
-    expect(result.current.turns[1].status).toBe('loading');
-    expect(mockAskTurn).toHaveBeenCalledTimes(2);
-  });
-
-  it('does not write a client-side free-question flag', () => {
-    const { result } = renderHook(() => useKhalisAiConversation(false));
-
-    act(() => {
-      result.current.start('what is peace?');
-    });
-
-    expect(
-      window.localStorage.getItem('khalis-ai:free-question-used'),
-    ).toBeNull();
+    expect(result.current.turns.every((t) => t.status === 'loading')).toBe(true);
+    expect(mockLegacyTurn).toHaveBeenCalledTimes(2);
   });
 });

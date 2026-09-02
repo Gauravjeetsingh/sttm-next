@@ -19,7 +19,7 @@ function uuid(): string {
 // The proxy route reads this to identify a logged-in user for the daily question
 // limit (5/day vs 1/day anonymous). Verified server-side, so an absent/invalid
 // token just falls back to the anonymous limit.
-function authHeader(): Record<string, string> {
+export function authHeader(): Record<string, string> {
   if (typeof window === 'undefined') return {};
   const token = window.localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN);
   return token ? { authorization: `Bearer ${token}` } : {};
@@ -42,7 +42,7 @@ export class KhalisAiQuotaError extends Error {
   }
 }
 
-function readQuota(response: Response): QuotaInfo | null {
+export function readQuota(response: Response): QuotaInfo | null {
   const limit = response.headers.get('x-quota-limit');
   if (limit === null) return null;
   return {
