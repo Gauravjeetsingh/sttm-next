@@ -1,3 +1,9 @@
+// Higher specificity than the library's `.sui-box` so the offset wins over its
+// default margin.
+.sui-box.sui-box--cool.bani-controller-player {
+  margin-left: 12px;
+}
+
 .bani-controller-player {
   display: flex;
   align-items: center;

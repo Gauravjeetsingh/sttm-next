@@ -28,6 +28,7 @@ import {
   AI_RELATED_TRANSLATION_FONT_SIZE,
 } from '@/constants';
 import { KhalisAiLoginPrompt } from './KhalisAiLoginPrompt';
+import { KhalisAiRateLimitNotice } from './KhalisAiRateLimitNotice';
 
 interface SearchSidePanelProps {
   defaultQuery?: string;
@@ -635,7 +636,7 @@ const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
             key={id}
             shabadId={id}
             turnLocalId={turn.id}
-            preferVerseId={turn.legacyVerseIds?.[id]}
+            preferVerseId={turn.legacyVerseIds?.[id] ?? turn.relatedVerseIds?.[id]}
           />
         ))}
       </div>
@@ -670,6 +671,8 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
               )}`;
             }}
           />
+        ) : turn.status === 'rate_limited' ? (
+          <KhalisAiRateLimitNotice quota={turn.quota} />
         ) : isTerminalEmpty ? (
           <div className="ai-answer-card">
             <p className="ai-answer-card__answer">
@@ -798,6 +801,10 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                     wrapperVariant="default"
                     defaultSource={urlSource}
                     onSubmit={askFollowUp}
+                    // Bumps whenever a turn's status changes (e.g. loading →
+                    // answered) so the "N left today" hint refetches once the
+                    // server-side consume has landed.
+                    refreshSignal={conversation.map((turn) => turn.status).join('|')}
                   />
                 </div>
               </div>
