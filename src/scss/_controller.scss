@@ -150,11 +150,12 @@
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  // Controller-only: cap at half the viewport and drop the surrounding
-  // padding/margins (the MyPothi page keeps its own 980px centered layout).
-  max-width: 50vw;
+  // Controller-only: cap at half the viewport (the MyPothi page keeps its own
+  // 980px centered layout). Keep a small even inset so the pothis don't touch
+  // the panel edges.
+  max-width: calc(50vw - 61px);
   margin: 0;
-  padding: 0;
+  padding: 12px;
 }
 
 .history-list {
