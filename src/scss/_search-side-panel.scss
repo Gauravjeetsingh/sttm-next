@@ -304,40 +304,6 @@
     color: var(--sui-semantic-accent-default);
   }
 
-  // A related shabad as a plain line — the matched verse with its English
-  // translation underneath. A button (not a card): clicking re-grounds the
-  // answer in that shabad.
-  .ai-related-line {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sui-spacing-1);
-    width: 100%;
-    padding: var(--sui-spacing-2);
-    border: none;
-    border-radius: var(--sui-radii-md);
-    background: none;
-    text-align: left;
-    cursor: pointer;
-    font-family: 'Baloo Paaji 2', sans-serif;
-
-    &:hover {
-      background: var(--sui-semantic-background-surface);
-    }
-
-    &__verse {
-      font-weight: var(--sui-typography-font-weights-semibold);
-      font-size: var(--sui-typography-font-sizes-xl);
-      line-height: var(--sui-typography-line-heights-xl);
-      color: var(--sui-semantic-accent-default);
-    }
-
-    &__translation {
-      font-size: var(--sui-typography-font-sizes-base);
-      line-height: var(--sui-typography-line-heights-base);
-      color: var(--sui-semantic-foreground-muted);
-    }
-  }
-
   @include tablet {
     // Full-width overlay that starts BELOW the header (which is pinned), so the
     // header — and its back button — stay visible to close the panel.
@@ -402,6 +368,15 @@
   &__related {
     display: flex;
     flex-direction: column;
+
+    // Compact cards — no padding of their own so the active highlight hugs the
+    // content; spacing between them comes from the margin instead. Unlike the
+    // narrow rail's __results, no font-size override: the wide chat column has
+    // room for the AI_RELATED_* sizes at their nominal values.
+    .sui-shabad-card {
+      padding: var(--sui-spacing-2);
+      margin: var(--sui-spacing-1) 0;
+    }
   }
 
   // Empty-thread prompt (fresh open / after New chat) — centered in the

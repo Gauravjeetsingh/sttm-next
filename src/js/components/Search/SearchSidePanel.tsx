@@ -24,6 +24,8 @@ import {
   DEFAULT_TRANSLATION_FONT_SIZE,
   DEFAULT_TRANSLITERATION_FONT_SIZE,
   CARD_GURBANI_FONT,
+  AI_RELATED_GURBANI_FONT_SIZE,
+  AI_RELATED_TRANSLATION_FONT_SIZE,
 } from '@/constants';
 import { KhalisAiLoginPrompt } from './KhalisAiLoginPrompt';
 
@@ -431,33 +433,51 @@ function useProfSahibSinghTranslation(verseId: string | null): string | null {
 }
 
 /**
- * One related shabad as a plain line: the verse the search matched, with Prof
- * Sahib Singh's full English translation underneath (the shabad API's default
- * translation stands in until — or unless — that one resolves). Clicking re-grounds this turn's answer in it
- * (rather than navigating away) — the answer regenerates and the reading pane
- * follows the new selected shabad.
+ * A related shabad rendered as a compact card — the same <ShabadCard> the
+ * search results use — showing the verse the search matched, its source, Ang
+ * and writer, with Prof Sahib Singh's full English translation (the shabad
+ * API's default translation stands in until, or unless, that one resolves).
+ * Clicking re-grounds this turn's answer in it (rather than navigating away):
+ * the answer regenerates and the reading pane follows the new selected shabad.
  */
-const AIRelatedLine: React.FC<{ shabadId: string; turnLocalId: string; preferVerseId?: string }> = ({ shabadId, turnLocalId, preferVerseId }) => {
+const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string; preferVerseId?: string }> = ({ shabadId, turnLocalId, preferVerseId }) => {
   const { regenerateForShabad } = useShabadContext();
+  const larivaar = useAppSelector((state) => state.larivaar);
+  const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
+  const lineHeight = useAppSelector((state) => state.lineHeight);
   // Legacy backend: show the verse the search actually matched, not the
   // shabad's first line (preferVerseId comes from the turn's legacyVerseIds).
   const verse = useAIShabadDetail(shabadId, preferVerseId ?? null);
   const profSahibSingh = useProfSahibSinghTranslation(verse?.verseId || null);
   if (!verse) return null;
   return (
-    <button
-      type="button"
-      className="ai-related-line"
-      onClick={() => {
-        clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${shabadId}` });
-        regenerateForShabad(turnLocalId, shabadId);
+    <ShabadCard
+      text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}
+      translations={[{
+        language: 'english',
+        text: profSahibSingh || verse.translation?.en?.bdb || '',
+      }]}
+      source={verse.source?.english || ''}
+      ang={verse.pageNo || ''}
+      writer={verse.writer?.english || ''}
+      onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${shabadId}` }); regenerateForShabad(turnLocalId, shabadId); }}
+      style={{ cursor: 'pointer' }}
+      displayOptions={{
+        // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
+        // which can't display the ASCII-mapped non-Unicode gurmukhi.
+        unicode: true,
+        larivaar,
+        larivaarAssist,
+        // Compact sizes — smaller than the full-size result cards, and
+        // independent of the reading-view font settings.
+        fontSize: AI_RELATED_GURBANI_FONT_SIZE / 16,
+        // Fixed Baloo Paaji (Unicode) font — independent of the setting.
+        fontFamily: CARD_GURBANI_FONT,
+        lineHeight,
+        translationFontSize: AI_RELATED_TRANSLATION_FONT_SIZE / 16,
+        transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,
       }}
-    >
-      <span className="ai-related-line__verse">{verse.verse?.unicode || verse.verse?.gurmukhi || ''}</span>
-      <span className="ai-related-line__translation">
-        {profSahibSingh || verse.translation?.en?.bdb || ''}
-      </span>
-    </button>
+    />
   );
 };
 
@@ -611,7 +631,7 @@ const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
       <p className="search-side-panel__other-answers">Other Shabads that answer:</p>
       <div className="khalis-ai-chat__related">
         {ids.map((id) => (
-          <AIRelatedLine
+          <AIShabadCard
             key={id}
             shabadId={id}
             turnLocalId={turn.id}

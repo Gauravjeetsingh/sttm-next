@@ -101,6 +101,16 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
     }
   }, [pathname, searchKey, fullScreenMode, dispatch, searchParams]);
 
+  // The search slice is persisted (see the redux-persist whitelist), so a
+  // previous session's split view would otherwise come back on load. The chat
+  // layout is view state, not a preference: every fresh page start opens the
+  // full-width chat. Keyed on the path alone — the query string changes on
+  // every follow-up question, and re-running there would knock the user out of
+  // split view mid-conversation.
+  useEffect(() => {
+    dispatch(setKhalisAiLayout('full'));
+  }, [pathname, dispatch]);
+
   // The desktop rail and its side panels (Search / Khalis AI / Gutka / Index)
   // are `position: sticky; height: 100dvh`, so their bottoms sit at the viewport
   // bottom — where the footer scrolls into view and would hide their lower
