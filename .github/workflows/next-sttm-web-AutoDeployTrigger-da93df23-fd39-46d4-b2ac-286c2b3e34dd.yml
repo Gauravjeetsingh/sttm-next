@@ -35,15 +35,14 @@ jobs:
         uses: azure/container-apps-deploy-action@v2
         with:
           appSourcePath: ${{ github.workspace }}
-          _dockerfilePathKey_: _dockerfilePath_
-          _targetLabelKey_: _targetLabel_
+          dockerfilePath: Dockerfile
           registryUrl: khalis.azurecr.io
           registryUsername: ${{ secrets.NEXTSTTMWEB_REGISTRY_USERNAME }}
           registryPassword: ${{ secrets.NEXTSTTMWEB_REGISTRY_PASSWORD }}
           containerAppName: next-sttm-web
           resourceGroup: devops
           imageToBuild: khalis.azurecr.io/next-sttm-web:${{ github.sha }}
-          _buildArgumentsKey_: |
+          buildArguments: |
             NODE_ENV=production
             NPM_TOKEN=${{ secrets.NPM_TOKEN }}
             KHALIS_USER_STORE_API=${{ secrets.KHALIS_USER_STORE_API }}
