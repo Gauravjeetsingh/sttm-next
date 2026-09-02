@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { ReactSortable } from 'react-sortablejs';
-import { PrimaryButton, Icon, Divider, Dialog, CloseButton } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, Divider, Dialog, CloseButton } from '@khalisfoundation/sikhi-ui';
 
 import { toMultipleShabadsURL } from '@/util/url/to-multiple-shabad-url';
 import { TEXTS } from '@/constants';

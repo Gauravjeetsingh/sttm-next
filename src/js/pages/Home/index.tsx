@@ -6,13 +6,14 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import SearchForm from '@/components/Search/SearchForm';
 import SearchBarGroup from '@/components/Search/SearchBarGroup';
 import { Shortcuts } from './Shortcuts';
+import { NewDesignBanner } from './NewDesignBanner';
 import { HomepageBackgroundEffect } from '@/components/HomepageBackgroundFab';
 import type { HomepageBackgroundState } from '@/features/homepageBackground/homepageBackgroundSlice';
 import { SEARCH_TYPES } from '../../constants';
 import { toSearchURL } from '../../util';
 import { pageView, clickEvent, ACTIONS } from '../../util/analytics';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo, Icon } from '@sikhi-ui/core';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo, Icon } from '@khalisfoundation/sikhi-ui';
 import { AskKhalisAI } from '@/components/Search/AskKhalisAI';
 import { useSyncShortcuts } from '@/hooks/use-sync-shortcuts';
 
@@ -271,6 +272,7 @@ const Home: React.FC<HomeProps> = ({ history }) => {
           <HomepageBackgroundEffect />
           {/* Change-background feature hidden for now. */}
           {/* <HomepageBackgroundFab /> */}
+          <NewDesignBanner />
         </>
       )
       }

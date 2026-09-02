@@ -15,7 +15,8 @@ let mockSearchQuery = '';
 // ── Mocks ──────────────────────────────────────────────────────────────
 
 // FatehTabs: use require('react') inside factory to avoid out-of-scope error
-jest.mock('@sikhi-ui/core', () => {
+jest.mock('@khalisfoundation/sikhi-ui', () => {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires -- jest.mock factories are hoisted and may not reference out-of-scope imports; require is required here.
   const R = require('react');
 
   const injectTabProps = (node: any, props: any): any => {
@@ -76,6 +77,18 @@ jest.mock('@sikhi-ui/core', () => {
 
   const IconImpl = ({ name, size }: any) => <span data-testid={`icon-${name}`} data-size={size} />;
 
+  const BoxImpl = ({ children, className, variant }: any) => (
+    <div data-testid="box" data-variant={variant} className={className}>{children}</div>
+  );
+
+  const PrimaryButtonImpl = ({ children, className, onClick, ...rest }: any) => (
+    <button className={className} onClick={onClick} {...rest}>{children}</button>
+  );
+
+  const CloseButtonImpl = ({ className, onClick, label = 'Close' }: any) => (
+    <button aria-label={label} className={className} onClick={onClick} />
+  );
+
   const SearchBarImpl = (props: any) => {
     mockCapturedProps = props;
     return (
@@ -126,6 +139,9 @@ jest.mock('@sikhi-ui/core', () => {
     DoodleLogo: DoodleLogoImpl,
     Icon: IconImpl,
     SearchBar: SearchBarImpl,
+    Box: BoxImpl,
+    PrimaryButton: PrimaryButtonImpl,
+    CloseButton: CloseButtonImpl,
     useSpeechRecognition: useSpeechRecognitionImpl,
   };
 });
@@ -164,9 +180,10 @@ jest.mock('@/components/Search/SearchForm', () => {
   return MockSearchForm;
 });
 
-jest.mock('@/components/Search/SearchBarGroup', () => () => (
-  <div data-testid="search-bar-group">Search Gurbani Panel</div>
-));
+jest.mock('@/components/Search/SearchBarGroup', () => {
+  const SearchBarGroup = () => <div data-testid="search-bar-group">Search Gurbani Panel</div>;
+  return SearchBarGroup;
+});
 
 jest.mock('@/util', () => ({
   toSearchURL: jest.fn(({ query, type, source, writer, raag }: any) =>

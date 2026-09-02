@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation';
-import { DataTable, Badge, Icon, useIsMobile } from '@sikhi-ui/core';
-import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
+import { DataTable, Badge, Icon, useIsMobile } from '@khalisfoundation/sikhi-ui';
+import type { DataTableColumn, DataTableRow } from '@khalisfoundation/sikhi-ui';
 import { pageView, toAngURL } from '@/util';
 import { granthIndices } from '../BaniIndex/constants/raag-indices';
 import type { GranthIndex as GranthIndexType, GranthSection } from '../BaniIndex/constants/raag-indices';

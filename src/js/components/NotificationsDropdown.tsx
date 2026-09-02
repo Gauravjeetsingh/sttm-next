@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Tooltip, PrimaryButton, Icon, Adorner, Indicator, cn } from '@sikhi-ui/core';
+import { Tooltip, PrimaryButton, Icon, Adorner, Indicator, cn } from '@khalisfoundation/sikhi-ui';
 
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import { useNotifications } from '@/hooks/use-notifications';

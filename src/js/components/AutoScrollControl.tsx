@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Box, Icon, PrimaryButton, ProgressBar } from '@sikhi-ui/core';
+import { Box, Icon, PrimaryButton, ProgressBar } from '@khalisfoundation/sikhi-ui';
 
 import { toFixedFloat } from '../util/numbers';
 import { setAutoScrolling, toggleAutoScrollMode } from '@/features/actions';

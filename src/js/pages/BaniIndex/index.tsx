@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { LabeledImage } from '@sikhi-ui/core';
+import { LabeledImage } from '@khalisfoundation/sikhi-ui';
 import BreadCrumb from '@/components/Breadcrumb';
 import { pageView } from '../../util/analytics';
 import { TEXTS } from '../../constants';

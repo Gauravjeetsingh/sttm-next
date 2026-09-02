@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dialog, PrimaryInput, Icon, CloseButton } from '@sikhi-ui/core';
+import { Dialog, PrimaryInput, Icon, CloseButton } from '@khalisfoundation/sikhi-ui';
 import { useFolders } from './use-folders';
 import { useSundarGutka } from './use-sundar-gutka';
 import { sanitizeBaani } from './utils';

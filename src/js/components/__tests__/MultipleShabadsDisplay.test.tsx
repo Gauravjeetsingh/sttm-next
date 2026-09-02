@@ -1,16 +1,24 @@
-/* global describe, it, expect, jest */
 import React from 'react';
 import { Provider } from 'react-redux';
 import { render } from '@testing-library/react'
 import '@testing-library/jest-dom';
-import { shabad, mockStore } from '../__mocks__';
+import { mockStore } from '../__mocks__';
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
 }));
 
-jest.mock('@sikhi-ui/core', () => ({
-  PrimaryButton: ({ children, onClick, ...rest }) => {
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
+  PrimaryButton: ({ children, onClick, ...rest }: React.PropsWithChildren<{
+    onClick?: () => void;
+    leftIcon?: React.ReactNode;
+    rightIcon?: React.ReactNode;
+    variant?: string;
+    mode?: string;
+    size?: string;
+    shape?: string;
+  }> & React.HTMLAttributes<HTMLButtonElement>) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { variant, mode, size, shape, leftIcon, rightIcon, ...domRest } = rest;
     return (
       <button onClick={onClick} {...domRest}>
@@ -20,9 +28,9 @@ jest.mock('@sikhi-ui/core', () => ({
       </button>
     );
   },
-  Icon: ({ name, size }) => <span data-icon={name} data-size={size} />,
+  Icon: ({ name, size }: { name?: string; size?: string }) => <span data-icon={name} data-size={size} />,
   Divider: () => <hr />,
-  Dialog: ({ children, isOpen, headerLeft, headerRight }) =>
+  Dialog: ({ children, isOpen, headerLeft, headerRight }: { children?: React.ReactNode; isOpen?: boolean; headerLeft?: React.ReactNode; headerRight?: React.ReactNode }) =>
     isOpen ? (
       <div>
         {headerLeft}
@@ -36,12 +44,6 @@ import MultipleShabadsDisplay from "../MultipleShabadsDisplay";
 
 describe('Multiple Shabads Display', () => {
   let store;
-  let renderedComponent;
-  const mockShabad = {
-    id: shabad.verses[0].verseId,
-    shabadId: shabad.verses[0].shabadId,
-    verse: shabad.verses[0].verse.unicode
-  }
 
   beforeEach(() => {
     store = mockStore({
@@ -53,7 +55,7 @@ describe('Multiple Shabads Display', () => {
 
     global.scrollTo = jest.fn()
 
-    renderedComponent = render(
+    render(
       <Provider store={store}>
         <MultipleShabadsDisplay />
       </Provider>

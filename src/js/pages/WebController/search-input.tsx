@@ -1,5 +1,5 @@
 import React from 'react';
-import type { SearchBarProps } from '@sikhi-ui/core';
+import type { SearchBarProps } from '@khalisfoundation/sikhi-ui';
 import SearchForm from '../../components/Search/SearchForm';
 import SearchBarGroup from '../../components/Search/SearchBarGroup';
 import { SEARCH_TYPES } from '../../constants';

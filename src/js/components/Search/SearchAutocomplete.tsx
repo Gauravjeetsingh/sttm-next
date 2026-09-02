@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { useRouter } from 'next/navigation';
-import { AutoCompleteList, Icon } from '@sikhi-ui/core';
+import { AutoCompleteList, Icon } from '@khalisfoundation/sikhi-ui';
 import { getShabadList, toSearchURL } from '@/util';
 import { SEARCH_TYPES } from '@/constants';
 import { useMultiView } from '@/hooks';

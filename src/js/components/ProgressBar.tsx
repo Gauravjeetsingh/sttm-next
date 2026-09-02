@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { ProgressBar as SuiProgressBar } from '@sikhi-ui/core';
+import { ProgressBar as SuiProgressBar } from '@khalisfoundation/sikhi-ui';
 
 const ProgressBar: React.FC = () => {
   const [percent, setPercent] = useState(0);

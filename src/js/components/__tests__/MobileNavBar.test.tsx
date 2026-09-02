@@ -10,11 +10,11 @@ jest.mock('next/navigation', () => ({
   usePathname: () => mockPathname,
 }));
 
-jest.mock('@sikhi-ui/core', () => {
+jest.mock('@khalisfoundation/sikhi-ui', () => {
   const NavBarImpl = ({ children, className }: any) => (
     <nav data-testid="navbar" className={className}>{children}</nav>
   );
-  NavBarImpl.Item = ({ icon, isActive, onClick, 'aria-label': label }: any) => (
+  const NavBarItem = ({ icon, isActive, onClick, 'aria-label': label }: any) => (
     <button
       data-testid={`nav-${label}`}
       data-active={isActive}
@@ -24,6 +24,7 @@ jest.mock('@sikhi-ui/core', () => {
       {icon}
     </button>
   );
+  NavBarImpl.Item = NavBarItem;
   return {
     NavBar: NavBarImpl,
     Icon: ({ name }: any) => <span data-testid={`icon-${name}`} />,

@@ -1,4 +1,4 @@
-@import '../../node_modules/@sikhi-ui/core/src/theme/scss/mixins';
+@import '../../node_modules/@khalisfoundation/sikhi-ui/src/theme/scss/mixins';
 /* stylelint-disable no-descending-specificity */
 
 #nav-bar {}
@@ -121,6 +121,17 @@
     }
   }
 
+}
+
+// Shared by the .header and .shabad-header logos (see Header.tsx /
+// ShabadHeader.tsx) — nudged right of the sidebar edge on desktop, flush
+// with it on tablet/mobile where the header itself is already narrower.
+.sttm-mark-logo {
+  margin-left: 8px;
+
+  @include tablet {
+    margin-left: 0;
+  }
 }
 
 .header-search {

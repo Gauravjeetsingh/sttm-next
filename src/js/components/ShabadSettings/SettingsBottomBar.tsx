@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSelector } from 'react-redux';
-import { PrimaryButton, Icon, Box } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, Box } from '@khalisfoundation/sikhi-ui';
 
 interface SettingsBottomBarProps {
   /** Open the panel scrolled to a section (Meanings / Display). */

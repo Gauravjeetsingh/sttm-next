@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Script from 'next/script';
+import { GaPageView } from '@/components/GaPageView';
 import { Providers } from './providers';
 import { INITIAL_THEME_SCRIPT } from '../common/constants';
-import '@sikhi-ui/core/styles.css';
+import '@khalisfoundation/sikhi-ui/styles.css';
 import '../src/scss/style.scss';
 
 export const metadata: Metadata = {
@@ -82,36 +83,34 @@ export default function RootLayout({
       <body>
         <Providers>{children}</Providers>
 
-        {/* Google Analytics - only in production */}
-        <Script id="ga-init" strategy="afterInteractive">
-          {`
-            var ga;
-            if (document.location.hostname === 'www.sikhitothemax.org') {
-              (function (i, s, o, g, r, a, m) {
-                i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-                  (i[r].q = i[r].q || []).push(arguments)
-                }, i[r].l = 1 * new Date(); a = s.createElement(o),
-                  m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-              })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-            } else {
-              ga = function () { console.log('ga:', Array.prototype.slice.call(arguments)); };
-            }
-            ga('create', 'UA-47386101-5', 'auto');
-          `}
-        </Script>
-
+        {/* Google Ads (AW) conversion tag — kept as-is. */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=AW-958770124"
           strategy="afterInteractive"
         />
+        {/* Ads (AW) config + GA4 config. GA4 uses a DEDICATED sttm-next property
+            set by NEXT_PUBLIC_GA_ID (never sttm-web's); unset = not configured
+            (fail-safe). send_page_view:false — GaPageView below owns page_view
+            (so it doesn't depend on GA4 Enhanced Measurement). The dead
+            Universal Analytics tracker (UA-47386101-5) was removed. */}
         <Script id="gtag-init" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'AW-958770124');
+            ${process.env.NEXT_PUBLIC_GA_ID
+              ? `gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', { send_page_view: false });`
+              : ''}
           `}
         </Script>
+
+        {/* GA4 page_view on initial load + every SPA route change. */}
+        {process.env.NEXT_PUBLIC_GA_ID && (
+          <Suspense fallback={null}>
+            <GaPageView />
+          </Suspense>
+        )}
 
         {/* Freshworks widget */}
         <Script id="freshworks-init" strategy="lazyOnload">

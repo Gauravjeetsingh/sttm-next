@@ -1,11 +1,11 @@
 import { renderHook } from '@testing-library/react';
 
 // Control the library scroll hook so we can drive the `hidden` flag directly.
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   useHideOnScroll: jest.fn(() => ({ hidden: false })),
 }));
 
-import { useHideOnScroll } from '@sikhi-ui/core';
+import { useHideOnScroll } from '@khalisfoundation/sikhi-ui';
 import { useImmersiveReading } from '../use-immersive-reading';
 
 const mockedUseHideOnScroll = useHideOnScroll as jest.MockedFunction<

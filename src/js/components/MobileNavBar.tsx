@@ -1,6 +1,6 @@
 import React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { NavBar, Icon } from '@sikhi-ui/core';
+import { NavBar, Icon } from '@khalisfoundation/sikhi-ui';
 
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';

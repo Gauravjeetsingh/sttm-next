@@ -3,10 +3,11 @@ import { render, fireEvent, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import GurmukhiSearchInput from '../gurmukhi-search-input';
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Icon: ({ name, className }: any) => (
     <span data-testid="icon" data-name={name} className={className} />
   ),
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- destructured to omit these props from ...rest so they are not spread onto the DOM button.
   PrimaryButton: ({ children, onClick, className, variant: _v, mode: _m, size: _s, ...rest }: any) => (
     <button data-testid="primary-btn" className={className} onClick={onClick} {...rest}>
       {children}

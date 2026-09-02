@@ -13,7 +13,7 @@ import {
   ScrollRow,
   useIsMobile,
   useScrollSpy,
-} from '@sikhi-ui/core';
+} from '@khalisfoundation/sikhi-ui';
 import { RESET_SETTING } from './ControlsSettings/ControlSettings';
 import {
   Meanings,
@@ -143,7 +143,7 @@ const SettingsPanel = () => {
     <div className="settings-dialog-footer">
       <Actions />
       <PrimaryButton
-        variant="cloudy"
+        variant="default"
         size="sm"
         className="settings-reset-button"
         leftIcon={<Icon name="redo" className="sui-icon--sm" />}

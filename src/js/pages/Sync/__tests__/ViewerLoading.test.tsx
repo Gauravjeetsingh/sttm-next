@@ -22,7 +22,7 @@ jest.mock('../../../util', () => ({
 
 jest.mock('../../../components/ShabadContent', () => () => null);
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Divider: ({ className }: { className?: string }) => <hr className={className} />,
   Skeleton: ({ className, variant = 'text' }: SkeletonMockProps) => (
     <div

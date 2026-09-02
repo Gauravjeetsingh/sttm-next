@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Dialog, Icon, PrimaryButton, CloseButton } from '@sikhi-ui/core';
+import { Dialog, Icon, PrimaryButton, CloseButton } from '@khalisfoundation/sikhi-ui';
 
 interface ConfirmDeleteDialogProps {
   isOpen: boolean;

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { OtpInput, PrimaryButton, Box, Icon, useIsMobile } from '@sikhi-ui/core';
+import { OtpInput, PrimaryButton, Box, Icon, useIsMobile } from '@khalisfoundation/sikhi-ui';
 import { TEXTS, LOCAL_STORAGE_KEY_FOR_SYNC_CODE } from '../../constants';
 import Viewer from './Viewer';
 import { saveToLocalStorage, getStringFromLocalStorage } from '@/util';
@@ -133,7 +133,6 @@ const Sync: React.FC = () => {
       safeSet(setData, pendingDataRef.current);
       pendingDataRef.current = null;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [syncPaused]);
 
   const safeSet = <T,>(setter: (v: T) => void, value: T) => {
@@ -179,7 +178,6 @@ const Sync: React.FC = () => {
       stopSync();
       dispatch(clearSyncDisconnect());
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [syncDisconnectRequested]);
 
   // Keep the global sync state in sync with the local page state so the

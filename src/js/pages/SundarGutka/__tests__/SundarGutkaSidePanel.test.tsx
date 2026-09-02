@@ -4,20 +4,21 @@ import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   FatehTabs: ({ children, className }: any) => <div data-testid="fateh-tabs" className={className}>{children}</div>,
-  FatehTabList: ({ children, variant: _v }: any) => <div data-testid="tab-list">{children}</div>,
+  FatehTabList: ({ children }: any) => <div data-testid="tab-list">{children}</div>,
   FatehTab: ({ children }: any) => <button data-testid="tab">{children}</button>,
   FatehTabPanel: ({ children }: any) => <div data-testid="tab-panel">{children}</div>,
   Icon: ({ name }: any) => <span data-testid={`icon-${name}`} />,
-  Box: ({ children, className, variant: _v }: any) => <div className={className}>{children}</div>,
+  Box: ({ children, className }: any) => <div className={className}>{children}</div>,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   PrimaryButton: ({ children, onClick, className, variant: _v, mode: _m, size: _s, shape: _sh, leftIcon: _li, rightIcon: _ri, ...rest }: any) => (
     <button onClick={onClick} className={className} {...rest}>{children}</button>
   ),
   CloseButton: ({ onClick, className, label }: any) => (
     <button onClick={onClick} className={className} aria-label={label}>close</button>
   ),
-  PrimaryInput: ({ children, placeholder, value, onChange, rightActions, className, shape: _s }: any) => (
+  PrimaryInput: ({ children, placeholder, value, onChange, rightActions, className }: any) => (
     <div className={className}>
       <input placeholder={placeholder} value={value} onChange={onChange} />
       {rightActions}
@@ -46,7 +47,11 @@ jest.mock('@/routes', () => ({
   ROUTES: { SUNDAR_GUTKA: '/sundar-gutka' },
 }));
 
-jest.mock('next/link', () => ({ children, href }: any) => <a href={href}>{children}</a>);
+jest.mock('next/link', () => {
+  const MockLink = ({ children, href }: any) => <a href={href}>{children}</a>;
+  MockLink.displayName = 'MockLink';
+  return MockLink;
+});
 
 jest.mock('../use-sundar-gutka', () => ({
   useSundarGutka: () => ({

@@ -88,6 +88,39 @@ exports[`Home — snapshots snapshot: Ask Khalis AI tab active 1`] = `
       data-testid="shortcuts"
     />
   </div>
+  <div
+    class="banner-glass new-design-banner"
+    data-testid="box"
+    data-variant="glass"
+  >
+    <button
+      aria-label="Close"
+      class="banner-glass-close"
+    />
+    <span
+      class="banner-glass-message"
+    >
+      You're using our newer design. We'd love to hear your feedback!
+    </span>
+    <div
+      class="new-design-banner__actions"
+    >
+      <button
+        type="button"
+        variant="default"
+      >
+        Give Feedback
+      </button>
+      <a
+        class="banner-glass-link"
+        href="https://sikhitothemax.org"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        Go back to old version
+      </a>
+    </div>
+  </div>
 </div>
 `;
 
@@ -178,6 +211,39 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with filters selected 1`] = 
     <div
       data-testid="shortcuts"
     />
+  </div>
+  <div
+    class="banner-glass new-design-banner"
+    data-testid="box"
+    data-variant="glass"
+  >
+    <button
+      aria-label="Close"
+      class="banner-glass-close"
+    />
+    <span
+      class="banner-glass-message"
+    >
+      You're using our newer design. We'd love to hear your feedback!
+    </span>
+    <div
+      class="new-design-banner__actions"
+    >
+      <button
+        type="button"
+        variant="default"
+      >
+        Give Feedback
+      </button>
+      <a
+        class="banner-glass-link"
+        href="https://sikhitothemax.org"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        Go back to old version
+      </a>
+    </div>
   </div>
 </div>
 `;
@@ -270,6 +336,39 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with voice error state 1`] =
       data-testid="shortcuts"
     />
   </div>
+  <div
+    class="banner-glass new-design-banner"
+    data-testid="box"
+    data-variant="glass"
+  >
+    <button
+      aria-label="Close"
+      class="banner-glass-close"
+    />
+    <span
+      class="banner-glass-message"
+    >
+      You're using our newer design. We'd love to hear your feedback!
+    </span>
+    <div
+      class="new-design-banner__actions"
+    >
+      <button
+        type="button"
+        variant="default"
+      >
+        Give Feedback
+      </button>
+      <a
+        class="banner-glass-link"
+        href="https://sikhitothemax.org"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        Go back to old version
+      </a>
+    </div>
+  </div>
 </div>
 `;
 
@@ -343,6 +442,39 @@ exports[`Home — snapshots snapshot: Search tab active 1`] = `
     <div
       data-testid="shortcuts"
     />
+  </div>
+  <div
+    class="banner-glass new-design-banner"
+    data-testid="box"
+    data-variant="glass"
+  >
+    <button
+      aria-label="Close"
+      class="banner-glass-close"
+    />
+    <span
+      class="banner-glass-message"
+    >
+      You're using our newer design. We'd love to hear your feedback!
+    </span>
+    <div
+      class="new-design-banner__actions"
+    >
+      <button
+        type="button"
+        variant="default"
+      >
+        Give Feedback
+      </button>
+      <a
+        class="banner-glass-link"
+        href="https://sikhitothemax.org"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        Go back to old version
+      </a>
+    </div>
   </div>
 </div>
 `;
@@ -436,6 +568,39 @@ exports[`Home — snapshots snapshot: long question text layout 1`] = `
     <div
       data-testid="shortcuts"
     />
+  </div>
+  <div
+    class="banner-glass new-design-banner"
+    data-testid="box"
+    data-variant="glass"
+  >
+    <button
+      aria-label="Close"
+      class="banner-glass-close"
+    />
+    <span
+      class="banner-glass-message"
+    >
+      You're using our newer design. We'd love to hear your feedback!
+    </span>
+    <div
+      class="new-design-banner__actions"
+    >
+      <button
+        type="button"
+        variant="default"
+      >
+        Give Feedback
+      </button>
+      <a
+        class="banner-glass-link"
+        href="https://sikhitothemax.org"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        Go back to old version
+      </a>
+    </div>
   </div>
 </div>
 `;

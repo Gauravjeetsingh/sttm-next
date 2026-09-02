@@ -1,7 +1,7 @@
-@import '../../node_modules/@sikhi-ui/core/src/theme/scss/mixins';
+@import '../../node_modules/@khalisfoundation/sikhi-ui/src/theme/scss/mixins';
 
 // Related-shabads list shown below the main shabad on Shabad / Ang views.
-// Card content is rendered by <ShabadCard> from @sikhi-ui/core, so we
+// Card content is rendered by <ShabadCard> from @khalisfoundation/sikhi-ui, so we
 // only style the outer wrapper / heading / list / show-more here.
 
 .related-shabads-divider {

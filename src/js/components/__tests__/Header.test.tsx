@@ -55,24 +55,32 @@ jest.mock('@/util/notifications-api', () => ({
 }));
 
 jest.mock('next/link', () => {
-  return ({ children, href, ...rest }: any) => (
+  const MockLink = ({ children, href, ...rest }: any) => (
     <a href={href} {...rest}>{children}</a>
   );
+  MockLink.displayName = 'MockLink';
+  return MockLink;
 });
 
-jest.mock('@sikhi-ui/core', () => {
+jest.mock('@khalisfoundation/sikhi-ui', () => {
   const Icon = ({ name, size, ...rest }: any) => (
     <span data-testid={`icon-${name}`} data-size={size} {...rest} />
   );
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const SideLabeledButton = ({ label, icon, direction: _d, variant: _v, ...rest }: any) => (
     <button {...rest}>{icon}{label}</button>
   );
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const PrimaryButton = ({ children, variant: _v, shape: _s, mode: _m, imageSrc: _is, imageAlt: _ia, ...rest }: any) => (
     <button {...rest}>{children}</button>
   );
   const DoodleLogo = ({ className, ...rest }: any) => (
     <div data-testid="doodle-logo" className={className} {...rest} />
   );
+  const SttmMark = ({ theme, ...rest }: any) => (
+    <div data-testid="sttm-mark" data-theme={theme} {...rest} />
+  );
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const Adorner = ({ children, bottomLeft, className, placement: _p, ...rest }: any) => (
     <div data-testid="adorner" className={className} {...rest}>
       {children}
@@ -104,6 +112,7 @@ jest.mock('@sikhi-ui/core', () => {
     SideLabeledButton,
     PrimaryButton,
     DoodleLogo,
+    SttmMark,
     Adorner,
     Indicator,
     useTheme,
@@ -121,7 +130,11 @@ jest.mock('@/features/actions', () => ({
   setSearchPanelOpen: jest.fn((open: boolean) => ({ type: 'ui/setSearchPanelOpen', payload: open })),
 }));
 
-jest.mock('../Search/TabbedSearch', () => () => <div data-testid="tabbed-search" />);
+jest.mock('../Search/TabbedSearch', () => {
+  const MockTabbedSearch = () => <div data-testid="tabbed-search" />;
+  MockTabbedSearch.displayName = 'MockTabbedSearch';
+  return MockTabbedSearch;
+});
 
 // ── Helpers ────────────────────────────────────────────────────────────
 

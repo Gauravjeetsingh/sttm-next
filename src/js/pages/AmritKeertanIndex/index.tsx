@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { DataTable, Icon, Skeleton } from '@sikhi-ui/core';
-import type { DataTableColumn, DataTableRow } from '@sikhi-ui/core';
+import { DataTable, Icon, Skeleton } from '@khalisfoundation/sikhi-ui';
+import type { DataTableColumn, DataTableRow } from '@khalisfoundation/sikhi-ui';
 import PageLoader from '@/pages/PageLoader';
 import BreadCrumb from '@/components/Breadcrumb';
 import { TEXTS } from '@/constants';

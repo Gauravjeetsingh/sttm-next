@@ -1,7 +1,7 @@
 import React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
-import { Sidebar, Icon, DoodleLogo, PrimaryButton, useKeyboardShortcut } from '@sikhi-ui/core';
+import { Sidebar, Icon, DoodleLogo, PrimaryButton, useKeyboardShortcut } from '@khalisfoundation/sikhi-ui';
 import { setSidebarOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
@@ -62,10 +62,12 @@ export const AppSidebar = () => {
   };
 
   const handleLogin = () => {
+    clickEvent({ action: ACTIONS.SIDEBAR_LOGIN, label: `page:${pathname}` });
     window.location.href = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
   };
 
   const handleLogout = () => {
+    clickEvent({ action: ACTIONS.SIDEBAR_LOGOUT, label: `page:${pathname}` });
     window.location.href = '/?logout=success';
   };
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Skeleton } from '@sikhi-ui/core';
+import { Box, Skeleton } from '@khalisfoundation/sikhi-ui';
 
 const VERSE_PLACEHOLDERS = 3;
 const RATING_PLACEHOLDERS = 4;

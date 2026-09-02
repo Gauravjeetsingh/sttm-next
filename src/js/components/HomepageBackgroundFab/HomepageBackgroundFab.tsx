@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Icon, PrimaryButton } from '@sikhi-ui/core';
+import { Icon, PrimaryButton } from '@khalisfoundation/sikhi-ui';
 
 import { HOMEPAGE_BACKGROUNDS, getHomepageBackgroundByKey } from '@/constants/homepage-backgrounds';
 import {

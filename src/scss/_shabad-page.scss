@@ -10,6 +10,34 @@
   @include desktop-up {
     padding-right: 72px;
   }
+
+  // Ask Khalis AI takes over the whole row beside the rail: the shabad is
+  // hidden outright rather than squeezed, and the reserved right gutter goes
+  // with it. Desktop only — on tablet/mobile the panel already covers the page
+  // as a full-screen overlay.
+  &--ai-full {
+    @include tablet-up {
+      padding-right: 0;
+
+      .shabad-page-content {
+        display: none;
+      }
+    }
+  }
+}
+
+// While the full-width Khalis AI chat is open the page is exactly one viewport
+// tall — the footer and the floating actions are gone, so the composer pinned
+// to the panel's bottom is reachable without any scrolling. (The panel itself
+// is sized to 100dvh minus whatever the header still occupies, so header +
+// panel fill the viewport exactly.) Set from BaaniPageLayout, desktop only.
+body.khalis-ai-fullscreen {
+  overflow: hidden;
+
+  .footer,
+  .floating-actions {
+    display: none;
+  }
 }
 
 // Vertical rail (desktop) that switches the side-panel content
@@ -26,7 +54,7 @@
   // Full viewport height, minus the header still visible at the top and however
   // far the page footer has scrolled into view at the bottom (both set from JS
   // in BaaniPageLayout) so the rail's items are never hidden behind either.
-  height: calc(100dvh - var(--shabad-header-inset, 0px) - var(--shabad-footer-inset, 0px));
+  height: calc(100dvh - var(--shabad-header-inset, #{$header-height}) - var(--shabad-footer-inset, 0px));
   border-right: 1px solid var(--sui-semantic-border-muted);
 
   @include tablet {

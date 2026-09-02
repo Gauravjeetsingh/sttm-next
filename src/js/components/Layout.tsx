@@ -1,6 +1,6 @@
 import React from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { useIsMobile, useMediaQuery } from '@sikhi-ui/core';
+import { useIsMobile, useMediaQuery } from '@khalisfoundation/sikhi-ui';
 import { Header } from './Header';
 import ShabadHeader from './ShabadHeader';
 import ThemeBridge from './ThemeBridge';
@@ -33,7 +33,6 @@ import {
   isShowFullscreenRoute,
   isShowAutoScrollRoute,
   isShowSettingsRoute,
-  getQueryParams,
   isFalsy,
 } from '../util';
 import { AddFavouriteShabadModal, AddToPothiModal } from './Modals';
@@ -120,6 +119,7 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
       isHome = false,
       autoScrollMode,
       pathname = '/',
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- destructured to omit `search` from ...props
       search = '',
       ...props
     } = this.props;
@@ -210,12 +210,30 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
   }
 
   processAuth() {
-    const { search, router } = this.props;
-    const { token, logout } = getQueryParams(search);
+    const { pathname, router } = this.props;
+    // Read the raw query string, not the `search` prop: the SSO service appends
+    // `?token=…` even when the redirect_url already had a query string, so the
+    // URL comes back as `…&source=all?token=…`. Normalise that stray `?` to `&`
+    // so every param — including the token — parses.
+    const rawQuery = (
+      typeof window !== 'undefined' ? window.location.search : this.props.search || ''
+    )
+      .replace(/^\?/, '')
+      .replace(/\?/g, '&');
+    const params = new URLSearchParams(rawQuery);
+    const token = params.get('token');
+    const logout = params.get('logout');
     // @TODO: use redux to control state of session user
     if (!isFalsy(token)) {
-      window.localStorage.setItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN, token);
-      router.push('/');
+      window.localStorage.setItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN, token as string);
+      // Stay on whatever page the SSO round-trip landed on — just drop the
+      // one-time `token` param, keeping the rest of the query so the page has
+      // its full context back. (The old behaviour force-pushed '/', which is
+      // why login from anywhere but the home page appeared to "not work" — the
+      // token was accepted, then the page was thrown away.)
+      params.delete('token');
+      const rest = params.toString();
+      router.replace(rest ? `${pathname}?${rest}` : pathname || '/');
     }
     // @TODO: use redux to remove user sesssion
     if (logout === 'success') {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Skeleton } from '@sikhi-ui/core';
+import { Skeleton } from '@khalisfoundation/sikhi-ui';
 
 const PLACEHOLDER_COUNT = 6;
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Box: ({ children, className }: any) => <div data-testid="box" className={className}>{children}</div>,
   PrimaryButton: ({ children, onClick, 'aria-label': label }: any) => (
     <button onClick={onClick} aria-label={label}>{children}</button>

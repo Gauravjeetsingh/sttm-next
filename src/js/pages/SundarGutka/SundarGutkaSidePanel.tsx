@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useDispatch } from 'react-redux';
-import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile, PopupMenu, useInteractionMode, cn, Skeleton } from '@sikhi-ui/core';
+import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon, Box, PrimaryButton, PrimaryInput, GurmukhiKeyboard, useIsMobile, PopupMenu, useInteractionMode, cn, Skeleton } from '@khalisfoundation/sikhi-ui';
 import { unicode } from 'anvaad-js';
 import { ROUTES } from '@/routes';
 import { sanitizeBaani } from './utils';
@@ -241,7 +241,7 @@ export const SundarGutkaSidePanel: React.FC<SundarGutkaSidePanelProps> = ({ tabb
         <PrimaryInput
           className="sundar-gutka-side-panel__search-input"
           placeholder="Search banis..."
-          shape="rounded-lg"
+          shape="rounded-xl"
           rightActions={
             <PrimaryButton variant="ghost" mode="icon" size="xs" className="sui-gurmukhi-keyboard-toggle" onClick={() => { setIsKeyboardOpen((v) => !v); setGurmukhiMode(true); }}>
               <Icon name="keyboard" className="sui-icon--sm sundar-gutka-side-panel__keyboard-icon" />

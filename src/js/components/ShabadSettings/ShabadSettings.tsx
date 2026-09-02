@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { PrimaryButton, Icon, Tooltip, Box, useIsMobile, useStuck } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, Tooltip, Box, useIsMobile, useStuck } from '@khalisfoundation/sikhi-ui';
 
 import { Meanings } from './Meanings';
 import { Display } from './Display';

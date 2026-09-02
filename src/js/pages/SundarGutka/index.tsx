@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { Skeleton } from '@sikhi-ui/core';
+import { Skeleton } from '@khalisfoundation/sikhi-ui';
 import SmartBanner from '@/components/SmartBanner';
 import { FolderGridSkeleton } from './FolderGridSkeleton';
 import { RenderShabads } from '@/components/RenderShabads';

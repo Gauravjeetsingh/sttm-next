@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useDispatch, useSelector } from 'react-redux';
-import { LabeledButton, Icon, SttmMark, useTheme } from '@sikhi-ui/core';
+import { LabeledButton, Icon, SttmMark, useTheme } from '@khalisfoundation/sikhi-ui';
 
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
 import { setSearchTabIndex, setRailSidePanel } from '@/features/search/searchSlice';
@@ -32,7 +32,7 @@ export const ShabadHeader: React.FC = () => {
     <header className="shabad-header">
       <div className="shabad-header__left">
         <Link href="/" aria-label="Home" className="shabad-header__logo">
-          <SttmMark theme={isDarkMode ? 'dark' : 'light'} width={48} height={48} />
+          <SttmMark theme={isDarkMode ? 'dark' : 'light'} width={36} height={36} className="sttm-mark-logo" />
         </Link>
       </div>
 

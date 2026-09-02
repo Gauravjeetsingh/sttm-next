@@ -18,7 +18,7 @@ const slugify = (question: string): string =>
     .split(' ')
     .join('-')
     .toLowerCase()
-    .replace(/[^a-z.\-]/g, '')
+    .replace(/[^a-z.-]/g, '')
     .substring(0, 50);
 
 const QWERTY_KEYBOARD_MAP: string[][] = [
@@ -52,7 +52,7 @@ const rawSections: Array<[string, Array<[string, ReactNode]>]> = [
           <a href="http://banidb.com/" target="_blank" rel="noopener noreferrer">
             BaniDB
           </a>
-          , which follows SGPC's standardized versions of all Baani. Scholars
+          , which follows SGPC&apos;s standardized versions of all Baani. Scholars
           at SGPC have worked for years to come to a conclusion on padchedd
           spacing and spelling, which is now accepted by the Panth. In order
           to stay consistent with the Panth and not be biased towards any
@@ -90,7 +90,7 @@ const rawSections: Array<[string, Array<[string, ReactNode]>]> = [
                   Cookies
                 </a>
               </h5>
-              If you choose "Dark Mode", we save that preference in a cookie so
+              If you choose &quot;Dark Mode&quot;, we save that preference in a cookie so
               as to serve dark mode website to you from the server itself.
               This preference is naturally shared with our servers.
             </li>
@@ -117,7 +117,7 @@ const rawSections: Array<[string, Array<[string, ReactNode]>]> = [
           After launching SikhiToTheMax, by default you can search for a
           shabad by entering the first letter of each word. For example, if
           the shabad is{' '}
-          <code>ਗੁਰੁ ਮੇਰੈ ਸੰਗਿ ਸਦਾ ਹੈ ਨਾਲੇ</code>, you would enter "gmsshn".
+          <code>ਗੁਰੁ ਮੇਰੈ ਸੰਗਿ ਸਦਾ ਹੈ ਨਾਲੇ</code>, you would enter &quot;gmsshn&quot;.
           Alternatively, you can click on the gurmukhi keyboard icon and
           type in the letters manually.
         </>,
@@ -237,7 +237,7 @@ const rawSections: Array<[string, Array<[string, ReactNode]>]> = [
     [
       [
         'Video Tutorial',
-        <div className="help-page__video">
+        <div key="video-tutorial" className="help-page__video">
           <iframe
             width="560"
             height="315"
@@ -285,7 +285,7 @@ const rawSections: Array<[string, Array<[string, ReactNode]>]> = [
       ],
       [
         'What do the different search types do?',
-        <ul>
+        <ul key="search-types">
           <li>
             First Letter (Start)
             <ul>
@@ -320,7 +320,7 @@ const rawSections: Array<[string, Array<[string, ReactNode]>]> = [
               <li>
                 You can search for shabads via the english translations. For
                 example, type in the word <code>bird</code> and the results
-                will show all shabads that include a translation for "bird".
+                will show all shabads that include a translation for &quot;bird&quot;.
               </li>
             </ul>
           </li>
@@ -328,9 +328,9 @@ const rawSections: Array<[string, Array<[string, ReactNode]>]> = [
       ],
       [
         "I can't find my shabad.",
-        <ul>
+        <ul key="cannot-find-shabad">
           <li>
-            STTM's database includes shabads from Sri Guru Granth Sahib Ji,
+            STTM&apos;s database includes shabads from Sri Guru Granth Sahib Ji,
             Sri Dasam Granth Sahib, Bhai Gurdas Jee, Bhai Gurdas Singh Jee,
             Bhai Nand Lal Jee, and various rehatnamas and thankhanamas. If
             your shabad is not from one of those sources, it will not appear.
@@ -348,9 +348,9 @@ const rawSections: Array<[string, Array<[string, ReactNode]>]> = [
         'How do I connect STTM to a projector?',
         <>
           Plug in your computer to the projector or TV. Once you do this, go
-          to your computer's display settings and change it to "Extended
-          Desktop" (NOT mirroring). After that, launch STTM and turn on
-          "Presenter View" in the settings!
+          to your computer&apos;s display settings and change it to &quot;Extended
+          Desktop&quot; (NOT mirroring). After that, launch STTM and turn on
+          &quot;Presenter View&quot; in the settings!
           <img
             src="/assets/images/help/desktop-extend-pc.png"
             alt="connect STTM to a projector on PC"
@@ -434,16 +434,16 @@ const rawSections: Array<[string, Array<[string, ReactNode]>]> = [
             <li>Empty Slide: this will display a blank slide</li>
             <li>
               Add Waheguru Slide: this will show a blank slide with only
-              "Waheguru" on it
+              &quot;Waheguru&quot; on it
             </li>
             <li>
-              Add Dhan Guru ___: this will show a blank slide with "Dhan
-              Guru" followed by the Guru you choose from the dropdown
+              Add Dhan Guru ___: this will show a blank slide with &quot;Dhan
+              Guru&quot; followed by the Guru you choose from the dropdown
             </li>
             <li>
               Additionally, you can create a custom announcement slide. By
               default, it will be written in English, however, there is a
-              toggle for Gurmukhi if you'd like to use that instead.
+              toggle for Gurmukhi if you&apos;d like to use that instead.
             </li>
           </ul>
           <img
@@ -454,7 +454,7 @@ const rawSections: Array<[string, Array<[string, ReactNode]>]> = [
             src="/assets/images/help/desktop-custom-slide-controller.png"
             alt="Custom slide controller"
           />
-          To get to the "Custom Slides" feature, click on slides icon on the
+          To get to the &quot;Custom Slides&quot; feature, click on slides icon on the
           top right when viewing a Shabad.
         </>,
       ],
@@ -462,7 +462,7 @@ const rawSections: Array<[string, Array<[string, ReactNode]>]> = [
         'How do I report a mistake?',
         <>
           Visit <a href="https://sikhitothemax.org">SikhiToTheMax.org</a> and
-          click "<a href="https://goo.gl/plk23h">Feedback</a>" at the bottom
+          click &quot;<a href="https://goo.gl/plk23h">Feedback</a>&quot; at the bottom
           of the page.
         </>,
       ],

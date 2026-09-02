@@ -11,7 +11,7 @@ import {
   Badge,
   useInteractionMode,
   CloseButton,
-} from '@sikhi-ui/core';
+} from '@khalisfoundation/sikhi-ui';
 import { ShabadSearchPanel } from '@/pages/Home/ShabadSearchPanel';
 import { BaaniSearchPanel } from '@/pages/Home/BaaniSearchPanel';
 import type { CustomShabadData, CustomBaaniData } from '@/pages/Home/shortcut-types';

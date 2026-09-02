@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Drawer, useIsMobile, CloseButton } from '@sikhi-ui/core';
+import { Drawer, useIsMobile, CloseButton } from '@khalisfoundation/sikhi-ui';
 import { setPothiTocOpen } from '@/features/actions';
 import type { PothiItem } from '@/features/pothi/pothiSlice';
 

@@ -16,31 +16,34 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-jest.mock('react-date-picker', () => () => <div>react calendar</div>)
+jest.mock('react-date-picker', () => {
+  const DatePicker = () => <div>react calendar</div>;
+  return DatePicker;
+})
 
-// Avoid dragging the linked @sikhi-ui/core (its own React copy) into the
+// Avoid dragging the linked @khalisfoundation/sikhi-ui (its own React copy) into the
 // snapshot test. MetaAudioPlayer uses CircularProgress / PrimaryButton / Icon
 // from that package, which would otherwise blow up with
 // "Cannot read properties of null (reading 'useRef')" because of the
 // dual-React-instance situation jest hits with linked packages.
-jest.mock('@sikhi-ui/core', () => ({
-  Box: ({ children, className }) => (
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
+  Box: ({ children, className }: { children?: React.ReactNode; className?: string }) => (
     <div data-testid="box" className={className}>{children}</div>
   ),
-  Icon: ({ name }) => <span data-testid="icon" data-name={name} />,
-  PrimaryButton: ({ children, onClick, 'aria-label': ariaLabel }) => (
+  Icon: ({ name }: { name?: string }) => <span data-testid="icon" data-name={name} />,
+  PrimaryButton: ({ children, onClick, 'aria-label': ariaLabel }: { children?: React.ReactNode; onClick?: () => void; 'aria-label'?: string }) => (
     <button onClick={onClick} aria-label={ariaLabel}>{children}</button>
   ),
-  CircularProgress: ({ children, value }) => (
+  CircularProgress: ({ children, value }: { children?: React.ReactNode; value?: number }) => (
     <div data-testid="circular-progress" data-value={value}>{children}</div>
   ),
-  ProgressBar: ({ value, min, max }) => (
+  ProgressBar: ({ value, min, max }: { value?: number; min?: number; max?: number }) => (
     <div data-testid="progress-bar" data-value={value} data-min={min} data-max={max} />
   ),
-  Tooltip: ({ children, content }) => (
+  Tooltip: ({ children, content }: { children?: React.ReactNode; content?: React.ReactNode }) => (
     <div data-testid="tooltip">{children}{content}</div>
   ),
-  Calendar: ({ onChange }) => (
+  Calendar: ({ onChange }: { onChange?: (date: Date) => void }) => (
     <button data-testid="calendar" onClick={() => onChange?.(new Date(2026, 0, 1))}>calendar</button>
   ),
   useIsMobile: () => false,
@@ -52,7 +55,7 @@ describe('<Meta />', () => {
   const store = mockStore({ darkMode: false, autoScrollMode: false, showShabadAudioPlayer: true });
 
   describe('<Meta type="ang" />', () => {
-    let renderedComponent = null;
+    let renderedComponent: ReturnType<typeof render> | null = null;
 
     beforeEach(() => {
       renderedComponent = render(
@@ -68,13 +71,13 @@ describe('<Meta />', () => {
     });
 
     it('renders correctly', () => {
-      const { container } = renderedComponent;
+      const { container } = renderedComponent!;
       expect(container).toMatchSnapshot();
     })
   });
 
   describe('<Meta type="shabad" />', () => {
-    let renderedComponent = null;
+    let renderedComponent: ReturnType<typeof render> | null = null;
     const store = mockStore({ showShabadAudioPlayer: true });
 
     beforeEach(() => {
@@ -91,7 +94,7 @@ describe('<Meta />', () => {
     })
 
     it('renders correctly', () => {
-      const { container } = renderedComponent;
+      const { container } = renderedComponent!;
       expect(container).toMatchSnapshot();
     })
 
@@ -99,7 +102,7 @@ describe('<Meta />', () => {
   });
 
   describe('<Meta type="hukamnama" />', () => {
-    let renderedComponent = null;
+    let renderedComponent: ReturnType<typeof render> | null = null;
     beforeAll(() => {
       jest.useFakeTimers();
       jest.setSystemTime(new Date('2024-01-15T12:00:00Z'));
@@ -120,7 +123,7 @@ describe('<Meta />', () => {
       );
     })
     it('renders correctly', () => {
-      const { container } = renderedComponent;
+      const { container } = renderedComponent!;
       expect(container).toMatchSnapshot();
     })
   });

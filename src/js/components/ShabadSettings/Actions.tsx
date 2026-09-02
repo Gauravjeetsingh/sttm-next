@@ -3,7 +3,7 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
-import { PrimaryButton, Icon, ScrollRow, PopupMenu } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, ScrollRow } from '@khalisfoundation/sikhi-ui';
 
 import { useShabadContext, useShabadFavouriteAction, useMultiView } from '@/hooks';
 import {
@@ -16,6 +16,7 @@ import { setStagedBani } from '@/features/pothi/pothiSlice';
 import {
   getAng,
   getSourceId,
+  getShabadId,
   toAngURL,
   shortenURL,
   copyToClipboard,
@@ -49,9 +50,46 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
   const { isUserFavourite, handleFavourite } = useShabadFavouriteAction();
 
   // Multi View: add/remove the current shabad, keyed off its first verse.
-  const { addShabadToMultiView, removeShabadFromMultiView, isShabadInMultiView } = useMultiView();
+  const {
+    addShabadToMultiView,
+    removeShabadFromMultiView,
+    isShabadInMultiView,
+    addBaniToMultiView,
+    removeBaniFromMultiView,
+    isBaniInMultiView,
+  } = useMultiView();
   const multiViewShabad = gurbani[0] ? multiviewFormattedShabad(gurbani[0]) : null;
   const isInMultiView = !!multiViewShabad && isShabadInMultiView(multiViewShabad.verseId);
+
+  // On a Sundar Gutka bani page the shabad-based save actions don't apply (a
+  // bani spans multiple angs, with no single shabadId), but Add to Pothi /
+  // Multi View still work in their bani-based form. On a bani `getShabadId`
+  // resolves to the baniId (baniInfo.baniID) — the same identity path
+  // useShabadFavouriteAction uses; the title comes off the same baniInfo.
+  const sgBaaniId =
+    isSundarGutka && info ? Number(getShabadId(info)) || undefined : undefined;
+  // Use the unicode Gurmukhi title (baniInfo.unicode). `baniInfo.gurmukhi` is
+  // the legacy ASCII form (e.g. "Sbd hzwry") and renders as latin text, so it's
+  // only a last-resort fallback.
+  const sgTitle: string =
+    info?.unicode || info?.gurmukhiUni || info?.baniName || info?.gurmukhi || '';
+  const isSgBaniInMultiView = sgBaaniId != null && isBaniInMultiView(sgBaaniId);
+
+  const handleAddBaaniToPothi = () => {
+    if (sgBaaniId == null) return;
+    dispatch(setStagedBani({ baaniId: sgBaaniId, title: sgTitle }));
+    clickEvent({ action: ACTIONS.ADD_TO_POTHI_CLICKED, label: `sundar-gutka-actions:bani:${sgBaaniId}` });
+    dispatch(setModalOpen('addToPothi'));
+  };
+
+  const handleBaaniMultiView = () => {
+    if (sgBaaniId == null) return;
+    if (isSgBaniInMultiView) {
+      removeBaniFromMultiView(sgBaaniId);
+    } else {
+      addBaniToMultiView({ baaniId: sgBaaniId, title: sgTitle, url: pathname ?? '' });
+    }
+  };
 
   const handleMultiView = () => {
     if (!multiViewShabad) return;
@@ -97,43 +135,51 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
       navigator.share({ url });
     } else {
       copyToClipboard(url)
-        .then(() => showToast(TEXTS.LINK_COPIED))
+        .then(() => { clickEvent({ action: ACTIONS.COPY_SHORT_URL, label: 'shabad-share' }); showToast(TEXTS.LINK_COPIED); })
         .catch(() => showToast(TEXTS.COPY_FAILURE));
     }
   };
 
-  // Add to Pothi / Add to Multi View collapse behind a single "+" trigger —
-  // both are "save this shabad somewhere" actions, so the bar doesn't need a
-  // dedicated slot for each. Hidden on Sundar Gutka banis (no single
-  // shabadId to key Multi View off), matching the old inline behaviour.
-  const addMenuItems = isSundarGutka
+  // Add to Pothi / Multi View: shabad-based on a regular shabad; bani-based on
+  // Sundar Gutka (see above). Open Ang stays hidden on Sundar Gutka — a bani
+  // spans multiple angs, with no single ang to jump to.
+  let saveActions: { name: IconName; label: string; onClick: () => void }[] = [
+    { name: 'pothi', label: 'Add to Pothi', onClick: handleAddToPothi },
+    {
+      name: isInMultiView ? 'x-circle-solid' : 'plus-circle',
+      label: isInMultiView ? 'Remove from Multi View' : 'Add to Multi View',
+      onClick: handleMultiView,
+    },
+  ];
+  if (isSundarGutka) {
+    saveActions =
+      sgBaaniId != null
+        ? [
+            { name: 'pothi', label: 'Add to Pothi', onClick: handleAddBaaniToPothi },
+            {
+              name: isSgBaniInMultiView ? 'x-circle-solid' : 'plus-circle',
+              label: isSgBaniInMultiView ? 'Remove from Multi View' : 'Add to Multi View',
+              onClick: handleBaaniMultiView,
+            },
+          ]
+        : [];
+  }
+  const openAngAction: { name: IconName; label: string; onClick: () => void }[] = isSundarGutka
     ? []
-    : [
-        {
-          key: 'add-to-pothi',
-          label: 'Add to Pothi',
-          icon: <Icon name="pothi" className="sui-icon--sm" />,
-          onClick: handleAddToPothi,
-        },
-        {
-          key: 'multi-view',
-          label: isInMultiView ? 'Remove from Multi View' : 'Add to Multi View',
-          icon: <Icon name={isInMultiView ? 'x-circle-solid' : 'plus-circle'} className="sui-icon--sm" />,
-          onClick: handleMultiView,
-        },
-      ];
+    : [{ name: 'book-home', label: 'Open Ang', onClick: handleOpenAng }];
 
-  // Icon-only actions — labels drive aria-label, not visible text.
-  const iconActions: { name: IconName; label: string; onClick: () => void }[] = [
-    { name: 'copy', label: 'Copy Text', onClick: handleCopyAll },
-    { name: 'printer', label: 'Print', onClick: handlePrint },
-    { name: 'share', label: 'Share', onClick: handleShare },
+  const actions: { name: IconName; label: string; onClick: () => void }[] = [
     {
       name: isUserFavourite ? 'star-solid' : 'star',
       label: isUserFavourite ? 'Remove from Favourites' : 'Add to Favourites',
       onClick: handleFavourite,
     },
+    { name: 'copy', label: 'Copy Text', onClick: handleCopyAll },
+    { name: 'printer', label: 'Print', onClick: handlePrint },
+    { name: 'share', label: 'Share', onClick: handleShare },
+    ...saveActions,
     { name: 'maximize', label: 'Present', onClick: handlePresent },
+    ...openAngAction,
   ];
 
   return (
@@ -143,48 +189,17 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
       scrollLeftLabel="Scroll actions left"
       scrollRightLabel="Scroll actions right"
     >
-      {addMenuItems.length > 0 && (
-        <PopupMenu placement="bottom-start" items={addMenuItems}>
-          <PrimaryButton
-            variant="light"
-            mode="icon"
-            size="sm"
-            shape="rounded-md"
-            className="settings-actions-bar__btn"
-            aria-label="Add shabad"
-          >
-            <Icon name="plus" className="sui-icon--sm" />
-          </PrimaryButton>
-        </PopupMenu>
-      )}
-
-      {/* "Open Ang" is omitted on Sundar Gutka banis — they span multiple
-          angs, so there's no single ang to open. */}
-      {!isSundarGutka && (
-        <PrimaryButton
-          variant="light"
-          size="sm"
-          shape="rounded-md"
-          className="settings-actions-bar__btn"
-          leftIcon={<Icon name="book-home" className="sui-icon--sm" />}
-          onClick={handleOpenAng}
-        >
-          Open Ang
-        </PrimaryButton>
-      )}
-
-      {iconActions.map(({ name, label, onClick }) => (
+      {actions.map(({ name, label, onClick }) => (
         <PrimaryButton
           key={label}
           variant="light"
-          mode="icon"
           size="sm"
           shape="rounded-md"
           className="settings-actions-bar__btn"
-          aria-label={label}
+          leftIcon={<Icon name={name} className="sui-icon--sm" />}
           onClick={onClick}
         >
-          <Icon name={name} className="sui-icon--sm" />
+          {label}
         </PrimaryButton>
       ))}
     </ScrollRow>

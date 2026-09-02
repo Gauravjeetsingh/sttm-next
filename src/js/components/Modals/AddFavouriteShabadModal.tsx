@@ -1,7 +1,7 @@
 import React, { FormEvent, useState } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useDispatch } from 'react-redux';
-import { Dialog, Icon, PrimaryButton, SimpleSelect, CloseButton } from '@sikhi-ui/core';
+import { Dialog, Icon, PrimaryButton, SimpleSelect, CloseButton } from '@khalisfoundation/sikhi-ui';
 
 import { useFavourite } from '@/hooks';
 import { setModalOpen } from '@/features/actions';

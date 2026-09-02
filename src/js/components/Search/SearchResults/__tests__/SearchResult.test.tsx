@@ -11,9 +11,10 @@ jest.mock('next/navigation', () => ({
 }));
 
 jest.mock('next/link', () => {
-  return ({ children, href, ...props }: any) => (
+  const Link = ({ children, href, ...props }: any) => (
     <a href={href} {...props}>{children}</a>
   );
+  return Link;
 });
 
 const mockAddToMultiView = jest.fn();
@@ -33,7 +34,7 @@ jest.mock('@/hooks', () => ({
   useGetUser: () => ({ user: null }),
 }));
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   ShabadCard: ({ text, actions }: any) => (
     <div data-testid="shabad-card" data-unicode={text?.unicode}>
       {actions && <div data-testid="shabad-card-actions">{actions}</div>}

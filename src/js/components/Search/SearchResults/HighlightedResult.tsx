@@ -1,5 +1,5 @@
 import React, { type ReactNode, type HTMLAttributes } from 'react';
-import { getVisraamClass } from '@sikhi-ui/core';
+import { getVisraamClass } from '@khalisfoundation/sikhi-ui';
 import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';
 
 interface Props {

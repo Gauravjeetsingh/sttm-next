@@ -1,6 +1,6 @@
 import React from 'react';
-import { SearchBar, useVoiceRecorder } from '@sikhi-ui/core';
-import type { SearchBarProps } from '@sikhi-ui/core';
+import { SearchBar, useVoiceRecorder } from '@khalisfoundation/sikhi-ui';
+import type { SearchBarProps } from '@khalisfoundation/sikhi-ui';
 
 interface SearchBarWithVoiceProps extends Omit<SearchBarProps, 'onMicClick' | 'isRecording' | 'isProcessing' | 'stream'> {
   onTranscriptionResult?: (result: { ascii: string; unicode: string }) => void;

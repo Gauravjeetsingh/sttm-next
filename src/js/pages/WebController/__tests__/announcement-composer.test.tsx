@@ -3,7 +3,7 @@ import { render, fireEvent, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { AnnouncementComposer } from '../announcement-composer';
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   PrimaryButton: ({ children, onClick, disabled, className }: any) => (
     <button
       data-testid="present-btn"

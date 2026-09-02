@@ -15,8 +15,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { verse_id } = await request.json();
-    if (!verse_id) {
+    const { verse_id, bani_type } = await request.json();
+    // bani_type value needs to be "shabad" if its a normal shabad
+    //"bani" if opened from the sundar gutka 
+
+    if (!verse_id || !bani_type) {
       return NextResponse.json(
         { status: 'error', message: 'Verse ids list is required' },
         { status: 400 },
@@ -34,7 +37,9 @@ export async function POST(request: NextRequest) {
     const response = await fetch(`${sodhApi.replace(/\/$/, '')}/api/verse`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ verse_ids: verse_id }),
+      body: JSON.stringify({ verse_ids: verse_id, 
+        bani_type,
+        translation_types: ['pss', 'pss-padarth', 'pss_simple'], }),
     });
     const data = await response.json();
     return NextResponse.json(data);

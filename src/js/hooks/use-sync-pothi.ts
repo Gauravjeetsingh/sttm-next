@@ -7,6 +7,8 @@ import { consumeFolderSaveSkip } from './folders-sync-control';
 import {
   hydratePothi,
   setPothiOwnerId,
+  markPothiSynced,
+  resetPothi,
   PothiFolder,
   PothiItem,
   PothiState,
@@ -118,6 +120,15 @@ const toPothiFolder = (f: Folder): PothiFolder => {
   return out;
 };
 
+// Reconcile local folders against the server (source of truth). For a local
+// folder the server no longer has, `folder.unsynced` tells the two look-alike
+// cases apart:
+//   - unsynced === false → it was confirmed-synced before and the server has
+//     since dropped it → deleted on another device (e.g. the Sundar Gutka app)
+//     → drop it, don't resurrect it.
+//   - unsynced === true  → created here and never synced → keep & push.
+//   - unsynced undefined → a folder from before this flag existed → keep (never
+//     drop, so nothing pre-existing is lost); the next sync marks it synced.
 export function mergePothi(server: PothiState, local: PothiState): PothiState {
   const merged: PothiFolder[] = server.folders.map((f) => ({
     ...f,
@@ -143,6 +154,11 @@ export function mergePothi(server: PothiState, local: PothiState): PothiState {
         if (existing) {
           // Carry a local (not-yet-synced) pin onto the server copy.
           if (item.pinned) existing.pinned = true;
+        } else if (item.unsynced === false) {
+          // Confirmed-synced before, now gone from the server → deleted on
+          // another device → skip so it isn't resurrected. (A new item is
+          // unsynced:true, a pre-flag item undefined — both are kept.)
+          continue;
         } else {
           match.items.push(item);
           serverByKey.set(key, item);
@@ -158,6 +174,11 @@ export function mergePothi(server: PothiState, local: PothiState): PothiState {
       match.isPublic = match.isPublic ?? localFolder.isPublic ?? false;
       // Carry a local (not-yet-synced) folder pin onto the server copy.
       if (localFolder.pinned) match.pinned = true;
+    } else if (localFolder.unsynced === false) {
+      // Confirmed-synced before, now gone from the server → deleted on another
+      // device. Skip it so a remote delete isn't resurrected here. (A new folder
+      // is unsynced:true, and a pre-flag folder is undefined — both are kept.)
+      continue;
     } else {
       const copy: PothiFolder = {
         ...localFolder,
@@ -194,7 +215,18 @@ export function useSyncPothi() {
     }
 
     let cancelled = false;
-    const localState: PothiState = pothi ?? { folders: [], stagedBani: null };
+    const currentUserId = user.nameID;
+    let localState: PothiState = pothi ?? { folders: [], stagedBani: null };
+
+    // Account guard: if this persisted state belongs to a different user — they
+    // logged out, OR the session simply expired and someone else signed in
+    // (which never hits the logout URL) — clear it before merging so we never
+    // fold/leak the previous account's folders into this one. Clearing is keyed
+    // on WHOSE data this is, not on which logout path ran.
+    if (localState.syncedUserId && localState.syncedUserId !== currentUserId) {
+      dispatch(resetPothi());
+      localState = { folders: [], stagedBani: null };
+    }
 
     (async () => {
       try {
@@ -208,58 +240,61 @@ export function useSyncPothi() {
         // replaces the whole state) so it isn't clobbered.
         const ownerId = allServerState?.ownerId;
 
-        const serverState: PothiState | null =
-          allServerState == null
-            ? null
-            : {
-                folders: allServerState.folders
-                  .filter((f) => f.source === 'mypothi')
-                  .map(toPothiFolder),
-                // stagedBani is purely UI state; never lives server-side.
-                stagedBani: null,
-              };
+        // A 404 / no-MyPothi-folders response is just an empty server set (the
+        // user may have SG folders but no MyPothi ones yet).
+        const serverState: PothiState = {
+          folders: (allServerState?.folders ?? [])
+            .filter((f) => f.source === 'mypothi')
+            .map(toPothiFolder),
+          // stagedBani is purely UI state; never lives server-side.
+          stagedBani: null,
+        };
 
-        // Treat "no MyPothi folders on server" the same as a 404 — the
-        // user may have SG folders saved but no MyPothi ones yet.
-        if (!serverState || serverState.folders.length === 0) {
-          if (
-            localState.folders.length > 0 &&
-            isValidPothiState(localState)
-          ) {
-            await saveFolders(
-              'mypothi',
-              localState.folders.map((f) => ({
-                ...f,
-                source: 'mypothi',
-                items: f.items as unknown as FolderItem[],
-                isPublic: f.isPublic ?? false,
-              })),
-            );
-          }
-        } else {
-          const merged = mergePothi(serverState, localState);
-          dispatch(hydratePothi(merged));
-          const localOnly = merged.folders.length - serverState.folders.length;
-          if (localOnly > 0) {
-            clickEvent({
-              action: ACTIONS.FOLDERS_SYNC_MERGED_LOCAL_ONLY,
-              label: `pothi,count:${localOnly}`,
-            });
-          }
-          if (
-            !isSamePothiState(merged, serverState) &&
-            isValidPothiState(merged)
-          ) {
-            await saveFolders(
-              'mypothi',
-              merged.folders.map((f) => ({
-                ...f,
-                source: 'mypothi',
-                items: f.items as unknown as FolderItem[],
-              })),
-            );
-          }
+        // Reconcile local against the server. A folder the server dropped is
+        // removed here (deleted on another device) rather than resurrected; a
+        // fresh offline folder (unsynced) is kept and pushed.
+        const merged = mergePothi(serverState, localState);
+
+        // Preserve the transient staged bani across the whole-state hydrate, and
+        // stamp the account so the next sync can detect a user change.
+        dispatch(hydratePothi({
+          folders: merged.folders,
+          stagedBani: localState.stagedBani,
+          syncedUserId: currentUserId,
+        }));
+
+        // Only genuinely-new (non-resurrected) local folders count here.
+        const localOnly = merged.folders.length - serverState.folders.length;
+        if (localOnly > 0) {
+          clickEvent({
+            action: ACTIONS.FOLDERS_SYNC_MERGED_LOCAL_ONLY,
+            label: `pothi,count:${localOnly}`,
+          });
         }
+
+        if (
+          !isSamePothiState(merged, serverState) &&
+          isValidPothiState(merged)
+        ) {
+          await saveFolders(
+            'mypothi',
+            merged.folders.map((f) => ({
+              ...f,
+              source: 'mypothi',
+              items: f.items as unknown as FolderItem[],
+            })),
+          );
+        }
+
+        // Everything in `merged` now reflects the server (server-origin folders
+        // plus any local-new ones we just pushed), so mark those folders and
+        // their items confirmed-synced (clears `unsynced`). A later remote delete
+        // of any of them is then a delete (dropped) rather than a fresh one
+        // (resurrected).
+        dispatch(markPothiSynced(
+          merged.folders.map((f) => ({ id: f.id, itemIds: f.items.map((i) => i.id) })),
+        ));
+
         if (ownerId) {
           dispatch(setPothiOwnerId(ownerId));
         }
@@ -280,7 +315,6 @@ export function useSyncPothi() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.nameID]);
 
   // On pothi.folders changes: debounced PUT.
@@ -314,6 +348,12 @@ export function useSyncPothi() {
         })),
       )
         .then(() => {
+          // These folders + items are now on the server — clear their `unsynced`
+          // flag so a later remote delete is treated as a delete (dropped), not
+          // a fresh offline one (resurrected).
+          dispatch(markPothiSynced(
+            snapshot.folders.map((f) => ({ id: f.id, itemIds: f.items.map((i) => i.id) })),
+          ));
           clickEvent({ action: ACTIONS.FOLDERS_SYNC_SUCCEEDED, label: 'pothi,type:save' });
         })
         .catch((err) => {
@@ -332,6 +372,5 @@ export function useSyncPothi() {
     };
     // We only want to debounce on folder changes; stagedBani is UI
     // transient and shouldn't trigger a PUT.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pothi?.folders, user?.nameID]);
 }

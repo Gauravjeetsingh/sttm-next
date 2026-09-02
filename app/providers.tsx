@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ThemeProvider, ToastHost } from '@sikhi-ui/core';
+import { ThemeProvider, ToastHost } from '@khalisfoundation/sikhi-ui';
 
 // Lazy load all providers to ensure they only run on client
 export function Providers({ children }: { children: React.ReactNode }) {

@@ -2,9 +2,9 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import ControllerPane from '../ControllerPane';
-import { type GurbaniVerse } from '@sikhi-ui/core';
+import { type GurbaniVerse } from '@khalisfoundation/sikhi-ui';
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   GurbaniVerseList: ({ verses, fontSize }: any) => (
     <ul data-testid="verse-list" data-font-size={fontSize}>
       {verses.map((v: any) => (

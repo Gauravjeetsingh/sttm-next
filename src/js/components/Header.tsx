@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
 import { useQuery, useQueryClient } from 'react-query';
-import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, useTheme, PopupMenu, useIsMobile } from '@sikhi-ui/core';
+import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, SttmMark, useTheme, PopupMenu, useIsMobile } from '@khalisfoundation/sikhi-ui';
 
 import { fetchProfile, updateProfile, uploadAvatar, deleteAvatar } from '@/util/profile-api';
 
@@ -176,6 +176,8 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
   const isSidebarOpen = useSelector((state: { isSidebarOpen: boolean }) => state.isSidebarOpen);
   const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
   const pathname = usePathname();
+  const { resolvedThemeKey } = useTheme();
+  const isDarkMode = resolvedThemeKey.includes('dark');
 
   // Mobile replacement for the desktop shabad-page rail: open the side panel
   // straight to the Search or Ask Khalis AI tab.
@@ -219,7 +221,18 @@ export const Header: React.FC<HeaderProps> = ({ isHome = false, fullScreenMode =
         opacity: isHome ? 0 : 1,
         pointerEvents: isHome ? 'none' : 'auto'
       }}>
-        <DoodleLogo height={48} width={150} />
+        {/* Same mark ShabadHeader (the below-desktop shabad-viewer header)
+            already uses in place of DoodleLogo — now consistent at desktop
+            width too, and on every page other than home (not just shabad
+            viewer pages). The home page's own logo lives elsewhere on the
+            page, so DoodleLogo here is moot there either way (opacity: 0
+            above), but keeping the condition on isHome rather than always-on
+            avoids swapping logos under it while it's invisible. */}
+        {!isHome ? (
+          <SttmMark theme={isDarkMode ? 'dark' : 'light'} width={36} height={36} className="sttm-mark-logo" />
+        ) : (
+          <DoodleLogo height={48} width={150} />
+        )}
       </Link>
       <div className="header-search">
         {showControllerPlayer ? (

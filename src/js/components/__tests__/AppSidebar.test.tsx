@@ -12,7 +12,7 @@ jest.mock('next/navigation', () => ({
 }));
 
 // Mock library components — render children and labels without styles/icons
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Sidebar: Object.assign(
     ({ children }: { children: React.ReactNode }) => (
       <aside data-testid="sidebar">{children}</aside>
@@ -29,7 +29,10 @@ jest.mock('@sikhi-ui/core', () => ({
   useKeyboardShortcut: jest.fn(),
 }));
 
-jest.mock('../DonateButton', () => () => <div>Donate</div>);
+jest.mock('../DonateButton', () => {
+  const DonateButton = () => <div>Donate</div>;
+  return DonateButton;
+});
 
 // Control what useGetUser returns per test
 const mockUseGetUser = jest.fn();

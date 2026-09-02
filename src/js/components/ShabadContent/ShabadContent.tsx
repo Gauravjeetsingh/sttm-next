@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useRouter, usePathname } from 'next/navigation';
 import { GlobalHotKeys } from 'react-hotkeys';
-import { PrimaryButton } from '@sikhi-ui/core';
+import { PrimaryButton } from '@khalisfoundation/sikhi-ui';
 
 import FootNav from '@/components/FootNav';
 import Baani from '@/components/Baani';
@@ -22,6 +22,10 @@ import { ViewerShortcuts, ViewerShortcutHanders } from '../../Shortcuts';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
+// Passed to /api/ai-translations: "shabad" for a normal shabad,
+// "bani" when the content is a Sundar Gutka baani.
+type BaniType = 'shabad' | 'bani';
+
 interface ShabadContentProps {
   gurbani?: any[];
   highlight?: string | number;
@@ -34,6 +38,7 @@ interface ShabadContentProps {
     current?: number | string;
   };
   source?: any;
+  baniType?: BaniType;
   pages?: any[];
   isLoadingContent?: boolean;
   isMultiPage?: boolean;
@@ -57,6 +62,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   hideAddButton = true,
   info,
   nav = {},
+  baniType = 'shabad',
   pages,
   isLoadingContent,
   isMultiPage,
@@ -76,40 +82,53 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   const [processedGurbani, setProcessedGurbani] = useState<any[] | undefined>(gurbani);
   const [processedPages, setProcessedPages] = useState<any[] | undefined>(pages);
 
+  // AI translations arrive as a flat array per verse, each entry tagged with a
+  // `type`:
+  //   pss         → Prof Sahib Singh full translation  → ai.ss
+  //   pss_simple  → Prof Sahib Singh - Short           → ai.pssSimple
+  //   pss-padarth → Pad Arth word-by-word meanings     → ai.pss
   const mergeAiTranslations = (verses: any[], data: any) => {
     let scholarStatus = false;
     const processed = verses.map((verse) => {
-      const aiTranslation = data.verses?.[verse.verseId];
-      if (!aiTranslation) return verse;
+      const entries = data.verses?.[verse.verseId];
+      if (!Array.isArray(entries) || entries.length === 0) return verse;
 
-      if (aiTranslation.text?.length > 0) {
-        scholarStatus = aiTranslation.text[0]?.is_scholar_reviewed ?? scholarStatus;
-      }
+      const ofType = (type: string) => entries.filter((entry: any) => entry?.type === type);
+
+      let text = '';
+      ofType('pss').forEach((item: any) => {
+        text += item.translation_text + ' ';
+        scholarStatus = Boolean(item.is_scholar_reviewed) || scholarStatus;
+      });
+
+      let shortText = '';
+      ofType('pss_simple').forEach((item: any) => {
+        shortText += item.translation_text + ' ';
+      });
 
       let padArth = '';
-      let text = '';
-      const padArthArray = aiTranslation.padArth
-        ? [...aiTranslation.padArth].sort(
-            (a: any, b: any) => a.translation_id - b.translation_id,
-          )
-        : [];
-      padArthArray.forEach((item: any) => {
-        try {
-          const parsed = JSON.parse(item.translation_text);
-          padArth += `${parsed.word.unicode} - ${parsed.english_meaning},  `;
-        } catch {
-          // Ignore malformed pad-arth entries.
-        }
-      });
-      (aiTranslation.text || []).forEach((item: any) => {
-        text += item.translation_text + ' ';
-      });
+      ofType('pss-padarth')
+        .flatMap((entry: any) => entry.words || [])
+        .sort((a: any, b: any) => a.translation_id - b.translation_id)
+        .forEach((item: any) => {
+          try {
+            const parsed = JSON.parse(item.translation_text);
+            padArth += `${parsed.word.unicode} - ${parsed.english_meaning},  `;
+          } catch {
+            // Ignore malformed pad-arth entries.
+          }
+        });
 
       return {
         ...verse,
         translation: {
           ...verse.translation,
-          ai: { pss: padArth || '', ss: text || '' },
+          ai: {
+            ...verse.translation?.ai,
+            pss: padArth || '',
+            ss: text || '',
+            pssSimple: shortText || '',
+          },
         },
       };
     });
@@ -154,13 +173,16 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     fetch('/api/ai-translations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ verse_id: verseIds }),
+      // bani_type: "shabad" for a normal shabad, "bani" for a Sundar Gutka baani.
+      body: JSON.stringify({ verse_id: verseIds, bani_type: baniType }),
     })
       .then((res) => res.json())
       .then((data) => {
         if (cancelled || !data?.verses) return;
         const fullTranslation = Object.values(data.verses).filter(
-          (obj: any) => obj?.text?.length > 0,
+          (entries: any) =>
+            Array.isArray(entries) &&
+            entries.some((entry: any) => entry?.type === 'pss' && entry.translation_text),
         );
 
         let scholarStatus = false;
@@ -198,7 +220,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [gurbani, pages, isMultiPage]);
+  }, [gurbani, pages, isMultiPage, baniType]);
 
   // Provide shabad data to context so toolbar can consume it
   useEffect(() => {

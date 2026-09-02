@@ -18,9 +18,14 @@
   // Matches the rail: trims by the visible header at the top and how far the
   // footer has scrolled in at the bottom, so contents stay fully on-screen
   // (vars set in BaaniPageLayout).
-  height: calc(100dvh - var(--shabad-header-inset, 0px) - var(--shabad-footer-inset, 0px));
+  height: calc(100dvh - var(--shabad-header-inset, #{$header-height}) - var(--shabad-footer-inset, 0px));
   position: sticky;
   top: 0;
+  // Raise the panel + its protruding close handle above the shabad content
+  // (which is position: relative and later in the DOM), so the part of the
+  // handle that overhangs past the panel's right edge still takes clicks.
+  // Mirrors .search-side-panel's z-index.
+  z-index: 5;
   // Border is always present but transparent, so only its colour animates —
   // transitioning out of `border: none` flashes a dark (currentColor) edge.
   border-right: 1px solid transparent;

@@ -3,10 +3,10 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
-import { PrimaryButton, Icon, PopupMenu } from '@sikhi-ui/core';
+import { PrimaryButton, Icon, PopupMenu } from '@khalisfoundation/sikhi-ui';
 
-import { useShabadContext, useShabadFavouriteAction } from '@/hooks';
-import { setGurbaniVerses, setModalOpen } from '@/features/actions';
+import { useShabadContext, useShabadFavouriteAction, useMultiView } from '@/hooks';
+import { setGurbaniVerses, setModalOpen, setFullScreenMode, closeSettingsPanel } from '@/features/actions';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
 import {
   getAng,
@@ -17,6 +17,8 @@ import {
   showToast,
   clickEvent,
   ACTIONS,
+  toggleFullScreenMode,
+  multiviewFormattedShabad,
 } from '@/util';
 import { TEXTS } from '@/constants';
 
@@ -29,7 +31,8 @@ interface ShabadActionsProps {
 }
 
 // Favourite / Print / Copy / Share actions for the current shabad. Rendered as
-// a row of icon buttons (desktop) or a 3-dot overflow menu (mobile).
+// a row of icon buttons plus a trailing 3-dot overflow menu (desktop), or a
+// single 3-dot overflow menu covering everything (mobile).
 export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', className }) => {
   const dispatch = useDispatch();
   const { shabadData, handleCopyAll } = useShabadContext();
@@ -39,6 +42,28 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
   const info = shabadData?.info;
   const gurbani = shabadData?.gurbani ?? [];
   const { isUserFavourite, handleFavourite } = useShabadFavouriteAction();
+
+  // Multi View: add/remove the current shabad, keyed off its first verse.
+  const { addShabadToMultiView, removeShabadFromMultiView, isShabadInMultiView } = useMultiView();
+  const multiViewShabad = gurbani[0] ? multiviewFormattedShabad(gurbani[0]) : null;
+  const isInMultiView = !!multiViewShabad && isShabadInMultiView(multiViewShabad.verseId);
+
+  const handleMultiView = () => {
+    if (!multiViewShabad) return;
+    if (isInMultiView) {
+      removeShabadFromMultiView(multiViewShabad.verseId);
+    } else {
+      addShabadToMultiView(multiViewShabad);
+    }
+  };
+
+  const handlePresent = () => {
+    // Close the settings dialog (harmless no-op if it isn't open) before
+    // entering fullscreen — mirrors ShabadSettings/Actions.tsx's own Present.
+    dispatch(closeSettingsPanel());
+    dispatch(setFullScreenMode(true));
+    toggleFullScreenMode(true);
+  };
 
   const handlePrint = () => {
     clickEvent({ action: ACTIONS.SHARE, label: 'print' });
@@ -52,7 +77,7 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
       navigator.share({ url });
     } else {
       copyToClipboard(url)
-        .then(() => showToast(TEXTS.LINK_COPIED))
+        .then(() => { clickEvent({ action: ACTIONS.COPY_SHORT_URL, label: 'shabad-share' }); showToast(TEXTS.LINK_COPIED); })
         .catch(() => showToast(TEXTS.COPY_FAILURE));
     }
   };
@@ -102,6 +127,22 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     { name: 'question-circle-solid', label: 'Report a Problem', onClick: handleReportProblem },
   ];
 
+  // The desktop icon row's own trailing overflow menu — the remaining
+  // actions that don't get a dedicated icon there (unlike menuOnlyActions
+  // above, this one drops "Report a Problem" and adds Multi View / Present).
+  const overflowActions: ActionItem[] = [
+    { name: 'pothi', label: 'Add to Pothi', onClick: handleAddToPothi },
+    {
+      name: isInMultiView ? 'x-circle-solid' : 'plus-circle',
+      label: isInMultiView ? 'Remove from Multi View' : 'Add to Multi View',
+      onClick: handleMultiView,
+    },
+    ...(isSundarGutka
+      ? []
+      : [{ name: 'book-home' as IconName, label: 'Open Ang', onClick: handleOpenAng }]),
+    { name: 'maximize', label: 'Present', onClick: handlePresent },
+  ];
+
   if (mode === 'menu') {
     return (
       <PopupMenu
@@ -142,6 +183,25 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
           <Icon name={name} className="sui-icon--sm" />
         </PrimaryButton>
       ))}
+      <PopupMenu
+        placement="bottom-end"
+        items={overflowActions.map(({ name, label, onClick }) => ({
+          key: label,
+          label,
+          icon: <Icon name={name} className="sui-icon--sm" />,
+          onClick,
+        }))}
+      >
+        <PrimaryButton
+          variant="outline"
+          mode="icon"
+          size="sm"
+          shape="rounded-md"
+          aria-label="More actions"
+        >
+          <Icon name="dots-vertical" className="sui-icon--sm" />
+        </PrimaryButton>
+      </PopupMenu>
     </div>
   );
 };

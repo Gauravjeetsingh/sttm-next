@@ -70,6 +70,7 @@ export type IShabad = {
     ai?: {
       pss: string,
       ss: string,
+      pssSimple?: string,
     };
     es: {
       sn: string

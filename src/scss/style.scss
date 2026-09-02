@@ -2,7 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Baloo+Paaji+2:wght@400;500;600;700;800&display=swap');
 
 @import "reset",
-"../../node_modules/@sikhi-ui/core/src/theme/scss/mixins",
+"../../node_modules/@khalisfoundation/sikhi-ui/src/theme/scss/mixins",
 "mixin",
 "colours",
 "auto-scroll-control",
@@ -74,7 +74,7 @@ html,
 }
 
 // color-scheme (light/dark) and the native <select> option dark styling now
-// live in @sikhi-ui/core's base stylesheet (loaded via styles.css).
+// live in @khalisfoundation/sikhi-ui's base stylesheet (loaded via styles.css).
 
 body {
   scroll-behavior: smooth;

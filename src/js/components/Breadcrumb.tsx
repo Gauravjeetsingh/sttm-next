@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { Breadcrumb as SuiBreadcrumb } from '@sikhi-ui/core';
+import { Breadcrumb as SuiBreadcrumb } from '@khalisfoundation/sikhi-ui';
 import { TEXTS } from '../constants';
 
 interface BreadcrumbLink {

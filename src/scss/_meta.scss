@@ -1,4 +1,4 @@
-@import '../../node_modules/@sikhi-ui/core/src/theme/scss/mixins';
+@import '../../node_modules/@khalisfoundation/sikhi-ui/src/theme/scss/mixins';
 
 #metadata {
   align-items: center;
@@ -25,6 +25,18 @@
 
   &.metadata-hukamnama {
     flex-direction: column;
+  }
+
+  // Sundar Gutka banis: wrap the bani header + length dropdown in a soft
+  // surface panel that echoes the app header (surface-alt fill, rounded).
+  &.metadata--sundar-gutka {
+    background: var(--sui-semantic-background-surface-alt);
+    padding: var(--sui-spacing-3) var(--sui-spacing-4);
+    border-radius: var(--sui-radii-lg);
+
+    @include mobile {
+      padding: var(--sui-spacing-2) var(--sui-spacing-3);
+    }
   }
 }
 
@@ -64,11 +76,36 @@
     color: var(--sui-semantic-accent-default);
   }
 
-  // Actions (e.g. the mobile 3-dot menu) pinned to the right of the meta row.
+  // Actions (e.g. the mobile 3-dot menu, the Sundar Gutka baani-length
+  // dropdown) pinned to the right of the meta row.
   &__actions {
     margin-left: auto;
     display: flex;
     align-items: center;
+    gap: 8px;
+  }
+
+  // Sundar Gutka baani-length dropdown + its label — keep it compact so it
+  // doesn't crowd the bani header.
+  &__baani-length {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+
+    .baani-length-select__label {
+      font-family: var(--sui-typography-fonts-primary);
+      font-weight: var(--sui-typography-font-weights-normal);
+      font-size: var(--sui-typography-font-sizes-xs);
+      line-height: var(--sui-typography-line-heights-sm);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sui-semantic-accent-default);
+    }
+
+    .sui-simple-select {
+      min-width: 96px;
+    }
   }
 
   &__progress {

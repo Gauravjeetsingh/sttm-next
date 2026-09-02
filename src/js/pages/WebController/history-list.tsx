@@ -1,5 +1,5 @@
 import React from 'react';
-import { Badge } from '@sikhi-ui/core';
+import { Badge } from '@khalisfoundation/sikhi-ui';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 export type HistoryType = 'shabad' | 'bani' | 'ceremony';

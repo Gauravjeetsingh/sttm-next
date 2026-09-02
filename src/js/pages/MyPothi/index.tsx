@@ -10,8 +10,8 @@ import {
   Icon,
   PopupMenu,
   PrimaryButton,
-} from '@sikhi-ui/core';
-import type { DraggableListItem } from '@sikhi-ui/core';
+} from '@khalisfoundation/sikhi-ui';
+import type { DraggableListItem } from '@khalisfoundation/sikhi-ui';
 import { NameInputDialog, ConfirmDeleteDialog } from './dialogs';
 import { PothiItemPreview } from './PothiItemPreview';
 

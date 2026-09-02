@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   FatehTabs: ({ children, index, className }: any) => (
     <div data-testid="fateh-tabs" data-index={index} className={className}>{children}</div>
   ),
@@ -10,7 +10,10 @@ jest.mock('@sikhi-ui/core', () => ({
   FatehTab: ({ children }: any) => <div data-testid="tab">{children}</div>,
 }));
 
-jest.mock('next/link', () => ({ children, href, className }: any) => <a href={href} className={className}>{children}</a>);
+jest.mock('next/link', () => {
+  const Link = ({ children, href, className }: any) => <a href={href} className={className}>{children}</a>;
+  return Link;
+});
 
 jest.mock('@/routes', () => ({
   ROUTES: { SYNC: '/sync', CONTROLLER: '/control' },

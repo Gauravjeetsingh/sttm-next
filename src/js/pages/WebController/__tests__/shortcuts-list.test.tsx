@@ -21,8 +21,8 @@ const render = (
   return { ...utils, store };
 };
 
-jest.mock('@sikhi-ui/core', () => ({
-  PrimaryButton: ({ children, onClick, id, className, variant: _v, size: _s, shape: _sh, leftIcon, mode: _m, 'aria-label': ariaLabel }: any) => (
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
+  PrimaryButton: ({ children, onClick, id, className, leftIcon, 'aria-label': ariaLabel }: any) => (
     <button
       data-testid="shortcut-btn"
       id={id}
@@ -56,13 +56,13 @@ jest.mock('@sikhi-ui/core', () => ({
   FatehTabList: ({ children }: any) => <div data-testid="tab-list">{children}</div>,
   FatehTab: ({ children }: any) => <button data-testid="tab">{children}</button>,
   FatehTabPanel: ({ children }: any) => <div data-testid="tab-panel">{children}</div>,
-  Adorner: ({ children, topRight, revealOn: _r }: any) => (
+  Adorner: ({ children, topRight }: any) => (
     <div data-testid="adorner">
       {topRight && <div data-testid="adorner-action">{topRight}</div>}
       {children}
     </div>
   ),
-  Badge: ({ children, variant: _v, size: _s, shape: _sh }: any) => (
+  Badge: ({ children }: any) => (
     <span data-testid="badge">{children}</span>
   ),
   useInteractionMode: () => 'pointer',

@@ -20,7 +20,7 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams('type=9&q=Initial%20question&id=1'),
 }));
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Divider: ({ className, variant }: SikhiPrimitiveMockProps) => (
     <div className={className} data-testid="divider" data-variant={variant} />
   ),
@@ -202,5 +202,21 @@ describe('Shabad loading state', () => {
       '/shabad?type=9&q=Initial+question&id=2',
       { scroll: false }
     );
+  });
+
+  it('renders nothing for a login-required turn — the prompt only shows in the side panel', () => {
+    mockCurrentTurn = {
+      id: 'turn-1',
+      question: 'What is peace?',
+      status: 'login_required',
+    };
+
+    const { container } = render(
+      <Shabad random={false} highlight="" id="" q="What is peace?" type="9" />
+    );
+
+    expect(screen.queryByText(/please log in/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Loading Shabad' })).not.toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
   });
 });

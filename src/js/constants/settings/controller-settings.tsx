@@ -1,5 +1,5 @@
 import React from 'react';
-import { PrimaryButton, Icon } from '@sikhi-ui/core';
+import { PrimaryButton, Icon } from '@khalisfoundation/sikhi-ui';
 import { IconLabel } from '@/components/Icons/CustomIcons';
 
 interface IGetControlsList {

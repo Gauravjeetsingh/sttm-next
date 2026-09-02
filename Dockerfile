@@ -1,39 +1,74 @@
-FROM node:18
+#
+# Build-time configuration. Every value below arrives as a `--build-arg` from
+# the GitHub Actions workflows in .github/workflows (see `buildArguments:` on
+# the azure/container-apps-deploy-action step):
+#
+#   NPM_TOKEN                 auth for the private @khalisfoundation packages
+#   NODE_ENV                  development | production
+#   KHALIS_USER_STORE_API     \
+#   KHALIS_AI_API              | inlined into the bundle at build time by
+#   KHALIS_AI_ORIGIN           | next.config.js `env` — see note on the runner
+#   USE_LEGACY_CHATBOT        /  stage below
+#   AUDIO_TRANSCRIPTION_URL   \  read at request time by app/api/transcribe —
+#   AUDIO_TRANSCRIPTION_KEY   /  needed in the runner stage, not the build
 
-# Set working directory
+# ---- deps: install this app's node_modules ----
+FROM node:20-bookworm-slim AS deps
 WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+ARG NPM_TOKEN
 
-# Install required packages for keyring
-RUN apt-get update && apt-get install -y gnupg2 curl lsb-release
+RUN npm install --legacy-peer-deps
 
-# Add the new keyring for apt
-RUN curl -fsSL https://packages.debian.org/debian-archive-keyring.gpg | tee /etc/apt/trusted.gpg.d/debian-archive.gpg > /dev/null
-
-# Update apt and install mysql client
-RUN apt-get update && apt-get install -y default-mysql-client
-
-# Copy application code
+# ---- builder: compile the Next.js app ----
+FROM node:20-bookworm-slim AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Install dependencies
-RUN npm install
-
-# Set the environment and expose your app port
-ARG NODE_ENV
+ARG NODE_ENV=production
+ARG KHALIS_USER_STORE_API
+ARG KHALIS_AI_API
+ARG KHALIS_AI_ORIGIN
+ARG USE_LEGACY_CHATBOT
 ARG AUDIO_TRANSCRIPTION_URL
 ARG AUDIO_TRANSCRIPTION_KEY
-
-RUN echo "Build argument NODE_ENV value: $NODE_ENV"
-
-ENV NODE_ENV=$NODE_ENV
-ENV AUDIO_TRANSCRIPTION_URL=$AUDIO_TRANSCRIPTION_URL
-ENV AUDIO_TRANSCRIPTION_KEY=$AUDIO_TRANSCRIPTION_KEY
-
-RUN echo "Environment variable NODE_ENV value: $NODE_ENV"
-
-EXPOSE 8080 8081
+ENV NODE_ENV=$NODE_ENV \
+    KHALIS_USER_STORE_API=$KHALIS_USER_STORE_API \
+    KHALIS_AI_API=$KHALIS_AI_API \
+    KHALIS_AI_ORIGIN=$KHALIS_AI_ORIGIN \
+    USE_LEGACY_CHATBOT=$USE_LEGACY_CHATBOT \
+    AUDIO_TRANSCRIPTION_URL=$AUDIO_TRANSCRIPTION_URL \
+    AUDIO_TRANSCRIPTION_KEY=$AUDIO_TRANSCRIPTION_KEY
 
 RUN npm run build
 
-# Start the application
+# ---- runner: slim production image ----
+FROM node:20-bookworm-slim AS runner
+WORKDIR /app
+
+ARG NODE_ENV=production
+ARG KHALIS_USER_STORE_API
+ARG KHALIS_AI_API
+ARG KHALIS_AI_ORIGIN
+ARG USE_LEGACY_CHATBOT
+ARG AUDIO_TRANSCRIPTION_URL
+ARG AUDIO_TRANSCRIPTION_KEY
+ENV NODE_ENV=$NODE_ENV \
+    KHALIS_USER_STORE_API=$KHALIS_USER_STORE_API \
+    KHALIS_AI_API=$KHALIS_AI_API \
+    KHALIS_AI_ORIGIN=$KHALIS_AI_ORIGIN \
+    USE_LEGACY_CHATBOT=$USE_LEGACY_CHATBOT \
+    AUDIO_TRANSCRIPTION_URL=$AUDIO_TRANSCRIPTION_URL \
+    AUDIO_TRANSCRIPTION_KEY=$AUDIO_TRANSCRIPTION_KEY
+ENV PORT=8080
+
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/next.config.js ./next.config.js
+
+EXPOSE 8080
+
 CMD ["npm", "start"]

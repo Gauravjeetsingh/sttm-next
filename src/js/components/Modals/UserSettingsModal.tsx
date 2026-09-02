@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Dialog, PrimaryButton, PrimaryInput, Icon, CloseButton } from '@sikhi-ui/core';
+import { Dialog, PrimaryButton, PrimaryInput, Icon, CloseButton } from '@khalisfoundation/sikhi-ui';
 
 import { showToast } from '@/util';
 import { IUser } from '@/types/user';

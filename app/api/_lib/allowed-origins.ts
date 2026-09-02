@@ -15,6 +15,8 @@ export const allowedOrigins =
         'https://next.sikhitothemax.org',
         'https://dev.sikhitothemax.org',
         'https://www.dev.sikhitothemax.org',
+        'https://sttm-next.vercel.app',
+        'https://next.sikhitothemax.org',
       ]
     : [
         'https://www.sikhitothemax.org',
@@ -22,6 +24,8 @@ export const allowedOrigins =
         'https://next.sikhitothemax.org',
         'https://dev.sikhitothemax.org',
         'https://www.dev.sikhitothemax.org',
+        'https://sttm-next.vercel.app',
+        'https://next.sikhitothemax.org',
       ];
 
 /**

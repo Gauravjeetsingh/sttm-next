@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { Pagination } from '@sikhi-ui/core';
+import { Pagination } from '@khalisfoundation/sikhi-ui';
 import { toShabadURL, toSearchURL } from '../../util';
 import { TYPES, SOURCES, PLACEHOLDERS, TEXTS } from '../../constants';
 import {

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Checkbox, Toggle, Badge, Icon, FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ButtonCard } from '@sikhi-ui/core';
+import { Checkbox, Toggle, Badge, Icon, FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ButtonCard } from '@khalisfoundation/sikhi-ui';
 
 import { useShabadContext } from '@/hooks';
 import {
@@ -50,6 +50,8 @@ const MAX_VISIBLE_BADGES = 2;
 // disambiguation suffix would be redundant clutter here.
 const CARD_LABEL_OVERRIDES: Record<string, { label: string; tagline: string }> = {
   'prof sahib singh': { label: 'Pad Arth', tagline: 'by Prof Sahib Singh' },
+  'sahib singh english': { label: 'Prof Sahib Singh', tagline: 'Full version' },
+  'prof sahib singh short': { label: 'Prof Sahib Singh', tagline: 'Shorter version' }
 };
 const cardSourceLabel = (key: string): { label: string; tagline?: string } =>
   CARD_LABEL_OVERRIDES[key] ?? { label: (TEXTS.TRANSLATION_SOURCES as Record<string, string>)[key] ?? key };
@@ -62,6 +64,7 @@ const CARD_INITIALS: Record<string, string> = {
   BaniDB: 'BD',
   'sahib singh': 'PS',
   'sahib singh english': 'PS',
+  'prof sahib singh short': 'PS',
   'prof sahib singh': 'PA',
   fareedkot: 'FT',
   'manmohan singh': 'MS',

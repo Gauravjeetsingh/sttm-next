@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Box } from '@sikhi-ui/core';
+import { Box } from '@khalisfoundation/sikhi-ui';
 
 import { pageView } from '../../util/analytics';
 import { ROUTES } from '@/routes';

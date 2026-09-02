@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { PrimaryButton, Icon } from '@sikhi-ui/core';
+import { PrimaryButton, Icon } from '@khalisfoundation/sikhi-ui';
 import { pageView } from '@/util/analytics';
 import { TEXTS } from '@/constants';
 import { ROUTES } from '@/routes';

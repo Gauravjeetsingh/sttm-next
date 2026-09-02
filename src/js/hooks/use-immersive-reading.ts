@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useHideOnScroll } from '@sikhi-ui/core';
+import { useHideOnScroll } from '@khalisfoundation/sikhi-ui';
 
 const READING_CLASS = 'immersive-reading';
 const HIDDEN_CLASS = 'immersive-chrome-hidden';

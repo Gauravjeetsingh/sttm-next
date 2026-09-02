@@ -31,7 +31,7 @@ jest.mock('../utils', () => ({
   getRouteValue: () => 'reader',
 }));
 
-jest.mock('@sikhi-ui/core', () => ({
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Divider: ({ className }: { className?: string }) => <hr className={className} />,
   Skeleton: ({ className, variant = 'text' }: SkeletonMockProps) => (
     <div
