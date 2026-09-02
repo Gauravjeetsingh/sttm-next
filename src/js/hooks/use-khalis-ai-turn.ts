@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { askTurn, regenerateTurn, resetKhalisAiSession, TurnEvent, TurnStage } from '@/util/khalis-ai-api';
+import { askTurn, regenerateTurn, resetKhalisAiSession, TurnEvent, TurnStage, KhalisAiQuotaError, type QuotaInfo } from '@/util/khalis-ai-api';
+import { useUserRole } from './use-user-role';
 import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from '@/util/khalis-ai-ids';
 import { runLegacyKhalisAiTurn, runLegacyKhalisAiRegeneration } from './use-legacy-khalis-ai-turn';
 
@@ -16,11 +17,14 @@ export type KhalisAiStatus =
   | 'no_match'
   | 'refused'
   | 'error'
-  // Backend was never called — the asker wasn't logged in and has already used
-  // their one free question (see grantFreeQuestion). Never persisted (see
-  // isTerminalStatus), and cleared outright once logged in (see the effect
-  // below) rather than replayed — the asker just asks again.
-  | 'login_required';
+  // Legacy "please log in" turn. The old client-side free-question gate that
+  // produced it has been removed — the daily limit is now enforced server-side
+  // (see 'rate_limited' below). Retained so a persisted/in-flight turn with this
+  // status still renders and is cleared once logged in (see the effect below).
+  | 'login_required'
+  // The daily question limit was hit (server-side, HTTP 429). `quota` carries the
+  // limit + reset time for the UI. Not persisted (see isTerminalStatus).
+  | 'rate_limited';
 
 export interface KhalisAiTurnState {
   status: KhalisAiStatus;
@@ -48,6 +52,9 @@ export interface KhalisAiTurnState {
   // since the legacy backend has no server-side turn/session to ask again.
   legacyVerseIds?: Record<string, string>;
   legacyAllShabadIds?: string[];
+  // Daily-limit snapshot from the server (x-quota-* headers): set on every turn
+  // when present, and carries the limit/reset when status is 'rate_limited'.
+  quota?: QuotaInfo | null;
 }
 
 const INITIAL: KhalisAiTurnState = {
@@ -182,9 +189,15 @@ export async function runKhalisAiTurn(
       question,
       (event: TurnEvent) => applyTurnEvent(event, emit, () => state),
       signal,
+      (quota: QuotaInfo) => emit({ quota }),
     );
-  } catch {
-    if (!signal?.aborted) emit({ status: 'error', stage: null });
+  } catch (err) {
+    if (signal?.aborted) return;
+    if (err instanceof KhalisAiQuotaError) {
+      emit({ status: 'rate_limited', stage: null, quota: err.quota });
+    } else {
+      emit({ status: 'error', stage: null });
+    }
   }
 }
 
@@ -262,32 +275,6 @@ const CONVERSATION_STORAGE_KEY = 'khalis-ai:conversation';
 // Set once a logged-out visitor has spent their single free question. Persisted
 // (separately from the thread, which drops login_required turns) so reloading
 // the page can't hand out another free question.
-const FREE_QUESTION_STORAGE_KEY = 'khalis-ai:free-question-used';
-
-function freeQuestionUsed(): boolean {
-  try {
-    if (typeof window === 'undefined') return false;
-    return window.localStorage.getItem(FREE_QUESTION_STORAGE_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-// Consumes the one free question a logged-out visitor is allowed before the
-// login prompt: returns true at most once per browser, marking it spent.
-function grantFreeQuestion(): boolean {
-  if (freeQuestionUsed()) return false;
-  try {
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(FREE_QUESTION_STORAGE_KEY, 'true');
-    }
-  } catch {
-    // Ignore storage failures (private mode / quota) — the visitor still gets
-    // this answer; they just may get another free one on reload.
-  }
-  return true;
-}
-
 function isTerminalStatus(status: KhalisAiStatus): boolean {
   return (
     status === 'answered' ||
@@ -325,11 +312,10 @@ function persistTurns(turns: ConversationTurn[]): void {
 
 // Manages a Khalis AI chat as a growing thread of turns. `ask` appends a
 // follow-up within the same session; `start` begins a new chat (new session).
-// `isLoggedIn` gates the actual backend call — a logged-out asker gets one
-// question answered (see grantFreeQuestion) and then a 'login_required' turn
-// back instead (see KhalisAiStatus) for every question after that, so the
-// composer still visibly "sends" but no further question reaches the backend
-// unauthenticated.
+// The daily question limit (5/day logged in, 1/day anonymous) is enforced
+// server-side (see khalis-ai-quota); a rejected turn comes back as a
+// 'rate_limited' turn with a sign-in nudge. `isLoggedIn` is retained only to
+// clear a stale login-prompt turn if one is ever present when auth resolves.
 export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversation {
   const [turns, setTurns] = useState<ConversationTurn[]>([]);
   const [hydrated, setHydrated] = useState(false);
@@ -356,6 +342,15 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
     setTurns((prev) => prev.filter((t) => t.status !== 'login_required'));
   }, [isLoggedIn]);
 
+  // Which AI serves a turn: logged-in testers get the new AI, everyone else the
+  // legacy AI (USE_LEGACY_CHATBOT forces legacy for all as a global override).
+  // A ref so runFor/regenerate read the latest without being recreated. Until
+  // the role resolves we default to legacy (non-testers' path), so a turn never
+  // waits on the /roles fetch.
+  const { isTester } = useUserRole();
+  const useNewAiRef = useRef(false);
+  useNewAiRef.current = !USE_LEGACY_CHATBOT && isLoggedIn && isTester;
+
   // Persist settled turns whenever they change — but skip the initial
   // pre-hydration commit (it would clobber storage with the empty starting
   // state). Only terminal turns are stored (a mid-stream 'loading' turn is
@@ -378,7 +373,7 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
   const runFor = useCallback((id: string, question: string) => {
     const controller = new AbortController();
     controllersRef.current.set(id, controller);
-    const run = USE_LEGACY_CHATBOT ? runLegacyKhalisAiTurn : runKhalisAiTurn;
+    const run = useNewAiRef.current ? runKhalisAiTurn : runLegacyKhalisAiTurn;
     void run(
       question,
       (state) => {
@@ -400,14 +395,13 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
       const q = question.trim();
       if (!q) return;
       const id = conversationTurnId();
-      if (!isLoggedIn && !grantFreeQuestion()) {
-        setTurns((prev) => [...prev, { id, question: q, ...INITIAL, status: 'login_required' }]);
-        return;
-      }
+      // The daily question limit is enforced server-side (see khalis-ai-quota);
+      // the client just sends the turn and renders the 'rate_limited' notice if
+      // the server rejects it.
       setTurns((prev) => [...prev, { id, question: q, ...INITIAL, status: 'loading' }]);
       runFor(id, q);
     },
-    [runFor, isLoggedIn],
+    [runFor],
   );
 
   const start = useCallback(
@@ -420,14 +414,10 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
         return;
       }
       const id = conversationTurnId();
-      if (!isLoggedIn && !grantFreeQuestion()) {
-        setTurns([{ id, question: q, ...INITIAL, status: 'login_required' }]);
-        return;
-      }
       setTurns([{ id, question: q, ...INITIAL, status: 'loading' }]);
       runFor(id, q);
     },
-    [abortAll, runFor, isLoggedIn],
+    [abortAll, runFor],
   );
 
   const reset = useCallback(() => {
@@ -453,7 +443,7 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
     const controller = new AbortController();
     controllersRef.current.set(turnLocalId, controller);
 
-    if (USE_LEGACY_CHATBOT) {
+    if (!useNewAiRef.current) {
       // Grounded only in this turn's own original candidates — the legacy
       // backend has no server-side turn to ask for a different shabad.
       const verseId = turn.legacyVerseIds?.[banidbShabadId];

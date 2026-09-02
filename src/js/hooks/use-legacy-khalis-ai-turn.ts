@@ -6,6 +6,7 @@
 // into the primary (new-backend) turn logic; use-khalis-ai-turn.ts just imports
 // these two functions and picks between them behind the USE_LEGACY_CHATBOT flag.
 import { legacySearch, legacyRephrase } from '@/util/legacy-chatbot-api';
+import { KhalisAiQuotaError } from '@/util/khalis-ai-api';
 import type { KhalisAiTurnState } from './use-khalis-ai-turn';
 
 const INITIAL: KhalisAiTurnState = {
@@ -82,8 +83,13 @@ export async function runLegacyKhalisAiTurn(
       legacyVerseIds,
       legacyAllShabadIds,
     });
-  } catch {
-    if (!signal?.aborted) emit({ status: 'error', stage: null });
+  } catch (err) {
+    if (signal?.aborted) return;
+    if (err instanceof KhalisAiQuotaError) {
+      emit({ status: 'rate_limited', stage: null, quota: err.quota });
+    } else {
+      emit({ status: 'error', stage: null });
+    }
   }
 }
 
@@ -121,7 +127,12 @@ export async function runLegacyKhalisAiRegeneration(
       legacyVerseIds,
       legacyAllShabadIds,
     });
-  } catch {
-    if (!signal?.aborted) emit({ status: 'error', stage: null });
+  } catch (err) {
+    if (signal?.aborted) return;
+    if (err instanceof KhalisAiQuotaError) {
+      emit({ status: 'rate_limited', stage: null, quota: err.quota });
+    } else {
+      emit({ status: 'error', stage: null });
+    }
   }
 }
