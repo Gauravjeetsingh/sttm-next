@@ -156,6 +156,7 @@ export const ACTIONS = {
   CONTROLLER_ANNOUNCEMENT_TOGGLED: 'controller_announcement_toggled',
   CONTROLLER_ANNOUNCEMENT_PRESENTED: 'controller_announcement_presented',
   CONTROLLER_HISTORY_ITEM_CLICKED: 'controller_history_item_clicked',
+  CONTROLLER_POTHI_ITEM_CLICKED: 'controller_pothi_item_clicked',
   CONTROLLER_BANI_SELECTED: 'controller_bani_selected',
   CONTROLLER_CEREMONY_SELECTED: 'controller_ceremony_selected',
   CONTROLLER_RAAGMALA_TOGGLED: 'controller_raagmala_toggled',

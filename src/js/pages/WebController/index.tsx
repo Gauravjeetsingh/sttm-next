@@ -20,6 +20,7 @@ import SearchInput from './search-input';
 import { BaniList } from './bani-list';
 import { CeremonyPicker } from './ceremony-picker';
 import { HistoryList, type HistoryEntry, type HistoryType } from './history-list';
+import { PothiList } from './pothi-list';
 import { FolderGrid } from '@/pages/SundarGutka/FolderGrid';
 import ShortcutsList from './shortcuts-list';
 import { AnnouncementComposer } from './announcement-composer';
@@ -879,7 +880,15 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   }}
                 />
               )}
-              {mobileDrawer === 'pothis' && <div>My Pothis coming soon</div>}
+              {mobileDrawer === 'pothis' && (
+                <PothiList
+                  socket={socket}
+                  controllerPin={controllerPin}
+                  onShabadOpen={(id, verseId) => handleShabad(id, verseId)}
+                  onBaniSelect={(id) => handleBani(id, undefined)}
+                  onClose={() => setMobileDrawer(null)}
+                />
+              )}
               {mobileDrawer === 'history' && (
                 <HistoryList
                   items={historyItems}
@@ -1069,7 +1078,14 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       onCeremonySelect={(id) => handleCeremony(id, undefined)}
                     />
                   </FatehTabPanel>
-                  <FatehTabPanel>My Pothis coming soon</FatehTabPanel>
+                  <FatehTabPanel>
+                    <PothiList
+                      socket={socket}
+                      controllerPin={controllerPin}
+                      onShabadOpen={(id, verseId) => handleShabad(id, verseId)}
+                      onBaniSelect={(id) => handleBani(id, undefined)}
+                    />
+                  </FatehTabPanel>
                   <FatehTabPanel>
                     <HistoryList
                       items={historyItems}

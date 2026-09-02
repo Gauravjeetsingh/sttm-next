@@ -152,8 +152,22 @@
 
   &__empty {
     padding: 12px;
-    color: rgba(0, 0, 0, 0.5);
+    color: var(--sui-semantic-foreground-muted);
     font-size: var(--sui-typography-font-sizes-sm);
+  }
+}
+
+.pothi-list {
+  &__folder {
+    margin-bottom: 12px;
+  }
+
+  &__folder-name {
+    margin: 12px 0 4px;
+    padding: 0 12px;
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-foreground-muted);
   }
 }
 
@@ -168,7 +182,7 @@
   }
 
   &__keyboard-toggle {
-    color: #0000004D;
+    color: var(--sui-semantic-foreground-muted);
   }
 
   &__keyboard {
@@ -529,10 +543,10 @@
     vertical-align: middle;
 
     .sui-gurmukhi-keyboard-toggle {
-      color: rgba(0, 0, 0, 0.3);
+      color: var(--sui-semantic-foreground-muted);
     }
 
-    color: #2B3B51;
+    color: var(--sui-semantic-foreground-default);
 
     .controller-banis-tabs>.sui-fateh-tabs__panel:has(.controller-banis-inner-tabs) {
       // outer panel hosts the inner tabs and should not scroll itself
@@ -601,7 +615,7 @@
         align-items: center;
         gap: 4px;
         flex: 0 0 auto;
-        color: rgba(0, 0, 0, 0.5);
+        color: var(--sui-semantic-foreground-muted);
       }
     }
 

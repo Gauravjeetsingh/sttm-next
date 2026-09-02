@@ -166,6 +166,24 @@ jest.mock('../history-list', () => ({
     </div>
   ),
 }));
+jest.mock('../pothi-list', () => ({
+  PothiList: ({ onShabadOpen, onBaniSelect, onClose }: any) => (
+    <div data-testid="pothi-list">
+      <button
+        data-testid="pothi-open-shabad"
+        onClick={() => onShabadOpen && onShabadOpen(321, 654)}
+      />
+      <button
+        data-testid="pothi-open-bani"
+        onClick={() => onBaniSelect && onBaniSelect(987)}
+      />
+      <button
+        data-testid="pothi-close"
+        onClick={() => onClose && onClose()}
+      />
+    </div>
+  ),
+}));
 jest.mock('../shortcuts-list', () => {
   const Mock = () => <div data-testid="shortcuts-list" />;
   Mock.displayName = 'MockShortcutsList';
@@ -415,7 +433,7 @@ describe('WebControllerPage', () => {
     act(() => screen.getByTestId('drawer-close').click());
 
     act(() => triggers[2].click()); // pothis
-    expect(screen.getByText(/My Pothis coming soon/)).toBeInTheDocument();
+    expect(screen.getByTestId('pothi-list')).toBeInTheDocument();
     act(() => screen.getByTestId('drawer-close').click());
 
     act(() => triggers[3].click()); // history
