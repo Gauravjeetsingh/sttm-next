@@ -143,6 +143,19 @@
   padding: 12px;
 }
 
+// The MyPothi folder list reused in the controller: flex column filling the
+// tab panel so the bottom "New Pothi" button parks at the bottom-right and
+// stays put (sticky) while the folders scroll.
+.controller-folder-grid.my-pothi {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  // The page caps .my-pothi at 50vw; in the narrow controller tab it should
+  // fill the panel instead.
+  max-width: none;
+  padding: 12px;
+}
+
 .history-list {
   &__item {
     display: flex;

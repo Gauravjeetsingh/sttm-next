@@ -365,13 +365,23 @@ export const PothiFolderList: React.FC<PothiFolderListProps> = ({
             )}
             <div className="my-pothi__item-main">
               {onItemOpen ? (
-                <button
-                  type="button"
+                // A clickable inline span (not a <button>) so it truncates via
+                // item-main's ellipsis exactly like the link does — a button
+                // wouldn't shrink and would squeeze the row's left side.
+                <span
+                  role="button"
+                  tabIndex={0}
                   className="my-pothi__item-title my-pothi__item-title--button"
                   onClick={() => onItemOpen(item)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onItemOpen(item);
+                    }
+                  }}
                 >
                   {item.name || item.title}
-                </button>
+                </span>
               ) : href ? (
                 <Link href={href} className="my-pothi__item-title">
                   {item.name || item.title}
@@ -455,7 +465,7 @@ export const PothiFolderList: React.FC<PothiFolderListProps> = ({
 
   return (
     <div className={cn('my-pothi', className)}>
-      {heading ? (
+      {heading && (
         <header className="my-pothi__header">
           <div>
             <h1 className="my-pothi__title">{heading.title}</h1>
@@ -470,19 +480,6 @@ export const PothiFolderList: React.FC<PothiFolderListProps> = ({
             <span>New Pothi</span>
           </PrimaryButton>
         </header>
-      ) : (
-        showMypothi && (
-          <div className="my-pothi__toolbar">
-            <PrimaryButton
-              variant="default"
-              size="sm"
-              onClick={() => setCreateOpen(true)}
-            >
-              <Icon name="plus" size={16} />
-              <span>New Pothi</span>
-            </PrimaryButton>
-          </div>
-        )
       )}
 
       {folders.length === 0 ? (
@@ -709,6 +706,19 @@ export const PothiFolderList: React.FC<PothiFolderListProps> = ({
             );
           }}
         />
+      )}
+
+      {!heading && showMypothi && folders.length > 0 && (
+        <PrimaryButton
+          className="my-pothi__new-pothi-btn"
+          variant="gradient"
+          shape="circle"
+          size="sm"
+          leftIcon={<Icon name="plus-circle-solid" className="sui-icon--base" />}
+          onClick={() => setCreateOpen(true)}
+        >
+          New Pothi
+        </PrimaryButton>
       )}
 
       <NameInputDialog
