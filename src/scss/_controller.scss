@@ -143,6 +143,21 @@
   padding: 12px;
 }
 
+// The MyPothi folder list reused in the controller: flex column filling the
+// tab panel so the bottom "New Pothi" button parks at the bottom-right and
+// stays put (sticky) while the folders scroll.
+.controller-folder-grid.my-pothi {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  // Controller-only: cap at half the viewport (the MyPothi page keeps its own
+  // 980px centered layout). Keep a small even inset so the pothis don't touch
+  // the panel edges.
+  max-width: calc(50vw - 61px);
+  margin: 0;
+  padding: 12px;
+}
+
 .history-list {
   &__item {
     display: flex;
@@ -152,11 +167,10 @@
 
   &__empty {
     padding: 12px;
-    color: rgba(0, 0, 0, 0.5);
+    color: var(--sui-semantic-foreground-muted);
     font-size: var(--sui-typography-font-sizes-sm);
   }
 }
-
 
 .gurmukhi-search-input {
   position: relative;
@@ -168,7 +182,7 @@
   }
 
   &__keyboard-toggle {
-    color: #0000004D;
+    color: var(--sui-semantic-foreground-muted);
   }
 
   &__keyboard {
@@ -353,6 +367,7 @@
 
     .sui-search-bar {
       padding: 0;
+      border-radius: var(--sui-radii-md);
 
       @include mobile {
         .sui-search-bar__input-wrapper {
@@ -488,6 +503,7 @@
     flex-direction: column;
 
     .sui-search-bar {
+      border-radius: var(--sui-radii-md);
       border-bottom-left-radius: unset;
       border-bottom-right-radius: unset;
       box-shadow: unset;
@@ -529,10 +545,10 @@
     vertical-align: middle;
 
     .sui-gurmukhi-keyboard-toggle {
-      color: rgba(0, 0, 0, 0.3);
+      color: var(--sui-semantic-foreground-muted);
     }
 
-    color: #2B3B51;
+    color: var(--sui-semantic-foreground-default);
 
     .controller-banis-tabs>.sui-fateh-tabs__panel:has(.controller-banis-inner-tabs) {
       // outer panel hosts the inner tabs and should not scroll itself
@@ -601,7 +617,7 @@
         align-items: center;
         gap: 4px;
         flex: 0 0 auto;
-        color: rgba(0, 0, 0, 0.5);
+        color: var(--sui-semantic-foreground-muted);
       }
     }
 

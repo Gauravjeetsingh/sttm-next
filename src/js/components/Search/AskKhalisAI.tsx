@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { SearchBar, useSpeechRecognition } from '@khalisfoundation/sikhi-ui';
 import type { SearchBarProps } from '@khalisfoundation/sikhi-ui';
+import { fetchQuota, type QuotaInfo } from '@/util/khalis-ai-api';
 // Filters (source / writer / raag) are hidden for Khalis AI for now. The code is
 // kept, commented, so it can be re-enabled — imports, state, the writer/raag
 // fetch, the `filters` object, and the SearchBar props are all commented below.
@@ -33,6 +34,12 @@ interface AskKhalisAIProps {
    * Used by the side-panel composer to continue an existing chat.
    */
   onSubmit?: (question: string) => void;
+  /**
+   * Changes whenever an in-place turn settles (e.g. the parent's conversation
+   * status). The composer refetches the "N left today" hint when it does, so the
+   * count reflects the server-side consume instead of racing a fixed timeout.
+   */
+  refreshSignal?: string | number;
 }
 
 export const AskKhalisAI = ({
@@ -41,6 +48,7 @@ export const AskKhalisAI = ({
   defaultQuery = '',
   defaultSource = 'all',
   onSubmit,
+  refreshSignal,
   // Filters hidden — defaultWriter / defaultRaag unused for now.
   // defaultWriter = 'all',
   // defaultRaag = 'all',
@@ -48,6 +56,23 @@ export const AskKhalisAI = ({
   const router = useRouter();
   const [query, setQuery] = useState(defaultQuery);
   const [source] = useState(defaultSource);
+
+  // Small "N questions left today" hint. Fetched read-only (no consume) on mount,
+  // and refreshed shortly after asking a follow-up in place.
+  const [quota, setQuota] = useState<QuotaInfo | null>(null);
+  const refreshQuota = useCallback(() => {
+    fetchQuota().then((q) => {
+      if (q) setQuota(q);
+    });
+  }, []);
+  useEffect(() => {
+    refreshQuota();
+  }, [refreshQuota]);
+  // Refetch when the parent signals a turn settled (post-consume), so the count
+  // is authoritative rather than timed against the in-flight request.
+  useEffect(() => {
+    if (refreshSignal !== undefined) refreshQuota();
+  }, [refreshSignal, refreshQuota]);
   // Filters hidden for now — writer/raag selection state + option lists commented.
   // const [source, setSource] = useState(defaultSource);
   // const [writer, setWriter] = useState(defaultWriter);
@@ -119,6 +144,8 @@ export const AskKhalisAI = ({
     if (onSubmit) {
       onSubmit(activeQuery.trim());
       setQuery('');
+      // The count refreshes via `refreshSignal` when the turn settles (the
+      // consume has landed by then), so no need to time it here.
       return;
     }
 
@@ -144,32 +171,45 @@ export const AskKhalisAI = ({
   });
 
   return (
-    <SearchBar
-      className={className}
-      variant="chat"
-      wrapperVariant={wrapperVariant}
-      values={{ query, source }}
-      // Filters hidden for Khalis AI for now.
-      // filters={filters}
-      onChange={handleChange}
-      onSearch={() => handleSearch()}
-      onMicClick={speech.isSupported ? () => {
-        clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' });
-        speech.toggle();
-      } : undefined}
-      isRecording={speech.isListening}
-      stream={speech.stream}
-      placeholder="Ask a question from Gurbani..."
-      // enableFilters
-      textareaProps={{
-        'aria-label': 'Ask a question from Gurbani',
-        autoFocus: true,
-        autoCapitalize: 'none',
-        autoComplete: 'off',
-        autoCorrect: 'off',
-        spellCheck: false,
-        rows: 2,
-      }}
-    />
+    <>
+      <SearchBar
+        className={className}
+        variant="chat"
+        wrapperVariant={wrapperVariant}
+        values={{ query, source }}
+        // Filters hidden for Khalis AI for now.
+        // filters={filters}
+        onChange={handleChange}
+        onSearch={() => handleSearch()}
+        onMicClick={speech.isSupported ? () => {
+          clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' });
+          speech.toggle();
+        } : undefined}
+        isRecording={speech.isListening}
+        stream={speech.stream}
+        placeholder="Ask a question from Gurbani..."
+        // enableFilters
+        textareaProps={{
+          'aria-label': 'Ask a question from Gurbani',
+          autoFocus: true,
+          autoCapitalize: 'none',
+          autoComplete: 'off',
+          autoCorrect: 'off',
+          spellCheck: false,
+          rows: 2,
+        }}
+      />
+      {quota && (
+        <p className="khalis-ai-quota-hint">
+          {quotaHintText(quota)}
+        </p>
+      )}
+    </>
   );
 };
+
+function quotaHintText(quota: QuotaInfo): string {
+  if (quota.remaining <= 0) return 'No questions left today';
+  if (quota.remaining === 1) return '1 question left today';
+  return `${quota.remaining} questions left today`;
+}
