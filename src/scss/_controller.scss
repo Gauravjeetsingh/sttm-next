@@ -367,6 +367,7 @@
 
     .sui-search-bar {
       padding: 0;
+      border-radius: var(--sui-radii-md);
 
       @include mobile {
         .sui-search-bar__input-wrapper {
@@ -496,12 +497,13 @@
   }
 
   &--search {
-    border-radius: var(--sui-radii-lg);
+    border-radius: var(--sui-radii-md);
     overflow: hidden;
     display: flex;
     flex-direction: column;
 
     .sui-search-bar {
+      border-radius: var(--sui-radii-md);
       border-bottom-left-radius: unset;
       border-bottom-right-radius: unset;
       box-shadow: unset;
