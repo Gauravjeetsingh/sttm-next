@@ -17,7 +17,7 @@ import ProgressBar from '@/components/ProgressBar';
 import AutoScrollControl from '@/components/AutoScrollControl';
 import { ShabadProvider, useImmersiveReading } from '@/hooks';
 import { setSearchPanelOpen } from '@/features/actions';
-import { setSearchTabIndex, setRailSidePanel, RailSidePanel } from '@/features/search/searchSlice';
+import { setSearchTabIndex, setRailSidePanel, setKhalisAiLayout, RailSidePanel, KhalisAiLayout } from '@/features/search/searchSlice';
 import { SEARCH_TYPES } from '@/constants';
 import { isShowAutoScrollRoute } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
@@ -50,10 +50,28 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
   const searchTabIndex = useAppSelector((state) => state.search?.searchTabIndex ?? 0);
   const railSidePanel = useAppSelector((state) => state.search?.railSidePanel ?? null) as RailSidePanel;
+  const khalisAiLayout = useAppSelector((state) => state.search?.khalisAiLayout ?? 'full') as KhalisAiLayout;
   const autoScrollMode = useAppSelector((state) => state.autoScrollMode);
   const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
   const immersiveReading = useAppSelector((state) => state.immersiveReading);
   const fullScreenMode = useAppSelector((state) => state.fullScreenMode);
+
+  // Khalis AI opens as a full-width reading surface: the panel takes the whole
+  // row beside the rail and the shabad content is hidden behind it (desktop
+  // only — on tablet/mobile the panel is already a full-screen overlay).
+  // 'split' is the expanded reading layout — the chat returns to the left panel
+  // and the shabad opens beside it, so this stops being a full-width takeover.
+  const isKhalisAiFullWidth =
+    isSearchPanelOpen && searchTabIndex === 1 && !isMobile && khalisAiLayout === 'full';
+
+  // …and the page becomes exactly one viewport tall while it's open: the footer
+  // and the floating actions go away, so the composer pinned to the panel's
+  // bottom is always reachable without scrolling (styles live under
+  // body.khalis-ai-fullscreen).
+  useEffect(() => {
+    document.body.classList.toggle('khalis-ai-fullscreen', isKhalisAiFullWidth);
+    return () => document.body.classList.remove('khalis-ai-fullscreen');
+  }, [isKhalisAiFullWidth]);
 
   // Hide-on-scroll reading mode: slides the chrome away on scroll-down and
   // back on scroll-up (no-op while the setting is off). Suspended while the
@@ -94,7 +112,11 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
     if (railInsetRaf.current) return;
     railInsetRaf.current = requestAnimationFrame(() => {
       railInsetRaf.current = 0;
-      const footer = document.querySelector('.footer');
+      // The full-width Khalis AI chat hides the footer outright (see
+      // body.khalis-ai-fullscreen), and a hidden element measures as a zero
+      // rect at the viewport top — which would read as a full-height inset and
+      // collapse the panel. Skip it: there is no footer to make room for.
+      const footer = isKhalisAiFullWidth ? null : document.querySelector('.footer');
       const inset = !isMobile && footer
         ? Math.max(0, window.innerHeight - footer.getBoundingClientRect().top)
         : 0;
@@ -111,7 +133,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
         : 0;
       document.documentElement.style.setProperty('--shabad-header-inset', `${headerInset}px`);
     });
-  }, [isMobile]);
+  }, [isMobile, isKhalisAiFullWidth]);
 
   useEventListener('scroll', updateRailFooterInset);
   useEventListener('resize', updateRailFooterInset);
@@ -119,7 +141,15 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   useEffect(() => {
     updateRailFooterInset();
     return () => {
-      if (railInsetRaf.current) cancelAnimationFrame(railInsetRaf.current);
+      // Reset the handle, not just the pending frame: this cleanup also runs
+      // whenever updateRailFooterInset is re-created (e.g. the Khalis AI panel
+      // opening), and a leftover non-zero handle makes every later call
+      // early-return — the insets would then stay unset for good, collapsing
+      // the panels' height calc onto its fallback.
+      if (railInsetRaf.current) {
+        cancelAnimationFrame(railInsetRaf.current);
+        railInsetRaf.current = 0;
+      }
       document.documentElement.style.removeProperty('--shabad-footer-inset');
       document.documentElement.style.removeProperty('--shabad-header-inset');
     };
@@ -147,6 +177,9 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
       case 'khalis-ai':
         clickEvent({ action: ACTIONS.SIDE_PANEL_TAB_CHANGED, label: 'tab:khalis-ai' });
         dispatch(setRailSidePanel(null));
+        // Opening Khalis AI from the rail always starts on the full-width chat;
+        // the expand control switches to the split reading layout from there.
+        dispatch(setKhalisAiLayout('full'));
         dispatch(setSearchTabIndex(1));
         dispatch(setSearchPanelOpen(true));
         break;
@@ -174,7 +207,12 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
 
   return (
     <ShabadProvider>
-      <div className="shabad-page-layout">
+      <div
+        className={cn(
+          'shabad-page-layout',
+          isKhalisAiFullWidth && 'shabad-page-layout--ai-full',
+        )}
+      >
         {!isMobile && (
           <SideNav
             className="shabad-rail"

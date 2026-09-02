@@ -19,7 +19,7 @@
   // how far the footer has scrolled in at the bottom, so the panel's contents
   // (notably the pinned Khalis AI composer) are never pushed off-screen. Both
   // vars are set in BaaniPageLayout.
-  height: calc(100dvh - var(--shabad-header-inset, 0px) - var(--shabad-footer-inset, 0px));
+  height: calc(100dvh - var(--shabad-header-inset, #{$header-height}) - var(--shabad-footer-inset, 0px));
   position: sticky;
   top: 0;
   // Raise the panel + its protruding handle above the shabad content.
@@ -88,6 +88,35 @@
     padding-bottom: 0;
   }
 
+  // Ask Khalis AI opens full width: the panel fills the whole row beside the
+  // rail and the shabad content is hidden behind it (see
+  // .shabad-page-layout--ai-full). Flex rather than a width, so it always
+  // matches whatever the rail leaves over. Tablet and below already show the
+  // panel as a full-screen overlay, so this is desktop-only.
+  .shabad-page-layout--ai-full &--ai.search-side-panel--open {
+    @include tablet-up {
+      width: auto;
+      flex: 1 1 auto;
+      min-width: 0;
+      border-right: none;
+    }
+  }
+
+  .shabad-page-layout--ai-full &--ai.search-side-panel--open &__inner {
+    @include tablet-up {
+      width: 100%;
+    }
+  }
+
+  // No close handle at full width — the rail's Khalis AI item toggles the
+  // panel shut. The split layout keeps it (it is as wide as the Search panel,
+  // so the handle sits on its edge again), as does the tablet/mobile overlay.
+  .shabad-page-layout--ai-full &--ai &__close {
+    @include tablet-up {
+      display: none;
+    }
+  }
+
   &__search-bar {
     margin-bottom: 30px;
   }
@@ -149,18 +178,65 @@
     background: var(--sui-semantic-background-glass);
     border: 1px solid var(--sui-semantic-border-muted);
     border-radius: var(--sui-radii-lg);
-    padding: 12px;
+    padding: var(--sui-spacing-4);
+    // Anchors the expand control in the card's top-right corner.
+    position: relative;
     // Spacing is owned by the chat conversation/message wrappers now.
     margin: 0;
     color: var(--sui-semantic-foreground-default);
     font-family: 'Baloo Paaji 2', sans-serif;
 
-    &__verse {
-      font-weight: var(--sui-typography-font-weights-bold);
-      font-size: var(--sui-typography-font-sizes-lg);
+    // The answer (attribution + text) and the shabad it is grounded in sit
+    // side by side; they stack on the narrow overlay panel.
+    &__body {
+      display: grid;
+      // Stacked by default — that is the narrow left panel of the split
+      // layout. Only the full-width chat has room for two columns.
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--sui-spacing-5);
+
+      .shabad-page-layout--ai-full & {
+        @include tablet-up {
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        }
+      }
+    }
+
+    // Small-screen companion block: a few shabad lines around the answer verse
+    // (see previewLines), carrying the control that opens the full shabad.
+    &__preview {
+      display: flex;
+      flex-direction: column;
+
+      // Only the first line runs alongside the corner control, so only it
+      // needs to be kept clear of it.
+      .ai-answer-card__line:first-child {
+        padding-right: var(--sui-spacing-8);
+      }
+    }
+
+    // Expand / collapse: swaps between the full-width chat and the split
+    // layout (chat left, Shabad open on the right).
+    &__expand {
+      position: absolute;
+      top: var(--sui-spacing-2);
+      right: var(--sui-spacing-2);
+      // Above the shabad column: both are positioned, so DOM order alone would
+      // paint that column over this button and eat the click.
+      z-index: 1;
+      color: var(--sui-semantic-accent-default);
+    }
+
+    // "According to Guru Amardas Ji's shabad on Ang 113:" — replaces the old
+    // italic footnote; the attribution now opens the answer instead.
+    &__heading {
+      // Room for the expand control sitting in the corner.
+      padding-right: var(--sui-spacing-6);
+      font-weight: var(--sui-typography-font-weights-semibold);
+      font-size: var(--sui-typography-font-sizes-base);
       line-height: var(--sui-typography-line-heights-base);
       color: var(--sui-semantic-accent-default);
-      margin: 0 0 var(--sui-spacing-2);
+      margin: 0 0 var(--sui-spacing-3);
     }
 
     &__answer {
@@ -170,15 +246,32 @@
       margin: 0;
     }
 
-    // Grounding label — the answer is derived from the selected Shabad's
-    // published translation, not model-generated Gurbani. Kept passive: a quiet
-    // italic footnote, no divider.
-    &__grounding {
-      margin: var(--sui-spacing-1) 0 0;
-      font-size: var(--sui-typography-font-sizes-xs);
-      font-style: italic;
-      text-align: right;
-      color: var(--sui-semantic-foreground-muted);
+    // Every line of the grounded shabad. Long shabads scroll inside the
+    // message rather than stretching the whole turn.
+    &__shabad {
+      display: flex;
+      flex-direction: column;
+      max-height: 420px;
+      overflow-y: auto;
+      // Positioned so the answer line's offsetTop is measured against this
+      // column (AIAnswerCard scrolls it into view), not the panel.
+      position: relative;
+      @include scrollbar;
+    }
+
+    // Gurmukhi only — same colour and active-line highlight as the reading
+    // pane, so the answer verse reads as the one the pane highlights.
+    &__line {
+      margin: 0;
+      padding: 2px var(--sui-spacing-2);
+      border-radius: var(--sui-radii-sm);
+      font-size: var(--sui-typography-font-sizes-lg);
+      line-height: var(--sui-typography-line-heights-lg);
+      color: var(--sui-atom-gurbani-verse-bani-color);
+
+      &--grounded {
+        background: var(--sui-atom-gurbani-verse-active-background);
+      }
     }
 
     // Dev-only grounding readout (highlighted answer verse + shabad). Monospaced
@@ -208,13 +301,40 @@
     // Extra top margin (on top of the column gap) separates the related section
     // from the answer above it, so the heading doesn't crowd the last message.
     margin: var(--sui-spacing-2) 0 0;
-    color: var(--sui-semantic-foreground-default);
+    color: var(--sui-semantic-accent-default);
+  }
 
-    // Compact cards for the related list — no padding so the active highlight
-    // hugs the content; spacing between cards comes from margin instead.
-    &+.search-side-panel__results .sui-shabad-card {
-      padding: 8px;
-      margin: var(--sui-spacing-1) 0;
+  // A related shabad as a plain line — the matched verse with its English
+  // translation underneath. A button (not a card): clicking re-grounds the
+  // answer in that shabad.
+  .ai-related-line {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-1);
+    width: 100%;
+    padding: var(--sui-spacing-2);
+    border: none;
+    border-radius: var(--sui-radii-md);
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Baloo Paaji 2', sans-serif;
+
+    &:hover {
+      background: var(--sui-semantic-background-surface);
+    }
+
+    &__verse {
+      font-weight: var(--sui-typography-font-weights-semibold);
+      font-size: var(--sui-typography-font-sizes-xl);
+      line-height: var(--sui-typography-line-heights-xl);
+      color: var(--sui-semantic-accent-default);
+    }
+
+    &__translation {
+      font-size: var(--sui-typography-font-sizes-base);
+      line-height: var(--sui-typography-line-heights-base);
+      color: var(--sui-semantic-foreground-muted);
     }
   }
 
@@ -244,6 +364,11 @@
 // ChatGPT-style Ask Khalis AI layout: the answer (meaning) + related shabads
 // scroll in the conversation area; the ask input is pinned to the panel bottom.
 .khalis-ai-chat {
+  // The chat is a centred reading column — the panel itself now spans the full
+  // width, so the thread and the composer share this measure instead of
+  // stretching edge to edge.
+  --khalis-ai-column: 940px;
+
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -260,14 +385,6 @@
     gap: var(--sui-spacing-4);
     padding: var(--sui-spacing-4);
     @include scrollbar;
-
-    // The related-shabads list flows inside this single scroll container
-    // instead of scrolling on its own.
-    .search-side-panel__results {
-      flex: none;
-      overflow: visible;
-      padding: 0;
-    }
   }
 
   // One exchange: the question bubble grouped with its answer + related shabads.
@@ -275,6 +392,16 @@
     display: flex;
     flex-direction: column;
     gap: var(--sui-spacing-2);
+    width: 100%;
+    max-width: var(--khalis-ai-column);
+    margin: 0 auto;
+  }
+
+  // The related shabads flow inside the conversation's single scroll container
+  // instead of scrolling on their own.
+  &__related {
+    display: flex;
+    flex-direction: column;
   }
 
   // Empty-thread prompt (fresh open / after New chat) — centered in the
@@ -375,11 +502,22 @@
     border-top: 1px solid var(--sui-semantic-border-muted);
     background: var(--sui-semantic-background-page);
 
-    // The composer owns the spacing — drop the SearchBar's own outer margin.
+    // Centred on the same measure as the thread above it.
+    >* {
+      width: 100%;
+      max-width: var(--khalis-ai-column);
+      margin-inline: auto;
+    }
+
+    // The composer owns the spacing — drop the SearchBar's own outer margin,
+    // but keep the auto side margins (this rule outranks the `> *` above, so
+    // a plain `margin: 0` here would knock the bar off centre).
     .sui-search-bar,
     .sui-search-bar--chat {
-      margin: 0;
+      margin: 0 auto;
       padding: 0;
+      width: 100%;
+      max-width: var(--khalis-ai-column);
     }
   }
 
@@ -393,6 +531,9 @@
   &__clear {
     display: flex;
     justify-content: center;
+    width: 100%;
+    max-width: var(--khalis-ai-column);
+    margin: 0 auto;
   }
 }
 
