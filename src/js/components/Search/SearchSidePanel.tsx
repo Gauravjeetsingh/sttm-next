@@ -635,7 +635,7 @@ const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
             key={id}
             shabadId={id}
             turnLocalId={turn.id}
-            preferVerseId={turn.legacyVerseIds?.[id]}
+            preferVerseId={turn.legacyVerseIds?.[id] ?? turn.relatedVerseIds?.[id]}
           />
         ))}
       </div>

@@ -48,6 +48,11 @@ export interface KhalisAiTurnState {
   // since the legacy backend has no server-side turn/session to ask again.
   legacyVerseIds?: Record<string, string>;
   legacyAllShabadIds?: string[];
+  // New-backend equivalent of legacyVerseIds: the banidb VerseID to highlight for
+  // each related (candidate) ShabadID — from the sources event's per-candidate
+  // answerVerse. Lets a related-shabad card show the verse the AI actually
+  // matched instead of the shabad's first line.
+  relatedVerseIds?: Record<string, string>;
 }
 
 const INITIAL: KhalisAiTurnState = {
@@ -113,12 +118,29 @@ function applyTurnEvent(
   }
   if (event.type === 'sources') {
     const selected = toBanidbShabadId(event.data.selectedShabadId);
-    const related = (event.data.candidates as Array<{ shabadId: string }>)
-      .map((candidate) => toBanidbShabadId(candidate.shabadId))
-      .filter((id): id is string => id !== null && id !== selected);
+    const candidates = event.data.candidates as Array<{
+      shabadId: string;
+      answerVerse?: { evidenceId?: string };
+    }>;
+    // One pass over the candidates builds both the related ShabadID list and the
+    // ShabadID → matched-VerseID map (from each candidate's answerVerse
+    // evidenceId) that lets a related card highlight the verse the AI matched
+    // instead of the shabad's first line.
+    const related: string[] = [];
+    const relatedVerseIds: Record<string, string> = {};
+    for (const candidate of candidates) {
+      const shabadId = toBanidbShabadId(candidate.shabadId);
+      if (shabadId === null) continue;
+      if (shabadId !== selected) related.push(shabadId);
+      const verseId = candidate.answerVerse?.evidenceId
+        ? banidbVerseIdFromEvidenceId(candidate.answerVerse.evidenceId)
+        : null;
+      if (verseId !== null) relatedVerseIds[shabadId] = verseId;
+    }
     emit({
       selectedShabadId: selected ?? getState().selectedShabadId,
       relatedShabadIds: related,
+      relatedVerseIds,
     });
     return;
   }
