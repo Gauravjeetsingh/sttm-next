@@ -40,7 +40,10 @@ async function proxy(
 ) {
   const { path } = await params;
   const pathStr = path.join('/');
-  const target = `${BACKEND}/${pathStr}${request.nextUrl.search}`;
+  // gurbanichatbot's endpoints require a trailing slash (`/search/`, `/rephrase/`)
+  // — without it they 308-redirect. The client calls this proxy WITHOUT a
+  // trailing slash (so Next doesn't redirect first); we re-add it here.
+  const target = `${BACKEND}/${pathStr}/${request.nextUrl.search}`;
 
   // A legacy "question" is one `search` call; `rephrase` is the same question's
   // second leg, so only `search` is counted.

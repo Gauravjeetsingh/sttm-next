@@ -47,7 +47,7 @@ const BASE = '/api/legacy-ai';
 
 export async function legacySearch(query: string): Promise<LegacySearchResult[]> {
   const processedQuery = [...query.matchAll(/[a-zA-Z0-9 ]/g)].join('');
-  const url = `${BASE}/search/?query=${encodeURIComponent(processedQuery)}&count=20`;
+  const url = `${BASE}/search?query=${encodeURIComponent(processedQuery)}&count=20`;
   const res = await fetch(url, {
     credentials: 'same-origin',
     headers: { ...authHeader() },
@@ -69,11 +69,10 @@ export async function legacyRephrase(
   shabadId: string,
   verseId: string,
 ): Promise<LegacyRephraseResponse> {
-  // Trailing slash matters: without it the server 307-redirects to the
-  // slashed path, and that redirect's Location header downgrades to http://,
-  // which then fails CORS as a cross-origin (scheme-mismatched) request.
+  // No trailing slash on the proxy path (so Next doesn't 308-redirect); the
+  // proxy re-adds it when forwarding to gurbanichatbot, which requires it.
   const url =
-    `${BASE}/rephrase/?query=${encodeURIComponent(query)}` +
+    `${BASE}/rephrase?query=${encodeURIComponent(query)}` +
     `&shabad_id=${encodeURIComponent(shabadId)}&verse_id=${encodeURIComponent(verseId)}`;
   const res = await fetch(url, {
     credentials: 'same-origin',
