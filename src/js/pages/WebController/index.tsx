@@ -20,6 +20,7 @@ import SearchInput from './search-input';
 import { BaniList } from './bani-list';
 import { CeremonyPicker } from './ceremony-picker';
 import { HistoryList, type HistoryEntry, type HistoryType } from './history-list';
+import { PothiFolderList, type PothiListItem } from '@/pages/MyPothi/PothiFolderList';
 import { FolderGrid } from '@/pages/SundarGutka/FolderGrid';
 import ShortcutsList from './shortcuts-list';
 import { AnnouncementComposer } from './announcement-composer';
@@ -567,6 +568,31 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     controllerPinRef.current = controllerPin;
   }, [controllerPin]);
 
+  // Open a saved MyPothi item on the controller: push it to the connected
+  // display + the controller's own pane (same as the History tab).
+  const openPothiItem = (item: PothiListItem) => {
+    if (item.type === 'shabad') {
+      clickEvent({ action: ACTIONS.CONTROLLER_POTHI_ITEM_CLICKED, label: `shabad:${item.shabadId}` });
+      socket?.emit('data', {
+        host: 'sttm-web',
+        type: 'shabad',
+        pin: controllerPin,
+        shabadId: item.shabadId,
+        ...(item.verseId ? { verseId: item.verseId } : {}),
+      });
+      handleShabad(item.shabadId, item.verseId);
+    } else {
+      clickEvent({ action: ACTIONS.CONTROLLER_POTHI_ITEM_CLICKED, label: `bani:${item.baaniId}` });
+      socket?.emit('data', {
+        host: 'sttm-web',
+        type: 'bani',
+        pin: controllerPin,
+        baniId: item.baaniId,
+      });
+      handleBani(item.baaniId, undefined);
+    }
+  };
+
   const updateSettings = (settings: Record<string, unknown>) => {
     const settingKeys = Object.keys(settings);
     clickEvent({
@@ -879,7 +905,16 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   }}
                 />
               )}
-              {mobileDrawer === 'pothis' && <div>My Pothis coming soon</div>}
+              {mobileDrawer === 'pothis' && (
+                <PothiFolderList
+                  sources={['mypothi']}
+                  className="controller-folder-grid"
+                  onItemOpen={(item) => {
+                    openPothiItem(item);
+                    setMobileDrawer(null);
+                  }}
+                />
+              )}
               {mobileDrawer === 'history' && (
                 <HistoryList
                   items={historyItems}
@@ -1069,7 +1104,13 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       onCeremonySelect={(id) => handleCeremony(id, undefined)}
                     />
                   </FatehTabPanel>
-                  <FatehTabPanel>My Pothis coming soon</FatehTabPanel>
+                  <FatehTabPanel>
+                    <PothiFolderList
+                      sources={['mypothi']}
+                      className="controller-folder-grid"
+                      onItemOpen={openPothiItem}
+                    />
+                  </FatehTabPanel>
                   <FatehTabPanel>
                     <HistoryList
                       items={historyItems}

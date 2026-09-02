@@ -326,6 +326,23 @@
       color: var(--sui-semantic-foreground-default);
       text-decoration: none;
     }
+
+    // Used when the list drives an action (e.g. the web controller pushing to
+    // the display) instead of navigating. An inline clickable span so it
+    // truncates via item-main's ellipsis exactly like the link.
+    &--button {
+      cursor: pointer;
+    }
+  }
+
+  // Web-controller "New Pothi" button — mirrors the Sundar Gutka tab's
+  // "New Folder" button: parked at the bottom-right, sticky while the list
+  // scrolls.
+  &__new-pothi-btn {
+    position: sticky;
+    bottom: 12px;
+    align-self: flex-end;
+    margin-top: auto;
   }
 
   @media (max-width: 640px) {
