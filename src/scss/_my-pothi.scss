@@ -326,6 +326,25 @@
       color: var(--sui-semantic-foreground-default);
       text-decoration: none;
     }
+
+    // Used when the list drives an action (e.g. the web controller pushing to
+    // the display) instead of navigating — a link-looking <button>.
+    &--button {
+      appearance: none;
+      background: none;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+  }
+
+  &__toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--sui-spacing-3);
   }
 
   @media (max-width: 640px) {

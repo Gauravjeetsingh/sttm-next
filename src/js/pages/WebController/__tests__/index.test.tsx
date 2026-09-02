@@ -166,20 +166,16 @@ jest.mock('../history-list', () => ({
     </div>
   ),
 }));
-jest.mock('../pothi-list', () => ({
-  PothiList: ({ onShabadOpen, onBaniSelect, onClose }: any) => (
+jest.mock('@/pages/MyPothi/PothiFolderList', () => ({
+  PothiFolderList: ({ onItemOpen }: any) => (
     <div data-testid="pothi-list">
       <button
         data-testid="pothi-open-shabad"
-        onClick={() => onShabadOpen && onShabadOpen(321, 654)}
+        onClick={() => onItemOpen && onItemOpen({ type: 'shabad', shabadId: 321, verseId: 654 })}
       />
       <button
         data-testid="pothi-open-bani"
-        onClick={() => onBaniSelect && onBaniSelect(987)}
-      />
-      <button
-        data-testid="pothi-close"
-        onClick={() => onClose && onClose()}
+        onClick={() => onItemOpen && onItemOpen({ type: 'bani', baaniId: 987 })}
       />
     </div>
   ),

@@ -157,21 +157,6 @@
   }
 }
 
-.pothi-list {
-  &__folder {
-    margin-bottom: 12px;
-  }
-
-  &__folder-name {
-    margin: 12px 0 4px;
-    padding: 0 12px;
-    font-size: var(--sui-typography-font-sizes-sm);
-    font-weight: var(--sui-typography-font-weights-semibold);
-    color: var(--sui-semantic-foreground-muted);
-  }
-}
-
-
 .gurmukhi-search-input {
   position: relative;
   flex: 0 0 auto;
