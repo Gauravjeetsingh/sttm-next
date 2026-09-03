@@ -67,12 +67,14 @@
       }
     }
 
-    @include mobile {
-      // Clears the fixed MobileNavBar (72px = $mobile-navbar-height).
-      // NOTE: MobileNavBar is currently commented out in Layout.tsx — this
-      // padding is kept for when it's re-enabled.
-      padding-bottom: 72px;
-    }
+    // NOTE: this padding cleared the fixed MobileNavBar (72px =
+    // $mobile-navbar-height). MobileNavBar is currently commented out in
+    // Layout.tsx, so the padding just left 72px of dead empty space at the bottom
+    // of every mobile page (visible e.g. under the Sundar Gutka bani list).
+    // Re-enable this together with MobileNavBar.
+    // @include mobile {
+    //   padding-bottom: 72px;
+    // }
 
     .layout__main {
       flex: 1;
