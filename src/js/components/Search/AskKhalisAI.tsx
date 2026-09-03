@@ -40,6 +40,13 @@ interface AskKhalisAIProps {
    * count reflects the server-side consume instead of racing a fixed timeout.
    */
   refreshSignal?: string | number;
+  /**
+   * Whether to auto-focus the input on mount. Defaults to true (the home-page
+   * asker). The side-panel composer turns this OFF while a question is already
+   * pending/loading so it doesn't pop the on-screen keyboard on mobile and hide
+   * the loading answer behind it.
+   */
+  autoFocus?: boolean;
 }
 
 export const AskKhalisAI = ({
@@ -49,6 +56,7 @@ export const AskKhalisAI = ({
   defaultSource = 'all',
   onSubmit,
   refreshSignal,
+  autoFocus = true,
   // Filters hidden — defaultWriter / defaultRaag unused for now.
   // defaultWriter = 'all',
   // defaultRaag = 'all',
@@ -191,7 +199,7 @@ export const AskKhalisAI = ({
         // enableFilters
         textareaProps={{
           'aria-label': 'Ask a question from Gurbani',
-          autoFocus: true,
+          autoFocus,
           autoCapitalize: 'none',
           autoComplete: 'off',
           autoCorrect: 'off',
