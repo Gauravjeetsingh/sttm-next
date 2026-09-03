@@ -62,15 +62,22 @@ export async function fetchQuota(): Promise<QuotaInfo | null> {
       headers: { ...authHeader() },
     });
     if (!res.ok) return null;
-    const data = (await res.json()) as {
-      limit: number;
-      remaining: number;
-      resetsAt: number;
-    };
+    const data = (await res.json()) as Partial<QuotaInfo> | null;
+    // The proxy returns `{}` when quota is disabled/unavailable (and other
+    // endpoints may return a non-quota body). Only surface a hint when the
+    // numbers are actually present — otherwise callers render "undefined
+    // questions left".
+    if (
+      !data ||
+      typeof data.limit !== 'number' ||
+      typeof data.remaining !== 'number'
+    ) {
+      return null;
+    }
     return {
       limit: data.limit,
       remaining: data.remaining,
-      resetsAt: data.resetsAt,
+      resetsAt: typeof data.resetsAt === 'number' ? data.resetsAt : 0,
     };
   } catch {
     return null;

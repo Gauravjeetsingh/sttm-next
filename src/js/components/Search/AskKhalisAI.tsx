@@ -199,7 +199,7 @@ export const AskKhalisAI = ({
           rows: 2,
         }}
       />
-      {quota && (
+      {quota && Number.isFinite(quota.remaining) && (
         <p className="khalis-ai-quota-hint">
           {quotaHintText(quota)}
         </p>
