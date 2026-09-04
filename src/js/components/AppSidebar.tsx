@@ -10,6 +10,9 @@ import { ROUTES } from '@/routes';
 import DonateButton from './DonateButton';
 import { openFreshworksWidget } from '@/util/freshworks';
 
+// Same target as the desktop footer's "Go back to old version" link.
+const OLD_VERSION_URL = 'https://sikhitothemax.org';
+
 interface NavRoute {
   icon: string;
   label: string;
@@ -78,16 +81,29 @@ export const AppSidebar = () => {
       header={<DoodleLogo height={84} width={204} />}
       footer={
         <div className="sidebar-footer">
-          <DonateButton />
-          <PrimaryButton
-            className="sidebar-footer__help-button"
-            size="sm"
-            shape="circle"
-            onClick={() => { clickEvent({ action: ACTIONS.SIDEBAR_NEED_HELP, label: 'sidebar' }); openFreshworksWidget(); }}
+          <div className="sidebar-footer__actions">
+            <DonateButton />
+            <PrimaryButton
+              className="sidebar-footer__help-button"
+              size="sm"
+              shape="circle"
+              onClick={() => { clickEvent({ action: ACTIONS.SIDEBAR_NEED_HELP, label: 'sidebar' }); openFreshworksWidget(); }}
+            >
+              <Icon name="question-circle" className="sui-icon--base" />
+              Need Help?
+            </PrimaryButton>
+          </div>
+          {/* Mirrors the desktop footer's "Go back to old version" link, which
+              isn't reachable on mobile (the footer is below the fold there). */}
+          <a
+            className="sidebar-footer__old-version"
+            href={OLD_VERSION_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => clickEvent({ action: ACTIONS.NEW_DESIGN_BANNER_OLD_VERSION_CLICKED, label: 'sidebar' })}
           >
-            <Icon name="question-circle" className="sui-icon--base" />
-            Need Help?
-          </PrimaryButton>
+            Go back to old version
+          </a>
         </div>
       }
     >

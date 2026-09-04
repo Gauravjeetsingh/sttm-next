@@ -3,6 +3,16 @@
   display: flex;
   height: calc(100vh - $header-height - $footer-height);
 
+  @include mobile {
+    // App-like full-viewport page on mobile. Use the DYNAMIC viewport (dvh), not
+    // vh — `vh`/`min-height: 100vh` resolve to the LARGE (URL-bar-hidden) height,
+    // which makes the page taller than the visible area: an overall page scroll
+    // that reveals blank space at the bottom. The footer is hidden on mobile here
+    // (see the #app-root rule below), so no footer reservation — the bani list
+    // fills the viewport minus the header.
+    height: calc(100dvh - $header-height);
+  }
+
   // Only on the standalone Sundar Gutka page: cap the panel width. The shabad
   // rail uses the same panel but without this cap (the rail owns its width).
   .sundar-gutka-side-panel {
@@ -10,6 +20,24 @@
 
     @include mobile {
       max-width: none;
+      // Fill this (dvh-sized) wrapper exactly, overriding the base panel's own
+      // `100dvh - header` so the two don't disagree and overflow.
+      height: 100%;
+    }
+  }
+}
+
+// Standalone Sundar Gutka page on mobile: pin the whole page shell to the dynamic
+// viewport and drop the footer (it lives below the fold on mobile; its links are
+// reachable from the nav sidebar). Without this the base `#app-root` keeps its
+// `min-height: 100vh` (large viewport), so the page stays taller than the screen
+// and scrolls to blank space beneath the list.
+@include mobile {
+  #app-root:has(.sundar-gutka-layout) {
+    min-height: 100dvh;
+
+    .footer {
+      display: none;
     }
   }
 }

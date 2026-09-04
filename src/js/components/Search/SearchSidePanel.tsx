@@ -801,6 +801,15 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                     wrapperVariant="default"
                     defaultSource={urlSource}
                     onSubmit={askFollowUp}
+                    // Don't auto-focus (which pops the mobile keyboard and hides
+                    // the loading answer) when a question is already pending —
+                    // either we arrived here from a submitted question or a turn
+                    // is still generating. The reader can tap the input to ask a
+                    // follow-up once they've read the answer.
+                    autoFocus={
+                      !((isAISearch && !!urlQuery) ||
+                        conversation.some((turn) => turn.status === 'loading'))
+                    }
                     // Bumps whenever a turn's status changes (e.g. loading →
                     // answered) so the "N left today" hint refetches once the
                     // server-side consume has landed.

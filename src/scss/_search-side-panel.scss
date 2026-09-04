@@ -532,5 +532,7 @@
   margin: 12px 0 0;
   font-size: 0.75rem;
   text-align: center;
-  opacity: 0.6;
+  // Theme-aware muted foreground so the hint stays legible in dark mode. A raw
+  // `opacity` here rendered as dark-on-dark and was almost invisible.
+  color: var(--sui-semantic-foreground-muted);
 }
