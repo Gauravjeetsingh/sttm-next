@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-var-requires -- CommonJS config file; require() is expected here */
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // SCSS compiled by Next.js — resolve paths from project root (like the old sass CLI)
@@ -77,6 +78,9 @@ const nextConfig = {
       { source: '/search.asp', destination: '/', permanent: true },
       { source: '/rehat.asp', destination: 'https://khalisfoundation.org/portfolio/maryada/', permanent: true },
       { source: '/tabla.asp', destination: 'https://tabla.pro', permanent: true },
+      // Deep-link alias: /khalis-ai lands on the home page with the Ask Khalis AI
+      // tab focused (Home reads ?mode=khalis-ai — see pages/Home/index.tsx).
+      { source: '/khalis-ai', destination: '/?mode=khalis-ai', permanent: false },
     ];
   },
 
