@@ -366,12 +366,22 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
 
   // Which AI serves a turn: logged-in testers get the new AI, everyone else the
   // legacy AI (USE_LEGACY_CHATBOT forces legacy for all as a global override).
-  // A ref so runFor/regenerate read the latest without being recreated. Until
-  // the role resolves we default to legacy (non-testers' path), so a turn never
-  // waits on the /roles fetch.
-  const { isTester } = useUserRole();
+  // A ref so runFor/regenerate read the latest without being recreated. A turn
+  // asked before the role resolves is held (see runFor/the flush effect) rather
+  // than routed on the not-yet-known default, so a tester's first question after
+  // login doesn't wrongly hit the legacy AI.
+  const { isTester, resolved: roleResolved } = useUserRole();
   const useNewAiRef = useRef(false);
   useNewAiRef.current = !USE_LEGACY_CHATBOT && isLoggedIn && isTester;
+  // A turn asked before the role resolves is held (see runFor) and fired once it
+  // does, so a logged-in tester's FIRST question routes to the new AI instead of
+  // racing ahead on the not-yet-resolved legacy default. Only one turn can be
+  // pending (the composer shows 'loading' until it settles). `resolved` is true
+  // immediately for logged-out users, and after the /roles fetch settles (success
+  // OR error — error falls back to the safe legacy default) for logged-in ones.
+  const roleResolvedRef = useRef(roleResolved);
+  roleResolvedRef.current = roleResolved;
+  const pendingTurnRef = useRef<{ id: string; question: string } | null>(null);
 
   // Persist settled turns whenever they change — but skip the initial
   // pre-hydration commit (it would clobber storage with the empty starting
@@ -393,6 +403,14 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
   }, [turns]);
 
   const runFor = useCallback((id: string, question: string) => {
+    // Wait until we know whether this user is a tester; otherwise the very first
+    // turn routes on the not-yet-resolved (false) default and hits the legacy AI
+    // even for whitelisted testers. The turn is already showing as 'loading';
+    // the effect below flushes the queue once the role resolves.
+    if (!roleResolvedRef.current) {
+      pendingTurnRef.current = { id, question };
+      return;
+    }
     const controller = new AbortController();
     controllersRef.current.set(id, controller);
     const run = useNewAiRef.current ? runKhalisAiTurn : runLegacyKhalisAiTurn;
@@ -408,9 +426,19 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
   }, []);
 
   const abortAll = useCallback(() => {
+    pendingTurnRef.current = null;
     controllersRef.current.forEach((controller) => controller.abort());
     controllersRef.current.clear();
   }, []);
+
+  // Once the tester role resolves, fire the turn that was asked before we knew the
+  // routing (the first question right after login) with the correct backend.
+  useEffect(() => {
+    if (!roleResolved || !pendingTurnRef.current) return;
+    const { id, question } = pendingTurnRef.current;
+    pendingTurnRef.current = null;
+    runFor(id, question);
+  }, [roleResolved, runFor]);
 
   const ask = useCallback(
     (question: string) => {
