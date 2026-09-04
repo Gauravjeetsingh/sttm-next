@@ -1,0 +1,55 @@
+name: Trigger auto deployment for next-sttm-web
+
+# When this action will be executed
+on:
+  # Automatically trigger it when detected changes in repo
+  push:
+    branches: 
+      [ main ]
+    paths:
+    - '**'
+    - '.github/workflows/next-sttm-web-AutoDeployTrigger-da93df23-fd39-46d4-b2ac-286c2b3e34dd.yml'
+
+  # Allow manual trigger 
+  workflow_dispatch:      
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions: 
+      id-token: write #This is required for requesting the OIDC JWT Token
+      contents: read #Required when GH token is used to authenticate with private repo
+
+    steps:
+      - name: Checkout to the branch
+        uses: actions/checkout@v2
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.NEXTSTTMWEB_AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.NEXTSTTMWEB_AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.NEXTSTTMWEB_AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push container image to registry
+        uses: azure/container-apps-deploy-action@v2
+        with:
+          appSourcePath: ${{ github.workspace }}
+          dockerfilePath: Dockerfile
+          registryUrl: khalis.azurecr.io
+          registryUsername: ${{ secrets.NEXTSTTMWEB_REGISTRY_USERNAME }}
+          registryPassword: ${{ secrets.NEXTSTTMWEB_REGISTRY_PASSWORD }}
+          containerAppName: next-sttm-web
+          resourceGroup: devops
+          imageToBuild: khalis.azurecr.io/next-sttm-web:${{ github.sha }}
+          buildArguments: |
+            NODE_ENV=production
+            NPM_TOKEN=${{ secrets.NPM_TOKEN }}
+            KHALIS_USER_STORE_API=${{ secrets.KHALIS_USER_STORE_API }}
+            KHALIS_AI_API=${{ secrets.KHALIS_AI_API }}
+            KHALIS_AI_ORIGIN=${{ secrets.KHALIS_AI_ORIGIN }}
+            USE_LEGACY_CHATBOT=${{ vars.USE_LEGACY_CHATBOT }}
+            AUDIO_TRANSCRIPTION_URL=${{ secrets.AUDIO_TRANSCRIPTION_URL }}
+            AUDIO_TRANSCRIPTION_KEY=${{ secrets.AUDIO_TRANSCRIPTION_KEY }}
+
+
