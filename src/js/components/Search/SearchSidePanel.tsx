@@ -573,12 +573,11 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
         )}
       </div>
       {/* Grounding readout: the answer verse the reading pane highlights and the
-          resolved shabad. Debug aid — always rendered for now so
-          answerVerses → highlight is easy to eyeball; re-gate behind NODE_ENV
-          once verified. Hidden for legacy-backend turns (turn.legacyVerseIds
-          is only set there) — that debug data is specific to the newer
-          backend's grounding/highlight machinery. */}
-      {turn.answer && !turn.legacyVerseIds && (
+          resolved shabad. Dev-only debug aid so answerVerses → highlight is easy
+          to eyeball — never shown in production. Hidden for legacy-backend turns
+          (turn.legacyVerseIds is only set there) — that debug data is specific
+          to the newer backend's grounding/highlight machinery. */}
+      {process.env.NODE_ENV !== 'production' && turn.answer && !turn.legacyVerseIds && (
         <p className="ai-answer-card__debug">
           grounded → verse {turn.groundedVerseId ?? '—'} · shabad{' '}
           {turn.selectedShabadId ?? '—'}

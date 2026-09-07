@@ -3,6 +3,7 @@ import { askTurn, regenerateTurn, resetKhalisAiSession, TurnEvent, TurnStage, Kh
 import { useUserRole, servesNewAi } from './use-user-role';
 import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from '@/util/khalis-ai-ids';
 import { runLegacyKhalisAiTurn, runLegacyKhalisAiRegeneration } from './use-legacy-khalis-ai-turn';
+import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
 
 // USE_LEGACY_CHATBOT swaps the request backend from the newer streaming service
 // to the older gurbanichatbot.sikhitothemax.org search+rephrase API — same UI,
@@ -293,6 +294,29 @@ function conversationTurnId(): string {
 }
 
 const CONVERSATION_STORAGE_KEY = 'khalis-ai:conversation';
+// The login state ('in'/'out') the persisted thread belongs to. Legacy AI
+// (logged out) and the newer AI (logged in) produce structurally different
+// turns and must never share a thread, so on hydration a stored thread whose
+// stamp no longer matches the current login is cleared instead of restored
+// (see loadStoredTurns' caller). Both login and logout redirect through SSO
+// (a full reload), so this hydration-time check is what catches them.
+const CONVERSATION_AUTH_KEY = 'khalis-ai:conversation-auth';
+
+// Synchronous snapshot of whether this page load is authenticated — the same
+// signal useGetUser keys on (a token in localStorage, or the ?token= the SSO
+// callback carries before Layout persists it). Deliberately NOT derived from
+// the resolved `user`, so it's stable from first paint and unaffected by the
+// async /user fetch.
+function currentAuthStamp(): 'in' | 'out' {
+  try {
+    if (typeof window === 'undefined') return 'out';
+    const stored = window.localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN);
+    const queryToken = new URLSearchParams(window.location.search).get('token');
+    return stored || queryToken ? 'in' : 'out';
+  } catch {
+    return 'out';
+  }
+}
 
 // Set once a logged-out visitor has spent their single free question. Persisted
 // (separately from the thread, which drops login_required turns) so reloading
@@ -327,6 +351,9 @@ function persistTurns(turns: ConversationTurn[]): void {
   try {
     if (typeof window === 'undefined') return;
     window.localStorage.setItem(CONVERSATION_STORAGE_KEY, JSON.stringify(turns));
+    // Stamp the login state this thread belongs to so the next load can tell a
+    // reload apart from a login/logout (both of which reload the page).
+    window.localStorage.setItem(CONVERSATION_AUTH_KEY, currentAuthStamp());
   } catch {
     // Ignore storage failures (private mode / quota).
   }
@@ -347,9 +374,34 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
 
   // Restore the persisted thread once on mount (in an effect, not a lazy
   // initializer, so server and client first render the same empty thread).
+  //
+  // Clear-on-login/logout: if the stored thread's auth stamp no longer matches
+  // this load's login state, the visitor logged in or out since it was saved —
+  // legacy-AI and new-AI turns must not mix, so drop the thread (and the backend
+  // session) instead of restoring it. A thread with no stamp (saved before this
+  // existed) is grandfathered in and re-stamped, so a deploy doesn't wipe it;
+  // its next real login/logout then clears it.
   useEffect(() => {
     const stored = loadStoredTurns();
-    if (stored.length) setTurns(stored);
+    let storedStamp: string | null = null;
+    try {
+      storedStamp = window.localStorage.getItem(CONVERSATION_AUTH_KEY);
+    } catch {
+      storedStamp = null;
+    }
+    const authChanged = storedStamp !== null && storedStamp !== currentAuthStamp();
+    if (authChanged) {
+      resetKhalisAiSession();
+      persistTurns([]); // clears the stored thread and re-stamps the new login
+    } else {
+      if (stored.length) setTurns(stored);
+      // Ensure the stamp reflects this login even for a grandfathered thread.
+      try {
+        window.localStorage.setItem(CONVERSATION_AUTH_KEY, currentAuthStamp());
+      } catch {
+        // ignore storage failures
+      }
+    }
     setHydrated(true);
   }, []);
 

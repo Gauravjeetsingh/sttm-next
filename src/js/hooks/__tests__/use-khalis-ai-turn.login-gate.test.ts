@@ -192,3 +192,57 @@ describe('useKhalisAiConversation — AI routing + dispatch', () => {
     expect(mockLegacyTurn).toHaveBeenCalledTimes(2);
   });
 });
+
+// Legacy AI (logged out) and the newer AI (logged in) must never share a
+// thread. Both login and logout redirect through SSO (a full reload), so the
+// thread is cleared at hydration when its stored auth stamp no longer matches
+// the current login state.
+describe('useKhalisAiConversation — clears the thread on login/logout', () => {
+  const STORAGE_KEY = 'khalis-ai:conversation';
+  const AUTH_KEY = 'khalis-ai:conversation-auth';
+  const TOKEN_KEY = '__khalis_auth_token__';
+  const storedThread = [
+    { id: 't1', question: 'q', answer: 'a', status: 'answered' },
+  ];
+
+  beforeEach(() => {
+    mockResetKhalisAiSession.mockClear();
+    window.localStorage.clear();
+  });
+
+  it('restores the thread when the login state is unchanged (stamp matches)', () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(storedThread));
+    window.localStorage.setItem(AUTH_KEY, 'out'); // saved logged-out; no token now → 'out'
+    const { result } = renderHook(() => useKhalisAiConversation(false));
+    expect(result.current.turns).toHaveLength(1);
+    expect(mockResetKhalisAiSession).not.toHaveBeenCalled();
+  });
+
+  it('clears the thread + resets the session when the user has since logged IN', () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(storedThread));
+    window.localStorage.setItem(AUTH_KEY, 'out'); // legacy thread
+    window.localStorage.setItem(TOKEN_KEY, 'tok'); // now logged in → 'in'
+    const { result } = renderHook(() => useKhalisAiConversation(true));
+    expect(result.current.turns).toHaveLength(0);
+    expect(mockResetKhalisAiSession).toHaveBeenCalled();
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe('[]');
+    expect(window.localStorage.getItem(AUTH_KEY)).toBe('in');
+  });
+
+  it('clears the thread when the user has since logged OUT', () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(storedThread));
+    window.localStorage.setItem(AUTH_KEY, 'in'); // new-AI thread; no token now → 'out'
+    const { result } = renderHook(() => useKhalisAiConversation(false));
+    expect(result.current.turns).toHaveLength(0);
+    expect(mockResetKhalisAiSession).toHaveBeenCalled();
+  });
+
+  it('grandfathers a thread saved before the stamp existed (no clear, re-stamps)', () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(storedThread));
+    // no AUTH_KEY set
+    const { result } = renderHook(() => useKhalisAiConversation(false));
+    expect(result.current.turns).toHaveLength(1);
+    expect(mockResetKhalisAiSession).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(AUTH_KEY)).toBe('out');
+  });
+});
