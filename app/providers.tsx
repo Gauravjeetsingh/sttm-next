@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { ThemeProvider, ToastHost } from '@khalisfoundation/sikhi-ui';
 
+import { PothiSyncManager } from '@/components/PothiSyncManager';
+
 // Lazy load all providers to ensure they only run on client
 export function Providers({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
@@ -33,6 +35,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <CookiesProvider>
             <Provider store={store}>
               <PersistGate loading={null} persistor={persistor}>
+                <PothiSyncManager />
                 {children}
               </PersistGate>
             </Provider>

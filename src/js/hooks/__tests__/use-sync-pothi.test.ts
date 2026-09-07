@@ -38,6 +38,43 @@ describe('mergePothi', () => {
     expect(folders[0].items.map((i) => i.id)).toEqual(['a', 'c']);
   });
 
+  // Regression: a freshly added shabad/bani vanished on reload because the
+  // merged folder inherited the server's older `updatedAt`, so the follow-up
+  // PUT lost the server's strictly-greater last-write-wins guard (silent
+  // no-op), the item was marked synced, and the next merge dropped it.
+  it('advances a matched folder to the newer LOCAL clock when it folds in a local-only item', () => {
+    const server = state([pFolder('f', 'F', [pShabad('a', 10, 5)], { updatedAt: 2 })]);
+    // the add reducer stamped the folder clock to 5 when the new item was added
+    const local = state([
+      pFolder('f', 'F', [pShabad('a', 10, 5), pShabad('c', 11, 6)], { updatedAt: 5 }),
+    ]);
+    const { folders } = mergePothi(server, local);
+    expect(folders[0].items.map((i) => i.id)).toEqual(['a', 'c']);
+    expect(folders[0].updatedAt).toBe(5); // > server's 2, so the re-save wins
+  });
+
+  it('keeps the server clock when it is newer than local and nothing was folded in', () => {
+    const server = state([pFolder('f', 'F', [pShabad('a', 10, 5)], { updatedAt: 9 })]);
+    const local = state([pFolder('f', 'F', [pShabad('a', 10, 5)], { updatedAt: 3 })]);
+    const { folders } = mergePothi(server, local);
+    expect(folders[0].updatedAt).toBe(9); // no local change → no bump
+  });
+
+  // Regression (multi-device): the server folder was bumped past our local
+  // add-time on another device, so the plain local clock (3) would TIE/TRAIL the
+  // server's (9) and the PUT would silently lose. When a local-only item is
+  // folded in we must advance to strictly past the server's clock (10), or the
+  // add is silently dropped on the next merge.
+  it('advances past the server clock when it is newer but a local-only item is folded in', () => {
+    const server = state([pFolder('f', 'F', [pShabad('a', 10, 5)], { updatedAt: 9 })]);
+    const local = state([
+      pFolder('f', 'F', [pShabad('a', 10, 5), pShabad('c', 11, 6)], { updatedAt: 3 }),
+    ]);
+    const { folders } = mergePothi(server, local);
+    expect(folders[0].items.map((i) => i.id)).toEqual(['a', 'c']);
+    expect(folders[0].updatedAt).toBe(10); // server 9 + 1, so the PUT wins
+  });
+
   it('carries a local pin onto the server item and moves pinned items to the front', () => {
     const server = state([pFolder('f', 'F', [pShabad('a', 10, 5), pShabad('b', 11, 1)])]);
     // same key as b (s:11:1) but pinned locally

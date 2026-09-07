@@ -148,13 +148,29 @@ export function mergeFolders(server: FoldersState, local: FoldersState): Folders
       // Union items: server order first, then local-only items appended.
       // Dedup by stable key (shabadId+verseId / baaniId), matching the
       // server's silent dedup rule.
+      let mutated = false;
       const seen = new Set(match.items.map(itemKey));
       for (const item of localFolder.items ?? []) {
         const key = itemKey(item);
         if (!seen.has(key)) {
           match.items.push(item);
           seen.add(key);
+          mutated = true;
         }
+      }
+      // The merged folder is built from the SERVER row and inherits its
+      // `updatedAt`. When it folds in a local-only item, the follow-up PUT is
+      // gated server-side by a strictly-greater last-write-wins guard
+      // (`updatedAt: { lt: incoming }`): re-sending with the server's own clock
+      // is a SILENT no-op (200, but the item is never stored), so the add never
+      // reaches the server and stays perpetually unsynced across reloads.
+      // (Unlike mergePothi there's no unsynced-drop here, so it isn't lost
+      // locally — but it must still win the guard to persist server-side.)
+      // Advance to STRICTLY past the server's clock: the local edit clock when
+      // it already wins, else one tick past the server's (covers a server row
+      // another device bumped past our add-time).
+      if (mutated) {
+        match.updatedAt = Math.max(localFolder.updatedAt, match.updatedAt + 1);
       }
     } else {
       // Local-only folder: append to the merged list.
