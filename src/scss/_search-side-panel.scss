@@ -496,6 +496,25 @@
     }
   }
 
+  // Pinned banner above the thread, telling the reader they're on the legacy
+  // AI because the new one is invite only. Sits outside __conversation so it
+  // doesn't scroll away with the turns.
+  &__legacy-notice {
+    flex-shrink: 0;
+    margin: 0;
+    padding: var(--sui-spacing-2);
+    text-align: center;
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-base);
+    color: var(--sui-semantic-foreground-secondary);
+    // Amber wash, matching the design system's `badge--amber`. Mixed against
+    // `transparent` rather than a fixed yellow so it layers over whatever the
+    // page background is — a pale yellow in light themes, a muted amber-brown
+    // in dark ones, instead of a glaring block in either.
+    background-color: color-mix(in srgb, var(--sui-colors-amber) 22%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--sui-colors-amber) 35%, transparent);
+  }
+
   &__disclaimer {
     text-align: center;
     font-size: var(--sui-typography-font-sizes-xs);
