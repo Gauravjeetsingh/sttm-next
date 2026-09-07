@@ -27,6 +27,7 @@ import {
   AI_RELATED_GURBANI_FONT_SIZE,
   AI_RELATED_TRANSLATION_FONT_SIZE,
 } from '@/constants';
+import { KhalisAiLegacyNotice } from './KhalisAiLegacyNotice';
 import { KhalisAiLoginPrompt } from './KhalisAiLoginPrompt';
 import { KhalisAiRateLimitNotice } from './KhalisAiRateLimitNotice';
 
@@ -765,6 +766,9 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
           <div className="search-side-panel__tab-panel">
             {searchTabIndex === 1 ? (
               <div className="khalis-ai-chat">
+                {/* Pinned above the thread (not inside it) so it stays visible
+                    as the conversation scrolls. Renders nothing for testers. */}
+                <KhalisAiLegacyNotice />
                 <div className="khalis-ai-chat__conversation" ref={conversationRef}>
                   {conversation.length === 0 ? (
                     <div className="khalis-ai-chat__empty">

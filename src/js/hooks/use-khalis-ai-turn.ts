@@ -1,14 +1,14 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { askTurn, regenerateTurn, resetKhalisAiSession, TurnEvent, TurnStage, KhalisAiQuotaError, type QuotaInfo } from '@/util/khalis-ai-api';
-import { useUserRole } from './use-user-role';
+import { useUserRole, servesNewAi } from './use-user-role';
 import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from '@/util/khalis-ai-ids';
 import { runLegacyKhalisAiTurn, runLegacyKhalisAiRegeneration } from './use-legacy-khalis-ai-turn';
 
-// Swaps the Khalis AI request backend from the newer streaming service to the
-// older gurbanichatbot.sikhitothemax.org search+rephrase API — same UI, same
-// ConversationTurn shape, different source for the data (see
-// use-legacy-khalis-ai-turn.ts).
-const USE_LEGACY_CHATBOT = process.env.USE_LEGACY_CHATBOT === 'true';
+// USE_LEGACY_CHATBOT swaps the request backend from the newer streaming service
+// to the older gurbanichatbot.sikhitothemax.org search+rephrase API — same UI,
+// same ConversationTurn shape, different source for the data (see
+// use-legacy-khalis-ai-turn.ts). It lives with servesNewAi in use-user-role.ts
+// so the routing rule has one home.
 
 export type KhalisAiStatus =
   | 'idle'
@@ -372,7 +372,7 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
   // login doesn't wrongly hit the legacy AI.
   const { isTester, resolved: roleResolved } = useUserRole();
   const useNewAiRef = useRef(false);
-  useNewAiRef.current = !USE_LEGACY_CHATBOT && isLoggedIn && isTester;
+  useNewAiRef.current = servesNewAi(isLoggedIn, isTester);
   // A turn asked before the role resolves is held (see runFor) and fired once it
   // does, so a logged-in tester's FIRST question routes to the new AI instead of
   // racing ahead on the not-yet-resolved legacy default. Only one turn can be
