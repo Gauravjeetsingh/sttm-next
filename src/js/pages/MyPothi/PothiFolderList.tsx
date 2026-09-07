@@ -41,8 +41,6 @@ import {
   setFolderPublic as setSgFolderPublic,
 } from '@/features/folders/foldersSlice';
 import type { Folder as SgFolder, FoldersState, FolderSource } from '@/features/folders/foldersSlice';
-import { useSyncFolders } from '@/hooks/use-sync-folders';
-import { useSyncPothi } from '@/hooks/use-sync-pothi';
 import { deleteFolder } from '@/util/folders-api';
 import { skipNextFolderSave } from '@/hooks/folders-sync-control';
 import { useGetUser } from '@/hooks';
@@ -113,10 +111,9 @@ export const PothiFolderList: React.FC<PothiFolderListProps> = ({
   className,
 }) => {
   const dispatch = useDispatch();
-  // Mount both syncs here — the list can show/mutate either source. Each hook
-  // scopes its PUT to its own `source`, so there's no overlap or race.
-  useSyncFolders();
-  useSyncPothi();
+  // Folder/pothi sync runs app-wide in <PothiSyncManager> (app/providers.tsx), so
+  // it's active on every route — not just while this list is mounted. That's
+  // what lets an "Add to Pothi" from the Shabad reader persist immediately.
   const pothiFolders = useAppSelector(
     (state) => (state.pothi?.folders ?? []) as PothiFolder[],
   );
