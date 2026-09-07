@@ -26,7 +26,12 @@ jest.mock('../use-legacy-khalis-ai-turn', () => ({
   runLegacyKhalisAiRegeneration: jest.fn(),
 }));
 
-jest.mock('../use-user-role', () => ({ useUserRole: () => mockUseUserRole() }));
+// Only the role lookup is stubbed — servesNewAi (the routing predicate these
+// tests exercise) stays real.
+jest.mock('../use-user-role', () => ({
+  ...jest.requireActual('../use-user-role'),
+  useUserRole: () => mockUseUserRole(),
+}));
 
 import { useKhalisAiConversation } from '../use-khalis-ai-turn';
 
