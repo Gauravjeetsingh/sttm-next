@@ -9,6 +9,7 @@ import { clickEvent, ACTIONS } from '@/util/analytics';
 import { ROUTES } from '@/routes';
 import DonateButton from './DonateButton';
 import { openFreshworksWidget } from '@/util/freshworks';
+import { logout } from '@/util/auth';
 
 // Same target as the desktop footer's "Go back to old version" link.
 const OLD_VERSION_URL = 'https://sikhitothemax.org';
@@ -71,7 +72,7 @@ export const AppSidebar = () => {
 
   const handleLogout = () => {
     clickEvent({ action: ACTIONS.SIDEBAR_LOGOUT, label: `page:${pathname}` });
-    window.location.href = '/?logout=success';
+    logout();
   };
 
   return (

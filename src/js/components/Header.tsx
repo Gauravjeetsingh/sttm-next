@@ -20,6 +20,7 @@ import { SyncPlayer } from './SyncPlayer';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { logout } from '@/util/auth';
 
 interface HeaderProps {
   isHome?: boolean;
@@ -89,7 +90,7 @@ const HeaderActions: React.FC = () => {
       danger: true,
       onClick: () => {
         clickEvent({ action: ACTIONS.TOP_NAV_CLICKED, label: 'logout' });
-        window.location.href = '/?logout=success';
+        logout();
       },
     },
   ];
