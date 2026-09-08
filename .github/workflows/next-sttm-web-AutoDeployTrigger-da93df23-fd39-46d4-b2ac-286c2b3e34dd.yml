@@ -48,7 +48,6 @@ jobs:
             KHALIS_USER_STORE_API=${{ secrets.KHALIS_USER_STORE_API }}
             KHALIS_AI_API=${{ secrets.KHALIS_AI_API }}
             KHALIS_AI_ORIGIN=${{ secrets.KHALIS_AI_ORIGIN }}
-            USE_LEGACY_CHATBOT=${{ vars.USE_LEGACY_CHATBOT }}
             AUDIO_TRANSCRIPTION_URL=${{ secrets.AUDIO_TRANSCRIPTION_URL }}
             AUDIO_TRANSCRIPTION_KEY=${{ secrets.AUDIO_TRANSCRIPTION_KEY }}
 

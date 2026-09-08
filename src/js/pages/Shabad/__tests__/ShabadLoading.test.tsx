@@ -12,7 +12,7 @@ let mockPageLoaderResult: { data?: unknown; loading: boolean } = {
 };
 let mockIsRephrasedTranslationLoading = false;
 let mockCurrentTurn: any = null;
-const mockBuildApiUrl = jest.fn((_options: unknown) => '/v2/shabads/1');
+const mockBuildApiUrl = jest.fn(() => '/v2/shabads/1');
 const mockRouterReplace = jest.fn();
 
 jest.mock('next/navigation', () => ({
@@ -202,21 +202,5 @@ describe('Shabad loading state', () => {
       '/shabad?type=9&q=Initial+question&id=2',
       { scroll: false }
     );
-  });
-
-  it('renders nothing for a login-required turn — the prompt only shows in the side panel', () => {
-    mockCurrentTurn = {
-      id: 'turn-1',
-      question: 'What is peace?',
-      status: 'login_required',
-    };
-
-    const { container } = render(
-      <Shabad random={false} highlight="" id="" q="What is peace?" type="9" />
-    );
-
-    expect(screen.queryByText(/please log in/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole('status', { name: 'Loading Shabad' })).not.toBeInTheDocument();
-    expect(container).toBeEmptyDOMElement();
   });
 });

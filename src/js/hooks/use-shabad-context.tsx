@@ -17,8 +17,6 @@ import {
   useKhalisAiConversation,
   type ConversationTurn,
 } from '@/hooks/use-khalis-ai-turn';
-import { useGetUser } from '@/hooks/use-get-user';
-import type { IUser } from '@/types/user';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
@@ -105,8 +103,6 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [reviewEligibility, setReviewEligibility] = useState<ReviewEligibility>(
     DEFAULT_REVIEW_ELIGIBILITY,
   );
-  const { user } = useGetUser<IUser>();
-  const isLoggedIn = !!user;
   const {
     turns: conversation,
     currentTurn,
@@ -115,7 +111,7 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     start: startConversation,
     reset: resetConversation,
     regenerate: regenerateForShabad,
-  } = useKhalisAiConversation(isLoggedIn);
+  } = useKhalisAiConversation();
 
   const translationLanguages = useSelector((state: { translationLanguages: string[] }) => state.translationLanguages);
   const transliterationLanguages = useSelector((state: { transliterationLanguages: string[] }) => state.transliterationLanguages);

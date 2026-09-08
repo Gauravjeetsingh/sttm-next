@@ -27,8 +27,6 @@ import {
   AI_RELATED_GURBANI_FONT_SIZE,
   AI_RELATED_TRANSLATION_FONT_SIZE,
 } from '@/constants';
-import { KhalisAiLegacyNotice } from './KhalisAiLegacyNotice';
-import { KhalisAiLoginPrompt } from './KhalisAiLoginPrompt';
 import { KhalisAiRateLimitNotice } from './KhalisAiRateLimitNotice';
 
 interface SearchSidePanelProps {
@@ -447,8 +445,8 @@ const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string; preferVers
   const larivaar = useAppSelector((state) => state.larivaar);
   const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
   const lineHeight = useAppSelector((state) => state.lineHeight);
-  // Legacy backend: show the verse the search actually matched, not the
-  // shabad's first line (preferVerseId comes from the turn's legacyVerseIds).
+  // Show the verse the AI actually matched, not the shabad's first line
+  // (preferVerseId comes from the turn's relatedVerseIds).
   const verse = useAIShabadDetail(shabadId, preferVerseId ?? null);
   const profSahibSingh = useProfSahibSinghTranslation(verse?.verseId || null);
   if (!verse) return null;
@@ -574,10 +572,8 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
       </div>
       {/* Grounding readout: the answer verse the reading pane highlights and the
           resolved shabad. Dev-only debug aid so answerVerses → highlight is easy
-          to eyeball — never shown in production. Hidden for legacy-backend turns
-          (turn.legacyVerseIds is only set there) — that debug data is specific
-          to the newer backend's grounding/highlight machinery. */}
-      {process.env.NODE_ENV !== 'production' && turn.answer && !turn.legacyVerseIds && (
+          to eyeball — never shown in production. */}
+      {process.env.NODE_ENV !== 'production' && turn.answer && (
         <p className="ai-answer-card__debug">
           grounded → verse {turn.groundedVerseId ?? '—'} · shabad{' '}
           {turn.selectedShabadId ?? '—'}
@@ -636,7 +632,7 @@ const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
             key={id}
             shabadId={id}
             turnLocalId={turn.id}
-            preferVerseId={turn.legacyVerseIds?.[id] ?? turn.relatedVerseIds?.[id]}
+            preferVerseId={turn.relatedVerseIds?.[id]}
           />
         ))}
       </div>
@@ -657,19 +653,6 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
         {turn.status === 'loading' ? (
           <KhalisAiTyping
             label={process.env.NODE_ENV === 'development' ? aiTurnStageLabel(turn) : undefined}
-          />
-        ) : turn.status === 'login_required' ? (
-          <KhalisAiLoginPrompt
-            onLogin={() => {
-              clickEvent({ action: ACTIONS.ASK_LOGIN_REQUIRED_LOGIN_CLICKED, label: 'follow_up' });
-              // Return to the exact page (with its ?type/?q). The SSO service
-              // appends `?token=…` even onto a redirect_url that already has a
-              // query string; Layout.processAuth normalises that stray `?` and
-              // keeps us here rather than bouncing to the home page.
-              window.location.href = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(
-                window.location.href,
-              )}`;
-            }}
           />
         ) : turn.status === 'rate_limited' ? (
           <KhalisAiRateLimitNotice quota={turn.quota} />
@@ -765,9 +748,6 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
           <div className="search-side-panel__tab-panel">
             {searchTabIndex === 1 ? (
               <div className="khalis-ai-chat">
-                {/* Pinned above the thread (not inside it) so it stays visible
-                    as the conversation scrolls. Renders nothing for testers. */}
-                <KhalisAiLegacyNotice />
                 <div className="khalis-ai-chat__conversation" ref={conversationRef}>
                   {conversation.length === 0 ? (
                     <div className="khalis-ai-chat__empty">

@@ -2,8 +2,6 @@ interface SearchTypes {
   [key: string]: number;
 }
 
-export const GURBANIBOT_THRESHOLD = 1.15;
-
 export const SEARCH_TYPES: SearchTypes = {
   FIRST_LETTERS: 0,
   FIRST_LETTERS_ANYWHERE: 1,
