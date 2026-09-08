@@ -2,6 +2,11 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { askTurn, regenerateTurn, resetKhalisAiSession, TurnEvent, TurnStage, KhalisAiQuotaError, type QuotaInfo } from '@/util/khalis-ai-api';
 import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from '@/util/khalis-ai-ids';
 import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
+import {
+  fetchShabadExplanation,
+  type ExplainVerseInput,
+  type ShabadExplanation,
+} from '@/util/explain-api';
 
 export type KhalisAiStatus =
   | 'idle'
@@ -40,6 +45,9 @@ export interface KhalisAiTurnState {
   // Daily-limit snapshot from the server (x-quota-* headers): set on every turn
   // when present, and carries the limit/reset when status is 'rate_limited'.
   quota?: QuotaInfo | null;
+  // Set only on a `/explain <shabadId>` turn: the structured explanation from the
+  // explain endpoint, rendered in place of the usual grounded answer.
+  explanation?: ShabadExplanation | null;
 }
 
 const INITIAL: KhalisAiTurnState = {
@@ -245,6 +253,10 @@ export interface ConversationTurn extends KhalisAiTurnState {
   question: string;
 }
 
+/** The message shown for an explain turn — a slash command, so the thread reads
+ *  as though the user typed it. */
+export const explainCommand = (shabadId: number | string) => `/explain ${shabadId}`;
+
 export interface KhalisAiConversation {
   turns: ConversationTurn[];
   /** Latest turn — drives the main reading pane + the answer mirror. */
@@ -260,6 +272,10 @@ export interface KhalisAiConversation {
   start: (question: string) => void;
   /** Clear the thread and drop the session. */
   reset: () => void;
+  /** Append an explain turn: posts `/explain <shabadId>` as the question and
+   *  answers it from the explain endpoint rather than the chat backend. The
+   *  verses are the ones the reading pane already holds, so nothing is refetched. */
+  explain: (shabadId: number, verses: ExplainVerseInput[]) => void;
   /** Re-ground an existing turn's answer in a different (user-chosen) shabad,
    *  by its banidb ShabadID. Updates that turn in place. No-op if the turn is
    *  unsettled, already grounded there, or its backend identity is unknown. */
@@ -457,6 +473,37 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     setTurns([]);
   }, [abortAll]);
 
+  // Explain runs against its own endpoint, so it bypasses runFor entirely: no
+  // tester routing, no legacy fallback, no backend chat session. It still lands
+  // in the thread as an ordinary turn so it reads as part of the conversation.
+  const explain = useCallback((shabadId: number, verses: ExplainVerseInput[]) => {
+    const id = conversationTurnId();
+    const question = explainCommand(shabadId);
+    setTurns((prev) => [...prev, { id, question, ...INITIAL, status: 'loading' }]);
+
+    const controller = new AbortController();
+    controllersRef.current.set(id, controller);
+
+    fetchShabadExplanation(shabadId, verses, controller.signal)
+      .then((explanation) => {
+        setTurns((prev) =>
+          prev.map((t) => (t.id === id ? { ...t, status: 'answered', explanation } : t)),
+        );
+      })
+      .catch((error: Error) => {
+        // Aborted means the thread was cleared or the panel torn down.
+        if (error?.name === 'AbortError') return;
+        setTurns((prev) =>
+          prev.map((t) =>
+            t.id === id ? { ...t, status: 'error', message: error?.message ?? null } : t,
+          ),
+        );
+      })
+      .finally(() => {
+        controllersRef.current.delete(id);
+      });
+  }, []);
+
   // Latest turns, readable inside the (unmemoized-on-turns) regenerate callback
   // without staleness.
   const turnsRef = useRef(turns);
@@ -489,5 +536,5 @@ export function useKhalisAiConversation(): KhalisAiConversation {
 
   const currentTurn = turns.length > 0 ? turns[turns.length - 1] : null;
 
-  return { turns, currentTurn, hydrated, ask, start, reset, regenerate };
+  return { turns, currentTurn, hydrated, ask, start, reset, explain, regenerate };
 }

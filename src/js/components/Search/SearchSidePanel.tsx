@@ -27,6 +27,8 @@ import {
   AI_RELATED_GURBANI_FONT_SIZE,
   AI_RELATED_TRANSLATION_FONT_SIZE,
 } from '@/constants';
+import { ShabadExplain } from '@/components/ShabadExplain/ShabadExplain';
+import { ExplainShabadChip } from './ExplainShabadChip';
 import { KhalisAiRateLimitNotice } from './KhalisAiRateLimitNotice';
 
 interface SearchSidePanelProps {
@@ -539,7 +541,7 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
             scrollToHighlightedVerse();
           }}
         >
-          <Icon name="maximize" size={16} />
+          <Icon name="custom-maximize" size={16} />
         </PrimaryButton>
       )}
       <div className="ai-answer-card__body">
@@ -598,7 +600,7 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
             scrollToHighlightedVerse();
           }}
         >
-          <Icon name="maximize" size={16} />
+          <Icon name="custom-maximize" size={16} />
         </PrimaryButton>
         <div className="ai-answer-card__preview">
           {previewLines(lines, groundedVerseId).map((line) => (
@@ -656,6 +658,10 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
           />
         ) : turn.status === 'rate_limited' ? (
           <KhalisAiRateLimitNotice quota={turn.quota} />
+        ) : turn.explanation ? (
+          // A `/explain <shabadId>` turn — a formatted explanation rather than a
+          // grounded answer, so no answer card and no related shabads.
+          <ShabadExplain explanation={turn.explanation} />
         ) : isTerminalEmpty ? (
           <div className="ai-answer-card">
             <p className="ai-answer-card__answer">
@@ -777,6 +783,8 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                   )}
                 </div>
                 <div className="khalis-ai-chat__composer">
+                  {/* Suggested commands, sitting directly above the input. */}
+                  <ExplainShabadChip />
                   <p className="khalis-ai-chat__disclaimer">
                     Khalis AI doesn&apos;t generate Gurbani — it retrieves Shabads and rephrases their published translations.
                   </p>

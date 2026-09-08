@@ -140,6 +140,20 @@ describe('BaaniPageLayout', () => {
     });
   });
 
+  it('opens Khalis AI from the rail in the split layout, at the Search panel width', () => {
+    const { store } = renderLayout();
+    fireEvent.click(screen.getByTestId('rail-khalis-ai'));
+    const actions = store.getActions();
+    // Mount resets the layout to 'full' (a fresh page start); the rail click
+    // must land on 'split' after that, so it's the last word. Full-width is
+    // reserved for the home-page ask flow.
+    const layouts = actions
+      .filter((a: any) => a.type === 'search/setKhalisAiLayout')
+      .map((a: any) => a.payload);
+    expect(layouts[layouts.length - 1]).toBe('split');
+    expect(actions).toContainEqual({ type: 'search/setSearchTabIndex', payload: 1 });
+  });
+
   it('renders the Gutka panel when railSidePanel is gutka', () => {
     renderLayout({}, { search: { railSidePanel: 'gutka' } });
     expect(screen.getByTestId('sundar-gutka-side-panel')).toBeInTheDocument();

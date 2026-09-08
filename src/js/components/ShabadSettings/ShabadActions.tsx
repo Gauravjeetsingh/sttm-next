@@ -102,7 +102,15 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     window.open('https://support.khalisfoundation.org/support/tickets/new', '_blank', 'noopener');
   };
 
-  type ActionItem = { name: IconName; label: string; onClick: () => void };
+  type ActionItem = {
+    label: string;
+    onClick: () => void;
+    /** Design-system icon name. */
+    name?: IconName;
+  };
+
+  const actionIcon = ({ name }: ActionItem): React.ReactNode =>
+    name ? <Icon name={name} className="sui-icon--sm" /> : null;
 
   // Shown both as the icon row (desktop) and inside the popup.
   const actions: ActionItem[] = [
@@ -147,11 +155,11 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     return (
       <PopupMenu
         placement="bottom-end"
-        items={[...actions, ...menuOnlyActions].map(({ name, label, onClick }) => ({
-          key: label,
-          label,
-          icon: <Icon name={name} className="sui-icon--sm" />,
-          onClick,
+        items={[...actions, ...menuOnlyActions].map((action) => ({
+          key: action.label,
+          label: action.label,
+          icon: actionIcon(action),
+          onClick: action.onClick,
         }))}
       >
         <PrimaryButton
@@ -170,26 +178,26 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
 
   return (
     <div className={['shabad-actions', className].filter(Boolean).join(' ')}>
-      {actions.map(({ name, label, onClick }) => (
+      {actions.map((action) => (
         <PrimaryButton
-          key={label}
+          key={action.label}
           variant="outline"
           mode="icon"
           size="sm"
           shape="rounded-md"
-          aria-label={label}
-          onClick={onClick}
+          aria-label={action.label}
+          onClick={action.onClick}
         >
-          <Icon name={name} className="sui-icon--sm" />
+          {actionIcon(action)}
         </PrimaryButton>
       ))}
       <PopupMenu
         placement="bottom-end"
-        items={overflowActions.map(({ name, label, onClick }) => ({
-          key: label,
-          label,
-          icon: <Icon name={name} className="sui-icon--sm" />,
-          onClick,
+        items={overflowActions.map((action) => ({
+          key: action.label,
+          label: action.label,
+          icon: actionIcon(action),
+          onClick: action.onClick,
         }))}
       >
         <PrimaryButton

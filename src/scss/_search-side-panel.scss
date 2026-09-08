@@ -515,6 +515,23 @@
     border-bottom: 1px solid color-mix(in srgb, var(--sui-colors-amber) 35%, transparent);
   }
 
+  // Suggested-command chips above the composer input (e.g. "Explain this
+  // Shabad") — offered as things you can ask Khalis AI, so they read as pills
+  // rather than page actions.
+  &__commands {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--sui-spacing-1);
+    padding: var(--sui-spacing-2) 0 0;
+  }
+
+  &__command {
+    // Fully rounded, hugging its label — a suggestion, not a primary action.
+    border-radius: var(--sui-radii-full);
+    white-space: nowrap;
+  }
+
   &__disclaimer {
     text-align: center;
     font-size: var(--sui-typography-font-sizes-xs);

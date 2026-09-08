@@ -1,0 +1,87 @@
+// "Explain this Shabad": the AI explanation (summary, verse-by-verse, takeaways,
+// daily routine) rendered as the answer to a `/explain <shabadId>` turn inside
+// the Khalis AI chat.
+.shabad-explain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sui-spacing-3);
+  font-family: var(--sui-typography-fonts-primary);
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-2);
+  }
+
+  // Must outrank the body copy under it (which is `base`), or these read as
+  // captions rather than subheadings.
+  &__section-title {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-lg);
+    line-height: var(--sui-typography-line-heights-base);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-accent-default);
+  }
+
+  &__summary {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-base);
+    line-height: var(--sui-typography-line-heights-base);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  &__verses {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-3);
+  }
+
+  // Gurbani line + its explanation, joined by an accent rule so the pairing
+  // stays obvious down a long list.
+  &__verse {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-1);
+    padding-left: var(--sui-spacing-2);
+    border-left: 2px solid var(--sui-semantic-accent-muted);
+  }
+
+  // Unicode Gurmukhi (U+0A00) — renders without the legacy `.gurbani-font`
+  // class, same as the review page's verse lines.
+  &__verse-gurmukhi {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-lg);
+    line-height: var(--sui-typography-line-heights-lg);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  // Body copy, same as the summary above it — these are long paragraphs, so the
+  // smaller/lighter treatment they used to have made them hard to read.
+  &__verse-explanation {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-base);
+    line-height: var(--sui-typography-line-heights-base);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  // The global reset strips markers from every ul/ol (see _reset.scss), so put
+  // the default bullets back for these points. Normal list flow rather than
+  // flex: a flex child loses `display: list-item`, and its marker with it — so
+  // spacing between points comes from a margin instead of a gap.
+  &__list {
+    margin: 0;
+    padding-left: var(--sui-spacing-4);
+    list-style: disc;
+  }
+
+  &__list-item {
+    font-size: var(--sui-typography-font-sizes-base);
+    line-height: var(--sui-typography-line-heights-base);
+    color: var(--sui-semantic-foreground-default);
+
+    & + & {
+      margin-top: var(--sui-spacing-1);
+    }
+  }
+
+}

@@ -187,9 +187,11 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
       case 'khalis-ai':
         clickEvent({ action: ACTIONS.SIDE_PANEL_TAB_CHANGED, label: 'tab:khalis-ai' });
         dispatch(setRailSidePanel(null));
-        // Opening Khalis AI from the rail always starts on the full-width chat;
-        // the expand control switches to the split reading layout from there.
-        dispatch(setKhalisAiLayout('full'));
+        // Opening Khalis AI from the rail starts in the split reading layout —
+        // the panel keeps the same width as Search, with the Shabad still on the
+        // page beside it. Only the home-page ask flow (landing on a ?type=ASK
+        // URL, see the effect above) opens the full-width chat.
+        dispatch(setKhalisAiLayout('split'));
         dispatch(setSearchTabIndex(1));
         dispatch(setSearchPanelOpen(true));
         break;
