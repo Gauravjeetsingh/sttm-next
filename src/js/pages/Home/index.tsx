@@ -42,12 +42,13 @@ const Home: React.FC<HomeProps> = ({ history }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Deep-link the active tab: ?mode=khalis-ai focuses Ask Khalis AI, ?mode=search
-  // focuses Search. An explicit mode in the URL wins over the persisted tab.
+  // Deep-link the active tab from the URL, which is authoritative: only
+  // ?mode=khalis-ai focuses Ask Khalis AI; a bare homepage (or any other mode)
+  // shows Search. Without this reset, a persisted tab index would leave the
+  // homepage on Khalis AI even when the URL didn't ask for it.
   useEffect(() => {
     const mode = searchParams.get('mode');
-    if (mode === 'khalis-ai') dispatch(setSearchTabIndex(1));
-    else if (mode === 'search') dispatch(setSearchTabIndex(0));
+    dispatch(setSearchTabIndex(mode === 'khalis-ai' ? 1 : 0));
   }, [searchParams, dispatch]);
   // When a homepage background image is active, frost the search bars
   // so they read against the photo. Otherwise let the library's
