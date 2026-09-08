@@ -1,14 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { askTurn, regenerateTurn, resetKhalisAiSession, TurnEvent, TurnStage, KhalisAiQuotaError, type QuotaInfo } from '@/util/khalis-ai-api';
-import { useUserRole, servesNewAi } from './use-user-role';
 import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from '@/util/khalis-ai-ids';
-import { runLegacyKhalisAiTurn, runLegacyKhalisAiRegeneration } from './use-legacy-khalis-ai-turn';
-
-// USE_LEGACY_CHATBOT swaps the request backend from the newer streaming service
-// to the older gurbanichatbot.sikhitothemax.org search+rephrase API — same UI,
-// same ConversationTurn shape, different source for the data (see
-// use-legacy-khalis-ai-turn.ts). It lives with servesNewAi in use-user-role.ts
-// so the routing rule has one home.
+import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
 
 export type KhalisAiStatus =
   | 'idle'
@@ -17,11 +10,6 @@ export type KhalisAiStatus =
   | 'no_match'
   | 'refused'
   | 'error'
-  // Legacy "please log in" turn. The old client-side free-question gate that
-  // produced it has been removed — the daily limit is now enforced server-side
-  // (see 'rate_limited' below). Retained so a persisted/in-flight turn with this
-  // status still renders and is cleared once logged in (see the effect below).
-  | 'login_required'
   // The daily question limit was hit (server-side, HTTP 429). `quota` carries the
   // limit + reset time for the UI. Not persisted (see isTerminalStatus).
   | 'rate_limited';
@@ -45,17 +33,9 @@ export interface KhalisAiTurnState {
   // a different shabad (optimistic concurrency uses the version).
   turnId: string | null;
   turnVersion: number | null;
-  // Legacy-backend-only bookkeeping (unset when USE_LEGACY_CHATBOT is false):
-  // the banidb VerseID used to ground each candidate ShabadID from the original
-  // search, and the full ordered candidate list — both needed to regenerate the
-  // answer grounded in a different one of this turn's own related shabads,
-  // since the legacy backend has no server-side turn/session to ask again.
-  legacyVerseIds?: Record<string, string>;
-  legacyAllShabadIds?: string[];
-  // New-backend equivalent of legacyVerseIds: the banidb VerseID to highlight for
-  // each related (candidate) ShabadID — from the sources event's per-candidate
-  // answerVerse. Lets a related-shabad card show the verse the AI actually
-  // matched instead of the shabad's first line.
+  // The banidb VerseID to highlight for each related (candidate) ShabadID — from
+  // the sources event's per-candidate answerVerse. Lets a related-shabad card
+  // show the verse the AI actually matched instead of the shabad's first line.
   relatedVerseIds?: Record<string, string>;
   // Daily-limit snapshot from the server (x-quota-* headers): set on every turn
   // when present, and carries the limit/reset when status is 'rate_limited'.
@@ -293,10 +273,33 @@ function conversationTurnId(): string {
 }
 
 const CONVERSATION_STORAGE_KEY = 'khalis-ai:conversation';
+// The login state ('in'/'out') the persisted thread belongs to. An anonymous
+// visitor's thread and a logged-in user's thread must never mix, so on hydration
+// a stored thread whose stamp no longer matches the current login is cleared
+// instead of restored (see loadStoredTurns' caller). Both login and logout
+// redirect through SSO (a full reload), so this hydration-time check is what
+// catches them.
+const CONVERSATION_AUTH_KEY = 'khalis-ai:conversation-auth';
 
-// Set once a logged-out visitor has spent their single free question. Persisted
-// (separately from the thread, which drops login_required turns) so reloading
-// the page can't hand out another free question.
+// Synchronous snapshot of whether this page load is authenticated — the same
+// signal useGetUser keys on (a token in localStorage, or the ?token= the SSO
+// callback carries before Layout persists it). Deliberately NOT derived from
+// the resolved `user`, so it's stable from first paint and unaffected by the
+// async /user fetch.
+function currentAuthStamp(): 'in' | 'out' {
+  try {
+    if (typeof window === 'undefined') return 'out';
+    const stored = window.localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN);
+    const queryToken = new URLSearchParams(window.location.search).get('token');
+    return stored || queryToken ? 'in' : 'out';
+  } catch {
+    return 'out';
+  }
+}
+
+// A turn is worth persisting only once it reaches a terminal state — a
+// half-streamed 'loading' turn would show a stuck typing bubble on reload, and
+// 'rate_limited' is a transient server notice, not a saved answer.
 function isTerminalStatus(status: KhalisAiStatus): boolean {
   return (
     status === 'answered' ||
@@ -327,6 +330,9 @@ function persistTurns(turns: ConversationTurn[]): void {
   try {
     if (typeof window === 'undefined') return;
     window.localStorage.setItem(CONVERSATION_STORAGE_KEY, JSON.stringify(turns));
+    // Stamp the login state this thread belongs to so the next load can tell a
+    // reload apart from a login/logout (both of which reload the page).
+    window.localStorage.setItem(CONVERSATION_AUTH_KEY, currentAuthStamp());
   } catch {
     // Ignore storage failures (private mode / quota).
   }
@@ -336,9 +342,8 @@ function persistTurns(turns: ConversationTurn[]): void {
 // follow-up within the same session; `start` begins a new chat (new session).
 // The daily question limit (5/day logged in, 1/day anonymous) is enforced
 // server-side (see khalis-ai-quota); a rejected turn comes back as a
-// 'rate_limited' turn with a sign-in nudge. `isLoggedIn` is retained only to
-// clear a stale login-prompt turn if one is ever present when auth resolves.
-export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversation {
+// 'rate_limited' turn with a sign-in nudge.
+export function useKhalisAiConversation(): KhalisAiConversation {
   const [turns, setTurns] = useState<ConversationTurn[]>([]);
   const [hydrated, setHydrated] = useState(false);
   // One controller per in-flight turn (keyed by id) so a new follow-up never
@@ -347,41 +352,36 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
 
   // Restore the persisted thread once on mount (in an effect, not a lazy
   // initializer, so server and client first render the same empty thread).
+  //
+  // Clear-on-login/logout: if the stored thread's auth stamp no longer matches
+  // this load's login state, the visitor logged in or out since it was saved —
+  // an anonymous thread and a logged-in thread must not mix, so drop the thread
+  // (and the backend session) instead of restoring it. A thread with no stamp
+  // (saved before this existed) is grandfathered in and re-stamped, so a deploy
+  // doesn't wipe it; its next real login/logout then clears it.
   useEffect(() => {
     const stored = loadStoredTurns();
-    if (stored.length) setTurns(stored);
+    let storedStamp: string | null = null;
+    try {
+      storedStamp = window.localStorage.getItem(CONVERSATION_AUTH_KEY);
+    } catch {
+      storedStamp = null;
+    }
+    const authChanged = storedStamp !== null && storedStamp !== currentAuthStamp();
+    if (authChanged) {
+      resetKhalisAiSession();
+      persistTurns([]); // clears the stored thread and re-stamps the new login
+    } else {
+      if (stored.length) setTurns(stored);
+      // Ensure the stamp reflects this login even for a grandfathered thread.
+      try {
+        window.localStorage.setItem(CONVERSATION_AUTH_KEY, currentAuthStamp());
+      } catch {
+        // ignore storage failures
+      }
+    }
     setHydrated(true);
   }, []);
-
-  // Clear any login-prompt turn once the asker is logged in — it isn't
-  // replayed, just removed, so the composer is ready for them to ask again.
-  // Mainly matters for a token that's already present but whose /user fetch
-  // hadn't resolved yet when they asked (isLoggedIn briefly false, then true
-  // within the same mount); a real login always redirects through SSO, so it
-  // reloads the page and there's nothing lingering to clear in that case.
-  useEffect(() => {
-    if (!isLoggedIn) return;
-    setTurns((prev) => prev.filter((t) => t.status !== 'login_required'));
-  }, [isLoggedIn]);
-
-  // Which AI serves a turn: logged-in testers get the new AI, everyone else the
-  // legacy AI (USE_LEGACY_CHATBOT forces legacy for all as a global override).
-  // A ref so runFor/regenerate read the latest without being recreated. A turn
-  // asked before the role resolves is held (see runFor/the flush effect) rather
-  // than routed on the not-yet-known default, so a tester's first question after
-  // login doesn't wrongly hit the legacy AI.
-  const { isTester, resolved: roleResolved } = useUserRole();
-  const useNewAiRef = useRef(false);
-  useNewAiRef.current = servesNewAi(isLoggedIn, isTester);
-  // A turn asked before the role resolves is held (see runFor) and fired once it
-  // does, so a logged-in tester's FIRST question routes to the new AI instead of
-  // racing ahead on the not-yet-resolved legacy default. Only one turn can be
-  // pending (the composer shows 'loading' until it settles). `resolved` is true
-  // immediately for logged-out users, and after the /roles fetch settles (success
-  // OR error — error falls back to the safe legacy default) for logged-in ones.
-  const roleResolvedRef = useRef(roleResolved);
-  roleResolvedRef.current = roleResolved;
-  const pendingTurnRef = useRef<{ id: string; question: string } | null>(null);
 
   // Persist settled turns whenever they change — but skip the initial
   // pre-hydration commit (it would clobber storage with the empty starting
@@ -403,18 +403,9 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
   }, [turns]);
 
   const runFor = useCallback((id: string, question: string) => {
-    // Wait until we know whether this user is a tester; otherwise the very first
-    // turn routes on the not-yet-resolved (false) default and hits the legacy AI
-    // even for whitelisted testers. The turn is already showing as 'loading';
-    // the effect below flushes the queue once the role resolves.
-    if (!roleResolvedRef.current) {
-      pendingTurnRef.current = { id, question };
-      return;
-    }
     const controller = new AbortController();
     controllersRef.current.set(id, controller);
-    const run = useNewAiRef.current ? runKhalisAiTurn : runLegacyKhalisAiTurn;
-    void run(
+    void runKhalisAiTurn(
       question,
       (state) => {
         setTurns((prev) => prev.map((t) => (t.id === id ? { ...t, ...state } : t)));
@@ -426,19 +417,9 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
   }, []);
 
   const abortAll = useCallback(() => {
-    pendingTurnRef.current = null;
     controllersRef.current.forEach((controller) => controller.abort());
     controllersRef.current.clear();
   }, []);
-
-  // Once the tester role resolves, fire the turn that was asked before we knew the
-  // routing (the first question right after login) with the correct backend.
-  useEffect(() => {
-    if (!roleResolved || !pendingTurnRef.current) return;
-    const { id, question } = pendingTurnRef.current;
-    pendingTurnRef.current = null;
-    runFor(id, question);
-  }, [roleResolved, runFor]);
 
   const ask = useCallback(
     (question: string) => {
@@ -492,28 +473,6 @@ export function useKhalisAiConversation(isLoggedIn: boolean): KhalisAiConversati
     controllersRef.current.get(turnLocalId)?.abort();
     const controller = new AbortController();
     controllersRef.current.set(turnLocalId, controller);
-
-    if (!useNewAiRef.current) {
-      // Grounded only in this turn's own original candidates — the legacy
-      // backend has no server-side turn to ask for a different shabad.
-      const verseId = turn.legacyVerseIds?.[banidbShabadId];
-      if (!verseId) return;
-      void runLegacyKhalisAiRegeneration(
-        turn.question,
-        banidbShabadId,
-        verseId,
-        (turn.legacyAllShabadIds ?? []).filter((id) => id !== banidbShabadId),
-        turn.legacyVerseIds ?? {},
-        turn.legacyAllShabadIds ?? [],
-        (state) => {
-          setTurns((prev) => prev.map((t) => (t.id === turnLocalId ? { ...t, ...state } : t)));
-        },
-        controller.signal,
-      ).finally(() => {
-        controllersRef.current.delete(turnLocalId);
-      });
-      return;
-    }
 
     void runKhalisAiRegeneration(
       turn.turnId,

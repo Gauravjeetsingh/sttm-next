@@ -433,6 +433,9 @@
     margin: 0 0 var(--sui-spacing-1);
     font-size: var(--sui-typography-font-sizes-lg);
     text-align: center;
+    // Explicit theme-aware colour — without it the heading inherited a dark
+    // value and was unreadable in dark mode.
+    color: var(--sui-semantic-foreground-default);
   }
 
   &__teeka {
@@ -447,6 +450,7 @@
     margin: var(--sui-spacing-2) 0 var(--sui-spacing-1);
     font-size: var(--sui-typography-font-sizes-sm);
     font-weight: var(--sui-typography-font-weights-bold);
+    color: var(--sui-semantic-foreground-default);
   }
 
   &__select,
@@ -477,6 +481,41 @@
     justify-content: flex-end;
     margin-top: var(--sui-spacing-3);
   }
+}
+
+// DiffInput's editable textarea (`.translation-input`) and the diff view it
+// toggles with (`.translation-diff`). Styled to match the review dialog's
+// textarea so it looks intentional and reads correctly in both themes — the
+// bare elements previously fell back to browser defaults (a bright box in dark
+// mode) with dark, unreadable text.
+.verse-translation {
+  width: 100%;
+  min-height: 96px;
+  padding: var(--sui-spacing-2);
+  border-radius: var(--sui-radii-md);
+  border: 1px solid var(--sui-semantic-border-default, rgba(0, 0, 0, 0.12));
+  background-color: var(--sui-semantic-background-subtle, transparent);
+  font-family: inherit;
+  font-size: var(--sui-typography-font-sizes-sm);
+  line-height: 1.5;
+  color: var(--sui-semantic-foreground-default);
+  box-sizing: border-box;
+}
+
+.translation-input {
+  resize: vertical;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus {
+    outline: none;
+    border-color: var(--sui-semantic-accent-default);
+    box-shadow: 0 0 0 3px var(--sui-semantic-accent-muted);
+  }
+}
+
+.translation-diff {
+  cursor: text;
+  white-space: pre-wrap;
 }
 
 // DiffInput renders these spans via dangerouslySetInnerHTML from

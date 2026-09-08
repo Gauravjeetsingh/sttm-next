@@ -63,6 +63,32 @@ describe('mergeFolders (login merge)', () => {
     expect(folders.map((f) => f.name)).toEqual(['One', 'Two', 'Local Only']);
   });
 
+  // Regression: a freshly added item vanished on reload because the merged
+  // folder inherited the server's older `updatedAt`, so the follow-up PUT lost
+  // the server's strictly-greater last-write-wins guard (silent no-op), the
+  // item was marked synced, and the next merge dropped it.
+  it('advances a matched folder to the newer LOCAL clock when it folds in a local-only item', () => {
+    const serverFolder = folder('f', 'F', [bani('a', 10)], 'mypothi');
+    serverFolder.updatedAt = 2;
+    const localFolder = folder('f', 'F', [bani('a', 10), bani('c', 11)], 'mypothi');
+    localFolder.updatedAt = 5; // add reducer stamped now()
+    const { folders } = mergeFolders({ folders: [serverFolder] }, { folders: [localFolder] });
+    expect(folders[0].items.map((i) => i.id)).toEqual(['a', 'c']);
+    expect(folders[0].updatedAt).toBe(5); // > server's 2, so the re-save wins
+  });
+
+  // Regression (multi-device): server folder bumped past our local add-time on
+  // another device — advance to strictly past the server clock so the PUT wins.
+  it('advances past the server clock when it is newer but a local-only item is folded in', () => {
+    const serverFolder = folder('f', 'F', [bani('a', 10)], 'mypothi');
+    serverFolder.updatedAt = 9;
+    const localFolder = folder('f', 'F', [bani('a', 10), bani('c', 11)], 'mypothi');
+    localFolder.updatedAt = 3;
+    const { folders } = mergeFolders({ folders: [serverFolder] }, { folders: [localFolder] });
+    expect(folders[0].items.map((i) => i.id)).toEqual(['a', 'c']);
+    expect(folders[0].updatedAt).toBe(10); // server 9 + 1
+  });
+
   it('keeps items whose keys differ (same shabad, different verse)', () => {
     const server = { folders: [folder('f', 'F', [shabad('a', 10, 5)])] };
     const local = { folders: [folder('f', 'F', [shabad('b', 10)])] }; // verseId undefined -> s:10:

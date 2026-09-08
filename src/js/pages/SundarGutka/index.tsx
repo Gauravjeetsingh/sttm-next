@@ -9,13 +9,12 @@ import { useSundarGutka } from './use-sundar-gutka';
 import { pageView } from '@/util/analytics';
 import { ROUTES } from '@/routes';
 import { baaniNameToIdMapper } from './utils';
-import { useSyncFolders } from '@/hooks/use-sync-folders';
 
 const SundarGutka: React.FC = () => {
   const pathname = usePathname();
   const { baanies, isLoading } = useSundarGutka();
   const prevPathname = useRef(pathname);
-  useSyncFolders();
+  // Folder sync runs app-wide in <PothiSyncManager> (app/providers.tsx).
 
   const isSundarGutkaHome = pathname === ROUTES.SUNDAR_GUTKA;
   const baaniIdOrName = pathname.split('/')[2];

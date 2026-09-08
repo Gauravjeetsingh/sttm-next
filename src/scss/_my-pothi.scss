@@ -1,3 +1,5 @@
+@import '../../node_modules/@khalisfoundation/sikhi-ui/src/theme/scss/mixins';
+
 .my-pothi {
   max-width: 980px;
   margin: 0 auto;
@@ -345,9 +347,10 @@
     margin-top: auto;
   }
 
-  @media (max-width: 640px) {
+  @include mobile {
     &__card-row {
       flex-wrap: wrap;
+      justify-content: space-between;
     }
 
     &__open-link {

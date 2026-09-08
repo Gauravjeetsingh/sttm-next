@@ -147,13 +147,19 @@ export function mergePothi(server: PothiState, local: PothiState): PothiState {
       byId.get(localFolder.id) ?? byName.get((localFolder.name ?? '').trim().toLowerCase());
 
     if (match) {
+      // Track whether we fold any local-only change into this server-derived
+      // folder — that decides whether the clock must be advanced (below).
+      let mutated = false;
       const serverByKey = new Map(match.items.map((it) => [itemKey(it), it] as const));
       for (const item of localFolder.items ?? []) {
         const key = itemKey(item);
         const existing = serverByKey.get(key);
         if (existing) {
           // Carry a local (not-yet-synced) pin onto the server copy.
-          if (item.pinned) existing.pinned = true;
+          if (item.pinned && !existing.pinned) {
+            existing.pinned = true;
+            mutated = true;
+          }
         } else if (item.unsynced === false) {
           // Confirmed-synced before, now gone from the server → deleted on
           // another device → skip so it isn't resurrected. (A new item is
@@ -162,6 +168,7 @@ export function mergePothi(server: PothiState, local: PothiState): PothiState {
         } else {
           match.items.push(item);
           serverByKey.set(key, item);
+          mutated = true;
         }
       }
       // Keep pinned items at the front after merging.
@@ -173,7 +180,24 @@ export function mergePothi(server: PothiState, local: PothiState): PothiState {
       // status is owned by the server, not a draft on the device.
       match.isPublic = match.isPublic ?? localFolder.isPublic ?? false;
       // Carry a local (not-yet-synced) folder pin onto the server copy.
-      if (localFolder.pinned) match.pinned = true;
+      if (localFolder.pinned && !match.pinned) {
+        match.pinned = true;
+        mutated = true;
+      }
+      // The merged folder is built from the SERVER row, so it inherits the
+      // server's `updatedAt`. When we've folded in a local-only change, the
+      // follow-up saveFolders() PUT is gated server-side by a strictly-greater
+      // last-write-wins guard (`updatedAt: { lt: incoming }`): if the merged
+      // clock doesn't beat the stored one the PUT is a SILENT no-op (server
+      // keeps its older row, still 200), markPothiSynced clears `unsynced`, and
+      // the NEXT merge drops the item as "deleted elsewhere" — the add vanishes.
+      // Advance to STRICTLY past the server's clock so the write is accepted:
+      // use the local edit clock when it already wins, else one tick past the
+      // server's (covers a server row another device bumped past our add-time,
+      // where the plain local clock would tie or trail and silently lose).
+      if (mutated) {
+        match.updatedAt = Math.max(localFolder.updatedAt, match.updatedAt + 1);
+      }
     } else if (localFolder.unsynced === false) {
       // Confirmed-synced before, now gone from the server → deleted on another
       // device. Skip it so a remote delete isn't resurrected here. (A new folder
@@ -272,10 +296,13 @@ export function useSyncPothi() {
           });
         }
 
-        if (
-          !isSamePothiState(merged, serverState) &&
-          isValidPothiState(merged)
-        ) {
+        // The server reflects `merged` only when it already matched it, or when
+        // the PUT below actually runs (valid + different). If `merged` fails
+        // validation the PUT is skipped, so those items never reached the
+        // server — see the mark-synced guard below.
+        const alreadyMatchedServer = isSamePothiState(merged, serverState);
+        const pushedToServer = !alreadyMatchedServer && isValidPothiState(merged);
+        if (pushedToServer) {
           await saveFolders(
             'mypothi',
             merged.folders.map((f) => ({
@@ -286,14 +313,17 @@ export function useSyncPothi() {
           );
         }
 
-        // Everything in `merged` now reflects the server (server-origin folders
-        // plus any local-new ones we just pushed), so mark those folders and
-        // their items confirmed-synced (clears `unsynced`). A later remote delete
-        // of any of them is then a delete (dropped) rather than a fresh one
-        // (resurrected).
-        dispatch(markPothiSynced(
-          merged.folders.map((f) => ({ id: f.id, itemIds: f.items.map((i) => i.id) })),
-        ));
+        // Mark folders/items confirmed-synced (clears `unsynced`) ONLY when the
+        // server actually reflects them — it already matched, or the PUT above
+        // ran and succeeded. Marking synced when the PUT was SKIPPED (merged
+        // failed validation) would be a lie: the items aren't on the server, and
+        // the next merge would drop them as "deleted elsewhere". Leaving them
+        // unsynced keeps them (never dropped) so a later valid sync can retry.
+        if (alreadyMatchedServer || pushedToServer) {
+          dispatch(markPothiSynced(
+            merged.folders.map((f) => ({ id: f.id, itemIds: f.items.map((i) => i.id) })),
+          ));
+        }
 
         if (ownerId) {
           dispatch(setPothiOwnerId(ownerId));
