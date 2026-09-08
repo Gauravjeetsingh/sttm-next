@@ -47,14 +47,19 @@ function hashIp(ip: string): string {
     .slice(0, 24);
 }
 
-interface Identity {
+export interface Identity {
   authHeader: string | null;
   deviceId: string;
   ipHash: string;
   newDeviceId: string | null;
 }
 
-function resolveIdentity(request: NextRequest): Identity {
+// Resolve the caller's quota identity ONCE per request. The route reuses the
+// same Identity for the peek, the consume, and the device cookie — so an
+// anonymous first turn (which has no device cookie yet) doesn't mint a different
+// random device id for the peek vs the consume, which would leave the cookie's
+// device permanently uncounted.
+export function resolveIdentity(request: NextRequest): Identity {
   const authHeader = request.headers.get('authorization');
   let deviceId = request.cookies.get(DEVICE_COOKIE)?.value;
   let newDeviceId: string | null = null;
@@ -88,10 +93,10 @@ function toResult(data: unknown): QuotaResult | null {
 }
 
 async function callUserStore(
-  request: NextRequest,
+  identity: Identity,
   action: 'peek' | 'consume',
-): Promise<{ quota: QuotaResult | null; newDeviceId: string | null }> {
-  const { authHeader, deviceId, ipHash, newDeviceId } = resolveIdentity(request);
+): Promise<QuotaResult | null> {
+  const { authHeader, deviceId, ipHash } = identity;
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   if (authHeader) headers.authorization = authHeader;
   else headers['x-internal-secret'] = INTERNAL_SECRET;
@@ -110,22 +115,22 @@ async function callUserStore(
         body: JSON.stringify(authHeader ? {} : { deviceId, ipHash }),
       });
     }
-    if (!res.ok) return { quota: null, newDeviceId };
-    return { quota: toResult(await res.json()), newDeviceId };
+    if (!res.ok) return null;
+    return toResult(await res.json());
   } catch {
     // Fail open: if the quota service is unreachable, don't block the user.
-    return { quota: null, newDeviceId };
+    return null;
   }
 }
 
 /** Read the caller's remaining quota without consuming. */
-export function peekQuota(request: NextRequest) {
-  return callUserStore(request, 'peek');
+export function peekQuota(identity: Identity): Promise<QuotaResult | null> {
+  return callUserStore(identity, 'peek');
 }
 
-/** Consume one question (call after a turn is actually served). */
-export function consumeQuota(request: NextRequest) {
-  return callUserStore(request, 'consume');
+/** Consume one question (call once a turn has actually been served). */
+export function consumeQuota(identity: Identity): Promise<QuotaResult | null> {
+  return callUserStore(identity, 'consume');
 }
 
 export function setQuotaHeaders(headers: Headers, quota: QuotaResult): void {
