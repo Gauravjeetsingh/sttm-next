@@ -41,12 +41,13 @@ export default function NextSearch() {
 
   const dispatch = useDispatch();
   const searchTabIndex = useAppSelector((state) => state.search?.searchTabIndex ?? 0);
-  const isChatBot = parseInt(type, 10) === SEARCH_TYPES.ASK_A_QUESTION;
 
-  // Set initial tab based on URL search type
+  // The search page is always the Search tab; Ask Khalis AI lives on the Shabad
+  // page (the /search?type=ask redirect below sends those queries there). Reset
+  // on mount so a persisted AI tab doesn't leave this page on the AI tab.
   useEffect(() => {
-    dispatch(setSearchTabIndex(isChatBot ? 1 : 0));
-  }, [isChatBot, dispatch]);
+    dispatch(setSearchTabIndex(0));
+  }, [dispatch]);
 
   // Redirect ANG searches to the ang viewer
   if (parseInt(type, 10) === SEARCH_TYPES.ANG) {
@@ -56,20 +57,30 @@ export default function NextSearch() {
     return null;
   }
 
+  // Ask Khalis AI is served on the Shabad page — send legacy /search?type=9
+  // links there instead of the (removed) gurbanichatbot results list.
+  if (parseInt(type, 10) === SEARCH_TYPES.ASK_A_QUESTION) {
+    if (typeof window !== 'undefined') {
+      window.location.replace(
+        `/shabad?type=${SEARCH_TYPES.ASK_A_QUESTION}&q=${encodeURIComponent(q)}&source=${source}`,
+      );
+    }
+    return null;
+  }
+
   return (
     <div id="app-root">
       <GlobalHotKeys keyMap={GlobalShortcuts as unknown as KeyMap} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout
-            defaultQuery={isChatBot ? '' : q}
+            defaultQuery={q}
             title="Search Results - SikhiToTheMax"
           >
             <div className="search-results-page">
               <TabbedSearch
                 className="search-results-tabbed"
-                defaultQuery={!isChatBot ? q : ''}
-                defaultAIQuery={isChatBot ? q : ''}
-                defaultType={isChatBot ? DEFAULT_SEARCH_TYPE : parseInt(type, 10)}
+                defaultQuery={q}
+                defaultType={parseInt(type, 10)}
                 defaultSource={source}
                 defaultWriter={writer}
                 defaultRaag={raag}
@@ -79,8 +90,8 @@ export default function NextSearch() {
                 submitOnChangeOf={['type', 'source', 'writer', 'raag']}
               />
 
-              {/* Only show results when active tab matches the search type */}
-              {((searchTabIndex === 0 && !isChatBot) || (searchTabIndex === 1 && isChatBot)) && (
+              {/* Results show on the Search tab (Ask Khalis AI is on the Shabad page). */}
+              {searchTabIndex === 0 && (
                 <Search
                   q={q}
                   type={parseInt(type, 10)}

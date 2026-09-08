@@ -21,10 +21,9 @@ const SearchResults: React.FC<SearchResultsProps> = React.memo(({ shabads, type,
     'english-translation-search': type === SEARCH_TYPES.ENGLISH_WORD,
     'main-letter-search': type === SEARCH_TYPES.MAIN_LETTERS,
   });
-  const askGurbaniBotSearchType = type === SEARCH_TYPES['ASK_A_QUESTION'];
   const omniSearchType = type === SEARCH_TYPES.AUTO_DETECT;
 
-  const warning = (omniSearchType || askGurbaniBotSearchType) && (
+  const warning = omniSearchType && (
     <div className="warning-box">
       <h4>This is an experimental feature.</h4>
       <p>

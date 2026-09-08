@@ -27,7 +27,6 @@ const nextConfig = {
     CEREMONIES_URL: process.env.CEREMONIES_URL || 'https://api.sikhitothemax.org/ceremonies/',
     AMRIT_KEERTAN_API_URL: process.env.AMRIT_KEERTAN_API_URL || 'https://api.banidb.com/v2/amritkeertan',
     AMRIT_KEERTAN_SHABADS_API_URL: process.env.AMRIT_KEERTAN_SHABADS_API_URL || 'https://api.banidb.com/v2/shabads',
-    GURBANIBOT_URL: process.env.GURBANIBOT_URL || 'https://gurbanichatbot.sikhitothemax.org/',
     WRITERS_API_URL: process.env.WRITERS_API_URL || 'https://api.banidb.com/v2/writers/',
     BANNERS_URL: process.env.BANNERS_URL || 'https://api.sikhitothemax.org/messages/web',
     DOODLE_URL: process.env.DOODLE_URL || 'https://api.sikhitothemax.org/doodle/',
@@ -44,11 +43,6 @@ const nextConfig = {
     SHABAD_REVIEW_API: process.env.SHABAD_REVIEW_API || 'https://sodh-api.banidb.com',
     SODH_API: process.env.SODH_API || 'https://sodh-api.banidb.com',
     PRODUCTION: process.env.NODE_ENV === 'production' ? 'true' : 'false',
-    // When 'true', Khalis AI requests go to the legacy gurbanichatbot
-    // search+rephrase API (GURBANIBOT_URL above) instead of the newer
-    // streaming backend — same chat UI either way. See
-    // hooks/use-legacy-khalis-ai-turn.ts.
-    USE_LEGACY_CHATBOT: process.env.USE_LEGACY_CHATBOT === 'true' ? 'true' : 'false',
   },
 
   // Transpile legacy modules if needed
