@@ -83,7 +83,7 @@ type Lang = 'en' | 'pu' | 'hi' | 'ai';
 type SourceConfig = {
   lang: Lang;
   field: string;
-  hasValue: (value: any) => boolean;
+  hasValue: (value: unknown) => boolean;
 };
 
 const SOURCE_MAP: Record<string, SourceConfig> = {

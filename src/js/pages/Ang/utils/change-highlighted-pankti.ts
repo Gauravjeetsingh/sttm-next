@@ -1,10 +1,11 @@
 import { SOURCES } from '@/constants';
 import { toAngURL } from '@/util';
+import type { AngPage } from '@/types/shabad';
 interface IChangeHighlighedPanktiArguments {
   ang: number
   source: keyof typeof SOURCES
   highlight: number
-  angData: any
+  angData: AngPage
   history: { push: (url: string, options?: { scroll?: boolean }) => void }
 }
 

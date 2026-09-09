@@ -31,7 +31,7 @@ export const checkAPIHealth = async function () {
   return APIisHealthy;
 };
 
-export const getShabadAudioUrl = async function (info: any) {
+export const getShabadAudioUrl = async function (info: { shabadId?: number | string }) {
   const uri = `${API_URL}shabads/${info.shabadId}/`;
   const user = 'admin';
   const password = process.env.AUDIO_API_PASS;
