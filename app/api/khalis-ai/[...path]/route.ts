@@ -8,6 +8,7 @@ import {
   setQuotaHeaders,
   deviceCookie,
   rateLimitedResponse,
+  quotaUnavailableResponse,
   type QuotaResult,
 } from '@/util/khalis-ai-quota';
 
@@ -68,8 +69,22 @@ async function proxy(
 
   if (identity) {
     const quota = await peekQuota(identity);
+    // Fail CLOSED: if the store couldn't give us a definitive answer (wrong
+    // secret, wrong URL, store down, bad response), don't serve the turn. A
+    // misconfig then surfaces loudly as "the AI stopped working" — which gets
+    // reported and fixed — instead of silently serving unlimited, unbilled
+    // turns. The only way to run without the quota is the explicit, on-purpose
+    // KHALIS_AI_QUOTA_ENABLED=false switch (which skips this block entirely).
+    if (!quota) {
+      // eslint-disable-next-line no-console
+      console.error(
+        '[khalis-ai] quota unavailable — blocking turn (fail closed). ' +
+          'Check KHALIS_USER_STORE_API + QUOTA_INTERNAL_SECRET on this app and the store.',
+      );
+      return quotaUnavailableResponse(identity.newDeviceId);
+    }
     quotaSnapshot = quota;
-    if (quota && !quota.allowed) return rateLimitedResponse(quota, identity.newDeviceId);
+    if (!quota.allowed) return rateLimitedResponse(quota, identity.newDeviceId);
   }
 
   const headers = new Headers();

@@ -115,10 +115,31 @@ async function callUserStore(
         body: JSON.stringify(authHeader ? {} : { deviceId, ipHash }),
       });
     }
-    if (!res.ok) return null;
-    return toResult(await res.json());
-  } catch {
-    // Fail open: if the quota service is unreachable, don't block the user.
+    if (!res.ok) {
+      // Log the reason so a report of "the AI stopped working" maps straight to
+      // the cause. A 401/403 here means this proxy's QUOTA_INTERNAL_SECRET does
+      // not match the store's; other codes mean the store itself errored.
+      // eslint-disable-next-line no-console
+      console.error(
+        `[khalis-ai] quota ${action} store responded ${res.status} ` +
+          `(${res.status === 401 || res.status === 403 ? 'secret mismatch — check QUOTA_INTERNAL_SECRET on both sides' : 'store error'})`,
+      );
+      return null;
+    }
+    const parsed = toResult(await res.json());
+    if (!parsed) {
+      // eslint-disable-next-line no-console
+      console.error(`[khalis-ai] quota ${action} store returned an unrecognized body`);
+    }
+    return parsed;
+  } catch (err) {
+    // The store is unreachable (bad KHALIS_USER_STORE_API, network, or down).
+    // Returning null makes the caller fail CLOSED (see the AI proxy route).
+    // eslint-disable-next-line no-console
+    console.error(
+      `[khalis-ai] quota ${action} store unreachable at ${USER_STORE}: ` +
+        (err instanceof Error ? err.message : String(err)),
+    );
     return null;
   }
 }
@@ -162,4 +183,23 @@ export function rateLimitedResponse(
     }),
     { status: 429, headers },
   );
+}
+
+// Returned when the quota can't be confirmed (store misconfigured/unreachable)
+// and the proxy fails closed rather than serve an uncounted turn. 503 so it
+// reads as a service problem (not the user's fault or a real rate limit), with
+// a short retry-after; `x-quota-unavailable` lets the UI show an outage message
+// distinct from the daily-limit 429.
+export function quotaUnavailableResponse(newDeviceId: string | null): Response {
+  const headers = new Headers({
+    'content-type': 'application/json',
+    'cache-control': 'no-store',
+    'retry-after': '30',
+    'x-quota-unavailable': '1',
+  });
+  if (newDeviceId) headers.append('set-cookie', deviceCookie(newDeviceId));
+  return new Response(JSON.stringify({ error: 'quota_unavailable' }), {
+    status: 503,
+    headers,
+  });
 }

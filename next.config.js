@@ -1,5 +1,11 @@
 /* eslint-disable @typescript-eslint/no-var-requires -- CommonJS config file; require() is expected here */
 /** @type {import('next').NextConfig} */
+
+// Base URLs — every endpoint in `env` below is derived from these, so .env only
+// needs the base (BANIDB_API / STTM_API / SODH_API), not one var per endpoint.
+const BANIDB_API = (process.env.BANIDB_API || 'https://api.banidb.com/v2').replace(/\/+$/, '');
+const STTM_API = (process.env.STTM_API || 'https://api.sikhitothemax.org').replace(/\/+$/, '');
+
 const nextConfig = {
   // SCSS compiled by Next.js — resolve paths from project root (like the old sass CLI)
   sassOptions: {
@@ -19,30 +25,22 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
 
-  // Environment variables (matching existing webpack DefinePlugin)
+  // BaniDB / STTM endpoints inlined into the client bundle (all browser-read,
+  // public URLs), DERIVED from the base URLs above — one source of truth. Other
+  // browser vars (SP_API, CHANGE_PASSWORD_URL, KHALIS_USER_STORE_API…) are added
+  // from the schema's `inline: true` flag in module.exports below. Server-only
+  // vars (KHALIS_AI_API/ORIGIN, SODH_API) and secrets are deliberately NOT here,
+  // so they are never shipped to the browser.
   env: {
-    API_URL: process.env.API_URL || 'https://api.banidb.com/v2/',
-    SYNC_API_URL: process.env.SYNC_API_URL || 'https://api.sikhitothemax.org/',
-    BANIS_API_URL: process.env.BANIS_API_URL || 'https://api.banidb.com/v2/banis',
-    CEREMONIES_URL: process.env.CEREMONIES_URL || 'https://api.sikhitothemax.org/ceremonies/',
-    AMRIT_KEERTAN_API_URL: process.env.AMRIT_KEERTAN_API_URL || 'https://api.banidb.com/v2/amritkeertan',
-    AMRIT_KEERTAN_SHABADS_API_URL: process.env.AMRIT_KEERTAN_SHABADS_API_URL || 'https://api.banidb.com/v2/shabads',
-    WRITERS_API_URL: process.env.WRITERS_API_URL || 'https://api.banidb.com/v2/writers/',
-    BANNERS_URL: process.env.BANNERS_URL || 'https://api.sikhitothemax.org/messages/web',
-    DOODLE_URL: process.env.DOODLE_URL || 'https://api.sikhitothemax.org/doodle/',
-    SP_API: process.env.SP_API || 'https://serviceprovider.khalis.net',
-    CHANGE_PASSWORD_URL: process.env.CHANGE_PASSWORD_URL || 'https://sso.khalis.net/lostpassword/',
-    KHALIS_USER_STORE_API: process.env.KHALIS_USER_STORE_API || 'http://localhost:3500',
-    // Khalis AI chat backend. Called through the same-origin proxy at
-    // /api/khalis-ai/* (see app/api/khalis-ai/[...path]/route.ts) — the backend
-    // uses sameSite:strict cookies + a strict Origin check, so it can't be hit
-    // cross-origin from the browser. KHALIS_AI_ORIGIN must equal the backend's
-    // WEB_ORIGIN so the proxy's forwarded Origin passes its allowlist.
-    KHALIS_AI_API: process.env.KHALIS_AI_API || 'http://127.0.0.1:5173',
-    KHALIS_AI_ORIGIN: process.env.KHALIS_AI_ORIGIN || 'http://127.0.0.1:5173',
-    SHABAD_REVIEW_API: process.env.SHABAD_REVIEW_API || 'https://sodh-api.banidb.com',
-    SODH_API: process.env.SODH_API || 'https://sodh-api.banidb.com',
-    PRODUCTION: process.env.NODE_ENV === 'production' ? 'true' : 'false',
+    API_URL: `${BANIDB_API}/`,
+    BANIS_API_URL: `${BANIDB_API}/banis`,
+    AMRIT_KEERTAN_API_URL: `${BANIDB_API}/amritkeertan`,
+    AMRIT_KEERTAN_SHABADS_API_URL: `${BANIDB_API}/shabads`,
+    RAAGS_API_URL: `${BANIDB_API}/raags`,
+    WRITERS_API_URL: `${BANIDB_API}/writers/`,
+    SYNC_API_URL: `${STTM_API}/`,
+    CEREMONIES_URL: `${STTM_API}/ceremonies/`,
+    DOODLE_URL: `${STTM_API}/doodle/`,
   },
 
   // Transpile legacy modules if needed
@@ -108,4 +106,19 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+// Merge the schema's `inline: true` vars into the client env from a single
+// source of truth — to expose a new var to the browser, set `inline: true` in
+// env.schema.mts and nothing here changes. inlineEnv throws if anything marked
+// `secret` is flagged inline, so a secret can never reach the client bundle.
+module.exports = async () => {
+  const { schema } = await import('./src/config/env.schema.mts');
+  const { inlineEnv } = await import('./src/config/env-kit.mts');
+  return {
+    ...nextConfig,
+    env: {
+      ...nextConfig.env,
+      ...inlineEnv(schema, process.env),
+      PRODUCTION: process.env.NODE_ENV === 'production' ? 'true' : 'false',
+    },
+  };
+};
