@@ -70,10 +70,10 @@ function useCreateFavouriteShabad() {
         });
         showToast('Added to your favourites.', 2500, 'success');
       },
-      onError: (err: any, _variables, recover) => {
+      onError: (err: unknown, _variables, recover) => {
         if (typeof recover === 'function') (recover as () => void)();
         const message =
-          err?.statusCode === 409
+          (err as { statusCode?: number } | undefined)?.statusCode === 409
             ? 'This shabad is already in your favourites.'
             : "Couldn't save favourite. Please try again.";
         showToast(message, 4000, 'error');
@@ -108,10 +108,10 @@ function useRemoveFavouriteShabad() {
         clickEvent({ action: ACTIONS.FAVOURITE_REMOVED, label: `shabad:${shabadId}` });
         showToast('Shabad removed from your favourites.', 2500, 'success');
       },
-      onError: (err: any, _variables, recover) => {
+      onError: (err: unknown, _variables, recover) => {
         if (typeof recover === 'function') (recover as () => void)();
         const message =
-          err?.statusCode === 404
+          (err as { statusCode?: number } | undefined)?.statusCode === 404
             ? 'That shabad is no longer in your favourites.'
             : "Couldn't remove favourite. Please try again.";
         showToast(message, 4000, 'error');
@@ -146,10 +146,10 @@ function useRemoveFavouriteBani() {
         clickEvent({ action: ACTIONS.FAVOURITE_REMOVED, label: `bani:${baniId}` });
         showToast('Bani removed from your favourites.', 2500, 'success');
       },
-      onError: (err: any, _variables, recover) => {
+      onError: (err: unknown, _variables, recover) => {
         if (typeof recover === 'function') (recover as () => void)();
         const message =
-          err?.statusCode === 404
+          (err as { statusCode?: number } | undefined)?.statusCode === 404
             ? 'That bani is no longer in your favourites.'
             : "Couldn't remove favourite. Please try again.";
         showToast(message, 4000, 'error');
