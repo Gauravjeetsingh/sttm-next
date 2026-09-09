@@ -2,7 +2,7 @@ import { objectToQueryParams } from '../misc';
 import { ROUTES } from '@/routes';
 interface IToShabadUrlArguments {
   shabad: {
-    shabadId: string | number;
+    shabadId?: string | number;
     verseId?: string | number;
   };
   q?: string;
