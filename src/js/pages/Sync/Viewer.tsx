@@ -1,3 +1,4 @@
+import type { GurbaniVerse } from '@/types/shabad';
 import React from 'react';
 import PropTypes from 'prop-types';
 import ShabadContent from '../../components/ShabadContent';
@@ -125,10 +126,10 @@ export default class Viewer extends React.PureComponent<ViewerProps, ViewerState
             highlight={parseInt(String(data.highlight))}
             gurbani={
               versesToGurbani(
-                (response.verses ?? []).filter((v) => v.mangalPosition !== 'above'),
-                data.baniLength)
+                (response.verses ?? []).filter((v) => v.mangalPosition !== "above"),
+                data.baniLength) as GurbaniVerse[]
             }
-            info={response.baniInfo}
+            info={response.baniInfo as GurbaniVerse}
             showFullScreen={showFullScreen}
           />
         )
@@ -137,8 +138,8 @@ export default class Viewer extends React.PureComponent<ViewerProps, ViewerState
           <ShabadContent
             type="sync"
             highlight={parseInt(String(data.highlight))}
-            gurbani={response.verses ?? []}
-            info={response.shabadInfo}
+            gurbani={(response.verses ?? []) as GurbaniVerse[]}
+            info={response.shabadInfo as GurbaniVerse}
             showFullScreen={showFullScreen}
           />
         )
@@ -147,8 +148,8 @@ export default class Viewer extends React.PureComponent<ViewerProps, ViewerState
           <ShabadContent
             type="sync"
             highlight={parseInt(String(data.highlight))}
-            gurbani={versesToGurbani(response.verses ?? [], false, 'ceremony')}
-            info={response.ceremonyInfo}
+            gurbani={versesToGurbani(response.verses ?? [], false, 'ceremony') as GurbaniVerse[]}
+            info={response.ceremonyInfo as GurbaniVerse}
             showFullScreen={showFullScreen}
           />
         )

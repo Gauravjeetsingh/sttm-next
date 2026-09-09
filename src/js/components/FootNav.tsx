@@ -6,7 +6,7 @@ import Chevron from './Icons/Chevron';
 import Hour24 from './Icons/Hour24';
 
 interface FootNavProps {
-  info: { source: { sourceId: string } };
+  info: { source?: { sourceId?: string } };
   type: string;
   nav: { next?: string | number; previous?: string | number; [key: string]: unknown };
 }
