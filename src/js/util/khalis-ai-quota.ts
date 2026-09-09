@@ -92,17 +92,26 @@ function toResult(data: unknown): QuotaResult | null {
   };
 }
 
+// Outcome of a quota store call. Callers distinguish a persistent
+// misconfiguration (4xx — wrong secret or wrong URL, never self-heals → fail
+// CLOSED) from a transient outage (5xx / network / timeout → fail OPEN briefly,
+// so a store blip doesn't take the whole AI feature down).
+export type QuotaOutcome =
+  | { status: 'ok'; quota: QuotaResult }
+  | { status: 'denied'; code: number }
+  | { status: 'unavailable'; reason: string };
+
 async function callUserStore(
   identity: Identity,
   action: 'peek' | 'consume',
-): Promise<QuotaResult | null> {
+): Promise<QuotaOutcome> {
   const { authHeader, deviceId, ipHash } = identity;
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   if (authHeader) headers.authorization = authHeader;
   else headers['x-internal-secret'] = INTERNAL_SECRET;
 
+  let res: Response;
   try {
-    let res: Response;
     if (action === 'peek') {
       const qs = authHeader
         ? ''
@@ -115,42 +124,58 @@ async function callUserStore(
         body: JSON.stringify(authHeader ? {} : { deviceId, ipHash }),
       });
     }
-    if (!res.ok) {
-      // Log the reason so a report of "the AI stopped working" maps straight to
-      // the cause. A 401/403 here means this proxy's QUOTA_INTERNAL_SECRET does
-      // not match the store's; other codes mean the store itself errored.
-      // eslint-disable-next-line no-console
-      console.error(
-        `[khalis-ai] quota ${action} store responded ${res.status} ` +
-          `(${res.status === 401 || res.status === 403 ? 'secret mismatch — check QUOTA_INTERNAL_SECRET on both sides' : 'store error'})`,
-      );
-      return null;
-    }
-    const parsed = toResult(await res.json());
-    if (!parsed) {
-      // eslint-disable-next-line no-console
-      console.error(`[khalis-ai] quota ${action} store returned an unrecognized body`);
-    }
-    return parsed;
   } catch (err) {
-    // The store is unreachable (bad KHALIS_USER_STORE_API, network, or down).
-    // Returning null makes the caller fail CLOSED (see the AI proxy route).
+    // Network / DNS / timeout — the store is unreachable. Transient → fail OPEN.
     // eslint-disable-next-line no-console
-    console.error(
-      `[khalis-ai] quota ${action} store unreachable at ${USER_STORE}: ` +
+    console.warn(
+      `[khalis-ai] quota ${action} store unreachable at ${USER_STORE} — allowing the turn (fail open): ` +
         (err instanceof Error ? err.message : String(err)),
     );
-    return null;
+    return { status: 'unavailable', reason: 'unreachable' };
   }
+
+  if (!res.ok) {
+    // 4xx = we're calling the store wrong (wrong internal secret, or wrong
+    // URL/path). It never self-heals and is exactly the "silently unlimited"
+    // path → fail CLOSED. 5xx = the store itself is erroring → transient →
+    // fail OPEN.
+    if (res.status >= 400 && res.status < 500) {
+      // eslint-disable-next-line no-console
+      console.error(
+        `[khalis-ai] quota ${action} store responded ${res.status} — blocking the turn (fail closed). ` +
+          (res.status === 401 || res.status === 403
+            ? 'Check QUOTA_INTERNAL_SECRET matches the store.'
+            : 'Check KHALIS_USER_STORE_API.'),
+      );
+      return { status: 'denied', code: res.status };
+    }
+    // eslint-disable-next-line no-console
+    console.warn(
+      `[khalis-ai] quota ${action} store responded ${res.status} — allowing the turn (fail open).`,
+    );
+    return { status: 'unavailable', reason: `http_${res.status}` };
+  }
+
+  const quota = toResult(await res.json().catch(() => null));
+  if (!quota) {
+    // Unrecognized body — ambiguous, so treat it as a transient store problem
+    // (fail open) rather than blocking everyone on a response-shape change.
+    // eslint-disable-next-line no-console
+    console.warn(
+      `[khalis-ai] quota ${action} store returned an unrecognized body — allowing the turn (fail open).`,
+    );
+    return { status: 'unavailable', reason: 'bad_body' };
+  }
+  return { status: 'ok', quota };
 }
 
 /** Read the caller's remaining quota without consuming. */
-export function peekQuota(identity: Identity): Promise<QuotaResult | null> {
+export function peekQuota(identity: Identity): Promise<QuotaOutcome> {
   return callUserStore(identity, 'peek');
 }
 
 /** Consume one question (call once a turn has actually been served). */
-export function consumeQuota(identity: Identity): Promise<QuotaResult | null> {
+export function consumeQuota(identity: Identity): Promise<QuotaOutcome> {
   return callUserStore(identity, 'consume');
 }
 
