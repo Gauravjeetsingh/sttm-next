@@ -51,10 +51,11 @@ const fromServerFolder = (f: ServerFolder): Folder => {
   return base;
 };
 
-const errorMessage = (error: any, fallback: string): string => {
-  if (!error) return fallback;
-  if (Array.isArray(error.message)) return error.message.join(', ');
-  if (typeof error.message === 'string') return error.message;
+const errorMessage = (error: unknown, fallback: string): string => {
+  if (!error || typeof error !== 'object') return fallback;
+  const message = (error as { message?: unknown }).message;
+  if (Array.isArray(message)) return message.join(', ');
+  if (typeof message === 'string') return message;
   return fallback;
 };
 

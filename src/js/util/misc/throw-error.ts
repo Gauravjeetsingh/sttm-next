@@ -5,8 +5,8 @@
  * @param {string} msg
  * @param {*} err
  */
-export const throwError = (_msg: string, err: any) => {
+export const throwError = (_msg: string, err: unknown) => {
   // eslint-disable-next-line no-console
   console.warn(err);
-  throw new Error(err);
+  throw new Error(err instanceof Error ? err.message : String(err));
 };
