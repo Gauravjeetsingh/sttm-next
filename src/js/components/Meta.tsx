@@ -1,3 +1,4 @@
+import type { GurbaniVerse } from '@/types/shabad';
 import React, { useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
@@ -28,7 +29,7 @@ interface NavInfo {
 
 interface MetaProps {
   type: ShabadContentType;
-  info: any;
+  info: GurbaniVerse;
   translationLanguages: string[];
   transliterationLanguages: string[];
   isUnicode: boolean;
@@ -76,13 +77,13 @@ const Meta: React.FC<MetaProps> = ({
     // absent segments and their separator are skipped). Row 2 — the author.
     <>
       <Link href={toAngURL({ ang: 1, source: sourceId })}>
-        {info.source.english}
+        {info.source?.english}
       </Link>
-      {info.source.pageNo !== null && (
+      {info.source?.pageNo != null && (
         <>
           {' / '}
-          <Link href={toAngURL({ ang: info.source.pageNo, source: sourceId })}>
-            {angLabel}{': '}{info.source.pageNo}
+          <Link href={toAngURL({ ang: info.source?.pageNo ?? 1, source: sourceId })}>
+            {angLabel}{': '}{info.source?.pageNo}
           </Link>
         </>
       )}
@@ -129,7 +130,7 @@ const Meta: React.FC<MetaProps> = ({
         <div className="meta">
           <HukamnamaMeta
             currentDate={nav.current}
-            shabadId={info.shabadId}
+            shabadId={info.shabadId ?? ''}
             todayDate={todayDate}
             onDateChange={goToParticularHukamnama}
           />

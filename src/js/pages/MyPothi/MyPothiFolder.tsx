@@ -1,5 +1,6 @@
 'use client';
 
+import type { GurbaniVerse } from '@/types/shabad';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
@@ -25,15 +26,15 @@ interface Props {
 
 // Single shabad section returned by the multi-shabad API.
 interface ShabadSection {
-  shabadInfo: any;
-  navigation?: any;
-  verses: any[];
+  shabadInfo: GurbaniVerse;
+  navigation?: { previous?: number | string; next?: number | string; current?: number | string };
+  verses: GurbaniVerse[];
 }
 
 // Single bani response from the banis API.
 interface BaniSection {
-  baniInfo: any;
-  verses: any[];
+  baniInfo: { baniName?: string } & Record<string, unknown>;
+  verses: GurbaniVerse[];
 }
 
 const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
@@ -331,7 +332,7 @@ const MyPothiFolder: React.FC<Props> = ({ folderId }) => {
                         isScroll={false}
                         gurbani={versesToGurbani(
                           section.verses.filter(
-                            (v: { mangalPosition?: string }) =>
+                            (v: GurbaniVerse) =>
                               v?.mangalPosition !== 'above',
                           ),
                           '',

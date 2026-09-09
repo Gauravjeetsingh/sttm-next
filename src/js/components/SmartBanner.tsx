@@ -98,7 +98,7 @@ const SmartBanner: React.FC<SmartBannerProps> = ({
   const handleClose = () => {
     setShowBanner(false);
 
-    const cookieOptions: any = {
+    const cookieOptions: { path: string; expires?: Date } = {
       path: hidePath || '/',
     };
 

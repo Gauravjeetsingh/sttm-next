@@ -19,6 +19,12 @@ import {
 import { MAX_ANGS } from '@/constants';
 import { ROUTES } from '@/routes';
 import { ViewerShortcuts, ViewerShortcutHanders } from '../../Shortcuts';
+import type { GurbaniVerse, AngPage, ShabadSource } from '@/types/shabad';
+import type {
+  AiTranslationsResponse,
+  AiTranslationEntry,
+  AiTranslationWord,
+} from '@/types/ai-translations';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
@@ -27,19 +33,19 @@ type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 type BaniType = 'shabad' | 'bani';
 
 interface ShabadContentProps {
-  gurbani?: any[];
+  gurbani?: GurbaniVerse[];
   highlight?: string | number;
   type: ShabadContentType;
   hideAddButton?: boolean;
-  info: any;
+  info: GurbaniVerse;
   nav?: {
     previous?: number | string;
     next?: number | string;
     current?: number | string;
   };
-  source?: any;
+  source?: Partial<ShabadSource>;
   baniType?: BaniType;
-  pages?: any[];
+  pages?: AngPage[];
   isLoadingContent?: boolean;
   isMultiPage?: boolean;
   random?: boolean;
@@ -79,38 +85,39 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   // block once /api/ai-translations resolves. We hold the augmented
   // copies in state so the UI can rerender with the new
   // translation/pad-arth without blocking the initial paint.
-  const [processedGurbani, setProcessedGurbani] = useState<any[] | undefined>(gurbani);
-  const [processedPages, setProcessedPages] = useState<any[] | undefined>(pages);
+  const [processedGurbani, setProcessedGurbani] = useState<GurbaniVerse[] | undefined>(gurbani);
+  const [processedPages, setProcessedPages] = useState<AngPage[] | undefined>(pages);
 
   // AI translations arrive as a flat array per verse, each entry tagged with a
   // `type`:
   //   pss         → Prof Sahib Singh full translation  → ai.ss
   //   pss_simple  → Prof Sahib Singh - Short           → ai.pssSimple
   //   pss-padarth → Pad Arth word-by-word meanings     → ai.pss
-  const mergeAiTranslations = (verses: any[], data: any) => {
+  const mergeAiTranslations = (verses: GurbaniVerse[], data: AiTranslationsResponse) => {
     let scholarStatus = false;
     const processed = verses.map((verse) => {
-      const entries = data.verses?.[verse.verseId];
+      const entries = verse.verseId == null ? undefined : data.verses?.[verse.verseId];
       if (!Array.isArray(entries) || entries.length === 0) return verse;
 
-      const ofType = (type: string) => entries.filter((entry: any) => entry?.type === type);
+      const ofType = (type: string) =>
+        entries.filter((entry: AiTranslationEntry) => entry?.type === type);
 
       let text = '';
-      ofType('pss').forEach((item: any) => {
+      ofType('pss').forEach((item: AiTranslationEntry) => {
         text += item.translation_text + ' ';
         scholarStatus = Boolean(item.is_scholar_reviewed) || scholarStatus;
       });
 
       let shortText = '';
-      ofType('pss_simple').forEach((item: any) => {
+      ofType('pss_simple').forEach((item: AiTranslationEntry) => {
         shortText += item.translation_text + ' ';
       });
 
       let padArth = '';
       ofType('pss-padarth')
-        .flatMap((entry: any) => entry.words || [])
-        .sort((a: any, b: any) => a.translation_id - b.translation_id)
-        .forEach((item: any) => {
+        .flatMap((entry: AiTranslationEntry) => entry.words || [])
+        .sort((a: AiTranslationWord, b: AiTranslationWord) => a.translation_id - b.translation_id)
+        .forEach((item: AiTranslationWord) => {
           try {
             const parsed = JSON.parse(item.translation_text);
             padArth += `${parsed.word.unicode} - ${parsed.english_meaning},  `;
@@ -149,7 +156,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     // Multi-page (ang) mode resolves verses inside pages[*].page; single
     // shabad / hukamnama mode resolves directly from gurbani.
     const verseIds = isMultiPage
-      ? (pages || []).flatMap(({ page }: any) => page.map((verse: any) => verse.verseId))
+      ? (pages || []).flatMap(({ page }: AngPage) => page.map((verse: GurbaniVerse) => verse.verseId))
       : (gurbani || []).map((verse) => verse.verseId);
     const verseIdsKey = verseIds.join(',');
     // Same shabad re-passed with a new reference — keep the previously
@@ -177,17 +184,17 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
       body: JSON.stringify({ verse_id: verseIds, bani_type: baniType }),
     })
       .then((res) => res.json())
-      .then((data) => {
+      .then((data: AiTranslationsResponse) => {
         if (cancelled || !data?.verses) return;
         const fullTranslation = Object.values(data.verses).filter(
-          (entries: any) =>
+          (entries: AiTranslationEntry[]) =>
             Array.isArray(entries) &&
-            entries.some((entry: any) => entry?.type === 'pss' && entry.translation_text),
+            entries.some((entry: AiTranslationEntry) => entry?.type === 'pss' && entry.translation_text),
         );
 
         let scholarStatus = false;
         if (isMultiPage && pages) {
-          const augmentedPages = pages.map((pageData: any) => {
+          const augmentedPages = pages.map((pageData: AngPage) => {
             const { processed, scholarStatus: pageScholarStatus } = mergeAiTranslations(
               pageData.page,
               data,
@@ -290,8 +297,9 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     if (!pages || pages.length === 0) return null;
 
     const lastPage = pages[pages.length - 1];
-    const lastAng = lastPage.source.pageNo;
-    const source = lastPage.source.sourceId;
+    const lastAng = lastPage.source?.pageNo;
+    const source = lastPage.source?.sourceId ?? '';
+    if (lastAng == null) return null;
     const isMaxAngsReached = lastAng === (MAX_ANGS[source as keyof typeof MAX_ANGS] || MAX_ANGS['G']);
 
     if (isMaxAngsReached) return null;

@@ -6,6 +6,41 @@ export interface ShabadSource {
   pageNo: number;
 }
 
+export interface GurmukhiText {
+  gurmukhi?: string;
+  unicode?: string;
+}
+
+// Permissive banidb verse shape shared across the viewer / pothi / search
+// components, which each receive verse payloads with slightly different field
+// sets. Fields are optional so the various call sites' shapes are assignable,
+// and the index signature keeps any unmodelled field as `unknown` (not `any`).
+export interface GurbaniVerse {
+  verseId?: number;
+  shabadId?: number;
+  verse?: GurmukhiText;
+  larivaar?: GurmukhiText;
+  translation?: {
+    ai?: { pss?: string; ss?: string; pssSimple?: string };
+    [key: string]: unknown;
+  };
+  transliteration?: Record<string, unknown>;
+  visraam?: unknown;
+  pageNo?: number;
+  lineNo?: number;
+  source?: Partial<ShabadSource>;
+  [key: string]: unknown;
+}
+
+// One page of an ang (multi-page) response: the verses on the page plus the
+// page's own source metadata.
+export interface AngPage {
+  page: GurbaniVerse[];
+  source?: Partial<ShabadSource>;
+  pageno?: number;
+  [key: string]: unknown;
+}
+
 export interface ShabadRaag {
   raagId: number | null;
   gurmukhi: string | null;

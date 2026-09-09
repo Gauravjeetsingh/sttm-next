@@ -1,8 +1,8 @@
 export const getQueryParams = (
   qString: string = document.location.search
-): any => {
+): Record<string, string> => {
   const qs = qString.replace(/\+/g, ' ');
-  const params: any = {};
+  const params: Record<string, string> = {};
   const re = /[?&]?([^=]+)=([^&]*)/g;
   let tokens;
 

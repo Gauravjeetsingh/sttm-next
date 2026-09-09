@@ -21,7 +21,7 @@ export interface Verse {
         unicode?: string;
       };
     };
-    [key: string]: any;
+    [key: string]: unknown;
   };
   transliteration?: {
     english?: string;
@@ -34,5 +34,5 @@ export interface Verse {
   pageNo?: number;
   lineNo?: number;
   updated?: string;
-  visraam?: any;
+  visraam?: unknown;
 }

@@ -1,3 +1,4 @@
+import type { AngPage, GurbaniVerse } from '@/types/shabad';
 import React, { useEffect, useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
@@ -118,7 +119,7 @@ const Ang: React.FC<IAngProps> = ({
     };
   }
 
-  const pages = Object.values(angsDataMap).filter(pageData => !!pageData);
+  const pages = Object.values(angsDataMap).filter(pageData => !!pageData) as AngPage[];
   const gurbani = !angData ? null : isSehajPaathMode ? null : angData.page;
 
 
@@ -131,7 +132,7 @@ const Ang: React.FC<IAngProps> = ({
       pages={pages}
       highlight={highlight || 1}
       nav={nav}
-      info={info}
+      info={(info ?? {}) as GurbaniVerse}
       navArrows={navArrows}
     />
   )

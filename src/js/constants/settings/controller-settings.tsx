@@ -3,7 +3,7 @@ import { PrimaryButton, Icon } from '@khalisfoundation/sikhi-ui';
 import { IconLabel } from '@/components/Icons/CustomIcons';
 
 interface IGetControlsList {
-  controlAction: (obj: any) => void,
+  controlAction: (obj: Record<string, unknown>) => void,
   target: string,
   value: string,
 }
@@ -62,7 +62,7 @@ const getControlList = (
 }
 
 export const CONTROLLER_SETTINGS = (
-  updateSettings: (obj: any) => void,
+  updateSettings: (obj: Record<string, unknown>) => void,
   desktopSettings: any
 ) => {
   const { gurbani, translation, teeka, transliteration } = desktopSettings.fontSizes;
