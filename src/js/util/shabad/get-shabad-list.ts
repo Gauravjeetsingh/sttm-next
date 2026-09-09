@@ -1,5 +1,6 @@
 import { buildApiUrl } from '@sttm/banidb';
 import { SEARCH_TYPES } from '@/constants';
+import type { GurbaniVerse } from '@/types/shabad';
 import { toShabadURL } from '../url';
 import {
   translationMap,
@@ -37,7 +38,7 @@ export interface ShabadListItem {
   ang: string | number;
   writerName: string;
   /** Raw shabad object for extracting translations/transliterations per user settings */
-  raw: any;
+  raw: GurbaniVerse;
 }
 
 export const getShabadList = (q: string, { type, source, writer, raag, isGurmukhi, livesearch = true }: SearchParams): Promise<ShabadListItem[]> => {
