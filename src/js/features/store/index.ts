@@ -1,7 +1,7 @@
 import { compose, createStore, applyMiddleware, type AnyAction } from 'redux';
 import createDebounce from 'redux-debounced';
 import thunk from 'redux-thunk';
-import { persistStore, persistReducer } from 'redux-persist';
+import { persistStore, persistReducer, createTransform } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 
 import type { IShabad } from '@/types/shabad';
@@ -271,10 +271,21 @@ function rootReducer(state, action: AnyAction) {
   };
 }
 
+export const searchTabIsNotPersisted = createTransform<SearchState, Omit<SearchState, 'searchTabIndex'>>(
+  (state) => {
+    const stored: Partial<SearchState> = { ...state };
+    delete stored.searchTabIndex;
+    return stored as Omit<SearchState, 'searchTabIndex'>;
+  },
+  (persisted) => ({ ...persisted, searchTabIndex: 0 }),
+  { whitelist: ['search'] },
+);
+
 const persistConfig = {
   key: 'sttm',
   storage,
   whitelist: ['shortcuts', 'search', 'folders', 'pothi', 'homepageBackground', 'controllerShortcuts'],
+  transforms: [searchTabIsNotPersisted],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
