@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const sodhApi = process.env.SODH_API || process.env.SHABAD_REVIEW_API;
+    const sodhApi = process.env.SODH_API;
     if (!sodhApi) {
       return NextResponse.json(
         { status: 'error', message: 'Feedback service not configured' },

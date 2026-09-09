@@ -4,12 +4,18 @@
   "description": "Sevadaars are currently working hard to build a newer version of SikhiToTheMax website using modern web technologies.",
   "main": "index.js",
   "engines": {
-    "node": ">=18"
+    "node": ">=22.18"
   },
   "scripts": {
     "pre-push-message": "echo \"Before your push gets submitted to remote, we'll like to run some tests to avoid wasting your, reviewers' and CI's time. Thank you for being patient!\"",
+    "env:check": "node scripts/validate-env.mts",
+    "env:example": "node scripts/generate-env-example.mts",
+    "env:example:check": "node scripts/generate-env-example.mts --check",
+    "predev": "node scripts/validate-env.mts",
     "dev": "next dev",
+    "prebuild": "node scripts/validate-env.mts --prod",
     "build": "next build",
+    "prestart": "node scripts/validate-env.mts --prod",
     "start": "next start",
     "next:dev": "next dev",
     "next:build": "next build",

@@ -92,17 +92,26 @@ function toResult(data: unknown): QuotaResult | null {
   };
 }
 
+// Outcome of a quota store call. Callers distinguish a persistent
+// misconfiguration (4xx — wrong secret or wrong URL, never self-heals → fail
+// CLOSED) from a transient outage (5xx / network / timeout → fail OPEN briefly,
+// so a store blip doesn't take the whole AI feature down).
+export type QuotaOutcome =
+  | { status: 'ok'; quota: QuotaResult }
+  | { status: 'denied'; code: number }
+  | { status: 'unavailable'; reason: string };
+
 async function callUserStore(
   identity: Identity,
   action: 'peek' | 'consume',
-): Promise<QuotaResult | null> {
+): Promise<QuotaOutcome> {
   const { authHeader, deviceId, ipHash } = identity;
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   if (authHeader) headers.authorization = authHeader;
   else headers['x-internal-secret'] = INTERNAL_SECRET;
 
+  let res: Response;
   try {
-    let res: Response;
     if (action === 'peek') {
       const qs = authHeader
         ? ''
@@ -115,21 +124,58 @@ async function callUserStore(
         body: JSON.stringify(authHeader ? {} : { deviceId, ipHash }),
       });
     }
-    if (!res.ok) return null;
-    return toResult(await res.json());
-  } catch {
-    // Fail open: if the quota service is unreachable, don't block the user.
-    return null;
+  } catch (err) {
+    // Network / DNS / timeout — the store is unreachable. Transient → fail OPEN.
+    // eslint-disable-next-line no-console
+    console.warn(
+      `[khalis-ai] quota ${action} store unreachable at ${USER_STORE} — allowing the turn (fail open): ` +
+        (err instanceof Error ? err.message : String(err)),
+    );
+    return { status: 'unavailable', reason: 'unreachable' };
   }
+
+  if (!res.ok) {
+    // 4xx = we're calling the store wrong (wrong internal secret, or wrong
+    // URL/path). It never self-heals and is exactly the "silently unlimited"
+    // path → fail CLOSED. 5xx = the store itself is erroring → transient →
+    // fail OPEN.
+    if (res.status >= 400 && res.status < 500) {
+      // eslint-disable-next-line no-console
+      console.error(
+        `[khalis-ai] quota ${action} store responded ${res.status} — blocking the turn (fail closed). ` +
+          (res.status === 401 || res.status === 403
+            ? 'Check QUOTA_INTERNAL_SECRET matches the store.'
+            : 'Check KHALIS_USER_STORE_API.'),
+      );
+      return { status: 'denied', code: res.status };
+    }
+    // eslint-disable-next-line no-console
+    console.warn(
+      `[khalis-ai] quota ${action} store responded ${res.status} — allowing the turn (fail open).`,
+    );
+    return { status: 'unavailable', reason: `http_${res.status}` };
+  }
+
+  const quota = toResult(await res.json().catch(() => null));
+  if (!quota) {
+    // Unrecognized body — ambiguous, so treat it as a transient store problem
+    // (fail open) rather than blocking everyone on a response-shape change.
+    // eslint-disable-next-line no-console
+    console.warn(
+      `[khalis-ai] quota ${action} store returned an unrecognized body — allowing the turn (fail open).`,
+    );
+    return { status: 'unavailable', reason: 'bad_body' };
+  }
+  return { status: 'ok', quota };
 }
 
 /** Read the caller's remaining quota without consuming. */
-export function peekQuota(identity: Identity): Promise<QuotaResult | null> {
+export function peekQuota(identity: Identity): Promise<QuotaOutcome> {
   return callUserStore(identity, 'peek');
 }
 
 /** Consume one question (call once a turn has actually been served). */
-export function consumeQuota(identity: Identity): Promise<QuotaResult | null> {
+export function consumeQuota(identity: Identity): Promise<QuotaOutcome> {
   return callUserStore(identity, 'consume');
 }
 
@@ -162,4 +208,23 @@ export function rateLimitedResponse(
     }),
     { status: 429, headers },
   );
+}
+
+// Returned when the quota can't be confirmed (store misconfigured/unreachable)
+// and the proxy fails closed rather than serve an uncounted turn. 503 so it
+// reads as a service problem (not the user's fault or a real rate limit), with
+// a short retry-after; `x-quota-unavailable` lets the UI show an outage message
+// distinct from the daily-limit 429.
+export function quotaUnavailableResponse(newDeviceId: string | null): Response {
+  const headers = new Headers({
+    'content-type': 'application/json',
+    'cache-control': 'no-store',
+    'retry-after': '30',
+    'x-quota-unavailable': '1',
+  });
+  if (newDeviceId) headers.append('set-cookie', deviceCookie(newDeviceId));
+  return new Response(JSON.stringify({ error: 'quota_unavailable' }), {
+    status: 503,
+    headers,
+  });
 }

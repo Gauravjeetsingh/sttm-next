@@ -1,0 +1,5 @@
+# Standalone Node build/config scripts (run via `node --experimental-strip-types`).
+# They are type-checked by tsc, not by the app's eslint (which uses a Babel/React
+# parser that can't parse these standalone files).
+scripts/
+src/config/
