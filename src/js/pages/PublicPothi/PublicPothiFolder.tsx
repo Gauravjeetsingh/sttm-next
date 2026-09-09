@@ -1,5 +1,6 @@
 'use client';
 
+import type { GurbaniVerse } from '@/types/shabad';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useDispatch } from 'react-redux';
@@ -37,14 +38,14 @@ interface Props {
 // Shapes mirror the MyPothiFolder reader — fetched shabads/banis are
 // keyed by id so the render loop can interleave them in stored order.
 interface ShabadSection {
-  shabadInfo: any;
-  navigation?: any;
-  verses: any[];
+  shabadInfo: GurbaniVerse;
+  navigation?: { previous?: number | string; next?: number | string; current?: number | string };
+  verses: GurbaniVerse[];
 }
 
 interface BaniSection {
-  baniInfo: any;
-  verses: any[];
+  baniInfo: { baniName?: string } & Record<string, unknown>;
+  verses: GurbaniVerse[];
 }
 
 type FetchState = 'idle' | 'loading' | 'missing' | 'error' | 'ready';
@@ -438,7 +439,7 @@ const PublicPothiFolder: React.FC<Props> = ({ ownerId, folderId }) => {
                         isScroll={false}
                         gurbani={versesToGurbani(
                           section.verses.filter(
-                            (v: { mangalPosition?: string }) =>
+                            (v: GurbaniVerse) =>
                               v?.mangalPosition !== 'above',
                           ),
                           '',
