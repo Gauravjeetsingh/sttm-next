@@ -104,7 +104,10 @@ export type QuotaOutcome =
 async function callUserStore(
   identity: Identity,
   action: 'peek' | 'consume',
+  options: { tokens?: boolean; amount?: number } = {},
 ): Promise<QuotaOutcome> {
+  const { tokens = false, amount = 0 } = options;
+  const base = tokens ? '/quota/tokens' : '/quota';
   const { authHeader, deviceId, ipHash } = identity;
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   if (authHeader) headers.authorization = authHeader;
@@ -116,12 +119,16 @@ async function callUserStore(
       const qs = authHeader
         ? ''
         : `?deviceId=${encodeURIComponent(deviceId)}&ipHash=${encodeURIComponent(ipHash)}`;
-      res = await fetch(`${USER_STORE}/quota${qs}`, { headers });
+      res = await fetch(`${USER_STORE}${base}${qs}`, { headers });
     } else {
-      res = await fetch(`${USER_STORE}/quota/consume`, {
+      // A token consume carries the turn's chargeable-token `amount`; a question
+      // consume carries nothing but the anonymous identity.
+      const anonFields = authHeader ? {} : { deviceId, ipHash };
+      const body = tokens ? { amount, ...anonFields } : anonFields;
+      res = await fetch(`${USER_STORE}${base}/consume`, {
         method: 'POST',
         headers,
-        body: JSON.stringify(authHeader ? {} : { deviceId, ipHash }),
+        body: JSON.stringify(body),
       });
     }
   } catch (err) {
@@ -177,6 +184,21 @@ export function peekQuota(identity: Identity): Promise<QuotaOutcome> {
 /** Consume one question (call once a turn has actually been served). */
 export function consumeQuota(identity: Identity): Promise<QuotaOutcome> {
   return callUserStore(identity, 'consume');
+}
+
+/** Read the caller's remaining daily token budget without deducting. Same
+ *  fail-closed (4xx) / fail-open (5xx / unreachable) semantics as peekQuota. */
+export function peekTokenQuota(identity: Identity): Promise<QuotaOutcome> {
+  return callUserStore(identity, 'peek', { tokens: true });
+}
+
+/** Deduct a served turn's chargeable tokens from the caller's token budget.
+ *  Called once the turn's terminal event has reported the amount. */
+export function consumeTokenQuota(
+  identity: Identity,
+  amount: number,
+): Promise<QuotaOutcome> {
+  return callUserStore(identity, 'consume', { tokens: true, amount });
 }
 
 export function setQuotaHeaders(headers: Headers, quota: QuotaResult): void {
