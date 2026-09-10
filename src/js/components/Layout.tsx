@@ -1,3 +1,4 @@
+import type { GurbaniVerse } from '@/types/shabad';
 import React from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useIsMobile, useMediaQuery } from '@khalisfoundation/sikhi-ui';
@@ -50,14 +51,14 @@ interface LayoutProps {
   search?: string;
   defaultQuery?: string;
   isHome?: boolean;
-  multipleShabads?: any[];
+  multipleShabads?: GurbaniVerse[];
   isModalOpen?: boolean;
   modalOpened?: string;
   setOnlineMode: (online: boolean) => void;
   toggleDarkMode: () => void;
   closeSettingsPanel?: () => void;
   router?: any;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface LayoutState {
@@ -327,7 +328,7 @@ const ConnectedLayout = connect(
 )(Layout);
 
 interface LayoutWithRouterProps {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 const LayoutWithRouter: React.FC<LayoutWithRouterProps> = (props) => {

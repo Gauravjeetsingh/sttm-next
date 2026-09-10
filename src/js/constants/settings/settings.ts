@@ -171,7 +171,7 @@ export const QUICK_SETTINGS = ({
         {
           control: SizeControl,
           actionType: 'change',
-          action: (size: any) => { setFontSize(Number(size)); },
+          action: (size: string | number) => { setFontSize(Number(size)); },
           value: fontSize,
         },
         {

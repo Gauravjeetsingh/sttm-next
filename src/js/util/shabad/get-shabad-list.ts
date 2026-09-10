@@ -1,5 +1,6 @@
 import { buildApiUrl } from '@sttm/banidb';
 import { SEARCH_TYPES } from '@/constants';
+import type { GurbaniVerse } from '@/types/shabad';
 import { toShabadURL } from '../url';
 import {
   translationMap,
@@ -33,11 +34,11 @@ export interface ShabadListItem {
   shabadId: string | number;
   verse: string;
   sourceId: string;
-  sourceName: any;
-  ang: any;
+  sourceName: string;
+  ang: string | number;
   writerName: string;
   /** Raw shabad object for extracting translations/transliterations per user settings */
-  raw: any;
+  raw: GurbaniVerse;
 }
 
 export const getShabadList = (q: string, { type, source, writer, raag, isGurmukhi, livesearch = true }: SearchParams): Promise<ShabadListItem[]> => {
@@ -46,7 +47,7 @@ export const getShabadList = (q: string, { type, source, writer, raag, isGurmukh
     type === SEARCH_TYPES.ROMANIZED_FIRST_LETTERS_ANYWHERE;
 
   // If LiveSearch is disabled, then we get all the shabad's information including the verse, translation, etc.
-  const apiParams: Record<string, any> = { q, type, source, writer, offset, API_URL: process.env.API_URL, livesearch };
+  const apiParams: Record<string, string | number | boolean | undefined> = { q, type, source, writer, offset, API_URL: process.env.API_URL, livesearch };
   // Add raag parameter if provided and not 'all'
   if (raag && raag !== 'all') {
     apiParams.raag = raag;

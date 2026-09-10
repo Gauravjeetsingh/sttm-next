@@ -1,8 +1,9 @@
+import type { GurbaniVerse } from '@/types/shabad';
 import React from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShabadCard, Icon, PrimaryButton } from '@khalisfoundation/sikhi-ui';
+import { ShabadCard, Icon, PrimaryButton, type VisraamMap } from '@khalisfoundation/sikhi-ui';
 import {
   DEFAULT_FONT_SIZE,
   DEFAULT_TRANSLATION_FONT_SIZE,
@@ -31,7 +32,7 @@ import { IUser } from '@/types/user';
 import { ROUTES } from '@/routes';
 
 interface IShabadResultProps {
-  shabad: any;
+  shabad: GurbaniVerse;
   q: string;
   type: number;
   source: string;
@@ -140,7 +141,7 @@ const SearchResult: React.FC<IShabadResultProps> = ({
             lineHeight,
             translationFontSize: DEFAULT_TRANSLATION_FONT_SIZE / 16,
             transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,
-            visraam: shabad.visraam,
+            visraam: shabad.visraam as VisraamMap,
             isVisraam: true,
           }}
           actions={

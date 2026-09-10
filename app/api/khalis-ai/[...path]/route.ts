@@ -8,6 +8,7 @@ import {
   setQuotaHeaders,
   deviceCookie,
   rateLimitedResponse,
+  quotaUnavailableResponse,
   type QuotaResult,
 } from '@/util/khalis-ai-quota';
 
@@ -45,7 +46,8 @@ async function proxy(
   // Read-only quota for the UI's "N left today" hint — handled here, not forwarded.
   if (QUOTA_ENABLED && request.method === 'GET' && pathStr === 'quota') {
     const identity = resolveIdentity(request);
-    const quota = await peekQuota(identity);
+    const outcome = await peekQuota(identity);
+    const quota = outcome.status === 'ok' ? outcome.quota : null;
     const headers = new Headers({
       'content-type': 'application/json',
       'cache-control': 'no-store',
@@ -67,9 +69,21 @@ async function proxy(
   let quotaSnapshot: QuotaResult | null = null;
 
   if (identity) {
-    const quota = await peekQuota(identity);
-    quotaSnapshot = quota;
-    if (quota && !quota.allowed) return rateLimitedResponse(quota, identity.newDeviceId);
+    const outcome = await peekQuota(identity);
+    // Fail CLOSED on a 4xx (wrong secret / wrong URL): a persistent misconfig
+    // that never self-heals and is exactly the "silently unlimited" path, so
+    // block the turn — it surfaces loudly as "the AI stopped working" and gets
+    // fixed. Fail OPEN on a transient outage (5xx / network / timeout) so a
+    // brief store blip doesn't take the whole feature down (already logged in
+    // the quota util). KHALIS_AI_QUOTA_ENABLED=false skips all of this.
+    if (outcome.status === 'denied') {
+      return quotaUnavailableResponse(identity.newDeviceId);
+    }
+    if (outcome.status === 'ok') {
+      quotaSnapshot = outcome.quota;
+      if (!quotaSnapshot.allowed) return rateLimitedResponse(quotaSnapshot, identity.newDeviceId);
+    }
+    // outcome.status === 'unavailable' → proceed without a quota snapshot.
   }
 
   const headers = new Headers();
@@ -104,7 +118,7 @@ async function proxy(
   // the rare no-match / refusal.
   if (identity && upstream.ok) {
     const consumed = await consumeQuota(identity);
-    if (consumed) quotaSnapshot = consumed;
+    if (consumed.status === 'ok') quotaSnapshot = consumed.quota;
   }
 
   const responseHeaders = new Headers();

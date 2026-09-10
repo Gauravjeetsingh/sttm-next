@@ -14,9 +14,9 @@ export const useGetUser = <D>() => {
       apiClient(`${process.env.SP_API}/user`, {
         token: window.localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN),
       }),
-    onError: (e: any) => {
+    onError: (e: unknown) => {
       // eslint-disable-next-line no-console
-      console.log('Error: ' + e.message);
+      console.log('Error: ' + (e instanceof Error ? e.message : String(e)));
       localStorage.removeItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN);
     },
     enabled: !!userToken,

@@ -8,7 +8,7 @@ export async function POST(
     const { shabadId } = await params;
     const { email } = await request.json();
 
-    const sodhApi = process.env.SODH_API || process.env.SHABAD_REVIEW_API;
+    const sodhApi = process.env.SODH_API;
     if (!sodhApi) {
       return NextResponse.json(
         { status: 'error', message: 'Feedback service not configured' },

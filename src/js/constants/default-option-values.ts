@@ -51,3 +51,15 @@ export const DEFAULT_SEHAJ_PAATH_MODE = false;
 export const DEFAULT_CARTOONIFIED_PAGES = false;
 export const DEFAULT_SHABAD_AUDIO_PLAYER = true;
 export const DEFAULT_SG_BAANI_LENGTH = 's'
+
+// Presenter (fullscreen) view: how many verses are on screen at once. 0 shows
+// the whole shabad, which is the default — any other value pages through it.
+export const DEFAULT_PRESENT_VERSES_PER_PAGE = 0;
+
+// The range the "Verse by Verse" count can be set to. One verse is the least
+// that can be paged through; five is the most that still reads as a slide from
+// the back of a hall. Shared by the settings panel that writes the value and
+// the presenter that renders it, so a stored value out of range (an older
+// setting, or a hand-edited localStorage entry) can't page past the ceiling.
+export const MIN_PRESENT_VERSES_PER_PAGE = 1;
+export const MAX_PRESENT_VERSES_PER_PAGE = 5;

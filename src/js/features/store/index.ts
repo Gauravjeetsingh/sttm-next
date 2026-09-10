@@ -1,7 +1,7 @@
 import { compose, createStore, applyMiddleware, type AnyAction } from 'redux';
 import createDebounce from 'redux-debounced';
 import thunk from 'redux-thunk';
-import { persistStore, persistReducer } from 'redux-persist';
+import { persistStore, persistReducer, createTransform } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
 
 import type { IShabad } from '@/types/shabad';
@@ -40,6 +40,7 @@ import {
   LOCAL_STORAGE_KEY_FOR_VISRAAM_SOURCE,
   LOCAL_STORAGE_KEY_FOR_VISRAAMS_STYLE,
   LOCAL_STORAGE_KEY_FOR_SG_BAANI_LENGTH,
+  LOCAL_STORAGE_KEY_FOR_PRESENT_VERSES_PER_PAGE,
   LOCAL_STORAGE_KEY_FOR_MULTIPLE_SHABADS,
   LOCAL_STORAGE_KEY_FOR_CARTOONIFIED_PAGES,
   LOCAL_STORAGE_KEY_FOR_SHABAD_AUDIO_PLAYER,
@@ -68,6 +69,7 @@ import {
   DEFAULT_VISRAAM_SOURCE,
   DEFAULT_VISRAAM_STYLE,
   DEFAULT_SG_BAANI_LENGTH,
+  DEFAULT_PRESENT_VERSES_PER_PAGE,
   DEFAULT_MAHAAN_KOSH_TOOLTIP,
   LOCAL_STORAGE_KEY_FOR_ENGLISH_TRANSLATION_LANGUAGES,
   DEFAULT_ENGLISH_TRANSLATION_LANGUAGES,
@@ -227,6 +229,10 @@ export const initialState = {
     LOCAL_STORAGE_KEY_FOR_SG_BAANI_LENGTH,
     DEFAULT_SG_BAANI_LENGTH
   ),
+  presentVersesPerPage: getNumberFromLocalStorage(
+    LOCAL_STORAGE_KEY_FOR_PRESENT_VERSES_PER_PAGE,
+    DEFAULT_PRESENT_VERSES_PER_PAGE
+  ),
   isLoadingAng: false,
   isMahankoshTooltipActive: false,
   isMahankoshTooltipExplaination: false,
@@ -271,10 +277,21 @@ function rootReducer(state, action: AnyAction) {
   };
 }
 
+export const searchTabIsNotPersisted = createTransform<SearchState, Omit<SearchState, 'searchTabIndex'>>(
+  (state) => {
+    const stored: Partial<SearchState> = { ...state };
+    delete stored.searchTabIndex;
+    return stored as Omit<SearchState, 'searchTabIndex'>;
+  },
+  (persisted) => ({ ...persisted, searchTabIndex: 0 }),
+  { whitelist: ['search'] },
+);
+
 const persistConfig = {
   key: 'sttm',
   storage,
   whitelist: ['shortcuts', 'search', 'folders', 'pothi', 'homepageBackground', 'controllerShortcuts'],
+  transforms: [searchTabIsNotPersisted],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
