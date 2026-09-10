@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { checkAPIHealth, getShabadAudioUrl } from '@/util';
 import { HUKAMNAMA_AUDIO_URL } from '@/constants';
 
-export const useShabadAudio = (type: string | undefined, info: any) => {
+export const useShabadAudio = (type: string | undefined, info: { shabadId?: number | string }) => {
   const [shabadURL, setShabadURL] = useState('');
 
   useEffect(() => {

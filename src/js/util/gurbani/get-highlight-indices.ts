@@ -9,7 +9,7 @@ export const getHighlightIndices = (
   baani: string,
   query: string,
   type: number
-): any[] => {
+): number[] => {
   let start = -1;
   let end = -1;
   let highlightIndices: number[] = [];

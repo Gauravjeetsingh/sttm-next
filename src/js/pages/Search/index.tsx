@@ -25,7 +25,7 @@ const Search: React.FC<SearchProps> = ({
   autoDetectGurmukhi,
 }) => {
   // Prepare API parameters
-  const apiParams: Record<string, any> = { q, type, source, offset, writer, API_URL: process.env.API_URL };
+  const apiParams: Record<string, string | number | boolean | undefined> = { q, type, source, offset, writer, API_URL: process.env.API_URL };
   if (raag && raag !== 'all') {
     apiParams.raag = raag;
   }

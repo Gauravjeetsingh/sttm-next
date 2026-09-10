@@ -1,3 +1,4 @@
+import type { AiTranslationEntry, AiTranslationsResponse } from '@/types/ai-translations';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
@@ -410,7 +411,7 @@ function useProfSahibSinghTranslation(verseId: string | null): string | null {
     })
       .then((r) => r.json())
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .then((data: any) => {
+      .then((data: AiTranslationsResponse) => {
         if (cancelled) return;
         const entries = data?.verses?.[verseId];
         if (!Array.isArray(entries)) {
@@ -419,9 +420,9 @@ function useProfSahibSinghTranslation(verseId: string | null): string | null {
         }
         const full = entries
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          .filter((entry: any) => entry?.type === 'pss' && entry.translation_text)
+          .filter((entry: AiTranslationEntry) => entry?.type === 'pss' && entry.translation_text)
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          .map((entry: any) => entry.translation_text)
+          .map((entry: AiTranslationEntry) => entry.translation_text)
           .join(' ')
           .trim();
         setText(full || null);

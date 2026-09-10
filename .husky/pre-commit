@@ -6,5 +6,12 @@ if [ -n "$files" ]; then
   echo "$files" | xargs git add
 fi
 
+# Keep .env.example in sync with the env schema (single source of truth). If the
+# schema/kit/generator changed, regenerate and stage the sample so it never drifts.
+if git diff --cached --name-only --diff-filter=ACMRD | grep -qE 'src/config/env(-kit|\.schema)\.mts|scripts/generate-env-example\.mts'; then
+  npm run env:example || exit 1
+  git add .env.example
+fi
+
 npm test
 npm run test:lint

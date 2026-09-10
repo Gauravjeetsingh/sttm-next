@@ -5,7 +5,7 @@ interface FetchState {
   loading: boolean;
   res: Response | null;
   data: any;
-  error: any;
+  error: unknown;
 }
 
 interface FetchProps {
@@ -13,7 +13,7 @@ interface FetchProps {
   children: (state: FetchState) => React.ReactNode;
   options?: RequestInit;
   timeout?: number;
-  transform?: (res: Response) => Promise<any>;
+  transform?: (res: Response) => Promise<unknown>;
 }
 
 const Fetch: React.FC<FetchProps> = ({

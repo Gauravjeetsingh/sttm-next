@@ -9,7 +9,9 @@ The following is a set of guidelines for contributing to SikhiToTheMax and its p
 * Refactor existing class-based components to hooks based functional components in typescript.
 
 ## Env variables
-All the environment variables are documented in the .env.default file. Ask for their values to [gurjit](https://github.com/gurjit03), [amansingh](https://github.com/saintsoldierx).
+All environment variables are documented in `.env.example`, which is **auto-generated** from the schema in `src/config/env.schema.mjs` — run `npm run env:example` after changing the schema (do not edit `.env.example` by hand). Copy it to `.env` / `.env.local` and fill in the values (ask [gurjit](https://github.com/gurjit03) or [amansingh](https://github.com/saintsoldierx) for secrets).
+
+`dev`, `build` and `start` validate the environment first (`npm run env:check`) and refuse to start if anything is missing or malformed — listing every problem at once. Variables marked "required in production" fall back to a local default in dev but must be set for a production build.
 
 ## Styleguides
 

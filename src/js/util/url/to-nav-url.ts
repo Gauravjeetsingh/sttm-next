@@ -1,8 +1,8 @@
 interface IToNavURLArguments {
   type: string,
   info: {
-    source: {
-      sourceId: string
+    source?: {
+      sourceId?: string
     }
   }
 }
@@ -14,7 +14,7 @@ export const toNavURL = ({ type, info }: IToNavURLArguments) => {
     case 'shabad':
       return 'shabad?id=';
     case 'ang':
-      return `ang?source=${info.source.sourceId}&ang=`;
+      return `ang?source=${info.source?.sourceId ?? ""}&ang=`;
     default:
       return '';
   }

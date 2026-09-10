@@ -27,7 +27,7 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
   const { baanies } = useSundarGutka();
   const { addBaniToMultiView } = useMultiView();
   const sgBaaniLength = useAppSelector((state) => state.sgBaaniLength);
-  const lengthLabel = SG_BAANIS.find(({ length }: any) => length === sgBaaniLength)?.name;
+  const lengthLabel = SG_BAANIS.find(({ length }) => length === sgBaaniLength)?.name;
   const [showPicker, setShowPicker] = useState(false);
   // Rename flow mirrors the MyPothi convention — small dialog asks for
   // the new name, dispatches against the SG slice.
@@ -289,7 +289,7 @@ export const FolderGrid: React.FC<FolderGridProps> = ({ className, onBaniClick }
       <div className="sg-folders__header">
         <div className="sg-folders__length-selector">
           <span className="sg-folders__length-label">Bani Length</span>
-          {SG_BAANIS.map(({ name, length }: any) => (
+          {SG_BAANIS.map(({ name, length }) => (
             <PrimaryButton
               key={length}
               variant={sgBaaniLength === length ? 'default' : 'ghost'}

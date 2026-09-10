@@ -1,5 +1,8 @@
 export const openFreshworksWidget = () => {
-  if (typeof window !== 'undefined' && (window as any).FreshworksWidget) {
-    (window as any).FreshworksWidget('open');
+  const win = window as unknown as {
+    FreshworksWidget?: (action: string) => void;
+  };
+  if (typeof window !== 'undefined' && win.FreshworksWidget) {
+    win.FreshworksWidget('open');
   }
 };

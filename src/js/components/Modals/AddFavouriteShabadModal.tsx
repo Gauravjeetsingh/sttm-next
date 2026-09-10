@@ -1,3 +1,4 @@
+import type { GurbaniVerse } from '@/types/shabad';
 import React, { FormEvent, useState } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useDispatch } from 'react-redux';
@@ -18,8 +19,8 @@ const AddFavouriteShabadModal = (props: Props) => {
   // Native <option> elements ignore custom font-family in most
   // browsers, so feed Unicode Gurmukhi (which any OS font that supports
   // U+0A00 will render) instead of the legacy ASCII-mapped Gurmukhi.
-  const options = gurbaniVerses.map((gurbani: any) => ({
-    label: gurbani.verse.unicode,
+  const options = gurbaniVerses.map((gurbani: GurbaniVerse) => ({
+    label: gurbani.verse?.unicode ?? '',
     value: String(gurbani.verseId),
   }));
 
