@@ -19,9 +19,11 @@ function resetLabel(resetsAt?: number): string {
   return `in about ${mins} minute${mins === 1 ? '' : 's'}`;
 }
 
-// Shown in place of an answer when the daily question limit is hit (the proxy
-// returned 429; see the 'rate_limited' status in use-khalis-ai-turn.ts). Logged
-// out → a sign-in nudge (1/day → 5/day); logged in → come back tomorrow.
+// Shown in place of an answer when the daily token budget is spent (the proxy
+// returned 429; see the 'rate_limited' status in use-khalis-ai-turn.ts). The
+// budget is a per-day token allowance, not a fixed question count, so the copy
+// stays generic. Logged out → a sign-in nudge (higher daily allowance); logged
+// in → come back once it resets.
 export const KhalisAiRateLimitNotice: React.FC<KhalisAiRateLimitNoticeProps> = ({
   quota,
 }) => {
@@ -38,10 +40,10 @@ export const KhalisAiRateLimitNotice: React.FC<KhalisAiRateLimitNoticeProps> = (
     <div className="ai-answer-card">
       <p className="ai-answer-card__answer">
         {isLoggedIn
-          ? `You've reached your ${quota?.limit ?? 5} questions for today. Please come back ${resetLabel(
+          ? `You've reached your daily limit. Please come back ${resetLabel(
               quota?.resetsAt,
             )}.`
-          : "You've used your free question for today."}
+          : "You've reached today's free limit."}
       </p>
       {!isLoggedIn && (
         <PrimaryButton
@@ -51,7 +53,7 @@ export const KhalisAiRateLimitNotice: React.FC<KhalisAiRateLimitNoticeProps> = (
           className="ai-answer-card__login-btn"
           onClick={onLogin}
         >
-          Sign in to ask up to 5 a day
+          Sign in for a higher daily limit
         </PrimaryButton>
       )}
     </div>
