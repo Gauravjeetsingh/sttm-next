@@ -23,7 +23,8 @@ import {
   DEFAULT_SEHAJ_PAATH_MODE,
   DEFAULT_SG_BAANI_LENGTH,
   DEFAULT_CARTOONIFIED_PAGES,
-  DEFAULT_SHABAD_AUDIO_PLAYER
+  DEFAULT_SHABAD_AUDIO_PLAYER,
+  DEFAULT_PRESENT_VERSES_PER_PAGE
 } from '../../constants';
 import type { AppDispatch, RootState } from '../store';
 
@@ -194,6 +195,10 @@ export const setReadingMode = createAction(SET_READING_MODE);
 export const SET_SG_BAANI_LENGTH = 'SET_SG_BAANI_LENGTH';
 export const setSgBaaniLength = createAction(SET_SG_BAANI_LENGTH);
 
+// Presenter view only: verses on screen at once (0 = the whole shabad).
+export const SET_PRESENT_VERSES_PER_PAGE = 'SET_PRESENT_VERSES_PER_PAGE';
+export const setPresentVersesPerPage = createAction(SET_PRESENT_VERSES_PER_PAGE);
+
 export const SET_MULTIPLE_SHABADS = 'SET_MULTIPLE_SHABADS';
 export const setMultipleShabads = createAction(SET_MULTIPLE_SHABADS);
 
@@ -254,6 +259,7 @@ export const resetDisplayOptions = () => (dispatch: AppDispatch) => {
   dispatch(setSgBaaniLength(DEFAULT_SG_BAANI_LENGTH));
   dispatch(setCartoonifiedPages(DEFAULT_CARTOONIFIED_PAGES));
   dispatch(setShabadAudioPlayer(DEFAULT_SHABAD_AUDIO_PLAYER));
+  dispatch(setPresentVersesPerPage(DEFAULT_PRESENT_VERSES_PER_PAGE));
 };
 
 export const CHANGE_FONT = 'CHANGE_FONT';

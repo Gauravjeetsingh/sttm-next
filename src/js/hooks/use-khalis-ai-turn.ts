@@ -7,6 +7,12 @@ import {
   type ExplainVerseInput,
   type ShabadExplanation,
 } from '@/util/explain-api';
+import {
+  AI_STAGE_LABELS,
+  appendThinkingStep,
+  closeLastThinkingStep,
+  type ThinkingStep,
+} from '@/util/ai-thinking';
 
 export type KhalisAiStatus =
   | 'idle'
@@ -48,6 +54,11 @@ export interface KhalisAiTurnState {
   // Set only on a `/explain <shabadId>` turn: the structured explanation from the
   // explain endpoint, rendered in place of the usual grounded answer.
   explanation?: ShabadExplanation | null;
+  // Append-only record of the passes this turn took, built from the progress
+  // events' `detail`. Kept after the turn settles so the answer can be read
+  // back against how it was reached. Empty for an explain turn, which answers
+  // from its own endpoint and streams no progress.
+  thinking: ThinkingStep[];
 }
 
 const INITIAL: KhalisAiTurnState = {
@@ -60,17 +71,7 @@ const INITIAL: KhalisAiTurnState = {
   groundedVerseId: null,
   turnId: null,
   turnVersion: null,
-};
-
-// Human labels for the live progress stage, shown beside the typing dots.
-const AI_STAGE_LABELS: Record<string, string> = {
-  searching: 'Searching Gurbani…',
-  selecting_sources: 'Selecting shabads…',
-  generating: 'Writing an answer…',
-  rewriting: 'Refining the answer…',
-  validating: 'Checking the answer…',
-  checking_safety: 'Reviewing…',
-  auditing: 'Finishing up…',
+  thinking: [],
 };
 
 /** A human progress label for the current turn stage (e.g. "Searching Gurbani…"). */
@@ -108,7 +109,10 @@ function applyTurnEvent(
   getState: () => KhalisAiTurnState,
 ): void {
   if (event.type === 'progress') {
-    emit({ stage: event.data.stage as TurnStage });
+    emit({
+      stage: event.data.stage as TurnStage,
+      thinking: appendThinkingStep(getState().thinking, event),
+    });
     return;
   }
   if (event.type === 'sources') {
@@ -136,6 +140,7 @@ function applyTurnEvent(
       selectedShabadId: selected ?? getState().selectedShabadId,
       relatedShabadIds: related,
       relatedVerseIds,
+      thinking: closeLastThinkingStep(getState().thinking, event.emittedAt),
     });
     return;
   }
@@ -145,6 +150,7 @@ function applyTurnEvent(
     emit({
       turnId: event.data.turnId ?? getState().turnId,
       turnVersion: event.data.turnVersion ?? getState().turnVersion,
+      thinking: closeLastThinkingStep(getState().thinking, event.emittedAt),
     });
     const { outcome } = event.data;
     if (outcome === 'answer_complete') {
@@ -334,9 +340,11 @@ function loadStoredTurns(): ConversationTurn[] {
     if (!Array.isArray(parsed)) return [];
     // Keep only turns that reached a terminal state before the page unloaded —
     // a half-streamed 'loading' turn would show a stuck typing bubble on reload.
-    return parsed.filter(
-      (t) => t && typeof t.id === 'string' && isTerminalStatus(t.status),
-    );
+    // `thinking` is normalized because a thread stored before the trail existed
+    // has no such field, and the UI counts its steps.
+    return parsed
+      .filter((t) => t && typeof t.id === 'string' && isTerminalStatus(t.status))
+      .map((t) => (Array.isArray(t.thinking) ? t : { ...t, thinking: [] }));
   } catch {
     return [];
   }

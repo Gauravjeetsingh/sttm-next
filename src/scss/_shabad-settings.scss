@@ -681,6 +681,55 @@
   }
 }
 
+// Presenter View panel (fullscreen topbar only) — a single narrow column of
+// label/control rows, matching the Display panel's row rhythm and typography.
+.presenter-view-settings {
+  display: flex;
+  width: 100%;
+
+  // The Tooltip pins its own close button (24px square) 6px from the top-right
+  // of the popup. Meanings and Display keep that corner clear with a section
+  // heading; this panel has none — it opens straight onto its first row — so
+  // the button would land on the Verse by Verse toggle. Drop the rows past it.
+  padding-top: 16px;
+
+  // Hold one width across both states, so switching Verse by Verse on and
+  // revealing the "Verses on screen" row doesn't resize the popup under the
+  // cursor. Sized to the wider of the two rows (label + the 88px field).
+  min-width: 240px;
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  &__label {
+    margin: 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-medium);
+    line-height: 1;
+    color: var(--sui-semantic-accent-default);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 36px;
+  }
+
+  // "Verses on screen" — a two-digit count, so the field stays narrow rather
+  // than stretching across the row.
+  &__number-input.sui-input {
+    flex: 0 0 88px;
+    width: 88px;
+  }
+}
+
 // Section headings — same treatment as the Display / Meanings panel headings.
 .reading-mode-settings__heading,
 .audio-controls-settings__heading,

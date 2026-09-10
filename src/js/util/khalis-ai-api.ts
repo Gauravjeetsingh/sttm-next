@@ -159,8 +159,40 @@ export type TurnStage =
   | 'selecting_sources'
   | 'validating';
 
+// What a progress stage actually did, carried on the 'progress' event as
+// `data.detail`. Mirrors TurnProgressDetailSchema in @khalis-ai/contracts.
+//
+// Every field is optional by design: a stage publishes only what it knows, and
+// an older backend that emits no detail at all stays valid. Two guarantees from
+// the contract are worth knowing here, because the UI leans on them — the text
+// fields are English only (no Gurmukhi arrives this way), and none of them
+// carry Safe Translation text, since this stream runs ahead of the release
+// gate. Verse text reaches us through the Shabad reader API instead.
+export interface TurnProgressDetail {
+  // Which pass of a stage that can run more than once. Absent means a single
+  // pass; 2 means the first was rejected and retried.
+  attempt?: number;
+  // How many candidate shabads the stage was working over.
+  candidateCount?: number;
+  // The rewrite's restatement of the question actually searched on.
+  canonicalQuestion?: string;
+  concepts?: string[];
+  // Facet labels only — the facet passages themselves are search scaffolding
+  // and are deliberately not published.
+  facets?: string[];
+  focusAlignment?: 'aligned' | 'misaligned' | 'uncertain';
+  intent?: 'pastoral' | 'doctrinal' | 'practical' | 'general';
+  neededRegister?: string;
+  // Sentences in the draft the validator checked.
+  sentenceCount?: number;
+  // Whether the stage ran or was served from the retrieval cache. A trail that
+  // claims to show reasoning must not present a cache hit as work done.
+  source?: 'cached' | 'computed';
+}
+
 // Minimal typed view of the turn stream. `data` is narrowed by `type`; see
 // @khalis-ai/contracts (turn.ts) for the full shapes we depend on:
+//  - 'progress' -> { stage: TurnStage, detail?: TurnProgressDetail }
 //  - 'sources'  -> { candidates: CandidateShabad[], selectedShabadId }
 //  - 'terminal' -> { outcome, answer?, selectedShabad?, ... }
 export interface TurnEvent {
@@ -173,6 +205,10 @@ export interface TurnEvent {
     | string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any;
+  // ISO timestamp the backend stamped the event with. Optional here only so a
+  // hand-built event in a test needn't carry one; the contract always sends it.
+  // The thinking trail times a step by the gap to the following event.
+  emittedAt?: string;
   eventId: string;
   sequence: number;
 }
