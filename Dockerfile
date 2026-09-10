@@ -12,7 +12,7 @@
 #   AUDIO_TRANSCRIPTION_KEY   /  needed in the runner stage, not the build
 
 # ---- deps: install this app's node_modules ----
-FROM node:20-bookworm-slim AS deps
+FROM node:22-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 ARG NPM_TOKEN
@@ -20,7 +20,7 @@ ARG NPM_TOKEN
 RUN npm install --legacy-peer-deps
 
 # ---- builder: compile the Next.js app ----
-FROM node:20-bookworm-slim AS builder
+FROM node:22-bookworm-slim AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -41,7 +41,7 @@ ENV NODE_ENV=$NODE_ENV \
 RUN npm run build
 
 # ---- runner: slim production image ----
-FROM node:20-bookworm-slim AS runner
+FROM node:22-bookworm-slim AS runner
 WORKDIR /app
 
 ARG NODE_ENV=production
@@ -63,6 +63,10 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/next.config.js ./next.config.js
+# `npm start` fires the prestart hook (scripts/validate-env.mts), which imports
+# src/config/*.mts — both must exist in the runner or the container won't boot.
+COPY --from=builder /app/scripts ./scripts
+COPY --from=builder /app/src/config ./src/config
 
 EXPOSE 8080
 
