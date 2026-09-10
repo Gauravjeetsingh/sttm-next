@@ -45,6 +45,7 @@ import {
   SET_LOADING_ANG,
   SET_PREFETCH_ANG,
   SET_SG_BAANI_LENGTH,
+  SET_PRESENT_VERSES_PER_PAGE,
   SET_ERROR,
   CHANGE_FONT,
   SET_MULTIPLE_SHABADS,
@@ -89,6 +90,7 @@ import {
   LOCAL_STORAGE_KEY_FOR_RIGHT_ALIGN_VIEW,
   LOCAL_STORAGE_KEY_FOR_SEHAJ_PAATH_MODE,
   LOCAL_STORAGE_KEY_FOR_SG_BAANI_LENGTH,
+  LOCAL_STORAGE_KEY_FOR_PRESENT_VERSES_PER_PAGE,
   LOCAL_STORAGE_KEY_FOR_MULTIPLE_SHABADS,
   LOCAL_STORAGE_KEY_FOR_ENGLISH_TRANSLATION_LANGUAGES,
   LOCAL_STORAGE_KEY_FOR_HINDI_TRANSLATION_LANGUAGES,
@@ -522,6 +524,24 @@ export default function reducer(state, action: AnyAction) {
       return {
         ...state,
         lineHeight,
+      };
+    }
+
+    // Presenter view: 0 keeps the whole shabad on screen; any other N pages
+    // through it N verses at a time.
+    case SET_PRESENT_VERSES_PER_PAGE: {
+      const presentVersesPerPage = action.payload;
+
+      clickEvent({
+        action: SET_PRESENT_VERSES_PER_PAGE,
+        label: JSON.stringify(presentVersesPerPage),
+      });
+
+      saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_PRESENT_VERSES_PER_PAGE, presentVersesPerPage);
+
+      return {
+        ...state,
+        presentVersesPerPage,
       };
     }
 

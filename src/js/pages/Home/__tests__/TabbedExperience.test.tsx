@@ -311,29 +311,34 @@ describe('Home — tab switching shows correct UI', () => {
     );
   });
 
-  it('focuses Ask Khalis AI on load when ?mode=khalis-ai', async () => {
+  // The tab is never saved — not in storage, not in the URL — so every load of
+  // the homepage lands on the search form.
+  it('opens on Search Gurbani, resetting a tab left on Ask Khalis AI', async () => {
+    let store: any;
+    await act(async () => {
+      ({ store } = renderHome(1));
+    });
+    expect(store.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'search/setSearchTabIndex', payload: 0 })
+    );
+  });
+
+  it('opens on Search Gurbani even when the URL still carries ?mode=khalis-ai', async () => {
     mockSearchQuery = 'mode=khalis-ai';
     let store: any;
     await act(async () => {
       ({ store } = renderHome(0));
     });
-    expect(store.dispatch).toHaveBeenCalledWith(
+    expect(store.dispatch).not.toHaveBeenCalledWith(
       expect.objectContaining({ type: 'search/setSearchTabIndex', payload: 1 })
     );
+    expect(screen.getByTestId('search-bar-group')).toBeInTheDocument();
   });
 
-  it('syncs the URL to ?mode=khalis-ai when switching to Ask Khalis AI', () => {
+  it('does not write the tab to the URL when switching to Ask Khalis AI', () => {
     renderHome(0);
     fireEvent.click(screen.getAllByTestId('fateh-tab')[1]);
-    expect(mockReplace).toHaveBeenCalledWith('/?mode=khalis-ai', { scroll: false });
-  });
-
-  it('syncs the URL back to / when switching to Search Gurbani', async () => {
-    await act(async () => {
-      renderHome(1);
-    });
-    fireEvent.click(screen.getAllByTestId('fateh-tab')[0]);
-    expect(mockReplace).toHaveBeenCalledWith('/', { scroll: false });
+    expect(mockReplace).not.toHaveBeenCalled();
   });
 });
 

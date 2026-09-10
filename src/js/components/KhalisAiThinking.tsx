@@ -1,0 +1,61 @@
+import React from 'react';
+
+import {
+  formatStepDuration,
+  thinkingDetailLines,
+  type ThinkingStep,
+} from '@/util/ai-thinking';
+
+interface KhalisAiThinkingProps {
+  steps: ThinkingStep[] | undefined;
+  className?: string;
+}
+
+/**
+ * The trail of passes a Khalis AI turn took, as a collapsed disclosure under
+ * the answer — each step naming what that pass decided rather than just which
+ * phase ran. Built from the backend's `progress` events (see `ai-thinking`),
+ * and rendered both while the turn streams (the trail grows as it goes) and
+ * after it settles, so an answer can be read back against how it was reached.
+ *
+ * Collapsed by default: it is there for the reader who wants to check the
+ * working, not something the answer has to be read past.
+ */
+export const KhalisAiThinking: React.FC<KhalisAiThinkingProps> = ({ steps, className }) => {
+  if (!steps?.length) return null;
+
+  return (
+    <details className={`khalis-ai-thinking${className ? ` ${className}` : ''}`}>
+      <summary className="khalis-ai-thinking__summary">
+        How this answer was reached
+        <span className="khalis-ai-thinking__count">
+          {steps.length === 1 ? '1 step' : `${steps.length} steps`}
+        </span>
+      </summary>
+      <ol className="khalis-ai-thinking__steps">
+        {steps.map((step, index) => {
+          const lines = thinkingDetailLines(step.detail);
+          const duration = formatStepDuration(step.durationMs);
+          return (
+            // A stage can run more than once in a turn (a rejected pass is
+            // retried), so neither the stage nor its timestamp is unique on
+            // its own — the index is what keeps the pair apart.
+            <li key={`${step.stage}-${step.emittedAt ?? ''}-${index}`} className="khalis-ai-thinking__step">
+              <p className="khalis-ai-thinking__label">
+                {step.label}
+                {duration && <span className="khalis-ai-thinking__duration">{duration}</span>}
+              </p>
+              {lines.length > 0 && (
+                <ul className="khalis-ai-thinking__detail">
+                  {lines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </details>
+  );
+};

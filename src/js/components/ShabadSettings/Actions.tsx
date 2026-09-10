@@ -30,6 +30,16 @@ import { TEXTS } from '@/constants';
 
 type IconName = React.ComponentProps<typeof Icon>['name'];
 
+type ActionItem = {
+  label: string;
+  onClick: () => void;
+  /** Design-system icon name. */
+  name?: IconName;
+};
+
+const actionIcon = ({ name }: ActionItem): React.ReactNode =>
+  name ? <Icon name={name} className="sui-icon--sm" /> : null;
+
 interface ActionsProps {
   className?: string;
 }
@@ -143,7 +153,7 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
   // Add to Pothi / Multi View: shabad-based on a regular shabad; bani-based on
   // Sundar Gutka (see above). Open Ang stays hidden on Sundar Gutka — a bani
   // spans multiple angs, with no single ang to jump to.
-  let saveActions: { name: IconName; label: string; onClick: () => void }[] = [
+  let saveActions: ActionItem[] = [
     { name: 'pothi', label: 'Add to Pothi', onClick: handleAddToPothi },
     {
       name: isInMultiView ? 'x-circle-solid' : 'plus-circle',
@@ -164,11 +174,12 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
           ]
         : [];
   }
-  const openAngAction: { name: IconName; label: string; onClick: () => void }[] = isSundarGutka
+  const openAngAction: ActionItem[] = isSundarGutka
     ? []
     : [{ name: 'book-home', label: 'Open Ang', onClick: handleOpenAng }];
 
-  const actions: { name: IconName; label: string; onClick: () => void }[] = [
+
+  const actions: ActionItem[] = [
     {
       name: isUserFavourite ? 'star-solid' : 'star',
       label: isUserFavourite ? 'Remove from Favourites' : 'Add to Favourites',
@@ -189,17 +200,17 @@ export const Actions: React.FC<ActionsProps> = ({ className }) => {
       scrollLeftLabel="Scroll actions left"
       scrollRightLabel="Scroll actions right"
     >
-      {actions.map(({ name, label, onClick }) => (
+      {actions.map((action) => (
         <PrimaryButton
-          key={label}
+          key={action.label}
           variant="light"
           size="sm"
           shape="rounded-md"
           className="settings-actions-bar__btn"
-          leftIcon={<Icon name={name} className="sui-icon--sm" />}
-          onClick={onClick}
+          leftIcon={actionIcon(action)}
+          onClick={action.onClick}
         >
-          {label}
+          {action.label}
         </PrimaryButton>
       ))}
     </ScrollRow>

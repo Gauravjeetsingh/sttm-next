@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
-import { useRouter, useSearchParams } from 'next/navigation';
 
 import SearchForm from '@/components/Search/SearchForm';
 import SearchBarGroup from '@/components/Search/SearchBarGroup';
@@ -39,17 +38,15 @@ interface HomeProps {
 const Home: React.FC<HomeProps> = ({ history }) => {
   const dispatch = useDispatch();
   const searchTabIndex = useAppSelector((state) => state.search?.searchTabIndex ?? 0);
-  const router = useRouter();
-  const searchParams = useSearchParams();
 
-  // Deep-link the active tab from the URL, which is authoritative: only
-  // ?mode=khalis-ai focuses Ask Khalis AI; a bare homepage (or any other mode)
-  // shows Search. Without this reset, a persisted tab index would leave the
-  // homepage on Khalis AI even when the URL didn't ask for it.
+  // The homepage always opens on Search Gurbani. Which tab is showing is
+  // throwaway UI state, never a saved preference: nothing writes it to storage
+  // (see the store's transform) or to the URL, and landing here resets whatever
+  // the tab was left on earlier in the session. So a refresh — from any URL —
+  // shows the search form, never Ask Khalis AI.
   useEffect(() => {
-    const mode = searchParams.get('mode');
-    dispatch(setSearchTabIndex(mode === 'khalis-ai' ? 1 : 0));
-  }, [searchParams, dispatch]);
+    dispatch(setSearchTabIndex(0));
+  }, [dispatch]);
   // When a homepage background image is active, frost the search bars
   // so they read against the photo. Otherwise let the library's
   // default gradient wrapper apply.
@@ -207,8 +204,6 @@ const Home: React.FC<HomeProps> = ({ history }) => {
                 onChange={(i: number) => {
                   if (i === 1) clickEvent({ action: ACTIONS.ASK_TAB_SELECTED, label: `from_tab:${searchTabIndex}` });
                   dispatch(setSearchTabIndex(i));
-                  // Keep the URL in sync so the mode is shareable/bookmarkable.
-                  router.replace(i === 1 ? '/?mode=khalis-ai' : '/', { scroll: false });
                 }}
               >
                 <div className="search-tab-header">

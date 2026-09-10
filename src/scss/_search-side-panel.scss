@@ -240,7 +240,7 @@
     }
 
     &__answer {
-      font-weight: var(--sui-typography-font-weights-regular);
+      font-weight: var(--sui-typography-font-weights-normal);
       font-size: var(--sui-typography-font-sizes-base);
       line-height: var(--sui-typography-line-heights-base);
       margin: 0;
@@ -515,6 +515,23 @@
     border-bottom: 1px solid color-mix(in srgb, var(--sui-colors-amber) 35%, transparent);
   }
 
+  // Suggested-command chips above the composer input (e.g. "Explain this
+  // Shabad") — offered as things you can ask Khalis AI, so they read as pills
+  // rather than page actions.
+  &__commands {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--sui-spacing-1);
+    padding: var(--sui-spacing-2) 0 0;
+  }
+
+  &__command {
+    // Fully rounded, hugging its label — a suggestion, not a primary action.
+    border-radius: var(--sui-radii-full);
+    white-space: nowrap;
+  }
+
   &__disclaimer {
     text-align: center;
     font-size: var(--sui-typography-font-sizes-xs);
@@ -554,4 +571,70 @@
   // Theme-aware muted foreground so the hint stays legible in dark mode. A raw
   // `opacity` here rendered as dark-on-dark and was almost invisible.
   color: var(--sui-semantic-foreground-muted);
+}
+
+// The trail of passes a Khalis AI turn took ("How this answer was reached"),
+// shown under the answer as a collapsed disclosure. Ancestor-independent like
+// the typing indicator, so it can sit anywhere a turn is rendered — see
+// components/KhalisAiThinking.tsx.
+.khalis-ai-thinking {
+  align-self: flex-start;
+  width: 100%;
+  padding: var(--sui-spacing-2);
+  border: 1px solid var(--sui-semantic-border-muted);
+  border-radius: var(--sui-radii-md);
+  background: var(--sui-semantic-background-glass);
+  color: var(--sui-semantic-foreground-secondary);
+  font-size: var(--sui-typography-font-sizes-sm);
+  line-height: var(--sui-typography-line-heights-base);
+
+  &__summary {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sui-spacing-2);
+    cursor: pointer;
+    font-weight: var(--sui-typography-font-weights-medium);
+    color: var(--sui-semantic-accent-default);
+  }
+
+  // Step count beside the summary, and the per-step duration — both are
+  // secondary to the text they trail, so they share one muted treatment.
+  &__count,
+  &__duration {
+    font-weight: var(--sui-typography-font-weights-normal);
+    font-size: var(--sui-typography-font-sizes-xs);
+    color: var(--sui-semantic-foreground-tertiary);
+    // Durations sit in a column down the trail; tabular figures keep them from
+    // shifting as the digits change.
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-2);
+    margin: var(--sui-spacing-2) 0 0;
+    padding-left: var(--sui-spacing-4);
+  }
+
+  &__label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sui-spacing-1);
+    margin: 0;
+    font-weight: var(--sui-typography-font-weights-medium);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  // What the pass decided. Kept lighter than the step label so the trail can be
+  // skimmed by label alone.
+  &__detail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: var(--sui-spacing-1) 0 0;
+    padding-left: var(--sui-spacing-3);
+    color: var(--sui-semantic-foreground-secondary);
+    overflow-wrap: anywhere;
+  }
 }

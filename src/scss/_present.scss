@@ -1,8 +1,10 @@
-// Fullscreen "Present" mode: the whole shabad, scrollable, with an
-// auto-hiding top bar (Meanings/Display/All Options), an always-visible exit
-// button pinned to the top-left corner, and previous/next-shabad links
-// inline at the end of the shabad's own content. See
-// src/js/components/Present/Present.tsx.
+// Fullscreen "Present" mode: the shabad — whole and scrollable by default, or
+// N verses at a time once Presenter View's "Verse by Verse" is on — with an
+// auto-hiding top bar (Meanings/Display/Presenter View/All Options), an
+// always-visible exit button pinned to the top-right corner, side arrows for
+// paging through a shabad that doesn't fit on one screen, and previous/next-
+// shabad links inline at the end of the shabad's own content.
+// See src/js/components/Present/Present.tsx.
 
 .present-overlay {
   position: fixed;
@@ -21,9 +23,42 @@
     align-items: center;
     gap: 12px;
     padding: 18px 24px;
+    // The bar borrows `shabad-settings` for its button styling, which also
+    // sizes it to the reading column (width 100%, capped at the content width,
+    // auto margins). In fullscreen there is no column to line up with — the
+    // controls belong against the edge of the screen, level with the exit
+    // button — so the sizing half is dropped here.
+    width: auto;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+
+    // Dropped for the same reason: `shabad-settings` pins itself to the top of
+    // the scrolling reading column (`position: sticky; z-index: 60`). Here the
+    // bar is a flex row in a fixed overlay that never scrolls, so sticky buys
+    // nothing — and the z-index actively breaks things. The bar's box spans the
+    // full width of the screen, so it lies over the exit button pinned in the
+    // top-right corner; at z-index 60 it paints above it and eats the click.
+    //
+    // Qualified with the borrowed class on purpose: that sticky rule is
+    // `.shabad-settings:not(:empty)`, which carries two classes' worth of
+    // specificity, so a bare `.present-overlay__topbar` would lose to it no
+    // matter how late this file is loaded. (The width/margin resets above have
+    // no such problem — they override the plain `.shabad-settings` block, which
+    // this selector already outweighs on source order.)
+    //
+    // The same rule also sets a `transition` for the stuck-pill treatment
+    // (padding/background/shadow), which would likewise outweigh — and so
+    // silently drop — the opacity fade below, leaving the bar to snap in and
+    // out instead of fading. Both belong in here for that reason.
+    &.shabad-settings {
+      position: static;
+      z-index: auto;
+      transition: opacity var(--sui-transitions-duration-normal, 200ms) ease;
+    }
+
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--sui-transitions-duration-normal, 200ms) ease;
 
     &--visible {
       opacity: 1;
@@ -31,9 +66,13 @@
     }
   }
 
-  // Always reachable, independent of the topbar's idle fade — pinned past
-  // the topbar's own right edge (not inside it) so it stays put regardless of
-  // whether Meanings/Display/All Options are showing.
+  // Always reachable, independent of the topbar's idle fade — a sibling of the
+  // bar rather than a button inside it, so it stays put regardless of whether
+  // Meanings/Display/Presenter View/All Options are showing. It is overlaid on
+  // the topbar's right end (the bar's box runs the full width of the screen,
+  // even though its buttons are grouped at the left), so it has to out-stack
+  // the bar to stay clickable — hence `z-index` here and the neutered stacking
+  // on `&__topbar` above.
   &__exit {
     position: absolute;
     top: 18px;
@@ -42,6 +81,7 @@
   }
 
   &__stage {
+    position: relative; // anchors the paging arrows to the reading area
     flex: 1;
     min-height: 0;
     display: flex;
@@ -53,11 +93,114 @@
     padding: 24px 48px;
     overflow-y: auto;
     @include scrollbar;
+
+    // Paged: centred on the page the way a presenter slide reads — vertically
+    // as well as horizontally, text included — rather than pinned under the
+    // topbar. The wider gutters keep verses clear of the side arrows.
+    &--paged {
+      justify-content: center;
+      text-align: center;
+      padding-left: 88px;
+      padding-right: 88px;
+
+      @include mobile {
+        padding-left: 56px;
+        padding-right: 56px;
+      }
+    }
+
+    // One or two verses on a page: rather than a compact block floating in the
+    // middle of an otherwise empty screen, the page's content is distributed
+    // down the full height. What gets spread depends on how much is on screen
+    // — a lone verse has nothing to be spaced against, so the distribution
+    // moves inside it (see the `:only-child` rule below). Three or more verses
+    // are left as a centred stack: by then the block fills the screen on its
+    // own, and even gaps would only pull a verse away from its translations.
+    //
+    // `space-evenly` throughout, not `space-between`: the content keeps a
+    // margin at the top and bottom of the screen. With just a Gurmukhi line
+    // and one translation, pinning them to opposite edges reads as broken
+    // rather than spacious.
+    &--spread {
+      // The content below fills the height on its own, so the centring from
+      // `--paged` has nothing left to do — and dropping it keeps the top of an
+      // over-tall page reachable once the stage starts scrolling.
+      justify-content: flex-start;
+
+      // GurbaniVerseList wraps its view in `.sui-shabad-content`, so this sits
+      // between the stage and the verse list. By default it is a plain block
+      // box of content height, which is enough to break the whole chain: the
+      // list's `flex` below has no flex container to act on, so everything
+      // collapses to its natural height at the top of the screen. Filling the
+      // stage and handing that height down is this element's only job here.
+      //
+      // `flex: 1 0 auto` rather than `height: 100%` — a percentage height
+      // resolves against the stage's content box and then adds the stage's own
+      // 24px vertical padding on top, so the content ends up taller than the
+      // stage and it scrolls even when everything fits. Growing into the free
+      // space instead lands exactly inside the padding, and `flex-shrink: 0`
+      // keeps a page that outgrows the screen at its natural height (scrolling)
+      // rather than squashing the verses together.
+      .sui-shabad-content {
+        flex: 1 0 auto;
+        display: flex;
+        flex-direction: column;
+      }
+
+      // Fills `.sui-shabad-content` and spreads the verses it holds. The flex
+      // column and its 24px gap already come from _shabad-page.scss; that gap
+      // stays the floor for the distributed spacing.
+      .sui-mixed-view-baani {
+        flex: 1 0 auto;
+        justify-content: space-evenly;
+      }
+
+      // A single verse on the page: its own parts — the Gurmukhi line,
+      // transliteration, each translation, steek — become the things spread
+      // down the screen. (Empty language containers are already dropped from
+      // the layout by the design system's own `> *:empty` rule, so they take
+      // no share of the space.) Deliberately scoped to `:only-child`: with two
+      // verses each one stays a tight unit, and the space opens up between the
+      // two of them instead.
+      .sui-mixed-view-baani-wrapper:only-child {
+        flex: 1 0 auto;
+        justify-content: space-evenly;
+      }
+    }
+  }
+
+  // Paging within the shabad, on either side of the reading area. Always on
+  // screen (the idle fade would strand a reader mid-shabad) and centred
+  // vertically so they sit beside the verses rather than over them.
+  &__page-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+
+    &--prev {
+      left: 16px;
+    }
+
+    &--next {
+      right: 16px;
+    }
+
+    @include mobile {
+      &--prev {
+        left: 4px;
+      }
+
+      &--next {
+        right: 4px;
+      }
+    }
   }
 
   // Previous/next shabad links, right after the last verse — scrolls with
   // the content instead of floating over it, so it's reached by finishing
-  // the shabad rather than being on screen the whole time.
+  // the shabad rather than being on screen the whole time. Not rendered at
+  // all while the shabad is paged; the side arrows move through it there.
   &__nav {
     flex-shrink: 0;
     display: flex;

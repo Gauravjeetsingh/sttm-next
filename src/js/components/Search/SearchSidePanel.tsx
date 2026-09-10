@@ -10,6 +10,7 @@ import { SEARCH_TYPES } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
 import { KhalisAiTyping } from '@/components/KhalisAiTyping';
+import { KhalisAiThinking } from '@/components/KhalisAiThinking';
 import type { ShabadListItem as Suggestion } from '@/util/shabad/get-shabad-list';
 import SearchForm from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
@@ -28,6 +29,9 @@ import {
   AI_RELATED_GURBANI_FONT_SIZE,
   AI_RELATED_TRANSLATION_FONT_SIZE,
 } from '@/constants';
+import { ShabadExplain } from '@/components/ShabadExplain/ShabadExplain';
+import { inlineMarkdown } from '@/util/inline-markdown';
+import { ExplainShabadChip } from './ExplainShabadChip';
 import { KhalisAiRateLimitNotice } from './KhalisAiRateLimitNotice';
 
 interface SearchSidePanelProps {
@@ -540,7 +544,7 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
             scrollToHighlightedVerse();
           }}
         >
-          <Icon name="maximize" size={16} />
+          <Icon name="custom-maximize" size={16} />
         </PrimaryButton>
       )}
       <div className="ai-answer-card__body">
@@ -550,7 +554,11 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
               {groundingHeading(shabad.writer, shabad.ang)}
             </p>
           )}
-          <p className="ai-answer-card__answer">{turn.answer || turn.message}</p>
+          {/* The answer is model-written, so it can carry inline emphasis;
+              `turn.message` is our own copy and passes through unchanged. */}
+          <p className="ai-answer-card__answer">
+            {turn.answer ? inlineMarkdown(turn.answer) : turn.message}
+          </p>
         </div>
         {/* Only in the full-width chat: the split layout has the whole Shabad
             open in the reading pane beside it. */}
@@ -599,7 +607,7 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
             scrollToHighlightedVerse();
           }}
         >
-          <Icon name="maximize" size={16} />
+          <Icon name="custom-maximize" size={16} />
         </PrimaryButton>
         <div className="ai-answer-card__preview">
           {previewLines(lines, groundedVerseId).map((line) => (
@@ -651,12 +659,22 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
         {turn.question}
       </div>
       <div className="khalis-ai-chat__message khalis-ai-chat__message--assistant">
+        {/* Outside the status branch below, so the trail is there while the
+            turn is still streaming (it grows a step at a time) and stays put
+            once the answer lands. Renders nothing until the first progress
+            event, and never for an explain turn — that answers from its own
+            endpoint and streams no progress. */}
+        <KhalisAiThinking steps={turn.thinking} />
         {turn.status === 'loading' ? (
           <KhalisAiTyping
             label={process.env.NODE_ENV === 'development' ? aiTurnStageLabel(turn) : undefined}
           />
         ) : turn.status === 'rate_limited' ? (
           <KhalisAiRateLimitNotice quota={turn.quota} />
+        ) : turn.explanation ? (
+          // A `/explain <shabadId>` turn — a formatted explanation rather than a
+          // grounded answer, so no answer card and no related shabads.
+          <ShabadExplain explanation={turn.explanation} />
         ) : isTerminalEmpty ? (
           <div className="ai-answer-card">
             <p className="ai-answer-card__answer">
@@ -778,6 +796,8 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                   )}
                 </div>
                 <div className="khalis-ai-chat__composer">
+                  {/* Suggested commands, sitting directly above the input. */}
+                  <ExplainShabadChip />
                   <p className="khalis-ai-chat__disclaimer">
                     Khalis AI doesn&apos;t generate Gurbani — it retrieves Shabads and rephrases their published translations.
                   </p>
