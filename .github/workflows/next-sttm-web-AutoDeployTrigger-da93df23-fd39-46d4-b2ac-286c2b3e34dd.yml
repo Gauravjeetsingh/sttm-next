@@ -50,5 +50,6 @@ jobs:
             KHALIS_AI_ORIGIN=${{ secrets.KHALIS_AI_ORIGIN }}
             AUDIO_TRANSCRIPTION_URL=${{ secrets.AUDIO_TRANSCRIPTION_URL }}
             AUDIO_TRANSCRIPTION_KEY=${{ secrets.AUDIO_TRANSCRIPTION_KEY }}
+            QUOTA_INTERNAL_SECRET=${{ secrets.QUOTA_INTERNAL_SECRET }}
 
 
