@@ -217,7 +217,7 @@ export const AskKhalisAI = ({
 };
 
 function quotaHintText(quota: QuotaInfo): string {
-  if (quota.remaining <= 0) return 'No questions left today';
-  if (quota.remaining === 1) return '1 question left today';
-  return `${quota.remaining} questions left today`;
+  if (quota.remaining <= 0) return 'No tokens left today';
+  if (quota.remaining === 1) return '1 token left today';
+  return `${quota.remaining} tokens left today`;
 }
