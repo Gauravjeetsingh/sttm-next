@@ -805,6 +805,9 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                     wrapperVariant="default"
                     defaultSource={urlSource}
                     onSubmit={askFollowUp}
+                    // Disable the composer and block sending while a turn is
+                    // streaming, so a follow-up can't abort the in-flight answer.
+                    busy={conversation.some((turn) => turn.status === 'loading')}
                     // Don't auto-focus (which pops the mobile keyboard and hides
                     // the loading answer) when a question is already pending —
                     // either we arrived here from a submitted question or a turn
