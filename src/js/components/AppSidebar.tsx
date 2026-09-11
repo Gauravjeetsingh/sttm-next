@@ -1,7 +1,7 @@
 import React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
-import { Sidebar, Icon, DoodleLogo, PrimaryButton, useKeyboardShortcut } from '@khalisfoundation/sikhi-ui';
+import { Sidebar, Icon, DoodleLogo, PrimaryButton, useKeyboardShortcut, type IconName } from '@khalisfoundation/sikhi-ui';
 import { setSidebarOpen } from '@/features/actions';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
@@ -15,7 +15,7 @@ import { logout } from '@/util/auth';
 const OLD_VERSION_URL = 'https://sikhitothemax.org';
 
 interface NavRoute {
-  icon: string;
+  icon: IconName;
   label: string;
   to?: string;
   action?: 'login' | 'logout';
@@ -117,7 +117,7 @@ export const AppSidebar = () => {
         .map((route) => (
           <React.Fragment key={route.to || route.action}>
             <Sidebar.Item
-              icon={<Icon name={route.icon as any} className="sui-icon--sm" />}
+              icon={<Icon name={route.icon} className="sui-icon--sm" />}
               label={route.label}
               isActive={route.to ? pathname === route.to : false}
               onClick={() => {
