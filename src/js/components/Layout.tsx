@@ -57,7 +57,7 @@ interface LayoutProps {
   setOnlineMode: (online: boolean) => void;
   toggleDarkMode: () => void;
   closeSettingsPanel?: () => void;
-  router?: any;
+  router?: { push: (href: string) => void; replace: (href: string) => void };
   [key: string]: unknown;
 }
 
@@ -66,7 +66,7 @@ interface LayoutState {
   errorProps?: {
     title: string;
     description: string;
-    image: any;
+    image: typeof SachKaur | typeof BalpreetSingh;
   };
   showScrollToTop: boolean;
 }
@@ -234,12 +234,12 @@ class Layout extends React.PureComponent<LayoutProps, LayoutState> {
       // token was accepted, then the page was thrown away.)
       params.delete('token');
       const rest = params.toString();
-      router.replace(rest ? `${pathname}?${rest}` : pathname || '/');
+      router?.replace(rest ? `${pathname}?${rest}` : pathname || '/');
     }
     // @TODO: use redux to remove user sesssion
     if (logout === 'success') {
       window.localStorage.removeItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN);
-      router.push('/');
+      router?.push('/');
     }
     return;
   }
