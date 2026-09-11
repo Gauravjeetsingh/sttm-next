@@ -323,16 +323,17 @@ describe('Home — tab switching shows correct UI', () => {
     );
   });
 
-  it('opens on Search Gurbani even when the URL still carries ?mode=khalis-ai', async () => {
+  // The ?mode=khalis-ai deep-link opens Ask Khalis AI; a bare homepage still
+  // resets to Search (covered by the test above).
+  it('opens on Ask Khalis AI when the URL carries ?mode=khalis-ai', async () => {
     mockSearchQuery = 'mode=khalis-ai';
     let store: any;
     await act(async () => {
       ({ store } = renderHome(0));
     });
-    expect(store.dispatch).not.toHaveBeenCalledWith(
+    expect(store.dispatch).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'search/setSearchTabIndex', payload: 1 })
     );
-    expect(screen.getByTestId('search-bar-group')).toBeInTheDocument();
   });
 
   it('does not write the tab to the URL when switching to Ask Khalis AI', () => {
