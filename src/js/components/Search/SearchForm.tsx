@@ -555,8 +555,9 @@ export default class SearchForm extends React.PureComponent<
     // We are only showing keyboard :
     // If they falls in the gurmukhi keyboard category && keyboard is already open/active.
     // If keyboard is closed already, no need to set it as active.
-    const isShowKeyboard =
-      this._isShowKeyboard(newSearchType) && displayGurmukhiKeyboard;
+    const isShowKeyboard = Boolean(
+      this._isShowKeyboard(newSearchType) && displayGurmukhiKeyboard,
+    );
 
     if (isSearchTypeToAngSearchType) {
       newSourceType = Object.keys(SOURCES_WITH_ANG).includes(newSourceType)
