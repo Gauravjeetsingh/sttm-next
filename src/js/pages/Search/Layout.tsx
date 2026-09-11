@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import type { GurbaniVerse } from '@/types/shabad';
 import { useRouter } from 'next/navigation';
 
 import { Pagination } from '@khalisfoundation/sikhi-ui';
@@ -101,7 +102,7 @@ const Layout: React.FC<LayoutProps> = ({ pages, offset, q, type, source, results
         q={q}
         type={type}
         source={source}
-        shabads={shabads}
+        shabads={shabads as GurbaniVerse[]}
         {...props}
       />
 

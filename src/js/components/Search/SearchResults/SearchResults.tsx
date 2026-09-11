@@ -4,9 +4,10 @@ import cx from 'classnames';
 import SearchResult from './SearchResult';
 import { SEARCH_TYPES } from '@/constants';
 import { getVerseId } from '@/util/api/shabad';
+import type { GurbaniVerse } from '@/types/shabad';
 
 interface SearchResultsProps {
-  shabads: any[];
+  shabads: GurbaniVerse[];
   q: string;
   type: number;
   source: string;
@@ -43,7 +44,7 @@ const SearchResults: React.FC<SearchResultsProps> = React.memo(({ shabads, type,
     <>
       {warning}
       <ul className={searchResultsClassName}>
-        {shabads.map((shabad: any) => (
+        {shabads.map((shabad: GurbaniVerse) => (
           <SearchResult
             key={getVerseId(shabad)}
             type={type}
