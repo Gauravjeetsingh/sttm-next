@@ -2,14 +2,18 @@ import { dateMath } from '../';
 import {
   FIRST_HUKAMNAMA_DATE,
 } from '../../constants';
+import type { GurbaniVerse } from '@/types/shabad';
 
+// `data` stays permissive: the caller (Hukamnama/Layout) passes a broadly-typed
+// API payload and this reads nested date/shabad fields off it. Only the local
+// verse accumulator is tightened.
 export const getHukamnama = (data: { shabads?: any; date?: any; }) => {
   const { shabads } = data;
   const { date, month, year } = data.date.gregorian;
   const hukamnamaDate = year + '/' + month + '/' + date;
-  let totalVerses: any[] | never[] = [];
+  let totalVerses: GurbaniVerse[] = [];
 
-  shabads.forEach((s: { verses: ConcatArray<never>; }) => {
+  shabads.forEach((s: { verses: GurbaniVerse[] }) => {
     totalVerses = totalVerses.concat(s.verses);
   });
   const [shabad] = shabads;
