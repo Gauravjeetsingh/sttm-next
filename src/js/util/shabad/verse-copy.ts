@@ -21,6 +21,7 @@ import {
   hindiTranslationMap,
   steekMap,
 } from '@/util/api/shabad';
+import type { GurbaniVerse } from '@/types/shabad';
 
 export interface VerseBlockOptions {
   translationLanguages: string[];
@@ -48,7 +49,7 @@ export function readUnicodeField(value: unknown): string {
 // Build a single verse's copy block from source data. Output order
 // mirrors the library's render order so the copied text reads top-down
 // like the on-screen layout.
-export function buildVerseBlock(verse: any, opts: VerseBlockOptions): string {
+export function buildVerseBlock(verse: GurbaniVerse, opts: VerseBlockOptions): string {
   if (!verse) return '';
   const lines: string[] = [];
 

@@ -1,4 +1,5 @@
 import type { AiTranslationEntry, AiTranslationsResponse } from '@/types/ai-translations';
+import type { GurbaniVerse, ShabadInfo } from '@/types/shabad';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
@@ -301,11 +302,9 @@ function useAIShabadFull(shabadId: string | null, groundedVerseId: string | null
     let cancelled = false;
     fetch(`${process.env.API_URL}shabads/${shabadId}`)
       .then((r) => r.json())
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .then((d: any) => {
+      .then((d: { verses?: GurbaniVerse[]; shabadInfo?: ShabadInfo }) => {
         if (cancelled) return;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const lines: ShabadLine[] = (d?.verses ?? []).map((v: any) => ({
+        const lines: ShabadLine[] = (d?.verses ?? []).map((v) => ({
           verseId: String(v.verseId ?? ''),
           unicode: v.verse?.unicode || v.verse?.gurmukhi || '',
           pageNo: String(v.pageNo ?? ''),
