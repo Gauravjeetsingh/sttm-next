@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 
@@ -40,6 +40,7 @@ const Home: React.FC<HomeProps> = ({ history }) => {
   const dispatch = useDispatch();
   const searchTabIndex = useAppSelector((state) => state.search?.searchTabIndex ?? 0);
   const mode = useSearchParams().get('mode');
+  const router = useRouter();
 
   // Which tab shows is throwaway UI state, never a saved preference: nothing
   // writes it to storage (see the store's transform). So on every homepage load
@@ -206,6 +207,10 @@ const Home: React.FC<HomeProps> = ({ history }) => {
                 onChange={(i: number) => {
                   if (i === 1) clickEvent({ action: ACTIONS.ASK_TAB_SELECTED, label: `from_tab:${searchTabIndex}` });
                   dispatch(setSearchTabIndex(i));
+                  // Keep the URL in sync so the mode is shareable/bookmarkable and
+                  // survives a refresh. A bare `/` still resets to Search (the mode
+                  // effect above), so this doesn't reintroduce the persisted-tab bug.
+                  router.replace(i === 1 ? '/?mode=khalis-ai' : '/', { scroll: false });
                 }}
               >
                 <div className="search-tab-header">
