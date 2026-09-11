@@ -19,8 +19,9 @@ import {
   buildVerseBlock,
   findSelectedVerses,
 } from '@/util/shabad/verse-copy';
+import type { GurbaniVerse } from '@/types/shabad';
 
-interface UseVerseCopyOverrideArgs<T> {
+interface UseVerseCopyOverrideArgs<T extends GurbaniVerse> {
   /** Container that wraps the rendered verses. Used to scope DOM
    *  queries and decide whether a copy event happened inside us. */
   containerRef: RefObject<HTMLElement | null>;
@@ -37,7 +38,7 @@ interface UseVerseCopyOverrideReturn {
   expandSelectionToVerses: (fallback: string) => string;
 }
 
-export function useVerseCopyOverride<T>({
+export function useVerseCopyOverride<T extends GurbaniVerse>({
   containerRef,
   verses,
   displayPrefs,

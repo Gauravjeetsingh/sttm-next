@@ -1,4 +1,5 @@
 import type { AiTranslationEntry, AiTranslationsResponse } from '@/types/ai-translations';
+import type { GurbaniVerse, ShabadInfo } from '@/types/shabad';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
@@ -301,11 +302,9 @@ function useAIShabadFull(shabadId: string | null, groundedVerseId: string | null
     let cancelled = false;
     fetch(`${process.env.API_URL}shabads/${shabadId}`)
       .then((r) => r.json())
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .then((d: any) => {
+      .then((d: { verses?: GurbaniVerse[]; shabadInfo?: ShabadInfo }) => {
         if (cancelled) return;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const lines: ShabadLine[] = (d?.verses ?? []).map((v: any) => ({
+        const lines: ShabadLine[] = (d?.verses ?? []).map((v) => ({
           verseId: String(v.verseId ?? ''),
           unicode: v.verse?.unicode || v.verse?.gurmukhi || '',
           pageNo: String(v.pageNo ?? ''),
@@ -523,51 +522,96 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   const lines = shabad?.lines ?? [];
   return (
     <>
-    <div className="ai-answer-card">
-      {/* Only offered in the full-width chat — the split layout already has the
+      <div className="ai-answer-card">
+        {/* Only offered in the full-width chat — the split layout already has the
           Shabad open, so it carries no control of its own, and small screens
           carry theirs on the shabad block below instead. */}
-      {turn.answer && isFullWidth && !isSmallScreen && (
-        <PrimaryButton
-          className="ai-answer-card__expand"
-          variant="ghost"
-          mode="icon"
-          size="sm"
-          aria-label="Open the Shabad beside the chat"
-          title="Open the Shabad beside the chat"
-          onClick={() => {
-            clickEvent({
-              action: ACTIONS.SIDE_PANEL_TAB_CHANGED,
-              label: 'khalis-ai-layout:split',
-            });
-            dispatch(setKhalisAiLayout('split'));
-            scrollToHighlightedVerse();
-          }}
-        >
-          <Icon name="custom-maximize" size={16} />
-        </PrimaryButton>
-      )}
-      <div className="ai-answer-card__body">
-        <div className="ai-answer-card__text">
-          {turn.answer && shabad && (
-            <p className="ai-answer-card__heading">
-              {groundingHeading(shabad.writer, shabad.ang)}
-            </p>
-          )}
-          {/* The answer is model-written, so it can carry inline emphasis;
+        {turn.answer && isFullWidth && !isSmallScreen && (
+          <PrimaryButton
+            className="ai-answer-card__expand"
+            variant="ghost"
+            mode="icon"
+            size="sm"
+            aria-label="Open the Shabad beside the chat"
+            title="Open the Shabad beside the chat"
+            onClick={() => {
+              clickEvent({
+                action: ACTIONS.SIDE_PANEL_TAB_CHANGED,
+                label: 'khalis-ai-layout:split',
+              });
+              dispatch(setKhalisAiLayout('split'));
+              scrollToHighlightedVerse();
+            }}
+          >
+            <Icon name="maximize" />
+          </PrimaryButton>
+        )}
+        <div className="ai-answer-card__body">
+          <div className="ai-answer-card__text">
+            {turn.answer && shabad && (
+              <p className="ai-answer-card__heading">
+                {groundingHeading(shabad.writer, shabad.ang)}
+              </p>
+            )}
+            {/* The answer is model-written, so it can carry inline emphasis;
               `turn.message` is our own copy and passes through unchanged. */}
-          <p className="ai-answer-card__answer">
-            {turn.answer ? inlineMarkdown(turn.answer) : turn.message}
-          </p>
-        </div>
-        {/* Only in the full-width chat: the split layout has the whole Shabad
+            <p className="ai-answer-card__answer">
+              {turn.answer ? inlineMarkdown(turn.answer) : turn.message}
+            </p>
+          </div>
+          {/* Only in the full-width chat: the split layout has the whole Shabad
             open in the reading pane beside it. */}
-        {turn.answer && isFullWidth && !isSmallScreen && lines.length > 0 && (
-          <div className="ai-answer-card__shabad" ref={shabadRef}>
-            {lines.map((line) => (
+          {turn.answer && isFullWidth && !isSmallScreen && lines.length > 0 && (
+            <div className="ai-answer-card__shabad" ref={shabadRef}>
+              {lines.map((line) => (
+                <p
+                  key={line.verseId}
+                  ref={line.verseId === groundedVerseId ? groundedRef : undefined}
+                  className={cn(
+                    'ai-answer-card__line',
+                    line.verseId === groundedVerseId && 'ai-answer-card__line--grounded',
+                  )}
+                >
+                  {line.unicode}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+        {/* Grounding readout: the answer verse the reading pane highlights and the
+          resolved shabad. Dev-only debug aid so answerVerses → highlight is easy
+          to eyeball — never shown in production. */}
+        {process.env.NODE_ENV !== 'production' && turn.answer && (
+          <p className="ai-answer-card__debug">
+            grounded → verse {turn.groundedVerseId ?? '—'} · shabad{' '}
+            {turn.selectedShabadId ?? '—'}
+          </p>
+        )}
+      </div>
+      {/* Small screens: the shabad rides in a block of its own, previewing a few
+        lines around the answer verse. Its control closes the chat, leaving the
+        whole shabad on the page behind it. */}
+      {turn.answer && isSmallScreen && lines.length > 0 && (
+        <div className="ai-answer-card ai-answer-card--shabad">
+          <PrimaryButton
+            className="ai-answer-card__expand"
+            variant="ghost"
+            mode="icon"
+            size="sm"
+            aria-label="Open the full Shabad"
+            title="Open the full Shabad"
+            onClick={() => {
+              clickEvent({ action: ACTIONS.SIDE_PANEL_CLOSED, label: 'khalis-ai:open-shabad' });
+              dispatch(setSearchPanelOpen(false));
+              scrollToHighlightedVerse();
+            }}
+          >
+            <Icon name="maximize" />
+          </PrimaryButton>
+          <div className="ai-answer-card__preview">
+            {previewLines(lines, groundedVerseId).map((line) => (
               <p
                 key={line.verseId}
-                ref={line.verseId === groundedVerseId ? groundedRef : undefined}
                 className={cn(
                   'ai-answer-card__line',
                   line.verseId === groundedVerseId && 'ai-answer-card__line--grounded',
@@ -577,53 +621,8 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
               </p>
             ))}
           </div>
-        )}
-      </div>
-      {/* Grounding readout: the answer verse the reading pane highlights and the
-          resolved shabad. Dev-only debug aid so answerVerses → highlight is easy
-          to eyeball — never shown in production. */}
-      {process.env.NODE_ENV !== 'production' && turn.answer && (
-        <p className="ai-answer-card__debug">
-          grounded → verse {turn.groundedVerseId ?? '—'} · shabad{' '}
-          {turn.selectedShabadId ?? '—'}
-        </p>
-      )}
-    </div>
-    {/* Small screens: the shabad rides in a block of its own, previewing a few
-        lines around the answer verse. Its control closes the chat, leaving the
-        whole shabad on the page behind it. */}
-    {turn.answer && isSmallScreen && lines.length > 0 && (
-      <div className="ai-answer-card ai-answer-card--shabad">
-        <PrimaryButton
-          className="ai-answer-card__expand"
-          variant="ghost"
-          mode="icon"
-          size="sm"
-          aria-label="Open the full Shabad"
-          title="Open the full Shabad"
-          onClick={() => {
-            clickEvent({ action: ACTIONS.SIDE_PANEL_CLOSED, label: 'khalis-ai:open-shabad' });
-            dispatch(setSearchPanelOpen(false));
-            scrollToHighlightedVerse();
-          }}
-        >
-          <Icon name="custom-maximize" size={16} />
-        </PrimaryButton>
-        <div className="ai-answer-card__preview">
-          {previewLines(lines, groundedVerseId).map((line) => (
-            <p
-              key={line.verseId}
-              className={cn(
-                'ai-answer-card__line',
-                line.verseId === groundedVerseId && 'ai-answer-card__line--grounded',
-              )}
-            >
-              {line.unicode}
-            </p>
-          ))}
         </div>
-      </div>
-    )}
+      )}
     </>
   );
 };
@@ -805,6 +804,9 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                     wrapperVariant="default"
                     defaultSource={urlSource}
                     onSubmit={askFollowUp}
+                    // Disable the composer and block sending while a turn is
+                    // streaming, so a follow-up can't abort the in-flight answer.
+                    busy={conversation.some((turn) => turn.status === 'loading')}
                     // Don't auto-focus (which pops the mobile keyboard and hides
                     // the loading answer) when a question is already pending —
                     // either we arrived here from a submitted question or a turn

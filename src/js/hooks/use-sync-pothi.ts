@@ -36,18 +36,20 @@ function itemKey(item: PothiItem): string {
   return `b:${item.baaniId}`;
 }
 
-function isValidItem(item: any): item is PothiItem {
-  if (!item || typeof item.id !== 'string') return false;
-  if (item.id.length < 1 || item.id.length > MAX_ID_LEN) return false;
-  if (typeof item.title !== 'string') return false;
-  if (item.title.length < 1 || item.title.length > MAX_TITLE_LEN) return false;
-  if (item.type === 'shabad') {
-    if (!Number.isInteger(item.shabadId) || item.shabadId <= 0) return false;
-    if (item.verseId != null && (!Number.isInteger(item.verseId) || item.verseId <= 0)) return false;
+function isValidItem(item: unknown): item is PothiItem {
+  if (!item || typeof item !== 'object') return false;
+  const it = item as Record<string, unknown>;
+  if (typeof it.id !== 'string') return false;
+  if (it.id.length < 1 || it.id.length > MAX_ID_LEN) return false;
+  if (typeof it.title !== 'string') return false;
+  if (it.title.length < 1 || it.title.length > MAX_TITLE_LEN) return false;
+  if (it.type === 'shabad') {
+    if (!Number.isInteger(it.shabadId) || (it.shabadId as number) <= 0) return false;
+    if (it.verseId != null && (!Number.isInteger(it.verseId) || (it.verseId as number) <= 0)) return false;
     return true;
   }
-  if (item.type === 'bani') {
-    if (!Number.isInteger(item.baaniId) || item.baaniId <= 0) return false;
+  if (it.type === 'bani') {
+    if (!Number.isInteger(it.baaniId) || (it.baaniId as number) <= 0) return false;
     return true;
   }
   return false;

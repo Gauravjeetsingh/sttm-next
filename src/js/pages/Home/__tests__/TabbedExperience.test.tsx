@@ -336,10 +336,12 @@ describe('Home — tab switching shows correct UI', () => {
     );
   });
 
-  it('does not write the tab to the URL when switching to Ask Khalis AI', () => {
+  it('syncs the URL to ?mode=khalis-ai when switching to Ask Khalis AI, and back to / for Search', () => {
     renderHome(0);
     fireEvent.click(screen.getAllByTestId('fateh-tab')[1]);
-    expect(mockReplace).not.toHaveBeenCalled();
+    expect(mockReplace).toHaveBeenCalledWith('/?mode=khalis-ai', { scroll: false });
+    fireEvent.click(screen.getAllByTestId('fateh-tab')[0]);
+    expect(mockReplace).toHaveBeenCalledWith('/', { scroll: false });
   });
 });
 

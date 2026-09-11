@@ -1,0 +1,21 @@
+// Normalize every search-bar filter dropdown to one look.
+//
+// In the design system the filter dropdowns render as `variant="bordered"
+// selectSize="sm"`, and every filter wrapper — the inline `type` filter
+// (`.sui-search-bar__filter.sui-search-bar__inline-filter`) and the field
+// filters below it (`.sui-search-bar__filter` inside `.sui-search-bar__filters`)
+// — carries the `.sui-search-bar__filter` class. So this single scoped rule
+// reaches all of them. Two classes → beats the DS base `.sui-simple-select`
+// rule and the global `select { border-radius }` rule without `!important`.
+.sui-search-bar__filter .sui-simple-select {
+  height: 28px;
+  padding: 0 24px 0 8px;
+  line-height: 28px;
+  // Rounded pill on all filter dropdowns (matches the search input's radius).
+  border-radius: var(--sui-radii-full);
+}
+
+// Match the smaller select's chevron position (DS `--sm ~ icon { right: 6px }`).
+.sui-search-bar__filter .sui-simple-select ~ .sui-simple-select-icon {
+  right: 6px;
+}

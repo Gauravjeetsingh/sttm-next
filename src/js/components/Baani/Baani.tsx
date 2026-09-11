@@ -3,7 +3,7 @@ import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
 import { useVerseCopyOverride } from '@/hooks/use-verse-copy-override';
-import { Divider, GurbaniVerseList, useSharedTooltip, Icon } from '@khalisfoundation/sikhi-ui';
+import { Divider, GurbaniVerseList, useSharedTooltip, Icon, type ViewMode } from '@khalisfoundation/sikhi-ui';
 
 import HighlightedSearchResult from '../Search/SearchResults/HighlightedResult';
 import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';
@@ -393,13 +393,13 @@ const Baani: React.FC<BaaniProps> = (props) => {
         verses={filteredGurbani}
         highlight={highlight != null ? parseInt(String(highlight), 10) : undefined}
         activeVerse={filteredGurbani.length > 0 ? getVerseId(filteredGurbani[0]) : undefined}
-        viewMode={viewMode as any}
+        viewMode={viewMode as ViewMode}
         unicode={unicode}
         larivaar={larivaar}
         larivaarAssist={larivaarAssist}
         larivaarAssistColor={larivaarAssistColor}
         visraams={visraams}
-        visraamStyle={visraamStyle as any}
+        visraamStyle={visraamStyle as 'colored-words' | 'gradient-bg'}
         fontSize={fontSize / 16}
         lineHeight={lineHeight}
         fontFamily={fontFamily ?? 'inherit'}

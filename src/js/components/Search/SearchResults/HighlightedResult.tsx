@@ -1,12 +1,12 @@
 import React, { type ReactNode, type HTMLAttributes } from 'react';
-import { getVisraamClass } from '@khalisfoundation/sikhi-ui';
+import { getVisraamClass, type VisraamMap } from '@khalisfoundation/sikhi-ui';
 import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';
 
 interface Props {
   children: string;
   highlightIndex?: (string | number)[];
   query?: string;
-  visraams: any;
+  visraams: VisraamMap;
   mahankoshIndex?: number;
   activeWordIndex?: number;
   selectedWordClassName?: string;

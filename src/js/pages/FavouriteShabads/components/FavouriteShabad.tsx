@@ -24,7 +24,7 @@ const FavouriteShabads = () => {
   const baniFavourites = favourites.filter((f) => f.baniId != null);
   const [shabadsLoading, setShabadsLoading] = useState(true)
   const [banisLoading, setBanisLoading] = useState(true)
-  const [shabadsListing, setShabadsListing] = useState<any[]>([])
+  const [shabadsListing, setShabadsListing] = useState<ReturnType<typeof convertApiDataToFavoriteShabad>[]>([])
   const [banisListing, setBanisListing] = useState<FavouriteBani[]>([])
 
   useEffect(() => {
@@ -34,7 +34,7 @@ const FavouriteShabads = () => {
 
       apiClient(url)
         .then(data => {
-          let shabadsArray: any[] = []
+          let shabadsArray: ReturnType<typeof convertApiDataToFavoriteShabad>[] = []
           if (isKeyExists(data, 'shabadIds')) {
             // Multiple ids: shabads come back in a `shabads` array.
             shabadsArray = getFormattedShabads(data.shabads, shabadFavourites)
@@ -109,7 +109,7 @@ const FavouriteShabads = () => {
                   />
                 ) : null
               }
-              const shabad = shabadById.get(fav.shabadId)
+              const shabad = shabadById.get(fav.shabadId ?? undefined)
               // No search context on the favourites page — q/type/source omit
               // cleanly from the shabad link (NaN/'' are filtered out).
               return shabad ? (
