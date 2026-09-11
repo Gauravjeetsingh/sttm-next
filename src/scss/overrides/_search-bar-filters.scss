@@ -1,0 +1,17 @@
+// The search-bar filter dropdowns (source / writer / raag) render as the design
+// system's default `sui-simple-select` (36px tall), while the other filter
+// selects in the bar use the compact `--sm` variant (28px) — so they don't match.
+// The SearchBar doesn't expose a size prop for its filters, so normalize them
+// here to the same compact `--sm` metrics. Scoped to `.sui-search-bar__filter`
+// (two classes → higher specificity than the DS base rule, no !important needed),
+// so only search-bar filter selects are affected.
+.sui-search-bar__filter .sui-simple-select {
+  height: 28px;
+  padding: 0 24px 0 8px;
+  line-height: 28px;
+}
+
+// Match the smaller select's chevron position (DS `--sm ~ icon { right: 6px }`).
+.sui-search-bar__filter .sui-simple-select ~ .sui-simple-select-icon {
+  right: 6px;
+}
