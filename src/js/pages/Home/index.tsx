@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 
@@ -38,15 +39,16 @@ interface HomeProps {
 const Home: React.FC<HomeProps> = ({ history }) => {
   const dispatch = useDispatch();
   const searchTabIndex = useAppSelector((state) => state.search?.searchTabIndex ?? 0);
+  const mode = useSearchParams().get('mode');
 
-  // The homepage always opens on Search Gurbani. Which tab is showing is
-  // throwaway UI state, never a saved preference: nothing writes it to storage
-  // (see the store's transform) or to the URL, and landing here resets whatever
-  // the tab was left on earlier in the session. So a refresh — from any URL —
-  // shows the search form, never Ask Khalis AI.
+  // Which tab shows is throwaway UI state, never a saved preference: nothing
+  // writes it to storage (see the store's transform). So on every homepage load
+  // we derive it from the URL — `?mode=khalis-ai` deep-links to Ask Khalis AI,
+  // and a bare homepage (or any other mode) resets to Search Gurbani, ignoring
+  // whatever the tab was left on earlier in the session.
   useEffect(() => {
-    dispatch(setSearchTabIndex(0));
-  }, [dispatch]);
+    dispatch(setSearchTabIndex(mode === 'khalis-ai' ? 1 : 0));
+  }, [dispatch, mode]);
   // When a homepage background image is active, frost the search bars
   // so they read against the photo. Otherwise let the library's
   // default gradient wrapper apply.
