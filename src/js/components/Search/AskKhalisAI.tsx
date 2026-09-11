@@ -47,6 +47,12 @@ interface AskKhalisAIProps {
    * the loading answer behind it.
    */
   autoFocus?: boolean;
+  /**
+   * True while a turn is streaming in this composer's chat. Disables the input
+   * and blocks submitting, so a second question can't be sent until the current
+   * answer finishes (sending one mid-stream would abort the in-progress turn).
+   */
+  busy?: boolean;
 }
 
 export const AskKhalisAI = ({
@@ -57,6 +63,7 @@ export const AskKhalisAI = ({
   onSubmit,
   refreshSignal,
   autoFocus = true,
+  busy = false,
   // Filters hidden — defaultWriter / defaultRaag unused for now.
   // defaultWriter = 'all',
   // defaultRaag = 'all',
@@ -144,7 +151,9 @@ export const AskKhalisAI = ({
 
   const handleSearch = async (queryOverride?: string) => {
     const activeQuery = queryOverride ?? query;
-    if (!activeQuery.trim() || isSearching) return;
+    // Block submitting while a turn is already streaming — no second question
+    // (which would abort the in-flight one) until the current answer finishes.
+    if (!activeQuery.trim() || isSearching || busy) return;
     clickEvent({ action: ACTIONS.ASK_SUBMITTED, label: `query_length:${activeQuery.length},source:${source}` });
 
     // Follow-up in an existing chat: hand off in place (no navigation) and clear
@@ -189,13 +198,13 @@ export const AskKhalisAI = ({
         // filters={filters}
         onChange={handleChange}
         onSearch={() => handleSearch()}
-        onMicClick={speech.isSupported ? () => {
+        onMicClick={!busy && speech.isSupported ? () => {
           clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' });
           speech.toggle();
         } : undefined}
         isRecording={speech.isListening}
         stream={speech.stream}
-        placeholder="Ask a question from Gurbani..."
+        placeholder={busy ? 'Please wait for the current answer…' : 'Ask a question from Gurbani...'}
         // enableFilters
         textareaProps={{
           'aria-label': 'Ask a question from Gurbani',
@@ -205,6 +214,8 @@ export const AskKhalisAI = ({
           autoCorrect: 'off',
           spellCheck: false,
           rows: 2,
+          // Natively disable the textarea while a turn streams (can't type/focus).
+          disabled: busy,
         }}
       />
       {quota && Number.isFinite(quota.remaining) && (
