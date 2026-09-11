@@ -3,12 +3,13 @@ import { NextRequest } from 'next/server';
 import {
   QUOTA_ENABLED,
   resolveIdentity,
-  peekQuota,
-  consumeQuota,
+  peekTokenQuota,
+  consumeTokenQuota,
   setQuotaHeaders,
   deviceCookie,
   rateLimitedResponse,
   quotaUnavailableResponse,
+  type Identity,
   type QuotaResult,
 } from '@/util/khalis-ai-quota';
 
@@ -16,9 +17,13 @@ import {
 //
 // The backend uses sameSite:strict cookies + a strict `Origin === WEB_ORIGIN`
 // check and ships no CORS headers, so the browser can't call it cross-origin.
-// This route is also the daily-question-limit enforcement point for the new AI:
-// `POST chat/turn` is gated against the shared quota in khalis-user-store (the
-// same quota the legacy AI uses). See DAILY-QUESTION-LIMITS.md.
+// This route is also the token-budget enforcement point for the new AI:
+// `POST chat/turn` is gated against the daily token budget in khalis-user-store
+// (`/quota/tokens`). It peeks before forwarding (same fail-closed-on-4xx /
+// fail-open-on-5xx semantics as the question quota), then deducts the turn's
+// whole-pipeline `chargeableTokens` — reported on the answer_complete terminal
+// event — once the stream ends. Non-answers and cache hits are free.
+// See DAILY-QUESTION-LIMITS.md.
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -46,7 +51,7 @@ async function proxy(
   // Read-only quota for the UI's "N left today" hint — handled here, not forwarded.
   if (QUOTA_ENABLED && request.method === 'GET' && pathStr === 'quota') {
     const identity = resolveIdentity(request);
-    const outcome = await peekQuota(identity);
+    const outcome = await peekTokenQuota(identity);
     const quota = outcome.status === 'ok' ? outcome.quota : null;
     const headers = new Headers({
       'content-type': 'application/json',
@@ -69,7 +74,7 @@ async function proxy(
   let quotaSnapshot: QuotaResult | null = null;
 
   if (identity) {
-    const outcome = await peekQuota(identity);
+    const outcome = await peekTokenQuota(identity);
     // Fail CLOSED on a 4xx (wrong secret / wrong URL): a persistent misconfig
     // that never self-heals and is exactly the "silently unlimited" path, so
     // block the turn — it surfaces loudly as "the AI stopped working" and gets
@@ -110,17 +115,6 @@ async function proxy(
     });
   }
 
-  // Count the question once the backend has served the turn (2xx). This is
-  // synchronous — awaited before the streamed response is returned — so it can't
-  // be dropped the way a post-response, stream-flush consume can. A served turn
-  // is charged whether or not the answer ends up grounded: the store has no
-  // refund endpoint, and reliably holding the limit matters more than exempting
-  // the rare no-match / refusal.
-  if (identity && upstream.ok) {
-    const consumed = await consumeQuota(identity);
-    if (consumed.status === 'ok') quotaSnapshot = consumed.quota;
-  }
-
   const responseHeaders = new Headers();
   const contentType = upstream.headers.get('content-type');
   if (contentType) responseHeaders.set('content-type', contentType);
@@ -129,15 +123,94 @@ async function proxy(
   for (const cookie of upstream.headers.getSetCookie()) {
     responseHeaders.append('set-cookie', cookie);
   }
-  // Quota headers reflect the post-consume remaining, so the composer's
-  // "N left today" hint is accurate as soon as the turn is served.
+  // Headers carry the pre-turn peek snapshot (the deduction hasn't happened yet —
+  // see below). The composer re-peeks GET quota when the turn settles, so the
+  // "N left today" hint catches up to the post-deduction balance.
   if (quotaSnapshot) setQuotaHeaders(responseHeaders, quotaSnapshot);
   if (identity?.newDeviceId) responseHeaders.append('set-cookie', deviceCookie(identity.newDeviceId));
+
+  // Unlike the question count (a flat one-per-turn charged synchronously), a
+  // token charge is the turn's whole-pipeline chargeableTokens, which the
+  // backend reports only on the terminal event. So the deduction rides the SSE
+  // stream: tee it through unchanged and, once the terminal arrives, deduct —
+  // but only for a grounded answer that wasn't a cache hit (non-answers and
+  // cache hits are free, per Token.MD). A client that disconnects before the
+  // terminal is not charged (a known edge to revisit).
+  if (identity && upstream.ok && upstream.body) {
+    return new Response(consumeTokensOnAnswer(upstream.body, identity), {
+      status: upstream.status,
+      headers: responseHeaders,
+    });
+  }
 
   return new Response(upstream.body, {
     status: upstream.status,
     headers: responseHeaders,
   });
+}
+
+// Pass the turn's SSE stream through unchanged while capturing it, then deduct
+// the turn's chargeable tokens once the terminal event is known. Runs on stream
+// end so a provider timeout / refusal / no-match never charges, and a cache hit
+// (cacheStatus "hit") is free.
+function consumeTokensOnAnswer(
+  upstreamBody: ReadableStream<Uint8Array>,
+  identity: Identity,
+): ReadableStream<Uint8Array> {
+  const decoder = new TextDecoder();
+  let sse = '';
+  const transform = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      controller.enqueue(chunk);
+      sse += decoder.decode(chunk, { stream: true });
+    },
+    async flush() {
+      sse += decoder.decode();
+      const terminal = terminalInfo(sse);
+      if (terminal.outcome !== 'answer_complete') return;
+      const amount =
+        terminal.cacheStatus === 'hit' ? 0 : (terminal.chargeableTokens ?? 0);
+      if (amount > 0) await consumeTokenQuota(identity, amount);
+    },
+  });
+  return upstreamBody.pipeThrough(transform);
+}
+
+interface TerminalInfo {
+  // answer_complete | source_only | no_match | refusal | error, or null if no
+  // terminal event arrived (e.g. the client aborted mid-stream — not charged).
+  outcome: string | null;
+  cacheStatus?: string;
+  // Whole-turn chargeable tokens the backend reports on an answer_complete turn.
+  chargeableTokens?: number;
+}
+
+function terminalInfo(sse: string): TerminalInfo {
+  for (const frame of sse.split(/\r?\n\r?\n/)) {
+    if (!/^event:[ \t]*terminal[ \t]*$/m.test(frame)) continue;
+    const data = frame
+      .split(/\r?\n/)
+      .filter((line) => line.startsWith('data:'))
+      .map((line) => line.slice('data:'.length).trim())
+      .join('');
+    try {
+      const envelope = JSON.parse(data) as {
+        data?: {
+          outcome?: string;
+          cacheStatus?: string;
+          usage?: { chargeableTokens?: number };
+        };
+      };
+      return {
+        outcome: envelope.data?.outcome ?? null,
+        cacheStatus: envelope.data?.cacheStatus,
+        chargeableTokens: envelope.data?.usage?.chargeableTokens,
+      };
+    } catch {
+      return { outcome: null };
+    }
+  }
+  return { outcome: null };
 }
 
 export const GET = proxy;
