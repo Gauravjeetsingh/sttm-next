@@ -37,15 +37,18 @@ export interface KhalisAiTurnState {
   relatedShabadIds: string[];
   // A human message for source_only / no_match outcomes.
   message: string | null;
-  // banidb verseId of the answer verse the AI used, from the backend's
-  // answerVerses. The reading pane highlights it; null when none was supplied.
+  // banidb verseIds of every verse the backend highlighted for the answer
+  // (answerVerses, in source order). The answer card marks all of them.
+  groundedVerseIds: number[];
+  // The first of those — the single verse the full-screen reading pane
+  // highlights and the Ang heading cites; null when none was supplied.
   groundedVerseId: number | null;
   // Backend turn identity + version — needed to regenerate this turn grounded in
   // a different shabad (optimistic concurrency uses the version).
   turnId: string | null;
   turnVersion: number | null;
   // The banidb VerseID to highlight for each related (candidate) ShabadID — from
-  // the sources event's per-candidate answerVerse. Lets a related-shabad card
+  // the sources event's per-candidate matchedPassagePreview. Lets a related-shabad card
   // show the verse the AI actually matched instead of the shabad's first line.
   relatedVerseIds?: Record<string, string>;
   // Daily-limit snapshot from the server (x-quota-* headers): set on every turn
@@ -68,6 +71,7 @@ const INITIAL: KhalisAiTurnState = {
   selectedShabadId: null,
   relatedShabadIds: [],
   message: null,
+  groundedVerseIds: [],
   groundedVerseId: null,
   turnId: null,
   turnVersion: null,
@@ -85,19 +89,20 @@ interface AnswerVerse {
   evidenceId?: string;
 }
 
-// The banidb verseId of the primary answer verse the AI used, from the backend's
-// answerVerses (evidence ids of the form `…:verse:<banidbVerseID>`). Takes the
-// first entry that carries a verse id; null when none do (e.g. an older backend
-// that does not emit answerVerses).
-function answerVerseId(answerVerses: AnswerVerse[] | undefined): number | null {
-  if (!Array.isArray(answerVerses)) return null;
+// The banidb verseIds of the verses the AI highlighted, from the backend's
+// answerVerses (evidence ids of the form `…:verse:<banidbVerseID>`), in the
+// order given. Empty when none carry a verse id (e.g. an older backend that
+// does not emit answerVerses).
+function answerVerseIds(answerVerses: AnswerVerse[] | undefined): number[] {
+  if (!Array.isArray(answerVerses)) return [];
+  const ids: number[] = [];
   for (const verse of answerVerses) {
     const id = verse.evidenceId
       ? banidbVerseIdFromEvidenceId(verse.evidenceId)
       : null;
-    if (id !== null) return Number(id);
+    if (id !== null) ids.push(Number(id));
   }
-  return null;
+  return ids;
 }
 
 // Translate one streamed Turn event into a state patch. Shared by the initial
@@ -119,21 +124,21 @@ function applyTurnEvent(
     const selected = toBanidbShabadId(event.data.selectedShabadId);
     const candidates = event.data.candidates as Array<{
       shabadId: string;
-      answerVerse?: { evidenceId?: string };
+      matchedPassagePreview?: { verseEvidenceIds?: string[] };
     }>;
     // One pass over the candidates builds both the related ShabadID list and the
-    // ShabadID → matched-VerseID map (from each candidate's answerVerse
-    // evidenceId) that lets a related card highlight the verse the AI matched
-    // instead of the shabad's first line.
+    // ShabadID → matched-VerseID map (from the first verse of each candidate's
+    // matchedPassagePreview — the verses the reranker named) that lets a
+    // related card show the verse the AI matched instead of the shabad's first
+    // line.
     const related: string[] = [];
     const relatedVerseIds: Record<string, string> = {};
     for (const candidate of candidates) {
       const shabadId = toBanidbShabadId(candidate.shabadId);
       if (shabadId === null) continue;
       if (shabadId !== selected) related.push(shabadId);
-      const verseId = candidate.answerVerse?.evidenceId
-        ? banidbVerseIdFromEvidenceId(candidate.answerVerse.evidenceId)
-        : null;
+      const evidenceId = candidate.matchedPassagePreview?.verseEvidenceIds?.[0];
+      const verseId = evidenceId ? banidbVerseIdFromEvidenceId(evidenceId) : null;
       if (verseId !== null) relatedVerseIds[shabadId] = verseId;
     }
     emit({
@@ -161,9 +166,11 @@ function applyTurnEvent(
         selectedShabadId:
           toBanidbShabadId(event.data.selectedShabad.shabadId) ??
           getState().selectedShabadId,
-        groundedVerseId: answerVerseId(
+        groundedVerseIds: answerVerseIds(
           event.data.answerVerses as AnswerVerse[] | undefined,
         ),
+        groundedVerseId:
+          answerVerseIds(event.data.answerVerses as AnswerVerse[] | undefined)[0] ?? null,
       });
     } else if (outcome === 'source_only') {
       emit({

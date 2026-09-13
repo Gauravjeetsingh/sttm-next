@@ -491,7 +491,12 @@ const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string; preferVers
  * highlighted in place.
  */
 const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
+  // Every verse the backend highlighted is marked in the card's Shabad; the
+  // first one anchors the scroll, the Ang heading, the small-screen preview,
+  // and the full-screen reading pane's single highlight.
+  const groundedVerseIds = new Set(turn.groundedVerseIds.map(String));
   const groundedVerseId = turn.groundedVerseId != null ? String(turn.groundedVerseId) : null;
+  const isGrounded = (verseId: string) => groundedVerseIds.has(verseId);
   const shabad = useAIShabadFull(turn.answer ? turn.selectedShabadId : null, groundedVerseId);
   // Bring the answer verse into view once the shabad lands — it is often well
   // down a long shabad, and the column only shows ~420px of it. Scrolled by
@@ -569,7 +574,7 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
                   ref={line.verseId === groundedVerseId ? groundedRef : undefined}
                   className={cn(
                     'ai-answer-card__line',
-                    line.verseId === groundedVerseId && 'ai-answer-card__line--grounded',
+                    isGrounded(line.verseId) && 'ai-answer-card__line--grounded',
                   )}
                 >
                   {line.unicode}
@@ -578,15 +583,6 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
             </div>
           )}
         </div>
-        {/* Grounding readout: the answer verse the reading pane highlights and the
-          resolved shabad. Dev-only debug aid so answerVerses → highlight is easy
-          to eyeball — never shown in production. */}
-        {process.env.NODE_ENV !== 'production' && turn.answer && (
-          <p className="ai-answer-card__debug">
-            grounded → verse {turn.groundedVerseId ?? '—'} · shabad{' '}
-            {turn.selectedShabadId ?? '—'}
-          </p>
-        )}
       </div>
       {/* Small screens: the shabad rides in a block of its own, previewing a few
         lines around the answer verse. Its control closes the chat, leaving the
@@ -614,7 +610,7 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
                 key={line.verseId}
                 className={cn(
                   'ai-answer-card__line',
-                  line.verseId === groundedVerseId && 'ai-answer-card__line--grounded',
+                  isGrounded(line.verseId) && 'ai-answer-card__line--grounded',
                 )}
               >
                 {line.unicode}
