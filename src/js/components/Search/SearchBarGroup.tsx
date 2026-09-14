@@ -17,12 +17,12 @@ import { SearchAutocomplete, SearchAutocompleteHandle } from './SearchAutocomple
 import { toSearchURL, reformatSearchTypes, clickEvent, errorEvent, ACTIONS } from '@/util';
 import type { ShabadListItem } from '@/util/shabad/get-shabad-list';
 
-interface Writer {
+export interface Writer {
   writerID: number | string;
   writerEnglish: string;
 }
 
-interface Raag {
+export interface Raag {
   raagID: number | string;
   raagEnglish: string;
 }

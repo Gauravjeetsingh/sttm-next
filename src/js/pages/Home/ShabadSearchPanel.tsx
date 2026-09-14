@@ -1,14 +1,13 @@
 import React from 'react';
 import { PrimaryButton } from '@khalisfoundation/sikhi-ui';
-import _SearchForm from '@/components/Search/SearchForm';
+import _SearchForm, { type SearchFormRenderProps } from '@/components/Search/SearchForm';
 import SearchBarGroup from '@/components/Search/SearchBarGroup';
 import type { ShabadListItem } from '@/util/shabad/get-shabad-list';
 import { CustomShabadData } from './shortcut-types';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 // SearchForm uses PropTypes with defaultProps; TS infers required props too strictly
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const SearchForm = _SearchForm as unknown as React.ComponentType<{ children: (props: any) => React.ReactNode }>;
+const SearchForm = _SearchForm as unknown as React.ComponentType<{ children: (props: SearchFormRenderProps) => React.ReactNode }>;
 
 interface ShabadSearchPanelProps {
   onAddShabad: (data: CustomShabadData) => void;

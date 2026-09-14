@@ -4,6 +4,9 @@ import { TEXTS } from '@/constants';
 interface FetchState {
   loading: boolean;
   res: Response | null;
+  // Response body from `transform(res)` (defaults to `res.json()`). Left as `any`
+  // because render-prop consumers read arbitrary fields off it without narrowing;
+  // tightening to `unknown` cascades type errors across every Fetch call site.
   data: any;
   error: unknown;
 }
