@@ -3,7 +3,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 
-import SearchForm from '@/components/Search/SearchForm';
+import SearchForm, { type SearchFormRenderProps } from '@/components/Search/SearchForm';
 import SearchBarGroup from '@/components/Search/SearchBarGroup';
 import { Shortcuts } from './Shortcuts';
 import { NewDesignBanner } from './NewDesignBanner';
@@ -88,7 +88,10 @@ const Home: React.FC<HomeProps> = ({ history }) => {
     fetchDoodle();
   }, [fetchDoodle]);
 
-  const onSubmit = ({ handleSubmit, autoDetectGurmukhi, ...data }: any) => (e: React.FormEvent) => {
+  const onSubmit = ({ handleSubmit, autoDetectGurmukhi, ...data }: Pick<
+    SearchFormRenderProps,
+    'handleSubmit' | 'autoDetectGurmukhi' | 'query' | 'type' | 'source' | 'writer' | 'raag'
+  >) => (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!data.query || !data.query.trim()) return;
@@ -129,7 +132,7 @@ const Home: React.FC<HomeProps> = ({ history }) => {
         handleReset,
         autoDetectGurmukhi,
         handleAutoDetectGurmukhiToggle,
-      }: any) => (
+      }: SearchFormRenderProps) => (
         <>
           <div
             className={

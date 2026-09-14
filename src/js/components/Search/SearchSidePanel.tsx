@@ -13,7 +13,7 @@ import { AskKhalisAI } from './AskKhalisAI';
 import { KhalisAiTyping } from '@/components/KhalisAiTyping';
 import { KhalisAiThinking } from '@/components/KhalisAiThinking';
 import type { ShabadListItem as Suggestion } from '@/util/shabad/get-shabad-list';
-import SearchForm from './SearchForm';
+import SearchForm, { type SearchFormRenderProps } from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
 import { aiTurnStageLabel, type ConversationTurn } from '@/hooks/use-khalis-ai-turn';
@@ -43,7 +43,7 @@ interface SearchSidePanelProps {
  * Inner component so we can use hooks inside SearchForm's render prop.
  */
 const SidePanelSearchContent: React.FC<{
-  searchFormProps: any;
+  searchFormProps: SearchFormRenderProps;
   currentShabadId: string;
   currentHighlight: string;
   showFiltersDefault: boolean;
@@ -67,7 +67,7 @@ const SidePanelSearchContent: React.FC<{
   const [searchToken, setSearchToken] = useState(0);
 
   const isQueryValid = useCallback((q: string) => {
-    const t = parseInt(type);
+    const t = type;
     if (t === SEARCH_TYPES.ROMANIZED) return q.trim().split(' ').length >= 4;
     if (t === SEARCH_TYPES.ANG) return q.length >= 1;
     return q.length >= 2;
@@ -97,11 +97,11 @@ const SidePanelSearchContent: React.FC<{
     let cancelled = false;
     setIsLoading(true);
     getShabadList(query, {
-      type: parseInt(type),
+      type: type,
       source,
       writer,
       raag,
-      isGurmukhi: parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+      isGurmukhi: type === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
       livesearch: false,
     })
       .then((results: Suggestion[]) => {
@@ -827,7 +827,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                 defaultWriter={DEFAULT_SEARCH_WRITER}
                 defaultRaag={DEFAULT_SEARCH_RAAG}
               >
-                {(searchFormProps: any) => (
+                {(searchFormProps: SearchFormRenderProps) => (
                   <SidePanelSearchContent
                     searchFormProps={searchFormProps}
                     currentShabadId={currentShabadId}

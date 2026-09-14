@@ -31,6 +31,7 @@ import {
 } from '@/util';
 import { ROUTES } from '@/routes';
 import type { AutoDetectPlaceholder } from '@/constants/placeholders';
+import type { Writer, Raag } from './SearchBarGroup';
 
 /**
  *
@@ -41,14 +42,14 @@ import type { AutoDetectPlaceholder } from '@/constants/placeholders';
  */
 interface SearchFormProps {
   // Render-prop: SearchForm exposes its form state/handlers to the child.
-  // Kept permissive since several consumers destructure different subsets.
-  children: (renderProps: any) => React.ReactNode;
+  // Consumers destructure subsets of SearchFormRenderProps.
+  children: (renderProps: SearchFormRenderProps) => React.ReactNode;
   defaultQuery?: string;
   defaultType?: number;
   defaultSource?: string;
   defaultWriter?: number | string;
   defaultRaag?: string;
-  defaultAutoDetectGurmukhi?: string | boolean;
+  defaultAutoDetectGurmukhi?: boolean;
   submitOnChangeOf?: Array<'type' | 'source' | 'query' | 'writer' | 'raag'>;
   onSubmit?: (
     state: Pick<SearchFormState, 'source' | 'type' | 'query' | 'writer'>
@@ -61,16 +62,41 @@ interface SearchFormState {
   shouldSubmit: boolean;
   type: number;
   source: string;
-  writer: number | string;
-  writers: unknown[];
+  writer: string;
+  writers: Writer[];
   raag: string;
-  raags: unknown[];
+  raags: Raag[];
   isSourceChanged: boolean;
   isWriterChanged: boolean;
   isRaagChanged: boolean;
   placeholder: string;
   isAnimatingPlaceholder: boolean;
-  autoDetectGurmukhi: boolean | string;
+  autoDetectGurmukhi: boolean;
+}
+
+// The object SearchForm passes to its render-prop child: the full form state
+// plus derived display flags and the change/submit handlers. Aligned with
+// SearchBarGroup's prop contract, which is what consumers forward these to.
+export interface SearchFormRenderProps extends SearchFormState {
+  isShowKeyboard: boolean;
+  pattern: string;
+  disabled: boolean;
+  title: string;
+  className: string;
+  action: string;
+  name: string;
+  inputType: string;
+  setQueryAs: (value: string) => () => void;
+  setGurmukhiKeyboardVisibilityAs: (value: boolean) => () => void;
+  handleSearchChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleSearchSourceChange: (e: { target: { value: string } }) => void;
+  handleSearchTypeChange: (e: { currentTarget: { value: string | number } }) => void;
+  handleSearchWriterChange: (e: { target: { value: string } }) => void;
+  handleSearchRaagChange: (e: { target: { value: string } }) => void;
+  handleSubmit: () => void;
+  handleKeyDown: (e: React.KeyboardEvent) => void;
+  handleReset: (e: React.SyntheticEvent) => void;
+  handleAutoDetectGurmukhiToggle: () => void;
 }
 
 export default class SearchForm extends React.PureComponent<
@@ -153,16 +179,17 @@ export default class SearchForm extends React.PureComponent<
       this.props.defaultSource ||
       localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE) ||
       DEFAULT_SEARCH_SOURCE,
-    writer:
+    writer: String(
       this.props.defaultWriter ||
-      localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER) ||
-      DEFAULT_SEARCH_WRITER,
-    writers: DEFAULT_SEARCH_WRITERS,
+        localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER) ||
+        DEFAULT_SEARCH_WRITER,
+    ),
+    writers: DEFAULT_SEARCH_WRITERS as Writer[],
     raag:
       this.props.defaultRaag ||
       localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_RAAG) ||
       DEFAULT_SEARCH_RAAG,
-    raags: DEFAULT_SEARCH_RAAGS,
+    raags: DEFAULT_SEARCH_RAAGS as Raag[],
     isSourceChanged: false,
     isWriterChanged: false,
     isRaagChanged: false,
@@ -264,7 +291,7 @@ export default class SearchForm extends React.PureComponent<
   fetchWriters = () => {
     getWriterList()
       .then((writersData) => {
-        this._setState({ writers: writersData as unknown[] });
+        this._setState({ writers: writersData as Writer[] });
       })
       .catch((err) => {
         console.error('Failed to fetch writers:', err);
@@ -275,7 +302,7 @@ export default class SearchForm extends React.PureComponent<
   fetchRaags = () => {
     getRaagList()
       .then((raagsData) => {
-        this._setState({ raags: raagsData as unknown[] });
+        this._setState({ raags: raagsData as Raag[] });
       })
       .catch((err) => {
         console.error('Failed to fetch raags:', err);
@@ -509,7 +536,7 @@ export default class SearchForm extends React.PureComponent<
 
   handleSearchSourceChange = ({
     target,
-  }: React.ChangeEvent<HTMLSelectElement>) => {
+  }: { target: { value: string } }) => {
     const source = target.value;
     this.setState(
       {
@@ -532,7 +559,7 @@ export default class SearchForm extends React.PureComponent<
 
   handleSearchTypeChange = ({
     currentTarget: { value },
-  }: React.ChangeEvent<HTMLSelectElement>) => {
+  }: { currentTarget: { value: string | number } }) => {
     const {
       type: currentSearchType,
       query,
@@ -597,7 +624,7 @@ export default class SearchForm extends React.PureComponent<
 
   handleSearchWriterChange = ({
     target,
-  }: React.ChangeEvent<HTMLSelectElement>) => {
+  }: { target: { value: string } }) => {
     const writer = target.value;
     this.setState(
       {
@@ -620,7 +647,7 @@ export default class SearchForm extends React.PureComponent<
 
   handleSearchRaagChange = ({
     target,
-  }: React.ChangeEvent<HTMLSelectElement>) => {
+  }: { target: { value: string } }) => {
     const raag = target.value;
     this.setState(
       {
