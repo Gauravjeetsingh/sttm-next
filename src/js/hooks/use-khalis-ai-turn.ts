@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { askTurn, regenerateTurn, resetKhalisAiSession, TurnEvent, TurnStage, KhalisAiQuotaError, type QuotaInfo } from '@/util/khalis-ai-api';
+import { askTurn, regenerateTurn, resetKhalisAiSession, TurnEvent, TurnStage, KhalisAiQuotaError, type QuotaInfo, type SupportResources } from '@/util/khalis-ai-api';
 import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from '@/util/khalis-ai-ids';
 import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
 import {
@@ -8,7 +8,6 @@ import {
   type ShabadExplanation,
 } from '@/util/explain-api';
 import {
-  AI_STAGE_LABELS,
   appendThinkingStep,
   closeLastThinkingStep,
   type ThinkingStep,
@@ -35,8 +34,21 @@ export interface KhalisAiTurnState {
   selectedShabadId: string | null;
   // banidb ShabadIDs of the related shabads (excludes the selected one).
   relatedShabadIds: string[];
-  // A human message for source_only / no_match outcomes.
+  // The backend's message on a source_only / no_match / refusal / error
+  // outcome. Shown as-is for the first two; for a refusal or error the reader
+  // sees copy chosen by `code` instead (see util/ai-turn-notice).
   message: string | null;
+  // Why the turn ended without an answer: the backend's code on a refusal or
+  // error terminal. Absent when the turn answered, and for a failure that
+  // never reached the backend (network, parsing) — which is how the UI tells
+  // an outage apart from a request that did not get through.
+  code?: string | null;
+  // On an error terminal: whether the backend expects asking again to work.
+  retryable?: boolean;
+  // Crisis support the safety check attached to this turn, from the
+  // 'support_resources' event. The turn still answers; this sits above it.
+  // Kept once the turn settles, and persisted with it.
+  supportResources?: SupportResources | null;
   // banidb verseIds of every verse the backend highlighted for the answer
   // (answerVerses, in source order). The answer card marks all of them.
   groundedVerseIds: number[];
@@ -78,9 +90,14 @@ const INITIAL: KhalisAiTurnState = {
   thinking: [],
 };
 
-/** A human progress label for the current turn stage (e.g. "Searching Gurbani…"). */
-export function aiTurnStageLabel(turn: KhalisAiTurnState | null): string {
-  return (turn?.stage && AI_STAGE_LABELS[turn.stage]) || 'Asking Khalis AI…';
+/**
+ * Identifies the current run of the turn's stage, for `useStageElapsed`: a
+ * stage can run more than once in a turn (a rejected pass is retried), so the
+ * stage name alone would not restart the phase clock on the second pass.
+ */
+export function aiTurnStageRunKey(turn: KhalisAiTurnState | null): string | null {
+  const last = turn?.thinking[turn.thinking.length - 1];
+  return last ? `${last.stage}-${last.emittedAt ?? ''}-${turn!.thinking.length}` : null;
 }
 
 // An answer verse as it arrives on the terminal event: the backend-selected
@@ -149,6 +166,10 @@ function applyTurnEvent(
     });
     return;
   }
+  if (event.type === 'support_resources') {
+    emit({ supportResources: event.data as SupportResources });
+    return;
+  }
   if (event.type === 'terminal') {
     // Capture the backend turn identity/version (present on every terminal
     // outcome) so this turn can later be regenerated.
@@ -184,9 +205,20 @@ function applyTurnEvent(
     } else if (outcome === 'no_match') {
       emit({ status: 'no_match', stage: null, message: event.data.message ?? null });
     } else if (outcome === 'refusal') {
-      emit({ status: 'refused', stage: null });
+      emit({
+        status: 'refused',
+        stage: null,
+        code: event.data.code ?? null,
+        message: event.data.message ?? null,
+      });
     } else {
-      emit({ status: 'error', stage: null });
+      emit({
+        status: 'error',
+        stage: null,
+        code: event.data.code ?? null,
+        retryable: event.data.retryable === true,
+        message: event.data.message ?? null,
+      });
     }
   }
 }

@@ -45,6 +45,7 @@ export const ACTIONS = {
   ASK_VOICE_INPUT_SUCCEEDED: 'ask_voice_input_succeeded',
   ASK_VOICE_INPUT_FAILED: 'ask_voice_input_failed',
   ASK_CLEAR_CHAT: 'ask_clear_chat',
+  ASK_REPORT_UNANSWERED: 'ask_report_unanswered',
 
   // Footer
   FOOTER_LINK_CLICKED: 'footer_link_clicked',

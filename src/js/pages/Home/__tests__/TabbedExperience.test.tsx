@@ -235,6 +235,12 @@ jest.mock('@/components/HomepageBackgroundFab', () => ({
   HomepageBackgroundEffect: () => null,
 }));
 
+// The composer reads the login state to decide whether to show the daily
+// allowance; these snapshots are of an anonymous visitor.
+jest.mock('@/hooks/use-get-user', () => ({
+  useGetUser: () => ({ user: null, isLoading: false }),
+}));
+
 jest.mock('@/hooks/use-sync-shortcuts', () => ({
   useSyncShortcuts: jest.fn(),
 }));

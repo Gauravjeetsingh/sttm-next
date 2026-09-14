@@ -3,6 +3,8 @@ import { useRouter } from 'next/navigation';
 import { SearchBar, useSpeechRecognition } from '@khalisfoundation/sikhi-ui';
 import type { SearchBarProps } from '@khalisfoundation/sikhi-ui';
 import { fetchQuota, type QuotaInfo } from '@/util/khalis-ai-api';
+import { useGetUser } from '@/hooks/use-get-user';
+import type { IUser } from '@/types/user';
 // Filters (source / writer / raag) are hidden for Khalis AI for now. The code is
 // kept, commented, so it can be re-enabled — imports, state, the writer/raag
 // fetch, the `filters` object, and the SearchBar props are all commented below.
@@ -53,6 +55,13 @@ interface AskKhalisAIProps {
    * answer finishes (sending one mid-stream would abort the in-progress turn).
    */
   busy?: boolean;
+  /**
+   * A standing note shown as a footnote under the input (the side panel's
+   * "answers are rephrased from published translations"). A logged-in
+   * reader's daily count joins it on the same line, so the composer carries
+   * one quiet line beneath the box rather than two.
+   */
+  footnote?: string;
 }
 
 export const AskKhalisAI = ({
@@ -64,6 +73,7 @@ export const AskKhalisAI = ({
   refreshSignal,
   autoFocus = true,
   busy = false,
+  footnote,
   // Filters hidden — defaultWriter / defaultRaag unused for now.
   // defaultWriter = 'all',
   // defaultRaag = 'all',
@@ -72,8 +82,11 @@ export const AskKhalisAI = ({
   const [query, setQuery] = useState(defaultQuery);
   const [source] = useState(defaultSource);
 
-  // Small "N questions left today" hint. Fetched read-only (no consume) on mount,
-  // and refreshed shortly after asking a follow-up in place.
+  // Small "N left today" hint. Fetched read-only (no consume) on mount, and
+  // refreshed shortly after asking a follow-up in place. Shown only to a
+  // logged-in reader: the anonymous allowance is a single question, so a count
+  // tells them nothing the limit notice won't when they hit it.
+  const { user } = useGetUser<IUser>();
   const [quota, setQuota] = useState<QuotaInfo | null>(null);
   const refreshQuota = useCallback(() => {
     fetchQuota().then((q) => {
@@ -187,6 +200,9 @@ export const AskKhalisAI = ({
     onError: (error) => errorEvent({ action: ACTIONS.ASK_VOICE_INPUT_FAILED, label: error }),
   });
 
+  const quotaText =
+    user && quota && Number.isFinite(quota.remaining) ? quotaHintText(quota) : null;
+
   return (
     <>
       <SearchBar
@@ -218,17 +234,26 @@ export const AskKhalisAI = ({
           disabled: busy,
         }}
       />
-      {quota && Number.isFinite(quota.remaining) && (
-        <p className="khalis-ai-quota-hint">
-          {quotaHintText(quota)}
+      {(footnote || quotaText) && (
+        <p className="khalis-ai-composer-footnote">
+          {footnote}
+          {footnote && quotaText && (
+            <span className="khalis-ai-composer-footnote__sep" aria-hidden="true">
+              {' · '}
+            </span>
+          )}
+          {quotaText}
         </p>
       )}
     </>
   );
 };
 
-function quotaHintText(quota: QuotaInfo): string {
-  if (quota.remaining <= 0) return 'No tokens left today';
-  if (quota.remaining === 1) return '1 token left today';
-  return `${quota.remaining} tokens left today`;
+// "70% usage left (32000 tokens remaining)". The share is what the reader can
+// judge at a glance; the token count is there for anyone who wants the number.
+export function quotaHintText(quota: QuotaInfo): string {
+  const remaining = Math.max(0, quota.remaining);
+  const percent = quota.limit > 0 ? Math.round((remaining / quota.limit) * 100) : 0;
+  const tokens = remaining === 1 ? '1 token' : `${remaining} tokens`;
+  return `${percent}% usage left (${tokens} remaining)`;
 }

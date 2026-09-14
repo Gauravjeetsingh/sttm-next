@@ -14,17 +14,70 @@ export interface ThinkingStep {
   stage: TurnStage;
 }
 
-// Human labels for a turn stage, shown beside the typing dots and as the title
-// of each step in the thinking trail.
-export const AI_STAGE_LABELS: Record<string, string> = {
-  searching: 'Searching Gurbani…',
-  selecting_sources: 'Selecting shabads…',
-  generating: 'Writing an answer…',
-  rewriting: 'Refining the answer…',
-  validating: 'Checking the answer…',
-  checking_safety: 'Reviewing…',
-  auditing: 'Finishing up…',
+// What a turn stage is called, in the reader's terms. `live` is shown while
+// the stage runs (beside the typing dots, and as the title of the running
+// step in the thinking trail); `done` is how the trail records it afterwards.
+// The two differ in tense on purpose: the trail is a record of how the answer
+// was reached, and its detail lines already read as things that happened.
+export interface StageLabels {
+  live: string;
+  done: string;
+}
+
+export const AI_STAGE_LABELS: Record<string, StageLabels> = {
+  rewriting: { live: 'Understanding your question…', done: 'Understood the question' },
+  searching: { live: 'Searching Gurbani for shabads…', done: 'Searched Gurbani' },
+  selecting_sources: {
+    live: 'Choosing the most relevant shabads…',
+    done: 'Chose the shabads to answer from',
+  },
+  generating: { live: 'Writing an answer…', done: 'Wrote the answer' },
+  validating: {
+    live: 'Checking the answer against the shabads…',
+    done: 'Checked the answer against the shabads',
+  },
+  // The last two stages change nothing the reader can see, so the live labels
+  // say how far along the turn is rather than what the pass is doing.
+  checking_safety: { live: 'Final checks…', done: 'Reviewed the wording' },
+  auditing: { live: 'Almost done…', done: 'Ran final checks' },
 };
+
+// A second pass at writing means the first draft failed a check. From the
+// reader's side that is the answer getting better, not the turn failing, so
+// it is named as such rather than as a retry.
+const REWRITE_ANSWER_LABELS: StageLabels = {
+  live: 'Writing a better answer…',
+  done: 'Rewrote the answer',
+};
+
+// The rewrite pass is one model call that works out what the question is
+// really asking and then decides what to search on, so the backend reports
+// it as a single stage. After this long the live label moves on to the second
+// half, so a longer pass reads as progress rather than a stall.
+export const REWRITE_PHASE_AFTER_MS = 3_000;
+
+// The label for a stage that is still running, given how long it has been.
+export function liveStageLabel(
+  stage: TurnStage | null,
+  elapsedMs: number,
+  detail: TurnProgressDetail | null = null,
+): string {
+  if (stage === 'rewriting' && elapsedMs >= REWRITE_PHASE_AFTER_MS) {
+    return 'Deciding what to search for…';
+  }
+  if (stage === 'generating' && (detail?.attempt ?? 1) > 1) return REWRITE_ANSWER_LABELS.live;
+  return (stage && AI_STAGE_LABELS[stage]?.live) || 'Asking Khalis AI…';
+}
+
+// How the trail records a stage once it has run. A stage the client does not
+// know yet keeps its raw name rather than being dropped from the record.
+export function doneStageLabel(stage: TurnStage, detail: TurnProgressDetail | null): string {
+  const labels = AI_STAGE_LABELS[stage];
+  if (labels === undefined) return stage;
+  if ((detail?.attempt ?? 1) === 1) return labels.done;
+  // A second pass means the first was rejected, which is the part worth seeing.
+  return stage === 'generating' ? REWRITE_ANSWER_LABELS.done : `${labels.done} again`;
+}
 
 // Reads as reasoning rather than telemetry: each line says what the pass
 // decided, in the reader's terms. Order is fixed rather than following the
@@ -42,8 +95,8 @@ export function thinkingDetailLines(detail: TurnProgressDetail | null): string[]
   if (detail.candidateCount !== undefined) {
     lines.push(
       detail.candidateCount === 1
-        ? '1 Shabad considered'
-        : `${detail.candidateCount} Shabads considered`,
+        ? '1 shabad considered'
+        : `${detail.candidateCount} shabads considered`,
     );
   }
   if (detail.sentenceCount !== undefined) {
@@ -57,13 +110,10 @@ export function thinkingDetailLines(detail: TurnProgressDetail | null): string[]
   return lines;
 }
 
-function thinkingLabel(stage: TurnStage, detail: TurnProgressDetail | null): string {
-  // The trailing ellipsis belongs to the live "in progress" label; a step in
-  // the record has already happened.
-  const label = (AI_STAGE_LABELS[stage] ?? stage).replace('…', '');
-  const attempt = detail?.attempt ?? 1;
-  // A second pass means the first was rejected, which is the part worth seeing.
-  return attempt > 1 ? `${label} (retry ${attempt})` : label;
+// The title of the step still running in the trail: the live label, so the
+// reader sees the same phase the typing dots show.
+export function runningStepLabel(step: ThinkingStep, elapsedMs: number): string {
+  return liveStageLabel(step.stage, elapsedMs, step.detail);
 }
 
 // A step's duration is the gap until the next event, so it is closed out when
@@ -93,7 +143,7 @@ export function appendThinkingStep(steps: ThinkingStep[], event: TurnEvent): Thi
       detail,
       durationMs: null,
       emittedAt: event.emittedAt ?? null,
-      label: thinkingLabel(stage, detail),
+      label: doneStageLabel(stage, detail),
       stage,
     },
   ];
