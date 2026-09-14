@@ -190,11 +190,59 @@ export interface TurnProgressDetail {
   source?: 'cached' | 'computed';
 }
 
+// Why a turn ended on a 'refusal' terminal. The first two are what an ordinary
+// question can run into; the rest are policy refusals. Mirrors the backend's
+// codes, kept open (`| string`) so a new code renders rather than breaking.
+export type TurnRefusalCode =
+  | 'OUT_OF_SCOPE'
+  | 'UNSUPPORTED_LANGUAGE'
+  | 'PROMPT_INJECTION'
+  | 'FAITH_ATTACK'
+  | 'HATE_OR_ABUSE'
+  | string;
+
+// Why a turn ended on an 'error' terminal. All but INTERNAL_ERROR arrive with
+// `retryable: true` — asking again once the provider is back is expected to
+// work.
+export type TurnErrorCode =
+  | 'PROVIDER_UNAVAILABLE'
+  | 'CORPUS_INDEX_UNAVAILABLE'
+  | 'SESSION_UNAVAILABLE'
+  | 'AUDIT_UNAVAILABLE'
+  | 'INTERNAL_ERROR'
+  | string;
+
+// Crisis support, sent as a 'support_resources' event ahead of the terminal
+// when the safety check reads the question as a crisis (self-harm and the
+// like). The turn then carries on to an answer as normal — this is a notice
+// to show alongside it, not a refusal.
+export interface SupportResource {
+  id: string;
+  label: string;
+  // A URL, or a tel:/sms: link.
+  action: string;
+}
+
+export interface SupportResources {
+  detection: 'deterministic_overlay' | 'structured_safety' | string;
+  explicitLocale: string | null;
+  notice: {
+    heading: string;
+    immediateDanger: string;
+    professionalHelp: string;
+  };
+  resources: SupportResource[];
+  resourceVersion: string;
+}
+
 // Minimal typed view of the turn stream. `data` is narrowed by `type`; see
 // @khalis-ai/contracts (turn.ts) for the full shapes we depend on:
 //  - 'progress' -> { stage: TurnStage, detail?: TurnProgressDetail }
 //  - 'sources'  -> { candidates: CandidateShabad[], selectedShabadId }
+//  - 'support_resources' -> SupportResources (+ turnId, turnVersion)
 //  - 'terminal' -> { outcome, answer?, selectedShabad?, ... }
+//                  outcome 'refusal' -> { code: TurnRefusalCode, message }
+//                  outcome 'error'   -> { code: TurnErrorCode, retryable, message }
 export interface TurnEvent {
   type:
     | 'accepted'

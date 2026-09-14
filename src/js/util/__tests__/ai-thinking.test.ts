@@ -1,7 +1,11 @@
 import {
+  REWRITE_PHASE_AFTER_MS,
   appendThinkingStep,
   closeLastThinkingStep,
+  doneStageLabel,
   formatStepDuration,
+  liveStageLabel,
+  runningStepLabel,
   thinkingDetailLines,
   type ThinkingStep,
 } from '../ai-thinking';
@@ -57,10 +61,10 @@ describe('thinkingDetailLines', () => {
   });
 
   it('counts in singular and plural, and keeps a zero count', () => {
-    expect(thinkingDetailLines({ candidateCount: 1 })).toEqual(['1 Shabad considered']);
-    expect(thinkingDetailLines({ candidateCount: 6 })).toEqual(['6 Shabads considered']);
+    expect(thinkingDetailLines({ candidateCount: 1 })).toEqual(['1 shabad considered']);
+    expect(thinkingDetailLines({ candidateCount: 6 })).toEqual(['6 shabads considered']);
     // 0 is a real outcome (nothing survived the filter), not a missing field.
-    expect(thinkingDetailLines({ candidateCount: 0 })).toEqual(['0 Shabads considered']);
+    expect(thinkingDetailLines({ candidateCount: 0 })).toEqual(['0 shabads considered']);
     expect(thinkingDetailLines({ sentenceCount: 1 })).toEqual([
       '1 sentence checked against the translation',
     ]);
@@ -74,11 +78,75 @@ describe('thinkingDetailLines', () => {
   });
 });
 
+describe('liveStageLabel', () => {
+  it('opens the rewrite pass on the question, then moves on to what to search for', () => {
+    expect(liveStageLabel('rewriting', 0)).toBe('Understanding your question…');
+    expect(liveStageLabel('rewriting', REWRITE_PHASE_AFTER_MS - 1)).toBe(
+      'Understanding your question…',
+    );
+    expect(liveStageLabel('rewriting', REWRITE_PHASE_AFTER_MS)).toBe(
+      'Deciding what to search for…',
+    );
+  });
+
+  it('holds the same label for every other stage however long it runs', () => {
+    expect(liveStageLabel('searching', 0)).toBe('Searching Gurbani for shabads…');
+    expect(liveStageLabel('searching', REWRITE_PHASE_AFTER_MS * 10)).toBe(
+      'Searching Gurbani for shabads…',
+    );
+  });
+
+  it('frames a second draft as a better answer, not a retry', () => {
+    expect(liveStageLabel('generating', 0, { attempt: 2 })).toBe('Writing a better answer…');
+    // Checking the new draft is the same work as checking the first.
+    expect(liveStageLabel('validating', 0, { attempt: 2 })).toBe(
+      'Checking the answer against the shabads…',
+    );
+  });
+
+  it('falls back to a generic line before the first stage is known', () => {
+    expect(liveStageLabel(null, 0)).toBe('Asking Khalis AI…');
+  });
+});
+
+describe('doneStageLabel', () => {
+  it('records each stage as something that happened', () => {
+    expect(doneStageLabel('rewriting', null)).toBe('Understood the question');
+    expect(doneStageLabel('searching', null)).toBe('Searched Gurbani');
+    expect(doneStageLabel('selecting_sources', null)).toBe('Chose the shabads to answer from');
+    expect(doneStageLabel('generating', null)).toBe('Wrote the answer');
+    expect(doneStageLabel('validating', null)).toBe('Checked the answer against the shabads');
+    expect(doneStageLabel('checking_safety', null)).toBe('Reviewed the wording');
+    expect(doneStageLabel('auditing', null)).toBe('Ran final checks');
+  });
+
+  it('marks a repeated pass, which is the part worth seeing', () => {
+    expect(doneStageLabel('generating', { attempt: 2 })).toBe('Rewrote the answer');
+    expect(doneStageLabel('validating', { attempt: 2 })).toBe(
+      'Checked the answer against the shabads again',
+    );
+  });
+});
+
+describe('runningStepLabel', () => {
+  it('titles the running step with the live label, following its phase', () => {
+    const step: ThinkingStep = {
+      detail: null,
+      durationMs: null,
+      emittedAt: '2026-09-09T10:00:00.000Z',
+      label: 'Understood the question',
+      stage: 'rewriting',
+    };
+    expect(runningStepLabel(step, 0)).toBe('Understanding your question…');
+    expect(runningStepLabel(step, REWRITE_PHASE_AFTER_MS)).toBe('Deciding what to search for…');
+  });
+});
+
 describe('appendThinkingStep', () => {
-  it('records the stage with a label, still running', () => {
+  it('records the stage with its done label, still running', () => {
     const steps = appendThinkingStep([], progressEvent('searching', '2026-09-09T10:00:00.000Z'));
     expect(steps).toHaveLength(1);
-    expect(steps[0].label).toBe('Searching Gurbani');
+    expect(steps[0].label).toBe('Searched Gurbani');
     expect(steps[0].durationMs).toBeNull();
   });
 
@@ -94,7 +162,7 @@ describe('appendThinkingStep', () => {
       [],
       progressEvent('validating', '2026-09-09T10:00:00.000Z', { attempt: 2 }),
     );
-    expect(steps[0].label).toBe('Checking the answer (retry 2)');
+    expect(steps[0].label).toBe('Checked the answer against the shabads again');
   });
 
   it('falls back to the raw stage name for one the client does not know yet', () => {
@@ -114,7 +182,7 @@ describe('closeLastThinkingStep', () => {
       detail: null,
       durationMs: null,
       emittedAt: '2026-09-09T10:00:00.000Z',
-      label: 'Searching Gurbani',
+      label: 'Searched Gurbani',
       stage: 'searching',
     },
   ];

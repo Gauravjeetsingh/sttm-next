@@ -2,9 +2,9 @@ import React from 'react';
 
 interface KhalisAiTypingProps {
   /**
-   * Optional text shown beside the dots. Used in dev to surface the current
-   * turn stage (e.g. "Searching Gurbani…"); omitted in production so users
-   * just see the animated bubble.
+   * Optional text shown beside the dots, naming the current turn stage (e.g.
+   * "Searching for shabads…") so a long turn reads as progress rather than a
+   * stall. Omit it for a plain animated bubble.
    */
   label?: string;
   className?: string;

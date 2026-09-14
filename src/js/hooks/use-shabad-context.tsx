@@ -19,11 +19,16 @@ import {
 } from '@/hooks/use-khalis-ai-turn';
 
 import type { ExplainVerseInput } from '@/util/explain-api';
+import type { GurbaniVerse } from '@/types/shabad';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
 interface ShabadData {
   type: ShabadContentType;
+  // Loosely-typed shabad/ang metadata and verse list: consumers (ShabadActions,
+  // ExplainShabadChip, Meanings) read these against divergent verse shapes
+  // (Verse / IShabad), so tightening to GurbaniVerse here cascades type errors
+  // across those call sites. Left permissive until those verse types are unified.
   info: any;
   gurbani: any[];
   highlight?: string | number;
@@ -35,7 +40,7 @@ interface ShabadData {
 interface RephrasedTranslation {
   question: string;
   answer: string;
-  verse: any;
+  verse: GurbaniVerse | null;
 }
 
 export interface ReviewEligibility {
@@ -174,14 +179,14 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       `data-sttm-height="500"`,
       `data-sttm-width="500"`,
       type === 'ang'
-        ? `data-sttm-ang="${getAng(info.source)}" data-sttm-source="${getSourceId(info)}"`
+        ? `data-sttm-ang="${getAng(info.source ?? info)}" data-sttm-source="${getSourceId(info)}"`
         : `data-sttm-id="${getShabadId(info)}"`,
     ].join(' ');
 
     Promise.resolve(
       `<div ${attrs}><a href="https://sttm.co/${
         type === 'ang'
-          ? 'ang?ang=' + getAng(info.source) + '&source=' + getSourceId(info)
+          ? 'ang?ang=' + getAng(info.source ?? info) + '&source=' + getSourceId(info)
           : 'shabad?id=' + getShabadId(info)
       }">SikhiToTheMax</a></div><script async src="${window.location.origin}/embed.js"></script>`
     )

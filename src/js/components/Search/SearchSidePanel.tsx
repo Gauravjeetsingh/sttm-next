@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { ROUTES } from '@/routes';
 import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon, cn } from '@khalisfoundation/sikhi-ui';
 import { setSearchTabIndex, setKhalisAiLayout } from '@/features/search/searchSlice';
 import { setSearchPanelOpen } from '@/features/actions';
@@ -11,12 +12,16 @@ import { SEARCH_TYPES } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
 import { KhalisAiTyping } from '@/components/KhalisAiTyping';
+import { KhalisAiEmptyTurn } from './KhalisAiEmptyTurn';
+import { KhalisAiSupportNotice } from './KhalisAiSupportNotice';
 import { KhalisAiThinking } from '@/components/KhalisAiThinking';
 import type { ShabadListItem as Suggestion } from '@/util/shabad/get-shabad-list';
-import SearchForm from './SearchForm';
+import SearchForm, { type SearchFormRenderProps } from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
-import { aiTurnStageLabel, type ConversationTurn } from '@/hooks/use-khalis-ai-turn';
+import { aiTurnStageRunKey, type ConversationTurn } from '@/hooks/use-khalis-ai-turn';
+import { useStageElapsed } from '@/hooks/use-stage-elapsed';
+import { liveStageLabel } from '@/util/ai-thinking';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
   DEFAULT_SEARCH_SOURCE,
@@ -43,7 +48,7 @@ interface SearchSidePanelProps {
  * Inner component so we can use hooks inside SearchForm's render prop.
  */
 const SidePanelSearchContent: React.FC<{
-  searchFormProps: any;
+  searchFormProps: SearchFormRenderProps;
   currentShabadId: string;
   currentHighlight: string;
   showFiltersDefault: boolean;
@@ -67,7 +72,7 @@ const SidePanelSearchContent: React.FC<{
   const [searchToken, setSearchToken] = useState(0);
 
   const isQueryValid = useCallback((q: string) => {
-    const t = parseInt(type);
+    const t = type;
     if (t === SEARCH_TYPES.ROMANIZED) return q.trim().split(' ').length >= 4;
     if (t === SEARCH_TYPES.ANG) return q.length >= 1;
     return q.length >= 2;
@@ -97,11 +102,11 @@ const SidePanelSearchContent: React.FC<{
     let cancelled = false;
     setIsLoading(true);
     getShabadList(query, {
-      type: parseInt(type),
+      type: type,
       source,
       writer,
       raag,
-      isGurmukhi: parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+      isGurmukhi: type === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
       livesearch: false,
     })
       .then((results: Suggestion[]) => {
@@ -645,8 +650,15 @@ const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
 };
 
 const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
+  // A turn that ended without an answer: no match, refused, or an error.
   const isTerminalEmpty =
     turn.status === 'no_match' || turn.status === 'refused' || turn.status === 'error';
+  const runningStep = turn.thinking[turn.thinking.length - 1];
+  const stageLabel = liveStageLabel(
+    turn.stage,
+    useStageElapsed(aiTurnStageRunKey(turn)),
+    runningStep?.detail ?? null,
+  );
 
   return (
     <div className="khalis-ai-chat__turn">
@@ -660,10 +672,11 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
             event, and never for an explain turn — that answers from its own
             endpoint and streams no progress. */}
         <KhalisAiThinking steps={turn.thinking} />
+        {/* Crisis support arrives before the answer and stays with the turn;
+            it goes first so it is read before anything else. */}
+        {turn.supportResources && <KhalisAiSupportNotice support={turn.supportResources} />}
         {turn.status === 'loading' ? (
-          <KhalisAiTyping
-            label={process.env.NODE_ENV === 'development' ? aiTurnStageLabel(turn) : undefined}
-          />
+          <KhalisAiTyping label={stageLabel} />
         ) : turn.status === 'rate_limited' ? (
           <KhalisAiRateLimitNotice quota={turn.quota} />
         ) : turn.explanation ? (
@@ -671,14 +684,7 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
           // grounded answer, so no answer card and no related shabads.
           <ShabadExplain explanation={turn.explanation} />
         ) : isTerminalEmpty ? (
-          <div className="ai-answer-card">
-            <p className="ai-answer-card__answer">
-              {turn.message ||
-                (turn.status === 'no_match'
-                  ? 'No matching Gurbani was found for this question.'
-                  : 'Sorry, this question could not be answered.')}
-            </p>
-          </div>
+          <KhalisAiEmptyTurn turn={turn} />
         ) : (
           <>
             <AIAnswerCard turn={turn} />
@@ -704,6 +710,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const urlSource = searchParams.get('source') || 'all';
   const isAISearch = parseInt(urlType, 10) === SEARCH_TYPES.ASK_A_QUESTION;
   const dispatch = useDispatch();
+  const router = useRouter();
   // On tablet/mobile the panel is a full-screen overlay (see SCSS @include
   // tablet, max-width 1024px) — lock the page scroll behind it while it's open.
   const isOverlay = useMediaQuery('(max-width: 1024px)');
@@ -722,16 +729,18 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const handleClearChat = useCallback(() => {
     clickEvent({ action: ACTIONS.ASK_CLEAR_CHAT, label: `turns:${conversation.length}` });
     resetConversation();
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('q');
-      url.searchParams.delete('id');
-      url.searchParams.delete('highlight');
-      window.history.replaceState(window.history.state, '', url);
-    } catch {
-      /* no-op if history / URL is unavailable */
-    }
-  }, [conversation.length, resetConversation]);
+    // Clear the question params through the Next router (not window.history) so
+    // useSearchParams — and the shabad page's `props.q` — reliably update to
+    // empty. A raw history.replaceState leaves `props.q` stale, which can
+    // re-fire the page's seed effect and re-ask the last question (costing
+    // tokens). `type` is kept so we stay in Ask-Khalis-AI mode with an empty chat.
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('q');
+    params.delete('id');
+    params.delete('highlight');
+    const qs = params.toString();
+    router.replace(qs ? `${ROUTES.SHABAD}?${qs}` : ROUTES.SHABAD, { scroll: false });
+  }, [conversation.length, resetConversation, router, searchParams]);
 
   // Auto-switch to AI tab when coming from AI search
   useEffect(() => {
@@ -793,13 +802,14 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                 <div className="khalis-ai-chat__composer">
                   {/* Suggested commands, sitting directly above the input. */}
                   <ExplainShabadChip />
-                  <p className="khalis-ai-chat__disclaimer">
-                    Khalis AI doesn&apos;t generate Gurbani — it retrieves Shabads and rephrases their published translations.
-                  </p>
                   <AskKhalisAI
                     wrapperVariant="default"
                     defaultSource={urlSource}
                     onSubmit={askFollowUp}
+                    // Footnote under the input, where a standing note belongs —
+                    // above it, it sat between the command chip and the box.
+                    footnote="Khalis AI doesn't generate Gurbani — answers are rephrased from published Shabad translations."
+
                     // Disable the composer and block sending while a turn is
                     // streaming, so a follow-up can't abort the in-flight answer.
                     busy={conversation.some((turn) => turn.status === 'loading')}
@@ -827,7 +837,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                 defaultWriter={DEFAULT_SEARCH_WRITER}
                 defaultRaag={DEFAULT_SEARCH_RAAG}
               >
-                {(searchFormProps: any) => (
+                {(searchFormProps: SearchFormRenderProps) => (
                   <SidePanelSearchContent
                     searchFormProps={searchFormProps}
                     currentShabadId={currentShabadId}
