@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { ROUTES } from '@/routes';
 import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon, cn } from '@khalisfoundation/sikhi-ui';
 import { setSearchTabIndex, setKhalisAiLayout } from '@/features/search/searchSlice';
 import { setSearchPanelOpen } from '@/features/actions';
@@ -704,6 +705,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const urlSource = searchParams.get('source') || 'all';
   const isAISearch = parseInt(urlType, 10) === SEARCH_TYPES.ASK_A_QUESTION;
   const dispatch = useDispatch();
+  const router = useRouter();
   // On tablet/mobile the panel is a full-screen overlay (see SCSS @include
   // tablet, max-width 1024px) — lock the page scroll behind it while it's open.
   const isOverlay = useMediaQuery('(max-width: 1024px)');
@@ -722,16 +724,18 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const handleClearChat = useCallback(() => {
     clickEvent({ action: ACTIONS.ASK_CLEAR_CHAT, label: `turns:${conversation.length}` });
     resetConversation();
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('q');
-      url.searchParams.delete('id');
-      url.searchParams.delete('highlight');
-      window.history.replaceState(window.history.state, '', url);
-    } catch {
-      /* no-op if history / URL is unavailable */
-    }
-  }, [conversation.length, resetConversation]);
+    // Clear the question params through the Next router (not window.history) so
+    // useSearchParams — and the shabad page's `props.q` — reliably update to
+    // empty. A raw history.replaceState leaves `props.q` stale, which can
+    // re-fire the page's seed effect and re-ask the last question (costing
+    // tokens). `type` is kept so we stay in Ask-Khalis-AI mode with an empty chat.
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('q');
+    params.delete('id');
+    params.delete('highlight');
+    const qs = params.toString();
+    router.replace(qs ? `${ROUTES.SHABAD}?${qs}` : ROUTES.SHABAD, { scroll: false });
+  }, [conversation.length, resetConversation, router, searchParams]);
 
   // Auto-switch to AI tab when coming from AI search
   useEffect(() => {
