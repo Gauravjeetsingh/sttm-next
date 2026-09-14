@@ -379,11 +379,18 @@ function loadStoredTurns(): ConversationTurn[] {
     if (!Array.isArray(parsed)) return [];
     // Keep only turns that reached a terminal state before the page unloaded —
     // a half-streamed 'loading' turn would show a stuck typing bubble on reload.
-    // `thinking` is normalized because a thread stored before the trail existed
-    // has no such field, and the UI counts its steps.
+    // Normalize the array/map fields a thread stored before they existed won't
+    // have: the UI reads them directly (e.g. groundedVerseIds.map,
+    // relatedShabadIds.filter), so a missing field would crash the answer card.
     return parsed
       .filter((t) => t && typeof t.id === 'string' && isTerminalStatus(t.status))
-      .map((t) => (Array.isArray(t.thinking) ? t : { ...t, thinking: [] }));
+      .map((t) => ({
+        ...t,
+        thinking: Array.isArray(t.thinking) ? t.thinking : [],
+        groundedVerseIds: Array.isArray(t.groundedVerseIds) ? t.groundedVerseIds : [],
+        relatedShabadIds: Array.isArray(t.relatedShabadIds) ? t.relatedShabadIds : [],
+        relatedVerseIds: t.relatedVerseIds ?? {},
+      }));
   } catch {
     return [];
   }
