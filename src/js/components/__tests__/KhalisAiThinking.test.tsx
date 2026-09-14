@@ -1,15 +1,15 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import { KhalisAiThinking } from '../KhalisAiThinking';
-import type { ThinkingStep } from '@/util/ai-thinking';
+import { REWRITE_PHASE_AFTER_MS, type ThinkingStep } from '@/util/ai-thinking';
 
 const step = (over: Partial<ThinkingStep> = {}): ThinkingStep => ({
   detail: null,
   durationMs: null,
   emittedAt: '2026-09-09T10:00:00.000Z',
-  label: 'Searching Gurbani',
+  label: 'Searched Gurbani',
   stage: 'searching',
   ...over,
 });
@@ -46,10 +46,38 @@ describe('KhalisAiThinking', () => {
         ]}
       />,
     );
-    expect(screen.getByText('Searching Gurbani')).toBeInTheDocument();
+    expect(screen.getByText('Searched Gurbani')).toBeInTheDocument();
     expect(screen.getByText('1.5s')).toBeInTheDocument();
-    expect(screen.getByText('6 Shabads considered')).toBeInTheDocument();
+    expect(screen.getByText('6 shabads considered')).toBeInTheDocument();
     expect(screen.getByText('Read as a pastoral question')).toBeInTheDocument();
+  });
+
+  it('titles the running step live, then records it as done once the next begins', () => {
+    jest.useFakeTimers();
+    try {
+      const rewriting = step({ stage: 'rewriting', label: 'Understood the question' });
+      const { rerender } = render(<KhalisAiThinking steps={[rewriting]} />);
+      expect(screen.getByText('Understanding your question…')).toBeInTheDocument();
+
+      act(() => {
+        jest.advanceTimersByTime(REWRITE_PHASE_AFTER_MS);
+      });
+      expect(screen.getByText('Deciding what to search for…')).toBeInTheDocument();
+      expect(screen.queryByText('Understanding your question…')).not.toBeInTheDocument();
+
+      // Once the search starts, the rewrite step is closed and reads as a
+      // record; the new step opens on its own live label.
+      rerender(
+        <KhalisAiThinking
+          steps={[{ ...rewriting, durationMs: 4000 }, step({ stage: 'searching' })]}
+        />,
+      );
+      expect(screen.getByText('Understood the question')).toBeInTheDocument();
+      expect(screen.getByText('Searching Gurbani for shabads…')).toBeInTheDocument();
+      expect(screen.queryByText('Deciding what to search for…')).not.toBeInTheDocument();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('omits a duration that is still unknown rather than showing a placeholder', () => {
@@ -62,12 +90,17 @@ describe('KhalisAiThinking', () => {
     render(
       <KhalisAiThinking
         steps={[
-          step({ stage: 'validating', label: 'Checking the answer' }),
-          step({ stage: 'validating', label: 'Checking the answer (retry 2)' }),
+          step({ stage: 'validating', label: 'Checked the answer', durationMs: 900 }),
+          step({
+            stage: 'validating',
+            label: 'Checked the answer again',
+            detail: { attempt: 2 },
+            durationMs: 800,
+          }),
         ]}
       />,
     );
-    expect(screen.getByText('Checking the answer')).toBeInTheDocument();
-    expect(screen.getByText('Checking the answer (retry 2)')).toBeInTheDocument();
+    expect(screen.getByText('Checked the answer')).toBeInTheDocument();
+    expect(screen.getByText('Checked the answer again')).toBeInTheDocument();
   });
 });

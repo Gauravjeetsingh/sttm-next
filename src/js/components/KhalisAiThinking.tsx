@@ -1,7 +1,9 @@
 import React from 'react';
 
+import { useStageElapsed } from '@/hooks/use-stage-elapsed';
 import {
   formatStepDuration,
+  runningStepLabel,
   thinkingDetailLines,
   type ThinkingStep,
 } from '@/util/ai-thinking';
@@ -22,6 +24,16 @@ interface KhalisAiThinkingProps {
  * working, not something the answer has to be read past.
  */
 export const KhalisAiThinking: React.FC<KhalisAiThinkingProps> = ({ steps, className }) => {
+  // The newest step is the one still running (until something closes it), and
+  // its title is the live label rather than the recorded one — present tense,
+  // following the phase of the stage, so a long rewrite pass moves on to
+  // "Deciding what to search for" instead of sitting on its opening line.
+  const last = steps?.[steps.length - 1];
+  const running = last !== undefined && last.durationMs === null ? last : null;
+  const elapsedMs = useStageElapsed(
+    running ? `${running.stage}-${running.emittedAt ?? ''}-${steps?.length ?? 0}` : null,
+  );
+
   if (!steps?.length) return null;
 
   return (
@@ -42,7 +54,7 @@ export const KhalisAiThinking: React.FC<KhalisAiThinkingProps> = ({ steps, class
             // its own — the index is what keeps the pair apart.
             <li key={`${step.stage}-${step.emittedAt ?? ''}-${index}`} className="khalis-ai-thinking__step">
               <p className="khalis-ai-thinking__label">
-                {step.label}
+                {step === running ? runningStepLabel(step, elapsedMs) : step.label}
                 {duration && <span className="khalis-ai-thinking__duration">{duration}</span>}
               </p>
               {lines.length > 0 && (

@@ -12,6 +12,7 @@ import { toShabadURL, isKeyExists } from '../../util';
 import { SEARCH_TYPES } from '../../constants';
 import { ROUTES } from '@/routes';
 import { useShabadContext } from '@/hooks';
+import { KhalisAiEmptyTurn } from '@/components/Search/KhalisAiEmptyTurn';
 import ShabadSkeleton from './ShabadSkeleton';
 
 interface Props {
@@ -73,14 +74,22 @@ const Shabad = (props: Props) => {
     // Wait for the persisted thread to hydrate so we don't seed over a chat the
     // user is resuming.
     if (!conversationHydrated) return;
-    if (!isFromAskQuestion || !props.q) return;
-    // Skip if this question's chat is already loaded (a reload of an existing
-    // chat — the persisted thread starts with it) or was already seeded this
-    // mount. Otherwise it's a new top-level question → start a fresh chat.
+    if (!isFromAskQuestion) return;
+    // No question in the URL: nothing to seed, and whatever was seeded before
+    // is over — so the same question asked again later starts a fresh chat.
+    if (!props.q) {
+      seededQuestionRef.current = null;
+      return;
+    }
+    if (seededQuestionRef.current === props.q) return;
+    // A reload of an existing chat: the persisted thread starts with this
+    // question. Count it as seeded — clearing the chat empties the thread
+    // before the URL's `q` catches up, and that gap must not read as a new
+    // question and re-ask the one just cleared.
     const alreadyThisChat =
       conversation.length > 0 && conversation[0].question === props.q;
-    if (alreadyThisChat || seededQuestionRef.current === props.q) return;
     seededQuestionRef.current = props.q;
+    if (alreadyThisChat) return;
     lastResolvedShabadIdRef.current = '';
     startConversation(props.q);
   }, [conversationHydrated, isFromAskQuestion, props.q, conversation, startConversation]);
@@ -160,16 +169,7 @@ const Shabad = (props: Props) => {
       currentTurn?.status === 'refused' ||
       currentTurn?.status === 'error'
     ) {
-      return (
-        <div className="ai-answer-card">
-          <p className="ai-answer-card__answer">
-            {currentTurn.message ||
-              (currentTurn.status === 'no_match'
-                ? 'No matching Gurbani was found for this question.'
-                : 'Sorry, this question could not be answered.')}
-          </p>
-        </div>
-      );
+      return <KhalisAiEmptyTurn turn={currentTurn} />;
     }
     // The typing indicator lives in the Khalis AI side panel — the shabad
     // section just shows the skeleton while the turn resolves a shabad.

@@ -70,7 +70,7 @@ describe('useKhalisAiConversation — thinking trail', () => {
 
     const trail = result.current.turns[0].thinking;
     expect(trail.map((s) => s.stage)).toEqual(['rewriting', 'searching']);
-    expect(trail[0].label).toBe('Refining the answer');
+    expect(trail[0].label).toBe('Understood the question');
     expect(trail[0].durationMs).toBe(1000);
     expect(trail[0].detail).toMatchObject({ intent: 'pastoral' });
     // The newest step is still running until something follows it.

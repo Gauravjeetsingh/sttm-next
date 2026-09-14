@@ -12,12 +12,16 @@ import { SEARCH_TYPES } from '@/constants';
 import { getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
 import { KhalisAiTyping } from '@/components/KhalisAiTyping';
+import { KhalisAiEmptyTurn } from './KhalisAiEmptyTurn';
+import { KhalisAiSupportNotice } from './KhalisAiSupportNotice';
 import { KhalisAiThinking } from '@/components/KhalisAiThinking';
 import type { ShabadListItem as Suggestion } from '@/util/shabad/get-shabad-list';
 import SearchForm, { type SearchFormRenderProps } from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
-import { aiTurnStageLabel, type ConversationTurn } from '@/hooks/use-khalis-ai-turn';
+import { aiTurnStageRunKey, type ConversationTurn } from '@/hooks/use-khalis-ai-turn';
+import { useStageElapsed } from '@/hooks/use-stage-elapsed';
+import { liveStageLabel } from '@/util/ai-thinking';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
   DEFAULT_SEARCH_SOURCE,
@@ -646,8 +650,15 @@ const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
 };
 
 const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
+  // A turn that ended without an answer: no match, refused, or an error.
   const isTerminalEmpty =
     turn.status === 'no_match' || turn.status === 'refused' || turn.status === 'error';
+  const runningStep = turn.thinking[turn.thinking.length - 1];
+  const stageLabel = liveStageLabel(
+    turn.stage,
+    useStageElapsed(aiTurnStageRunKey(turn)),
+    runningStep?.detail ?? null,
+  );
 
   return (
     <div className="khalis-ai-chat__turn">
@@ -661,10 +672,11 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
             event, and never for an explain turn — that answers from its own
             endpoint and streams no progress. */}
         <KhalisAiThinking steps={turn.thinking} />
+        {/* Crisis support arrives before the answer and stays with the turn;
+            it goes first so it is read before anything else. */}
+        {turn.supportResources && <KhalisAiSupportNotice support={turn.supportResources} />}
         {turn.status === 'loading' ? (
-          <KhalisAiTyping
-            label={process.env.NODE_ENV === 'development' ? aiTurnStageLabel(turn) : undefined}
-          />
+          <KhalisAiTyping label={stageLabel} />
         ) : turn.status === 'rate_limited' ? (
           <KhalisAiRateLimitNotice quota={turn.quota} />
         ) : turn.explanation ? (
@@ -672,14 +684,7 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
           // grounded answer, so no answer card and no related shabads.
           <ShabadExplain explanation={turn.explanation} />
         ) : isTerminalEmpty ? (
-          <div className="ai-answer-card">
-            <p className="ai-answer-card__answer">
-              {turn.message ||
-                (turn.status === 'no_match'
-                  ? 'No matching Gurbani was found for this question.'
-                  : 'Sorry, this question could not be answered.')}
-            </p>
-          </div>
+          <KhalisAiEmptyTurn turn={turn} />
         ) : (
           <>
             <AIAnswerCard turn={turn} />
@@ -797,13 +802,14 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                 <div className="khalis-ai-chat__composer">
                   {/* Suggested commands, sitting directly above the input. */}
                   <ExplainShabadChip />
-                  <p className="khalis-ai-chat__disclaimer">
-                    Khalis AI doesn&apos;t generate Gurbani — it retrieves Shabads and rephrases their published translations.
-                  </p>
                   <AskKhalisAI
                     wrapperVariant="default"
                     defaultSource={urlSource}
                     onSubmit={askFollowUp}
+                    // Footnote under the input, where a standing note belongs —
+                    // above it, it sat between the command chip and the box.
+                    footnote="Khalis AI doesn't generate Gurbani — answers are rephrased from published Shabad translations."
+
                     // Disable the composer and block sending while a turn is
                     // streaming, so a follow-up can't abort the in-flight answer.
                     busy={conversation.some((turn) => turn.status === 'loading')}

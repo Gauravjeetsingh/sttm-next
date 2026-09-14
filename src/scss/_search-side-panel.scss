@@ -246,6 +246,30 @@
       margin: 0;
     }
 
+    // Under an unanswered turn: the offer to report a question that should
+    // have worked. Quieter than the message, with the action reading as a
+    // link inside the sentence rather than a button beside it.
+    &__support {
+      margin: var(--sui-spacing-2) 0 0;
+      font-size: var(--sui-typography-font-sizes-sm);
+      line-height: var(--sui-typography-line-heights-base);
+      color: var(--sui-semantic-foreground-secondary);
+    }
+
+    &__support-link {
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      cursor: pointer;
+      color: var(--sui-semantic-accent-default);
+      text-decoration: underline;
+
+      &:hover {
+        color: var(--sui-semantic-accent-hover);
+      }
+    }
+
     // Every line of the grounded shabad. Long shabads scroll inside the
     // message rather than stretching the whole turn.
     &__shabad {
@@ -510,20 +534,15 @@
     flex-wrap: wrap;
     justify-content: flex-start;
     gap: var(--sui-spacing-1);
-    padding: var(--sui-spacing-2) 0 0;
+    // Clear of the composer's top rule above and the input below — the
+    // disclaimer used to hold the chip off the box; now the chip must itself.
+    padding: var(--sui-spacing-2) 0;
   }
 
   &__command {
     // Fully rounded, hugging its label — a suggestion, not a primary action.
     border-radius: var(--sui-radii-full);
     white-space: nowrap;
-  }
-
-  &__disclaimer {
-    text-align: center;
-    font-size: var(--sui-typography-font-sizes-xs);
-    line-height: var(--sui-typography-line-heights-base);
-    color: var(--sui-semantic-foreground-muted);
   }
 
   &__clear {
@@ -550,14 +569,21 @@
   }
 }
 
-// Small "N questions left today" hint under the Khalis AI composer.
-.khalis-ai-quota-hint {
-  margin: 12px auto 0;
-  font-size: 0.75rem;
+// The one quiet line under the Khalis AI composer: the standing note about
+// where answers come from, and (logged in) the "N left today" count beside it.
+.khalis-ai-composer-footnote {
+  margin: var(--sui-spacing-2) auto 0;
+  font-size: var(--sui-typography-font-sizes-xs);
+  line-height: var(--sui-typography-line-heights-base);
   text-align: center;
   // Theme-aware muted foreground so the hint stays legible in dark mode. A raw
   // `opacity` here rendered as dark-on-dark and was almost invisible.
   color: var(--sui-semantic-foreground-muted);
+
+  // The count should not be orphaned on its own line by a wrap of the note.
+  &__sep {
+    white-space: pre;
+  }
 }
 
 // The trail of passes a Khalis AI turn took ("How this answer was reached"),
@@ -623,5 +649,48 @@
     padding-left: var(--sui-spacing-3);
     color: var(--sui-semantic-foreground-secondary);
     overflow-wrap: anywhere;
+  }
+}
+
+// Crisis support above a Khalis AI answer (see KhalisAiSupportNotice). Set
+// apart from the answer card by an accent edge rather than alarm colour: it
+// has to be noticed first, and read as help rather than a warning.
+.khalis-ai-support {
+  align-self: flex-start;
+  width: 100%;
+  padding: var(--sui-spacing-3) var(--sui-spacing-4);
+  border: 1px solid var(--sui-semantic-border-muted);
+  border-left: 3px solid var(--sui-semantic-accent-default);
+  border-radius: var(--sui-radii-lg);
+  background: var(--sui-semantic-background-glass);
+  color: var(--sui-semantic-foreground-default);
+  font-family: 'Baloo Paaji 2', sans-serif;
+  font-size: var(--sui-typography-font-sizes-base);
+  line-height: var(--sui-typography-line-heights-base);
+
+  &__heading {
+    margin: 0 0 var(--sui-spacing-2);
+    font-size: var(--sui-typography-font-sizes-base);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-accent-default);
+  }
+
+  &__text {
+    margin: 0 0 var(--sui-spacing-2);
+  }
+
+  &__resources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sui-spacing-2) var(--sui-spacing-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__link {
+    font-weight: var(--sui-typography-font-weights-medium);
+    color: var(--sui-semantic-accent-default);
+    text-decoration: underline;
   }
 }
