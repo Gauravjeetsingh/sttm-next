@@ -499,7 +499,9 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   // Every verse the backend highlighted is marked in the card's Shabad; the
   // first one anchors the scroll, the Ang heading, the small-screen preview,
   // and the full-screen reading pane's single highlight.
-  const groundedVerseIds = new Set(turn.groundedVerseIds.map(String));
+  // `?? []` guards turns persisted before this field existed (loadStoredTurns
+  // only normalizes `thinking`), which would otherwise crash the card on render.
+  const groundedVerseIds = new Set((turn.groundedVerseIds ?? []).map(String));
   const groundedVerseId = turn.groundedVerseId != null ? String(turn.groundedVerseId) : null;
   const isGrounded = (verseId: string) => groundedVerseIds.has(verseId);
   const shabad = useAIShabadFull(turn.answer ? turn.selectedShabadId : null, groundedVerseId);
@@ -629,8 +631,9 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
 };
 
 const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
-  // relatedShabadIds already excludes the selected shabad; guard anyway.
-  const ids = turn.relatedShabadIds.filter((id) => id !== turn.selectedShabadId);
+  // relatedShabadIds already excludes the selected shabad; `?? []` also guards
+  // turns persisted before this field existed (same as groundedVerseIds above).
+  const ids = (turn.relatedShabadIds ?? []).filter((id) => id !== turn.selectedShabadId);
   if (ids.length === 0) return null;
   return (
     <>
