@@ -28,17 +28,65 @@ export interface ExplainVerseInput {
   translation: string;
 }
 
-export interface ExplainedVerse {
-  gurmukhi: string;
+/** One stage of the shabad's argument, in order. */
+export interface ExplainProgressionStep {
+  heading: string;
+  text: string;
+}
+
+/**
+ * A run of one or more verses explained together. Every input verse (bar
+ * headings) lands in exactly one passage, in order, Gurmukhi verbatim.
+ */
+export interface ExplainedPassage {
+  gurmukhi: string[];
+  /** Markdown — inline emphasis and paragraph breaks. */
   explanation: string;
 }
 
-/** Response body — mirrors EXPLAIN_SHABAD_SCHEMA on the backend. */
+export interface ExplainKeyTerm {
+  term: string;
+  meaning: string;
+}
+
+export type ExplainPracticeKind = 'notice' | 'remember' | 'practice';
+
+export interface ExplainPractice {
+  kind: ExplainPracticeKind;
+  text: string;
+}
+
+/** Where another published reading of a line departs from Prof. Sahib Singh's. */
+export interface ExplainInterpretation {
+  source: string;
+  url: string;
+  verse: string;
+  kind: 'grammatical' | 'substantive';
+  sahib_singh_reading: string;
+  other_reading: string;
+  difference: string;
+  effect_on_meaning: string;
+}
+
+/**
+ * Response body — mirrors EXPLAIN_SHABAD_SCHEMA on the backend. `teaching`
+ * and each passage's `explanation` are Markdown (paragraphs + inline
+ * emphasis); everything else is plain text. Every field is always present;
+ * the arrays may be empty except `passages` and `living_this_teaching`.
+ */
 export interface ShabadExplanation {
-  summary: string;
-  verses: ExplainedVerse[];
-  key_takeaways: string[];
-  daily_routine: string[];
+  /** Two to four short paragraphs: the problem, the teaching, the change asked
+   *  for, and where it leads. */
+  teaching: string;
+  /** Empty for a shabad too short to have a progression. */
+  progression: ExplainProgressionStep[];
+  passages: ExplainedPassage[];
+  key_terms: ExplainKeyTerm[];
+  living_this_teaching: ExplainPractice[];
+  /** Empty when nothing differs, or the source lookup failed. */
+  other_interpretations: ExplainInterpretation[];
+  /** The whole teaching in one memorable thought. */
+  one_thought: string;
 }
 
 /**
@@ -133,18 +181,81 @@ export async function loadExplainVerses(
   );
 }
 
-// Arrays are normalised rather than trusted: a partial/garbled body would
-// otherwise crash the page on `.map()`.
+// The body is normalised rather than trusted: a partial/garbled response would
+// otherwise crash the page on `.map()`. Each helper keeps only the items that
+// carry what the UI reads, with strings coerced to '' rather than dropped.
+
+const str = (value: unknown): string => (typeof value === 'string' ? value : '');
+
 function toStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 }
 
-function toExplainedVerses(value: unknown): ExplainedVerse[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .filter((item): item is ExplainedVerse =>
-      !!item && typeof item.gurmukhi === 'string' && typeof item.explanation === 'string')
-    .map(({ gurmukhi, explanation }) => ({ gurmukhi, explanation }));
+function toRecords(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is Record<string, unknown> => !!item && typeof item === 'object')
+    : [];
+}
+
+function toProgression(value: unknown): ExplainProgressionStep[] {
+  return toRecords(value)
+    .map((item) => ({ heading: str(item.heading), text: str(item.text) }))
+    .filter((step) => step.heading || step.text);
+}
+
+function toPassages(value: unknown): ExplainedPassage[] {
+  return toRecords(value)
+    .map((item) => ({ gurmukhi: toStringArray(item.gurmukhi), explanation: str(item.explanation) }))
+    .filter((passage) => passage.gurmukhi.length || passage.explanation);
+}
+
+function toKeyTerms(value: unknown): ExplainKeyTerm[] {
+  return toRecords(value)
+    .map((item) => ({ term: str(item.term), meaning: str(item.meaning) }))
+    .filter((entry) => entry.term && entry.meaning);
+}
+
+const PRACTICE_KINDS: ExplainPracticeKind[] = ['notice', 'remember', 'practice'];
+
+function toPractices(value: unknown): ExplainPractice[] {
+  return toRecords(value)
+    .filter(
+      (item): item is { kind: ExplainPracticeKind; text: string } =>
+        PRACTICE_KINDS.includes(item.kind as ExplainPracticeKind) && typeof item.text === 'string',
+    )
+    .map(({ kind, text }) => ({ kind, text }))
+    .filter((practice) => practice.text);
+}
+
+function toInterpretations(value: unknown): ExplainInterpretation[] {
+  return toRecords(value)
+    .map((item) => ({
+      source: str(item.source),
+      // Only an http(s) link is rendered as one — anything else is shown as
+      // text, so a garbled url can't become a javascript: href.
+      url: /^https?:\/\//iu.test(str(item.url)) ? str(item.url) : '',
+      verse: str(item.verse),
+      kind: item.kind === 'grammatical' ? ('grammatical' as const) : ('substantive' as const),
+      sahib_singh_reading: str(item.sahib_singh_reading),
+      other_reading: str(item.other_reading),
+      difference: str(item.difference),
+      effect_on_meaning: str(item.effect_on_meaning),
+    }))
+    .filter((entry) => entry.source && (entry.other_reading || entry.difference));
+}
+
+/** A body from the endpoint (or the cache) shaped into a ShabadExplanation. */
+export function toShabadExplanation(data: unknown): ShabadExplanation {
+  const body = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+  return {
+    teaching: str(body.teaching),
+    progression: toProgression(body.progression),
+    passages: toPassages(body.passages),
+    key_terms: toKeyTerms(body.key_terms),
+    living_this_teaching: toPractices(body.living_this_teaching),
+    other_interpretations: toInterpretations(body.other_interpretations),
+    one_thought: str(body.one_thought),
+  };
 }
 
 export async function fetchShabadExplanation(
@@ -169,11 +280,5 @@ export async function fetchShabadExplanation(
     throw new Error(message ? `${message} (${res.status})` : `explain request failed: ${res.status}`);
   }
 
-  const data = await res.json();
-  return {
-    summary: typeof data?.summary === 'string' ? data.summary : '',
-    verses: toExplainedVerses(data?.verses),
-    key_takeaways: toStringArray(data?.key_takeaways),
-    daily_routine: toStringArray(data?.daily_routine),
-  };
+  return toShabadExplanation(await res.json());
 }
