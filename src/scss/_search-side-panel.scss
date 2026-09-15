@@ -484,7 +484,10 @@
 
   &__composer {
     flex-shrink: 0;
-    padding: 0 var(--sui-spacing-2) var(--sui-spacing-2);
+    // The top gap is the composer's own, so the input clears the rule above
+    // whether or not a command chip is showing (it isn't in the full-width
+    // layout on desktop).
+    padding: var(--sui-spacing-2);
     border-top: 1px solid var(--sui-semantic-border-muted);
     background: var(--sui-semantic-background-page);
 
@@ -534,9 +537,9 @@
     flex-wrap: wrap;
     justify-content: flex-start;
     gap: var(--sui-spacing-1);
-    // Clear of the composer's top rule above and the input below — the
-    // disclaimer used to hold the chip off the box; now the chip must itself.
-    padding: var(--sui-spacing-2) 0;
+    // Only the gap down to the input: the composer's own padding already
+    // clears the rule above, so the chip must not add a second one.
+    padding: 0 0 var(--sui-spacing-2);
   }
 
   &__command {

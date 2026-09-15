@@ -13,6 +13,7 @@ import { SEARCH_TYPES } from '../../constants';
 import { ROUTES } from '@/routes';
 import { useShabadContext } from '@/hooks';
 import { KhalisAiEmptyTurn } from '@/components/Search/KhalisAiEmptyTurn';
+import { isExplainTurn } from '@/hooks/use-khalis-ai-turn';
 import ShabadSkeleton from './ShabadSkeleton';
 
 interface Props {
@@ -123,7 +124,11 @@ const Shabad = (props: Props) => {
       setRephrasedTranslation(null);
       return;
     }
-    setRephrasedTranslationLoading(currentTurn?.status === 'loading');
+    // An explain turn answers about the shabad already showing — it must not
+    // put the reading pane back on a skeleton while it streams.
+    setRephrasedTranslationLoading(
+      currentTurn?.status === 'loading' && !isExplainTurn(currentTurn),
+    );
     if (currentTurn?.answer) {
       setRephrasedTranslation({
         question: currentTurn.question,

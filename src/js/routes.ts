@@ -1,6 +1,7 @@
 export const ROUTES = {
   HOME: '/',
   SHABAD: '/shabad',
+  EXPLAIN: '/explain',
   RANDOM: '/random',
   HUKAMNAMA: '/hukamnama',
   SUNDAR_GUTKA: '/sundar-gutka',

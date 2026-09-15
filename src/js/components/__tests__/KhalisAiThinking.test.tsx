@@ -3,7 +3,11 @@ import { act, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import { KhalisAiThinking } from '../KhalisAiThinking';
-import { REWRITE_PHASE_AFTER_MS, type ThinkingStep } from '@/util/ai-thinking';
+import {
+  REWRITE_PHASE_AFTER_MS,
+  SEARCH_QUERY_PHASE_MS,
+  type ThinkingStep,
+} from '@/util/ai-thinking';
 
 const step = (over: Partial<ThinkingStep> = {}): ThinkingStep => ({
   detail: null,
@@ -29,6 +33,45 @@ describe('KhalisAiThinking', () => {
   it('is collapsed by default, so the answer is not read past it', () => {
     const { container } = render(<KhalisAiThinking steps={[step()]} />);
     expect(container.querySelector('details')).not.toHaveAttribute('open');
+  });
+
+  it('is headed "Thinking…" until the answer lands, then as how it was reached', () => {
+    const { rerender } = render(<KhalisAiThinking steps={[step()]} running />);
+    expect(screen.getByText('Thinking…')).toBeInTheDocument();
+    expect(screen.queryByText('How this answer was reached')).not.toBeInTheDocument();
+
+    rerender(<KhalisAiThinking steps={[step({ durationMs: 1200 })]} running={false} />);
+    expect(screen.getByText('How this answer was reached')).toBeInTheDocument();
+    expect(screen.queryByText('Thinking…')).not.toBeInTheDocument();
+  });
+
+  it('counts the search through its retrieval queries, one after another', () => {
+    jest.useFakeTimers();
+    try {
+      const searching = step({
+        detail: { retrievalQueries: ['what to wear', 'dress in Sikhi', 'modest clothing'] },
+      });
+      render(<KhalisAiThinking steps={[searching]} running />);
+      expect(screen.getByText('Searching Gurbani (1 of 3)…')).toBeInTheDocument();
+
+      act(() => {
+        jest.advanceTimersByTime(SEARCH_QUERY_PHASE_MS);
+      });
+      expect(screen.getByText('Searching Gurbani (2 of 3)…')).toBeInTheDocument();
+
+      act(() => {
+        jest.advanceTimersByTime(SEARCH_QUERY_PHASE_MS);
+      });
+      expect(screen.getByText('Searching Gurbani (3 of 3)…')).toBeInTheDocument();
+
+      // The list is exhausted, so the last query holds until the stage ends.
+      act(() => {
+        jest.advanceTimersByTime(SEARCH_QUERY_PHASE_MS * 5);
+      });
+      expect(screen.getByText('Searching Gurbani (3 of 3)…')).toBeInTheDocument();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('counts the steps in singular and plural', () => {
