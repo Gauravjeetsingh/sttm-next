@@ -1,0 +1,157 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { PrimaryButton, Icon, Skeleton } from '@khalisfoundation/sikhi-ui';
+
+import { ShabadExplain } from '@/components/ShabadExplain/ShabadExplain';
+import { ROUTES } from '@/routes';
+import { toShabadURL } from '@/util';
+import { clickEvent, pageView, ACTIONS } from '@/util/analytics';
+import {
+  fetchShabadExplanation,
+  loadExplainVerses,
+  ShabadNotFoundError,
+  type ShabadExplanation,
+} from '@/util/explain-api';
+import { cacheExplanation, readCachedExplanation } from '@/util/explain-cache';
+
+interface ExplainProps {
+  shabadId: number;
+}
+
+type ExplainState =
+  | { status: 'loading' }
+  | { status: 'ready'; explanation: ShabadExplanation }
+  | { status: 'not_found' }
+  | { status: 'error'; message: string | null };
+
+/**
+ * /explain/<shabadId>: a Shabad's Khalis AI explanation as a full article.
+ *
+ * Reached from the "Continue reading" on an explain turn in the chat, which has
+ * already fetched the explanation and cached it — so the usual path renders
+ * straight from the cache. A shared link or a cleared browser has no cache,
+ * and then the page runs the same request the chat would (banidb verses →
+ * explain endpoint) and caches the result itself.
+ */
+const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
+  const router = useRouter();
+  const [state, setState] = useState<ExplainState>({ status: 'loading' });
+  // Bumped by "Try again" so the effect re-runs the request.
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    pageView(`${ROUTES.EXPLAIN}/${shabadId}`);
+  }, [shabadId]);
+
+  useEffect(() => {
+    const cached = readCachedExplanation(shabadId);
+    if (cached) {
+      setState({ status: 'ready', explanation: cached });
+      return undefined;
+    }
+
+    setState({ status: 'loading' });
+    const controller = new AbortController();
+    loadExplainVerses(shabadId, controller.signal)
+      .then((verses) => fetchShabadExplanation(shabadId, verses, controller.signal))
+      .then((explanation) => {
+        cacheExplanation(shabadId, explanation);
+        setState({ status: 'ready', explanation });
+      })
+      .catch((error: Error) => {
+        if (error?.name === 'AbortError') return;
+        setState(
+          error instanceof ShabadNotFoundError
+            ? { status: 'not_found' }
+            : { status: 'error', message: error?.message ?? null },
+        );
+      });
+    return () => controller.abort();
+  }, [shabadId, attempt]);
+
+  const backToShabad = () => {
+    clickEvent({ action: ACTIONS.EXPLAIN_BACK_TO_SHABAD_CLICKED, label: `shabad:${shabadId}` });
+    router.push(toShabadURL({ shabad: { shabadId } }));
+  };
+
+  const backButton = (
+    <PrimaryButton
+      variant="outline"
+      size="sm"
+      shape="circle"
+      type="button"
+      className="explain-page__back"
+      leftIcon={<Icon name="arrow-left" className="sui-icon--sm" />}
+      onClick={backToShabad}
+    >
+      Back to Shabad
+    </PrimaryButton>
+  );
+
+  // The first Gurmukhi line stands as the article's title once the explanation
+  // is in; until then (and for a shabad with no verses) the id does.
+  const firstLine = state.status === 'ready' ? state.explanation.verses[0]?.gurmukhi : undefined;
+
+  return (
+    <main className="explain-page">
+      <header className="explain-page__header">
+        <div className="explain-page__toolbar">{backButton}</div>
+        <p className="explain-page__eyebrow">Khalis AI · Shabad explained</p>
+        {firstLine ? (
+          <h1 className="explain-page__title explain-page__title--gurmukhi">{firstLine}</h1>
+        ) : (
+          <h1 className="explain-page__title">Shabad {shabadId}</h1>
+        )}
+        <p className="explain-page__meta">
+          {firstLine ? `Shabad ${shabadId} · ` : ''}
+          An AI-written explanation — read it alongside the Shabad and the teeka,
+          not in place of them.
+        </p>
+      </header>
+
+      {state.status === 'loading' && (
+        <div className="explain-page__state" role="status" aria-live="polite">
+          <p className="explain-page__state-text">Preparing the explanation…</p>
+          <Skeleton count={4} width="100%" />
+        </div>
+      )}
+
+      {state.status === 'not_found' && (
+        <div className="explain-page__state explain-page__state--error" role="alert">
+          <p className="explain-page__state-text">
+            No shabad with ID {shabadId} was found. Check the number and try again.
+          </p>
+        </div>
+      )}
+
+      {state.status === 'error' && (
+        <div className="explain-page__state explain-page__state--error" role="alert">
+          <p className="explain-page__state-text">
+            The explanation couldn&apos;t be prepared right now.
+            {state.message ? ` (${state.message})` : ''}
+          </p>
+          <PrimaryButton
+            variant="outline"
+            size="sm"
+            shape="circle"
+            type="button"
+            onClick={() => setAttempt((n) => n + 1)}
+          >
+            Try again
+          </PrimaryButton>
+        </div>
+      )}
+
+      {state.status === 'ready' && (
+        <>
+          <ShabadExplain explanation={state.explanation} />
+          <footer className="explain-page__footer">{backButton}</footer>
+        </>
+      )}
+    </main>
+  );
+};
+
+export default Explain;

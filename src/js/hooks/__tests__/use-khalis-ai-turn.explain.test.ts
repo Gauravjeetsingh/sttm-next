@@ -2,6 +2,7 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 
 const mockAskTurn = jest.fn();
 const mockFetchExplanation = jest.fn();
+const mockLoadExplainVerses = jest.fn();
 
 jest.mock('@/util/khalis-ai-api', () => ({
   askTurn: (...args: unknown[]) => mockAskTurn(...args),
@@ -16,9 +17,18 @@ jest.mock('@/util/khalis-ai-ids', () => ({
 }));
 jest.mock('@/util/explain-api', () => ({
   fetchShabadExplanation: (...args: unknown[]) => mockFetchExplanation(...args),
+  loadExplainVerses: (...args: unknown[]) => mockLoadExplainVerses(...args),
+  ShabadNotFoundError: class ShabadNotFoundError extends Error {},
 }));
 
-import { useKhalisAiConversation } from '../use-khalis-ai-turn';
+import { ShabadNotFoundError } from '@/util/explain-api';
+import { readCachedExplanation } from '@/util/explain-cache';
+import {
+  INVALID_EXPLAIN_COMMAND,
+  SHABAD_NOT_FOUND,
+  parseExplainCommand,
+  useKhalisAiConversation,
+} from '../use-khalis-ai-turn';
 
 const EXPLANATION = {
   summary: 'A summary.',
@@ -33,6 +43,7 @@ describe('useKhalisAiConversation — /explain turns', () => {
   beforeEach(() => {
     mockAskTurn.mockClear();
     mockFetchExplanation.mockReset().mockResolvedValue(EXPLANATION);
+    mockLoadExplainVerses.mockReset().mockResolvedValue(VERSES);
     // Settled turns are persisted, and the hook rehydrates them on mount — so
     // without this each test would start with the previous test's thread.
     window.localStorage.clear();
@@ -59,6 +70,13 @@ describe('useKhalisAiConversation — /explain turns', () => {
     await waitFor(() => expect(result.current.turns[0].explanation).toEqual(EXPLANATION));
   });
 
+  it('caches the explanation for the /explain/<shabadId> article page', async () => {
+    const { result } = renderHook(() => useKhalisAiConversation());
+    act(() => result.current.explain(189, VERSES));
+    await waitFor(() => expect(result.current.turns[0].status).toBe('answered'));
+    expect(readCachedExplanation(189)).toEqual(EXPLANATION);
+  });
+
   it('appends to an existing thread rather than replacing it', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
     act(() => result.current.ask('What is seva?'));
@@ -74,5 +92,72 @@ describe('useKhalisAiConversation — /explain turns', () => {
     act(() => result.current.explain(189, VERSES));
     await waitFor(() => expect(result.current.turns[0].status).toBe('error'));
     expect(result.current.turns[0].message).toBe('The request is invalid (400)');
+  });
+
+  describe('typed as a command', () => {
+    it('explains the shabad with that id, fetched rather than taken from the page', async () => {
+      const { result } = renderHook(() => useKhalisAiConversation());
+      act(() => result.current.ask('/explain 23'));
+      await waitFor(() => expect(result.current.turns[0].status).toBe('answered'));
+      expect(mockLoadExplainVerses).toHaveBeenCalledWith(23, expect.anything());
+      expect(mockFetchExplanation).toHaveBeenCalledWith(23, VERSES, expect.anything());
+      expect(mockAskTurn).not.toHaveBeenCalled();
+      expect(result.current.turns[0]).toMatchObject({
+        question: '/explain 23',
+        explanation: EXPLANATION,
+        // So the reading pane follows it like an answered question.
+        selectedShabadId: '23',
+      });
+    });
+
+    it('says the shabad was not found when there is no such id', async () => {
+      mockLoadExplainVerses.mockRejectedValue(new ShabadNotFoundError(99999999));
+      const { result } = renderHook(() => useKhalisAiConversation());
+      act(() => result.current.ask('/explain 99999999'));
+      await waitFor(() => expect(result.current.turns[0].status).toBe('error'));
+      expect(result.current.turns[0]).toMatchObject({
+        code: SHABAD_NOT_FOUND,
+        message: 'No shabad with ID 99999999 was found. Check the number and try again.',
+      });
+      expect(mockFetchExplanation).not.toHaveBeenCalled();
+    });
+
+    it('rejects a command with no usable id without asking the backend', () => {
+      const { result } = renderHook(() => useKhalisAiConversation());
+      act(() => result.current.ask('/explain abc'));
+      expect(result.current.turns[0]).toMatchObject({
+        status: 'error',
+        code: INVALID_EXPLAIN_COMMAND,
+      });
+      expect(mockLoadExplainVerses).not.toHaveBeenCalled();
+      expect(mockAskTurn).not.toHaveBeenCalled();
+    });
+
+    it('begins a fresh thread when the command starts a chat', async () => {
+      const { result } = renderHook(() => useKhalisAiConversation());
+      act(() => result.current.ask('What is seva?'));
+      act(() => result.current.start('/explain 23'));
+      await waitFor(() => expect(result.current.turns[0].status).toBe('answered'));
+      expect(result.current.turns).toHaveLength(1);
+      expect(result.current.turns[0].question).toBe('/explain 23');
+    });
+  });
+});
+
+describe('parseExplainCommand', () => {
+  it('reads the id, forgiving case and spacing', () => {
+    expect(parseExplainCommand('/explain 23')).toEqual({ shabadId: 23 });
+    expect(parseExplainCommand('  /Explain   23 ')).toEqual({ shabadId: 23 });
+  });
+
+  it('flags a command without a numeric id', () => {
+    expect(parseExplainCommand('/explain')).toEqual({ invalid: true });
+    expect(parseExplainCommand('/explain abc')).toEqual({ invalid: true });
+    expect(parseExplainCommand('/explain 23 please')).toEqual({ invalid: true });
+  });
+
+  it('leaves an ordinary question alone', () => {
+    expect(parseExplainCommand('explain shabad 23')).toBeNull();
+    expect(parseExplainCommand('What is seva?')).toBeNull();
   });
 });

@@ -1,4 +1,13 @@
-import { toExplainVerses, fetchShabadExplanation } from '../explain-api';
+import {
+  toExplainVerses,
+  fetchShabadExplanation,
+  loadExplainVerses,
+  ShabadNotFoundError,
+} from '../explain-api';
+
+jest.mock('@sttm/banidb', () => ({
+  buildApiUrl: ({ id }: { id: number }) => `https://api.banidb.test/v2/shabads/${id}`,
+}));
 import type { Verse } from '@/components/ShabadReview/interfaces';
 
 const verse = (over: any = {}): Verse =>
@@ -120,3 +129,76 @@ describe('fetchShabadExplanation', () => {
   });
 });
 
+describe('loadExplainVerses', () => {
+  const shabad = {
+    shabadInfo: { shabadId: 23 },
+    verses: [
+      {
+        verseId: 101,
+        shabadId: 23,
+        verse: { unicode: 'ਸਤਿਗੁਰ' },
+        translation: { pu: { ss: { unicode: 'ਅਰਥ' } } },
+      },
+      {
+        verseId: 102,
+        shabadId: 23,
+        verse: { unicode: 'ਨਾਨਕ' },
+        translation: { pu: { ss: { unicode: 'ਅਰਥ ੨' } } },
+      },
+    ],
+  };
+
+  const respond = (shabadRes: Partial<Response>, aiRes: Partial<Response> | null) => {
+    (global as any).fetch = jest.fn((url: string) =>
+      Promise.resolve(
+        String(url).includes('/api/ai-translations') ? aiRes ?? { ok: false } : shabadRes,
+      ),
+    );
+  };
+
+  it('fetches the shabad by id and merges the English translation in', async () => {
+    respond(
+      { ok: true, status: 200, json: async () => shabad },
+      {
+        ok: true,
+        json: async () => ({
+          verses: {
+            101: [{ type: 'pss', translation_text: 'English one' }],
+            102: [
+              { type: 'pss_simple', translation_text: 'short' },
+              { type: 'pss', translation_text: 'English two' },
+            ],
+          },
+        }),
+      },
+    );
+    await expect(loadExplainVerses(23)).resolves.toEqual([
+      { gurmukhi: 'ਸਤਿਗੁਰ', puu_ss: 'ਅਰਥ', translation: 'English one' },
+      { gurmukhi: 'ਨਾਨਕ', puu_ss: 'ਅਰਥ ੨', translation: 'English two' },
+    ]);
+    const [shabadUrl] = (global as any).fetch.mock.calls[0];
+    expect(shabadUrl).toBe('https://api.banidb.test/v2/shabads/23');
+    const [, aiInit] = (global as any).fetch.mock.calls[1];
+    expect(JSON.parse(aiInit.body)).toEqual({ verse_id: [101, 102], bani_type: 'shabad' });
+  });
+
+  it('still explains from the teeka when the translation feed is down', async () => {
+    respond({ ok: true, status: 200, json: async () => shabad }, { ok: false });
+    const verses = await loadExplainVerses(23);
+    expect(verses.map((v) => v.translation)).toEqual(['', '']);
+    expect(verses.map((v) => v.puu_ss)).toEqual(['ਅਰਥ', 'ਅਰਥ ੨']);
+  });
+
+  it('reports a missing shabad as not found', async () => {
+    respond({ ok: false, status: 404, json: async () => ({ error: true }) }, null);
+    await expect(loadExplainVerses(99999999)).rejects.toBeInstanceOf(ShabadNotFoundError);
+    // A shabad with no verses is as good as missing.
+    respond({ ok: true, status: 200, json: async () => ({ verses: [] }) }, null);
+    await expect(loadExplainVerses(23)).rejects.toBeInstanceOf(ShabadNotFoundError);
+  });
+
+  it('does not read any other failure as not found', async () => {
+    respond({ ok: false, status: 503, json: async () => ({}) }, null);
+    await expect(loadExplainVerses(23)).rejects.not.toBeInstanceOf(ShabadNotFoundError);
+  });
+});

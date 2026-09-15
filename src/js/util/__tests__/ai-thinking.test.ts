@@ -1,11 +1,13 @@
 import {
   REWRITE_PHASE_AFTER_MS,
+  SEARCH_QUERY_PHASE_MS,
   appendThinkingStep,
   closeLastThinkingStep,
   doneStageLabel,
   formatStepDuration,
   liveStageLabel,
   runningStepLabel,
+  searchingPosition,
   thinkingDetailLines,
   type ThinkingStep,
 } from '../ai-thinking';
@@ -34,6 +36,33 @@ describe('thinkingDetailLines', () => {
   it('leads with a cache hit, so the trail never presents it as work done', () => {
     const lines = thinkingDetailLines({ source: 'cached', candidateCount: 8 });
     expect(lines[0]).toBe('Reused from an identical earlier search');
+  });
+
+  it('counts the phrasings the search ran, after the question itself', () => {
+    expect(
+      thinkingDetailLines({
+        canonicalQuestion: 'What kind of clothes should I wear?',
+        retrievalQueries: ['what to wear', 'dress in Sikhi'],
+        userContext: 'The user is asking for practical guidance.',
+        source: 'computed',
+      }),
+    ).toEqual([
+      'Searched on: What kind of clothes should I wear?',
+      'Searched 2 phrasings of it',
+    ]);
+    expect(thinkingDetailLines({ retrievalQueries: ['what to wear'] })).toEqual([
+      'Searched 1 phrasing of it',
+    ]);
+  });
+
+  it('says when the ranking step was skipped over, and why', () => {
+    expect(thinkingDetailLines({ source: 'timeout_fallback', candidateCount: 3 })).toEqual([
+      'Kept the search order — the ranking step took too long',
+      '3 shabads considered',
+    ]);
+    expect(thinkingDetailLines({ source: 'validation_fallback' })).toEqual([
+      'Kept the search order — the ranking step gave an unusable answer',
+    ]);
   });
 
   it('leaves a computed stage unremarked — it is the ordinary case', () => {
@@ -94,6 +123,41 @@ describe('liveStageLabel', () => {
     expect(liveStageLabel('searching', REWRITE_PHASE_AFTER_MS * 10)).toBe(
       'Searching Gurbani for shabads…',
     );
+    expect(liveStageLabel('checking_safety', 0)).toBe('Checking your message…');
+  });
+
+  it('counts the search through its retrieval queries, one at a time, holding on the last', () => {
+    const detail = { retrievalQueries: ['what to wear', 'dress in Sikhi', 'modest clothing'] };
+    expect(liveStageLabel('searching', 0, detail)).toBe('Searching Gurbani (1 of 3)…');
+    expect(liveStageLabel('searching', SEARCH_QUERY_PHASE_MS - 1, detail)).toBe(
+      'Searching Gurbani (1 of 3)…',
+    );
+    expect(liveStageLabel('searching', SEARCH_QUERY_PHASE_MS, detail)).toBe(
+      'Searching Gurbani (2 of 3)…',
+    );
+    expect(liveStageLabel('searching', SEARCH_QUERY_PHASE_MS * 2, detail)).toBe(
+      'Searching Gurbani (3 of 3)…',
+    );
+    // Past the end of the list the last count stays up until the stage ends.
+    expect(liveStageLabel('searching', SEARCH_QUERY_PHASE_MS * 20, detail)).toBe(
+      'Searching Gurbani (3 of 3)…',
+    );
+  });
+
+  it('never puts the query text itself on screen', () => {
+    const detail = { retrievalQueries: ['what to wear'] };
+    expect(liveStageLabel('searching', 0, detail)).not.toContain('what to wear');
+    expect(thinkingDetailLines(detail).join(' ')).not.toContain('what to wear');
+  });
+
+  it('keeps the plain search label when the stage names no queries', () => {
+    expect(liveStageLabel('searching', 0, { retrievalQueries: [] })).toBe(
+      'Searching Gurbani for shabads…',
+    );
+    expect(liveStageLabel('searching', 0, { source: 'cached' })).toBe(
+      'Searching Gurbani for shabads…',
+    );
+    expect(searchingPosition(null, 0)).toBeNull();
   });
 
   it('frames a second draft as a better answer, not a retry', () => {
@@ -116,7 +180,7 @@ describe('doneStageLabel', () => {
     expect(doneStageLabel('selecting_sources', null)).toBe('Chose the shabads to answer from');
     expect(doneStageLabel('generating', null)).toBe('Wrote the answer');
     expect(doneStageLabel('validating', null)).toBe('Checked the answer against the shabads');
-    expect(doneStageLabel('checking_safety', null)).toBe('Reviewed the wording');
+    expect(doneStageLabel('checking_safety', null)).toBe('Checked the message');
     expect(doneStageLabel('auditing', null)).toBe('Ran final checks');
   });
 

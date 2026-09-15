@@ -11,7 +11,10 @@
 // user for quota, and the proxy never forwards Authorization upstream anyway.
 // Backend session auth travels on the cookie the proxy does forward.
 
+import { buildApiUrl } from '@sttm/banidb';
+
 import type { Verse } from '@/components/ShabadReview/interfaces';
+import type { AiTranslationEntry, AiTranslationsResponse } from '@/types/ai-translations';
 
 const BASE = '/api/khalis-ai';
 
@@ -64,6 +67,70 @@ export function toExplainVerses(verses: Verse[]): ExplainVerseInput[] {
       translation: verse.translation?.ai?.ss ?? '',
     }))
     .filter((verse) => verse.gurmukhi && (verse.puu_ss || verse.translation));
+}
+
+// Thrown by loadExplainVerses when banidb has no shabad with the given id.
+export class ShabadNotFoundError extends Error {
+  constructor(public readonly shabadId: number) {
+    super(`shabad ${shabadId} not found`);
+    this.name = 'ShabadNotFoundError';
+  }
+}
+
+/**
+ * Loads a shabad by its banidb id, shaped for the explain endpoint — for an
+ * `/explain <id>` typed into the composer, where the shabad is not the one
+ * the reading pane holds (and may not exist at all).
+ *
+ * banidb carries the Gurmukhi and Prof Sahib Singh's Punjabi teeka; the
+ * English comes from /api/ai-translations, merged in the same way the
+ * reading pane does (its `pss` entries → `translation.ai.ss`). That second
+ * request is best-effort: without it the explanation still has the teeka to
+ * work from.
+ */
+export async function loadExplainVerses(
+  shabadId: number,
+  signal?: AbortSignal,
+): Promise<ExplainVerseInput[]> {
+  const res = await fetch(buildApiUrl({ id: shabadId, API_URL: process.env.API_URL }), {
+    signal,
+  });
+  if (res.status === 404) throw new ShabadNotFoundError(shabadId);
+  if (!res.ok) throw new Error(`shabad request failed: ${res.status}`);
+  const data = await res.json();
+  const verses: Verse[] = Array.isArray(data?.verses) ? data.verses : [];
+  if (!verses.length) throw new ShabadNotFoundError(shabadId);
+
+  const ai = await fetch('/api/ai-translations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      verse_id: verses.map((verse) => verse.verseId).filter((id) => id != null),
+      bani_type: 'shabad',
+    }),
+    signal,
+  })
+    .then((r) => (r.ok ? (r.json() as Promise<AiTranslationsResponse>) : null))
+    .catch((error: Error) => {
+      if (error?.name === 'AbortError') throw error;
+      return null;
+    });
+
+  return toExplainVerses(
+    verses.map((verse) => {
+      const entries = ai?.verses?.[verse.verseId];
+      const english = Array.isArray(entries)
+        ? entries
+            .filter((entry: AiTranslationEntry) => entry?.type === 'pss' && entry.translation_text)
+            .map((entry) => entry.translation_text)
+            .join(' ')
+        : '';
+      return {
+        ...verse,
+        translation: { ...verse.translation, ai: { ss: english } },
+      };
+    }),
+  );
 }
 
 // Arrays are normalised rather than trusted: a partial/garbled body would

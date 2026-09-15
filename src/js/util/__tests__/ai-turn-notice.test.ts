@@ -74,6 +74,19 @@ describe('emptyTurnMessage', () => {
       ).toMatch(/try again later/u);
     });
 
+    it('shows a client-composed reason as written', () => {
+      expect(
+        emptyTurnMessage({
+          status: 'error',
+          code: 'SHABAD_NOT_FOUND',
+          message: 'No shabad with ID 23 was found. Check the number and try again.',
+        }),
+      ).toBe('No shabad with ID 23 was found. Check the number and try again.');
+      expect(
+        emptyTurnMessage({ status: 'error', code: 'INVALID_EXPLAIN_COMMAND', message: 'Type /explain…' }),
+      ).toBe('Type /explain…');
+    });
+
     it('reads a failure with no code as the request not getting through', () => {
       // The raw Error text a client failure carries is not shown.
       expect(

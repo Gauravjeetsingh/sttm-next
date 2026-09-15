@@ -99,6 +99,8 @@ export const ACTIONS = {
 
   // Explain this Shabad
   EXPLAIN_SHABAD_CLICKED: 'explain_shabad_clicked',
+  EXPLAIN_CONTINUE_READING_CLICKED: 'explain_continue_reading_clicked',
+  EXPLAIN_BACK_TO_SHABAD_CLICKED: 'explain_back_to_shabad_clicked',
 
   // Sidebar
   SIDEBAR_NEED_HELP: 'sidebar_need_help',

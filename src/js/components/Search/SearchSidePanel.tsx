@@ -35,7 +35,7 @@ import {
   AI_RELATED_GURBANI_FONT_SIZE,
   AI_RELATED_TRANSLATION_FONT_SIZE,
 } from '@/constants';
-import { ShabadExplain } from '@/components/ShabadExplain/ShabadExplain';
+import { ShabadExplainPreview } from '@/components/ShabadExplain/ShabadExplainPreview';
 import { inlineMarkdown } from '@/util/inline-markdown';
 import { ExplainShabadChip } from './ExplainShabadChip';
 import { KhalisAiRateLimitNotice } from './KhalisAiRateLimitNotice';
@@ -670,11 +670,12 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
       </div>
       <div className="khalis-ai-chat__message khalis-ai-chat__message--assistant">
         {/* Outside the status branch below, so the trail is there while the
-            turn is still streaming (it grows a step at a time) and stays put
-            once the answer lands. Renders nothing until the first progress
+            turn is still streaming (it grows a step at a time, headed
+            "Thinking…") and stays put once the answer lands (headed as how
+            it was reached). Renders nothing until the first progress
             event, and never for an explain turn — that answers from its own
             endpoint and streams no progress. */}
-        <KhalisAiThinking steps={turn.thinking} />
+        <KhalisAiThinking steps={turn.thinking} running={turn.status === 'loading'} />
         {/* Crisis support arrives before the answer and stays with the turn;
             it goes first so it is read before anything else. */}
         {turn.supportResources && <KhalisAiSupportNotice support={turn.supportResources} />}
@@ -683,9 +684,14 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
         ) : turn.status === 'rate_limited' ? (
           <KhalisAiRateLimitNotice quota={turn.quota} />
         ) : turn.explanation ? (
-          // A `/explain <shabadId>` turn — a formatted explanation rather than a
-          // grounded answer, so no answer card and no related shabads.
-          <ShabadExplain explanation={turn.explanation} />
+          // A `/explain <shabadId>` turn — the explanation's summary with a
+          // link to the full article, rather than a grounded answer: no answer
+          // card and no related shabads. `selectedShabadId` is the shabad
+          // explained (runExplain sets it), which the article route needs.
+          <ShabadExplainPreview
+            shabadId={turn.selectedShabadId ?? ''}
+            explanation={turn.explanation}
+          />
         ) : isTerminalEmpty ? (
           <KhalisAiEmptyTurn turn={turn} />
         ) : (
