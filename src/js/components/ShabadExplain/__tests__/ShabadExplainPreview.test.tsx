@@ -15,13 +15,7 @@ jest.mock('@/util/analytics', () => ({
 }));
 
 import { ShabadExplainPreview, explainArticleUrl } from '../ShabadExplainPreview';
-
-const EXPLANATION = {
-  summary: 'What this Shabad is about.',
-  verses: [{ gurmukhi: 'ਸਤਿਗੁਰ', explanation: 'What this line means.' }],
-  key_takeaways: ['Takeaway one'],
-  daily_routine: ['Routine one'],
-};
+import { EXPLANATION } from '@/util/test-fixtures/explain';
 
 describe('ShabadExplainPreview', () => {
   beforeEach(() => {
@@ -29,13 +23,14 @@ describe('ShabadExplainPreview', () => {
     mockClickEvent.mockClear();
   });
 
-  it('shows only the summary, not the rest of the explanation', () => {
+  it('shows only the opening paragraph of the teaching, not the rest', () => {
     render(<ShabadExplainPreview shabadId={189} explanation={EXPLANATION} />);
     expect(screen.getByText('What this Shabad is about.')).toBeInTheDocument();
+    expect(screen.queryByText(/What it/)).not.toBeInTheDocument();
     expect(screen.queryByText('ਸਤਿਗੁਰ')).not.toBeInTheDocument();
     expect(screen.queryByText('What this line means.')).not.toBeInTheDocument();
-    expect(screen.queryByText('Takeaway one')).not.toBeInTheDocument();
-    expect(screen.queryByText('Routine one')).not.toBeInTheDocument();
+    expect(screen.queryByText('Notice one')).not.toBeInTheDocument();
+    expect(screen.queryByText('The whole teaching in one thought.')).not.toBeInTheDocument();
   });
 
   it('"Continue reading" opens the article for that shabad', () => {
@@ -48,9 +43,9 @@ describe('ShabadExplainPreview', () => {
     });
   });
 
-  it('falls back to the first verse explanation when the summary is blank', () => {
-    render(<ShabadExplainPreview shabadId={189} explanation={{ ...EXPLANATION, summary: '' }} />);
-    expect(screen.getByText('What this line means.')).toBeInTheDocument();
+  it('falls back to the one-line thought when the teaching is blank', () => {
+    render(<ShabadExplainPreview shabadId={189} explanation={{ ...EXPLANATION, teaching: '' }} />);
+    expect(screen.getByText('The whole teaching in one thought.')).toBeInTheDocument();
   });
 
   it('builds the article url from the shabad id', () => {

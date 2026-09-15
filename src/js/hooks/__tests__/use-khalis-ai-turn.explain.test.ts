@@ -16,6 +16,8 @@ jest.mock('@/util/khalis-ai-ids', () => ({
   toKhalisShabadId: (id: string) => id,
 }));
 jest.mock('@/util/explain-api', () => ({
+  // The cache normalises through the real shaper; only the requests are mocked.
+  toShabadExplanation: jest.requireActual('@/util/explain-api').toShabadExplanation,
   fetchShabadExplanation: (...args: unknown[]) => mockFetchExplanation(...args),
   loadExplainVerses: (...args: unknown[]) => mockLoadExplainVerses(...args),
   ShabadNotFoundError: class ShabadNotFoundError extends Error {},
@@ -23,19 +25,13 @@ jest.mock('@/util/explain-api', () => ({
 
 import { ShabadNotFoundError } from '@/util/explain-api';
 import { readCachedExplanation } from '@/util/explain-cache';
+import { EXPLANATION } from '@/util/test-fixtures/explain';
 import {
   INVALID_EXPLAIN_COMMAND,
   SHABAD_NOT_FOUND,
   parseExplainCommand,
   useKhalisAiConversation,
 } from '../use-khalis-ai-turn';
-
-const EXPLANATION = {
-  summary: 'A summary.',
-  verses: [{ gurmukhi: 'ਸਤਿਗੁਰ', explanation: 'Line meaning.' }],
-  key_takeaways: ['One'],
-  daily_routine: ['Two'],
-};
 
 const VERSES = [{ gurmukhi: 'ਸਤਿਗੁਰ', puu_ss: 'ਅਰਥ', translation: 'English' }];
 
