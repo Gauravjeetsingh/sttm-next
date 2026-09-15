@@ -4,27 +4,24 @@ jest.mock('next/navigation', () => ({ useRouter: () => ({}) }));
 import { quotaHintText } from '../AskKhalisAI';
 
 describe('quotaHintText', () => {
-  it('shows the share left with the token count beside it', () => {
+  it('shows the share of the budget left as a percentage (no token count)', () => {
     expect(quotaHintText({ limit: 45000, remaining: 32000, resetsAt: 0 })).toBe(
-      '71% usage left (32000 tokens remaining)',
+      '71% usage left',
     );
     expect(quotaHintText({ limit: 100, remaining: 70, resetsAt: 0 })).toBe(
-      '70% usage left (70 tokens remaining)',
+      '70% usage left',
     );
   });
 
   it('bottoms out at zero rather than going negative', () => {
     expect(quotaHintText({ limit: 100, remaining: -5, resetsAt: 0 })).toBe(
-      '0% usage left (0 tokens remaining)',
+      '0% usage left',
     );
   });
 
-  it('handles a single token and a missing limit', () => {
-    expect(quotaHintText({ limit: 100, remaining: 1, resetsAt: 0 })).toBe(
-      '1% usage left (1 token remaining)',
-    );
+  it('handles a missing limit', () => {
     expect(quotaHintText({ limit: 0, remaining: 10, resetsAt: 0 })).toBe(
-      '0% usage left (10 tokens remaining)',
+      '0% usage left',
     );
   });
 });
