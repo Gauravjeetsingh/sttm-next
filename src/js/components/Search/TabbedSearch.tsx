@@ -4,7 +4,7 @@ import { useDispatch } from 'react-redux';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, Icon } from '@khalisfoundation/sikhi-ui';
 import type { SearchBarProps } from '@khalisfoundation/sikhi-ui';
 import { AskKhalisAI } from './AskKhalisAI';
-import SearchForm from './SearchForm';
+import SearchForm, { type SearchFormRenderProps } from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { clickEvent, ACTIONS } from '@/util/analytics';
@@ -46,7 +46,7 @@ interface TabbedSearchProps {
   /** Router history for navigation */
   history?: { push: (path: string) => void };
   /** Custom render for the search tab content */
-  renderSearchTab?: (searchFormProps: any) => React.ReactNode;
+  renderSearchTab?: (searchFormProps: SearchFormRenderProps) => React.ReactNode;
   /** Compact mode — hides tabs, shows only search bar */
   compact?: boolean;
 }
@@ -87,7 +87,7 @@ const TabbedSearch: React.FC<TabbedSearchProps> = ({
       submitOnChangeOf={submitOnChangeOf}
       onSubmit={() => { }}
     >
-      {(searchFormProps: any) =>
+      {(searchFormProps: SearchFormRenderProps) =>
         renderSearchTab ? (
           renderSearchTab(searchFormProps)
         ) : (

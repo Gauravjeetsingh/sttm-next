@@ -335,8 +335,13 @@ export const PothiFolderList: React.FC<PothiFolderListProps> = ({
         // listeners so taps on the link/remove still register. Drop the
         // library's grab cursor from the wrapper style so it only shows on
         // the handle (which sets its own cursor in CSS), not the whole row.
+        // Also override the library's `touch-action: none` (it assumes the
+        // whole row is the drag surface): the listeners live on the handle,
+        // which keeps its own `touch-action: none` in CSS, so the row itself
+        // must stay scrollable — otherwise a touch starting on the row can't
+        // scroll the page.
         const { style: dragStyle, ref, ...handleProps } = dragProps;
-        const style = { ...dragStyle, cursor: undefined };
+        const style = { ...dragStyle, cursor: undefined, touchAction: 'auto' };
         const href = itemHref(item);
         return (
           <div
@@ -510,9 +515,13 @@ export const PothiFolderList: React.FC<PothiFolderListProps> = ({
             const baniCount = items.length - shabadCount;
             const isExpanded = expandedIds.has(folder.id);
             // Drop the library's grab cursor from the wrapper so it only shows
-            // on the drag handle (which sets its own cursor in CSS).
+            // on the drag handle (which sets its own cursor in CSS). Likewise
+            // override the library's `touch-action: none` on the wrapper — the
+            // drag listeners live on the handle (which keeps its own
+            // `touch-action: none`), so the card must stay scrollable on touch;
+            // otherwise tapping the card blocks vertical scroll.
             const { style: dragStyle, ref, ...handleProps } = dragProps;
-            const style = { ...dragStyle, cursor: undefined };
+            const style = { ...dragStyle, cursor: undefined, touchAction: 'auto' };
             return (
               <div
                 ref={ref}

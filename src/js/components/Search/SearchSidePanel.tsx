@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { ROUTES } from '@/routes';
 import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon, cn } from '@khalisfoundation/sikhi-ui';
 import { setSearchTabIndex, setKhalisAiLayout } from '@/features/search/searchSlice';
 import { setSearchPanelOpen } from '@/features/actions';
@@ -15,7 +16,7 @@ import { KhalisAiEmptyTurn } from './KhalisAiEmptyTurn';
 import { KhalisAiSupportNotice } from './KhalisAiSupportNotice';
 import { KhalisAiThinking } from '@/components/KhalisAiThinking';
 import type { ShabadListItem as Suggestion } from '@/util/shabad/get-shabad-list';
-import SearchForm from './SearchForm';
+import SearchForm, { type SearchFormRenderProps } from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
 import { aiTurnStageRunKey, type ConversationTurn } from '@/hooks/use-khalis-ai-turn';
@@ -47,7 +48,7 @@ interface SearchSidePanelProps {
  * Inner component so we can use hooks inside SearchForm's render prop.
  */
 const SidePanelSearchContent: React.FC<{
-  searchFormProps: any;
+  searchFormProps: SearchFormRenderProps;
   currentShabadId: string;
   currentHighlight: string;
   showFiltersDefault: boolean;
@@ -71,7 +72,7 @@ const SidePanelSearchContent: React.FC<{
   const [searchToken, setSearchToken] = useState(0);
 
   const isQueryValid = useCallback((q: string) => {
-    const t = parseInt(type);
+    const t = type;
     if (t === SEARCH_TYPES.ROMANIZED) return q.trim().split(' ').length >= 4;
     if (t === SEARCH_TYPES.ANG) return q.length >= 1;
     return q.length >= 2;
@@ -101,11 +102,11 @@ const SidePanelSearchContent: React.FC<{
     let cancelled = false;
     setIsLoading(true);
     getShabadList(query, {
-      type: parseInt(type),
+      type: type,
       source,
       writer,
       raag,
-      isGurmukhi: parseInt(type) === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
+      isGurmukhi: type === SEARCH_TYPES.AUTO_DETECT && autoDetectGurmukhi,
       livesearch: false,
     })
       .then((results: Suggestion[]) => {
@@ -498,7 +499,9 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   // Every verse the backend highlighted is marked in the card's Shabad; the
   // first one anchors the scroll, the Ang heading, the small-screen preview,
   // and the full-screen reading pane's single highlight.
-  const groundedVerseIds = new Set(turn.groundedVerseIds.map(String));
+  // `?? []` guards turns persisted before this field existed (loadStoredTurns
+  // only normalizes `thinking`), which would otherwise crash the card on render.
+  const groundedVerseIds = new Set((turn.groundedVerseIds ?? []).map(String));
   const groundedVerseId = turn.groundedVerseId != null ? String(turn.groundedVerseId) : null;
   const isGrounded = (verseId: string) => groundedVerseIds.has(verseId);
   const shabad = useAIShabadFull(turn.answer ? turn.selectedShabadId : null, groundedVerseId);
@@ -628,8 +631,9 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
 };
 
 const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
-  // relatedShabadIds already excludes the selected shabad; guard anyway.
-  const ids = turn.relatedShabadIds.filter((id) => id !== turn.selectedShabadId);
+  // relatedShabadIds already excludes the selected shabad; `?? []` also guards
+  // turns persisted before this field existed (same as groundedVerseIds above).
+  const ids = (turn.relatedShabadIds ?? []).filter((id) => id !== turn.selectedShabadId);
   if (ids.length === 0) return null;
   return (
     <>
@@ -715,6 +719,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const urlSource = searchParams.get('source') || 'all';
   const isAISearch = parseInt(urlType, 10) === SEARCH_TYPES.ASK_A_QUESTION;
   const dispatch = useDispatch();
+  const router = useRouter();
   // On tablet/mobile the panel is a full-screen overlay (see SCSS @include
   // tablet, max-width 1024px) — lock the page scroll behind it while it's open.
   const isOverlay = useMediaQuery('(max-width: 1024px)');
@@ -733,16 +738,18 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const handleClearChat = useCallback(() => {
     clickEvent({ action: ACTIONS.ASK_CLEAR_CHAT, label: `turns:${conversation.length}` });
     resetConversation();
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('q');
-      url.searchParams.delete('id');
-      url.searchParams.delete('highlight');
-      window.history.replaceState(window.history.state, '', url);
-    } catch {
-      /* no-op if history / URL is unavailable */
-    }
-  }, [conversation.length, resetConversation]);
+    // Clear the question params through the Next router (not window.history) so
+    // useSearchParams — and the shabad page's `props.q` — reliably update to
+    // empty. A raw history.replaceState leaves `props.q` stale, which can
+    // re-fire the page's seed effect and re-ask the last question (costing
+    // tokens). `type` is kept so we stay in Ask-Khalis-AI mode with an empty chat.
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('q');
+    params.delete('id');
+    params.delete('highlight');
+    const qs = params.toString();
+    router.replace(qs ? `${ROUTES.SHABAD}?${qs}` : ROUTES.SHABAD, { scroll: false });
+  }, [conversation.length, resetConversation, router, searchParams]);
 
   // Auto-switch to AI tab when coming from AI search
   useEffect(() => {
@@ -839,7 +846,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                 defaultWriter={DEFAULT_SEARCH_WRITER}
                 defaultRaag={DEFAULT_SEARCH_RAAG}
               >
-                {(searchFormProps: any) => (
+                {(searchFormProps: SearchFormRenderProps) => (
                   <SidePanelSearchContent
                     searchFormProps={searchFormProps}
                     currentShabadId={currentShabadId}

@@ -194,6 +194,7 @@
       // layout. Only the full-width chat has room for two columns.
       grid-template-columns: minmax(0, 1fr);
       gap: var(--sui-spacing-5);
+      padding-right: var(--sui-spacing-3);
 
       .shabad-page-layout--ai-full & {
         @include tablet-up {
@@ -219,8 +220,8 @@
     // layout (chat left, Shabad open on the right).
     &__expand {
       position: absolute;
-      top: var(--sui-spacing-2);
-      right: var(--sui-spacing-2);
+      top: var(--sui-spacing-1);
+      right: var(--sui-spacing-1);
       // Above the shabad column: both are positioned, so DOM order alone would
       // paint that column over this button and eat the click.
       z-index: 1;
