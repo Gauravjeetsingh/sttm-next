@@ -46,3 +46,15 @@ export const inlineMarkdown = (text: string): React.ReactNode[] =>
     });
 
 export default inlineMarkdown;
+
+/**
+ * The paragraphs of a Markdown field that carries several — the explain
+ * endpoint's `teaching` and passage explanations. A blank line is the only
+ * break honoured (single newlines are soft wraps, as in Markdown); each
+ * paragraph still wants `inlineMarkdown` for its emphasis.
+ */
+export const markdownParagraphs = (text: string): string[] =>
+  text
+    .split(/\n[ \t]*\n/u)
+    .map((paragraph) => paragraph.replace(/\s*\n\s*/gu, ' ').trim())
+    .filter(Boolean);

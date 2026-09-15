@@ -18,6 +18,8 @@ jest.mock('@/util/analytics', () => ({
 const mockFetchExplanation = jest.fn();
 const mockLoadExplainVerses = jest.fn();
 jest.mock('@/util/explain-api', () => ({
+  // The cache normalises through the real shaper; only the requests are mocked.
+  toShabadExplanation: jest.requireActual('@/util/explain-api').toShabadExplanation,
   fetchShabadExplanation: (...args: unknown[]) => mockFetchExplanation(...args),
   loadExplainVerses: (...args: unknown[]) => mockLoadExplainVerses(...args),
   ShabadNotFoundError: class ShabadNotFoundError extends Error {},
@@ -26,13 +28,7 @@ jest.mock('@/util/explain-api', () => ({
 import { ShabadNotFoundError } from '@/util/explain-api';
 import { cacheExplanation, readCachedExplanation } from '@/util/explain-cache';
 import Explain from '../index';
-
-const EXPLANATION = {
-  summary: 'What this Shabad is about.',
-  verses: [{ gurmukhi: 'ਸਤਿਗੁਰ', explanation: 'What this line means.' }],
-  key_takeaways: ['Takeaway one'],
-  daily_routine: ['Routine one'],
-};
+import { EXPLANATION } from '@/util/test-fixtures/explain';
 
 const VERSES = [{ gurmukhi: 'ਸਤਿਗੁਰ', puu_ss: 'ਅਰਥ', translation: 'English' }];
 

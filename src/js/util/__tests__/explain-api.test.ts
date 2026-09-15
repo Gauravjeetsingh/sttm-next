@@ -4,6 +4,7 @@ import {
   loadExplainVerses,
   ShabadNotFoundError,
 } from '../explain-api';
+import { EXPLANATION } from '../test-fixtures/explain';
 
 jest.mock('@sttm/banidb', () => ({
   buildApiUrl: ({ id }: { id: number }) => `https://api.banidb.test/v2/shabads/${id}`,
@@ -58,12 +59,7 @@ describe('toExplainVerses', () => {
 });
 
 describe('fetchShabadExplanation', () => {
-  const body = {
-    summary: 'A summary.',
-    verses: [{ gurmukhi: 'ਸਤਿਗੁਰ', explanation: 'An explanation.' }],
-    key_takeaways: ['One'],
-    daily_routine: ['Two'],
-  };
+  const body = EXPLANATION;
 
   beforeEach(() => {
     (global as any).fetch = jest.fn().mockResolvedValue({
@@ -118,13 +114,42 @@ describe('fetchShabadExplanation', () => {
   it('normalises a malformed body instead of handing the page a crash', async () => {
     (global as any).fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ summary: 42, verses: 'nope', key_takeaways: [1, 'ok'] }),
+      json: async () => ({
+        teaching: 42,
+        progression: 'nope',
+        passages: [{ gurmukhi: 'not-a-list', explanation: 'kept' }, null, { gurmukhi: [1, 'ਸਤਿਗੁਰ'] }],
+        key_terms: [{ term: 'Naam' }, { term: 'Hukam', meaning: 'Will' }],
+        living_this_teaching: [{ kind: 'shout', text: 'dropped' }, { kind: 'notice', text: 'kept' }],
+        other_interpretations: [
+          { source: 'Someone', url: 'javascript:alert(1)', kind: 'odd', other_reading: 'reads it so' },
+          { source: '', other_reading: 'no source, dropped' },
+        ],
+        one_thought: ['not', 'a', 'string'],
+      }),
     });
     await expect(fetchShabadExplanation(123, [])).resolves.toEqual({
-      summary: '',
-      verses: [],
-      key_takeaways: ['ok'],
-      daily_routine: [],
+      teaching: '',
+      progression: [],
+      passages: [
+        { gurmukhi: [], explanation: 'kept' },
+        { gurmukhi: ['ਸਤਿਗੁਰ'], explanation: '' },
+      ],
+      key_terms: [{ term: 'Hukam', meaning: 'Will' }],
+      living_this_teaching: [{ kind: 'notice', text: 'kept' }],
+      other_interpretations: [
+        {
+          source: 'Someone',
+          // Not http(s), so never rendered as a link.
+          url: '',
+          verse: '',
+          kind: 'substantive',
+          sahib_singh_reading: '',
+          other_reading: 'reads it so',
+          difference: '',
+          effect_on_meaning: '',
+        },
+      ],
+      one_thought: '',
     });
   });
 });

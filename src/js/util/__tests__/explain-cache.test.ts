@@ -1,11 +1,5 @@
 import { cacheExplanation, readCachedExplanation } from '../explain-cache';
-
-const EXPLANATION = {
-  summary: 'A summary.',
-  verses: [{ gurmukhi: 'ਸਤਿਗੁਰ', explanation: 'Line meaning.' }],
-  key_takeaways: ['One'],
-  daily_routine: ['Two'],
-};
+import { EXPLANATION } from '../test-fixtures/explain';
 
 describe('explain cache', () => {
   beforeEach(() => {
@@ -33,8 +27,18 @@ describe('explain cache', () => {
     jest.restoreAllMocks();
   });
 
+  it('ignores an entry cached under the old response shape', () => {
+    window.localStorage.setItem(
+      'khalis-ai:explanations:v2',
+      JSON.stringify({
+        189: { explanation: { summary: 'old', verses: [], key_takeaways: [] }, savedAt: 1 },
+      }),
+    );
+    expect(readCachedExplanation(189)).toBeNull();
+  });
+
   it('survives a garbled store', () => {
-    window.localStorage.setItem('khalis-ai:explanations', '[not json');
+    window.localStorage.setItem('khalis-ai:explanations:v2', '[not json');
     expect(readCachedExplanation(189)).toBeNull();
     cacheExplanation(189, EXPLANATION);
     expect(readCachedExplanation(189)).toEqual(EXPLANATION);

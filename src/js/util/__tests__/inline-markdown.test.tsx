@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-import { inlineMarkdown } from '../inline-markdown';
+import { inlineMarkdown, markdownParagraphs } from '../inline-markdown';
 
 const renderText = (text: string) => render(<p>{inlineMarkdown(text)}</p>);
 
@@ -64,5 +64,20 @@ describe('inlineMarkdown', () => {
 
   it('returns nothing for an empty string', () => {
     expect(inlineMarkdown('')).toEqual([]);
+  });
+});
+
+describe('markdownParagraphs', () => {
+  it('splits on blank lines and joins soft wraps', () => {
+    expect(markdownParagraphs('One line\nwraps here.\n\nSecond.\n  \n\nThird.')).toEqual([
+      'One line wraps here.',
+      'Second.',
+      'Third.',
+    ]);
+  });
+
+  it('gives nothing for an empty field', () => {
+    expect(markdownParagraphs('')).toEqual([]);
+    expect(markdownParagraphs('\n\n')).toEqual([]);
   });
 });

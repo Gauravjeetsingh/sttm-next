@@ -92,7 +92,8 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
 
   // The first Gurmukhi line stands as the article's title once the explanation
   // is in; until then (and for a shabad with no verses) the id does.
-  const firstLine = state.status === 'ready' ? state.explanation.verses[0]?.gurmukhi : undefined;
+  const firstLine =
+    state.status === 'ready' ? state.explanation.passages[0]?.gurmukhi[0] : undefined;
 
   return (
     <main className="explain-page">
