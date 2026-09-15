@@ -36,9 +36,11 @@ export const AI_STAGE_LABELS: Record<string, StageLabels> = {
     live: 'Checking the answer against the shabads…',
     done: 'Checked the answer against the shabads',
   },
-  // The last two stages change nothing the reader can see, so the live labels
-  // say how far along the turn is rather than what the pass is doing.
-  checking_safety: { live: 'Final checks…', done: 'Reviewed the wording' },
+  // The first stage of every turn: the question is screened before anything
+  // is done with it.
+  checking_safety: { live: 'Checking your message…', done: 'Checked the message' },
+  // The last stage changes nothing the reader can see, so the live label says
+  // how far along the turn is rather than what the pass is doing.
   auditing: { live: 'Almost done…', done: 'Ran final checks' },
 };
 
@@ -56,6 +58,30 @@ const REWRITE_ANSWER_LABELS: StageLabels = {
 // half, so a longer pass reads as progress rather than a stall.
 export const REWRITE_PHASE_AFTER_MS = 3_000;
 
+// The search runs every retrieval query in one go and reports nothing per
+// query, so the live label counts through them on the client — this long on
+// each — and holds on the last until the stage ends. Paced so a search that
+// finishes early still showed a few of them, and a slow one is seen to be
+// working through the list rather than stuck. Only the count is shown: the
+// queries themselves are search scaffolding, not something the reader asked.
+export const SEARCH_QUERY_PHASE_MS = 2_000;
+
+// How often the live clock behind these labels ticks (see useStageElapsed).
+// Every phase boundary above is a multiple of it.
+export const STAGE_TICK_MS = 1_000;
+
+// Which retrieval query (1-based) the searching stage is shown working on
+// after this long, with how many there are; null when the stage named none.
+export function searchingPosition(
+  detail: TurnProgressDetail | null,
+  elapsedMs: number,
+): { current: number; total: number } | null {
+  const total = detail?.retrievalQueries?.length ?? 0;
+  if (!total) return null;
+  const current = Math.min(Math.floor(elapsedMs / SEARCH_QUERY_PHASE_MS) + 1, total);
+  return { current, total };
+}
+
 // The label for a stage that is still running, given how long it has been.
 export function liveStageLabel(
   stage: TurnStage | null,
@@ -64,6 +90,12 @@ export function liveStageLabel(
 ): string {
   if (stage === 'rewriting' && elapsedMs >= REWRITE_PHASE_AFTER_MS) {
     return 'Deciding what to search for…';
+  }
+  if (stage === 'searching') {
+    const position = searchingPosition(detail, elapsedMs);
+    if (position !== null) {
+      return `Searching Gurbani (${position.current} of ${position.total})…`;
+    }
   }
   if (stage === 'generating' && (detail?.attempt ?? 1) > 1) return REWRITE_ANSWER_LABELS.live;
   return (stage && AI_STAGE_LABELS[stage]?.live) || 'Asking Khalis AI…';
@@ -87,7 +119,21 @@ export function thinkingDetailLines(detail: TurnProgressDetail | null): string[]
   const lines: string[] = [];
   // First, because it reframes everything below it: nothing was recomputed.
   if (detail.source === 'cached') lines.push('Reused from an identical earlier search');
+  if (detail.source === 'timeout_fallback') {
+    lines.push('Kept the search order — the ranking step took too long');
+  }
+  if (detail.source === 'validation_fallback') {
+    lines.push('Kept the search order — the ranking step gave an unusable answer');
+  }
   if (detail.canonicalQuestion) lines.push(`Searched on: ${detail.canonicalQuestion}`);
+  // How many ways the question was put to the search — the phrasings
+  // themselves are scaffolding and stay out of the trail.
+  if (detail.retrievalQueries?.length) {
+    const count = detail.retrievalQueries.length;
+    lines.push(
+      count === 1 ? 'Searched 1 phrasing of it' : `Searched ${count} phrasings of it`,
+    );
+  }
   if (detail.concepts?.length) lines.push(`Concepts: ${detail.concepts.join(', ')}`);
   if (detail.facets?.length) lines.push(`Angles searched: ${detail.facets.join(', ')}`);
   if (detail.intent) lines.push(`Read as a ${detail.intent} question`);

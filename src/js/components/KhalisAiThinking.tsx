@@ -10,6 +10,8 @@ import {
 
 interface KhalisAiThinkingProps {
   steps: ThinkingStep[] | undefined;
+  /** True while the turn is still streaming — before its answer has landed. */
+  running?: boolean;
   className?: string;
 }
 
@@ -23,7 +25,11 @@ interface KhalisAiThinkingProps {
  * Collapsed by default: it is there for the reader who wants to check the
  * working, not something the answer has to be read past.
  */
-export const KhalisAiThinking: React.FC<KhalisAiThinkingProps> = ({ steps, className }) => {
+export const KhalisAiThinking: React.FC<KhalisAiThinkingProps> = ({
+  steps,
+  running: turnRunning = false,
+  className,
+}) => {
   // The newest step is the one still running (until something closes it), and
   // its title is the live label rather than the recorded one — present tense,
   // following the phase of the stage, so a long rewrite pass moves on to
@@ -39,7 +45,9 @@ export const KhalisAiThinking: React.FC<KhalisAiThinkingProps> = ({ steps, class
   return (
     <details className={`khalis-ai-thinking${className ? ` ${className}` : ''}`}>
       <summary className="khalis-ai-thinking__summary">
-        How this answer was reached
+        {/* Present tense while the answer is still on its way: there is no
+            answer yet to have been reached. */}
+        {turnRunning ? 'Thinking…' : 'How this answer was reached'}
         <span className="khalis-ai-thinking__count">
           {steps.length === 1 ? '1 step' : `${steps.length} steps`}
         </span>

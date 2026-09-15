@@ -183,11 +183,21 @@ export interface TurnProgressDetail {
   focusAlignment?: 'aligned' | 'misaligned' | 'uncertain';
   intent?: 'pastoral' | 'doctrinal' | 'practical' | 'general';
   neededRegister?: string;
+  // The alternate phrasings search actually ran, alongside the canonical
+  // question. Carried on the `searching` event, which fires once the rewrite
+  // has decided them.
+  retrievalQueries?: string[];
   // Sentences in the draft the validator checked.
   sentenceCount?: number;
-  // Whether the stage ran or was served from the retrieval cache. A trail that
-  // claims to show reasoning must not present a cache hit as work done.
-  source?: 'cached' | 'computed';
+  // Whether the stage ran, was served from the retrieval cache, or fell back
+  // to deterministic search order because the reranker timed out or gave an
+  // unusable answer. A trail that claims to show reasoning must not present a
+  // cache hit as work done.
+  source?: 'cached' | 'computed' | 'timeout_fallback' | 'validation_fallback';
+  // The rewrite's read of the person asking, which shapes the answer's tone.
+  // Not shown in the trail — it is the model's guess about the reader, not a
+  // step they can check the answer against.
+  userContext?: string;
 }
 
 // Why a turn ended on a 'refusal' terminal. The first two are what an ordinary

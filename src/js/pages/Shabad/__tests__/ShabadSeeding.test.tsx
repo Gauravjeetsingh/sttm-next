@@ -3,9 +3,10 @@ import { render } from '@testing-library/react';
 
 // The Khalis AI chat as the page sees it through context; each test sets the
 // thread and the hydration flag, then re-renders the page as the URL changes.
-let mockConversation: Array<{ question: string }> = [];
+let mockConversation: Array<{ question: string; status?: string }> = [];
 let mockHydrated = true;
 const mockStartConversation = jest.fn();
+const mockSetRephrasedTranslationLoading = jest.fn();
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ replace: jest.fn() }),
@@ -31,7 +32,7 @@ jest.mock('@/hooks', () => ({
   useShabadContext: () => ({
     isRephrasedTranslationLoading: false,
     setRephrasedTranslation: jest.fn(),
-    setRephrasedTranslationLoading: jest.fn(),
+    setRephrasedTranslationLoading: mockSetRephrasedTranslationLoading,
     conversation: mockConversation,
     currentTurn: mockConversation[mockConversation.length - 1] ?? null,
     conversationHydrated: mockHydrated,
@@ -50,6 +51,7 @@ describe('Shabad page — seeding the chat from the URL question', () => {
     mockConversation = [];
     mockHydrated = true;
     mockStartConversation.mockClear();
+    mockSetRephrasedTranslationLoading.mockClear();
   });
 
   it('starts a chat for a new question once the stored thread has hydrated', () => {
@@ -94,5 +96,20 @@ describe('Shabad page — seeding the chat from the URL question', () => {
     mockConversation = [{ question: 'What is peace?', status: 'answered' } as never];
     rerender(page('What is peace?'));
     expect(mockStartConversation).toHaveBeenCalledTimes(1);
+  });
+
+  it('puts the reading pane on a skeleton while a question streams, but not an explain', () => {
+    mockConversation = [{ question: 'What is peace?', status: 'loading' }];
+    const { rerender } = render(page('What is peace?'));
+    expect(mockSetRephrasedTranslationLoading).toHaveBeenLastCalledWith(true);
+
+    // "/explain <id>" talks about the shabad already showing; it must not
+    // hide that shabad behind a skeleton until it finishes.
+    mockConversation = [
+      { question: 'What is peace?', status: 'answered' },
+      { question: '/explain 357', status: 'loading' },
+    ];
+    rerender(page('What is peace?'));
+    expect(mockSetRephrasedTranslationLoading).toHaveBeenLastCalledWith(false);
   });
 });

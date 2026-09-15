@@ -4,9 +4,12 @@ import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from 
 import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
 import {
   fetchShabadExplanation,
+  loadExplainVerses,
+  ShabadNotFoundError,
   type ExplainVerseInput,
   type ShabadExplanation,
 } from '@/util/explain-api';
+import { cacheExplanation } from '@/util/explain-cache';
 import {
   appendThinkingStep,
   closeLastThinkingStep,
@@ -302,6 +305,34 @@ export interface ConversationTurn extends KhalisAiTurnState {
  *  as though the user typed it. */
 export const explainCommand = (shabadId: number | string) => `/explain ${shabadId}`;
 
+/** Whether a turn is an explain command rather than a grounded question. An
+ *  explain turn talks about the shabad already on the page, so nothing that
+ *  follows the newest turn's answer (the reading pane, the URL) should move
+ *  for it. */
+export const isExplainTurn = (turn: Pick<ConversationTurn, 'question'>) =>
+  turn.question.startsWith('/explain ');
+
+// "/explain 23" typed into the composer. Anything after the command is taken
+// as the id, so "/explain abc" is an invalid command rather than a question
+// for the chat backend to refuse.
+const EXPLAIN_COMMAND = /^\/explain(?:\s+(.*))?$/iu;
+
+export type ExplainCommand = { shabadId: number } | { invalid: true };
+
+/** Reads an explain command out of a typed question; null when it is not one. */
+export function parseExplainCommand(question: string): ExplainCommand | null {
+  const match = EXPLAIN_COMMAND.exec(question.trim());
+  if (!match) return null;
+  const arg = match[1]?.trim() ?? '';
+  return /^\d+$/u.test(arg) ? { shabadId: Number(arg) } : { invalid: true };
+}
+
+// Client-side reasons an explain command ends without an explanation. Not
+// backend codes: the copy is composed here (it names the id) and shown as-is
+// by util/ai-turn-notice.
+export const SHABAD_NOT_FOUND = 'SHABAD_NOT_FOUND';
+export const INVALID_EXPLAIN_COMMAND = 'INVALID_EXPLAIN_COMMAND';
+
 export interface KhalisAiConversation {
   turns: ConversationTurn[];
   /** Latest turn — drives the main reading pane + the answer mirror. */
@@ -491,10 +522,96 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     controllersRef.current.clear();
   }, []);
 
+  // Appends (or, replacing the thread, begins) an explain turn and answers it
+  // from the explain endpoint, which bypasses runFor entirely: no tester
+  // routing, no legacy fallback, no backend chat session. `load` supplies the
+  // verses — the reading pane's own, or a fetch by id for a typed command.
+  const runExplain = useCallback(
+    (
+      shabadId: number,
+      load: (signal: AbortSignal) => Promise<ExplainVerseInput[]>,
+      replace = false,
+    ) => {
+      const id = conversationTurnId();
+      const question = explainCommand(shabadId);
+      const turn: ConversationTurn = { id, question, ...INITIAL, status: 'loading' };
+      setTurns((prev) => (replace ? [turn] : [...prev, turn]));
+
+      const controller = new AbortController();
+      controllersRef.current.set(id, controller);
+
+      load(controller.signal)
+        .then((verses) => fetchShabadExplanation(shabadId, verses, controller.signal))
+        .then((explanation) => {
+          // The chat shows only the summary; the full article at
+          // /explain/<shabadId> reads this back rather than refetching.
+          cacheExplanation(shabadId, explanation);
+          setTurns((prev) =>
+            prev.map((t) =>
+              t.id === id
+                ? // The shabad explained becomes the turn's shabad, so a
+                  // command typed for another shabad brings it into the
+                  // reading pane the way an answered question does.
+                  { ...t, status: 'answered', explanation, selectedShabadId: String(shabadId) }
+                : t,
+            ),
+          );
+        })
+        .catch((error: Error) => {
+          // Aborted means the thread was cleared or the panel torn down.
+          if (error?.name === 'AbortError') return;
+          const notFound = error instanceof ShabadNotFoundError;
+          setTurns((prev) =>
+            prev.map((t) =>
+              t.id === id
+                ? {
+                    ...t,
+                    status: 'error',
+                    code: notFound ? SHABAD_NOT_FOUND : null,
+                    message: notFound
+                      ? `No shabad with ID ${shabadId} was found. Check the number and try again.`
+                      : error?.message ?? null,
+                  }
+                : t,
+            ),
+          );
+        })
+        .finally(() => {
+          controllersRef.current.delete(id);
+        });
+    },
+    [],
+  );
+
+  // A typed explain command, routed away from the chat backend. Returns false
+  // when the question is not one, so the caller sends it as a question.
+  const handleExplainCommand = useCallback(
+    (question: string, replace: boolean): boolean => {
+      const command = parseExplainCommand(question);
+      if (!command) return false;
+      if ('invalid' in command) {
+        const turn: ConversationTurn = {
+          id: conversationTurnId(),
+          question,
+          ...INITIAL,
+          status: 'error',
+          code: INVALID_EXPLAIN_COMMAND,
+          message: 'Type /explain followed by a shabad ID — for example, /explain 23.',
+        };
+        setTurns((prev) => (replace ? [turn] : [...prev, turn]));
+        return true;
+      }
+      runExplain(command.shabadId, (signal) => loadExplainVerses(command.shabadId, signal), replace);
+      return true;
+    },
+    [runExplain],
+  );
+
   const ask = useCallback(
     (question: string) => {
       const q = question.trim();
       if (!q) return;
+      if (handleExplainCommand(q, false)) return;
       const id = conversationTurnId();
       // The daily question limit is enforced server-side (see khalis-ai-quota);
       // the client just sends the turn and renders the 'rate_limited' notice if
@@ -502,7 +619,7 @@ export function useKhalisAiConversation(): KhalisAiConversation {
       setTurns((prev) => [...prev, { id, question: q, ...INITIAL, status: 'loading' }]);
       runFor(id, q);
     },
-    [runFor],
+    [handleExplainCommand, runFor],
   );
 
   const start = useCallback(
@@ -514,11 +631,12 @@ export function useKhalisAiConversation(): KhalisAiConversation {
         setTurns([]);
         return;
       }
+      if (handleExplainCommand(q, true)) return;
       const id = conversationTurnId();
       setTurns([{ id, question: q, ...INITIAL, status: 'loading' }]);
       runFor(id, q);
     },
-    [abortAll, runFor],
+    [abortAll, handleExplainCommand, runFor],
   );
 
   const reset = useCallback(() => {
@@ -527,36 +645,14 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     setTurns([]);
   }, [abortAll]);
 
-  // Explain runs against its own endpoint, so it bypasses runFor entirely: no
-  // tester routing, no legacy fallback, no backend chat session. It still lands
-  // in the thread as an ordinary turn so it reads as part of the conversation.
-  const explain = useCallback((shabadId: number, verses: ExplainVerseInput[]) => {
-    const id = conversationTurnId();
-    const question = explainCommand(shabadId);
-    setTurns((prev) => [...prev, { id, question, ...INITIAL, status: 'loading' }]);
-
-    const controller = new AbortController();
-    controllersRef.current.set(id, controller);
-
-    fetchShabadExplanation(shabadId, verses, controller.signal)
-      .then((explanation) => {
-        setTurns((prev) =>
-          prev.map((t) => (t.id === id ? { ...t, status: 'answered', explanation } : t)),
-        );
-      })
-      .catch((error: Error) => {
-        // Aborted means the thread was cleared or the panel torn down.
-        if (error?.name === 'AbortError') return;
-        setTurns((prev) =>
-          prev.map((t) =>
-            t.id === id ? { ...t, status: 'error', message: error?.message ?? null } : t,
-          ),
-        );
-      })
-      .finally(() => {
-        controllersRef.current.delete(id);
-      });
-  }, []);
+  // The chip's explain: the reading pane already holds the verses, so nothing
+  // is refetched.
+  const explain = useCallback(
+    (shabadId: number, verses: ExplainVerseInput[]) => {
+      runExplain(shabadId, () => Promise.resolve(verses));
+    },
+    [runExplain],
+  );
 
   // Latest turns, readable inside the (unmemoized-on-turns) regenerate callback
   // without staleness.
