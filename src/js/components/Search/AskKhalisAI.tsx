@@ -249,11 +249,10 @@ export const AskKhalisAI = ({
   );
 };
 
-// "70% usage left (32000 tokens remaining)". The share is what the reader can
-// judge at a glance; the token count is there for anyone who wants the number.
+// "70% usage left" — the share of the daily budget still available, shown as a
+// percentage the reader can judge at a glance instead of a raw token count.
 export function quotaHintText(quota: QuotaInfo): string {
   const remaining = Math.max(0, quota.remaining);
   const percent = quota.limit > 0 ? Math.round((remaining / quota.limit) * 100) : 0;
-  const tokens = remaining === 1 ? '1 token' : `${remaining} tokens`;
-  return `${percent}% usage left (${tokens} remaining)`;
+  return `${percent}% usage left`;
 }
