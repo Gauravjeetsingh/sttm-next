@@ -1,31 +1,34 @@
 // Server-side helpers for rich link previews (Open Graph / Twitter cards).
 // Used by content routes' `generateMetadata` so crawlers (Slack, WhatsApp, X,
-// Facebook, iMessage) get a shabad's opening verse + translation instead of the
+// Facebook, iMessage) get the opening verse + translation instead of the
 // generic site defaults. Pure/server-safe — no browser APIs, no client imports.
 import type { Metadata } from 'next';
+import { buildApiUrl } from '@sttm/banidb';
 import {
   versesFromResponse,
   buildVersePreview,
   type RawVerse,
 } from '@/pages/MyPothi/build-verse-preview';
+import { baaniNameToIdMapper } from '@/pages/SundarGutka/utils/baani-name-to-id-mapper';
+import type { SundarGutkaBaani } from '@/pages/SundarGutka/use-sundar-gutka';
 
 const SITE = 'https://www.sikhitothemax.org';
 // The STTM banner/logo shown as the preview image on every card.
 const DEFAULT_OG_IMAGE = '/assets/images/sttm_banner.png';
-const API_BASE = process.env.API_URL || 'https://api.banidb.com/v2/';
+const API_URL = process.env.API_URL;
+const API_BASE = API_URL || 'https://api.banidb.com/v2/';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
 const firstParam = (v: string | string[] | undefined): string =>
   (Array.isArray(v) ? v[0] : v) ?? '';
 
-// A raw BaniDB verse carries its English translations under translation.en.*
-// (bdb = BaniDB canonical, then ms / ssk fallbacks).
 type TranslatedVerse = RawVerse & {
   translation?: { en?: Record<string, unknown> };
 };
 
-// English translation of the shabad's opening (non-mangal) verse.
+// English translation of the opening (non-mangal) verse: BaniDB canonical
+// (bdb), then Manmohan Singh / Sant Singh Khalsa fallbacks.
 function firstEnglish(verses: RawVerse[]): string {
   const v = verses.find((x) => x?.mangalPosition !== 'above') as
     | TranslatedVerse
@@ -36,47 +39,145 @@ function firstEnglish(verses: RawVerse[]): string {
   return typeof text === 'string' ? text.trim() : '';
 }
 
-/**
- * Build shabad-page metadata from the `?id=` search param: title = the opening
- * Gurmukhi line, description = its English translation, image = the STTM logo.
- * Falls back to `{}` (root defaults apply) when there is no id yet — e.g. an
- * Ask-a-question or sync arrival — or if the fetch fails.
- */
-export async function shabadMetadata(
-  searchParams: SearchParams,
-): Promise<Metadata> {
-  const id = firstParam(searchParams.id);
-  if (!id) return {};
+async function fetchJson(url: string): Promise<unknown> {
+  const res = await fetch(url, { next: { revalidate: 86400 } });
+  if (!res.ok) return null;
+  return res.json();
+}
 
-  try {
-    const res = await fetch(`${API_BASE}shabads/${encodeURIComponent(id)}`, {
-      // Cache per-shabad for a day — the text never changes.
-      next: { revalidate: 86400 },
-    });
-    if (!res.ok) return {};
-    const data = await res.json();
-    const verses = versesFromResponse(data);
-    const gurmukhi = buildVersePreview(verses);
-    if (!gurmukhi) return {};
-
-    const firstLine = gurmukhi.split('  ')[0];
-    const english = firstEnglish(verses);
-    const title = `${firstLine} | SikhiToTheMax`;
-    // Lead with the translation (the meaning) so the card reads naturally;
-    // fall back to the Gurmukhi preview when no translation is available.
-    const description = english || gurmukhi;
-
-    return {
-      title,
+// Build a card from a verse array. `title` overrides the default (opening
+// Gurmukhi line); the description leads with the English translation and falls
+// back to the Gurmukhi preview.
+function card(
+  verses: RawVerse[],
+  { title, url }: { title?: string; url?: string },
+): Metadata {
+  const gurmukhi = buildVersePreview(verses);
+  if (!gurmukhi) return {};
+  const firstLine = gurmukhi.split('  ')[0];
+  const english = firstEnglish(verses);
+  const t = title ? `${title} | SikhiToTheMax` : `${firstLine} | SikhiToTheMax`;
+  const description = english || gurmukhi;
+  return {
+    title: t,
+    description,
+    openGraph: {
+      title: t,
       description,
-      openGraph: {
-        title,
-        description,
-        url: `${SITE}/shabad?id=${encodeURIComponent(id)}`,
-        images: [DEFAULT_OG_IMAGE],
+      ...(url ? { url } : {}),
+      images: [DEFAULT_OG_IMAGE],
+    },
+    twitter: { title: t, description },
+  };
+}
+
+/** /shabad?id= — opening Gurmukhi line + English translation. */
+export async function shabadMetadata(sp: SearchParams): Promise<Metadata> {
+  const id = firstParam(sp.id);
+  if (!id) return {};
+  try {
+    const data = await fetchJson(buildApiUrl({ id: Number(id), API_URL }));
+    if (!data) return {};
+    return card(versesFromResponse(data), {
+      url: `${SITE}/shabad?id=${encodeURIComponent(id)}`,
+    });
+  } catch {
+    return {};
+  }
+}
+
+/** /ang?ang=&source= — first verse on the page + translation. */
+export async function angMetadata(sp: SearchParams): Promise<Metadata> {
+  const ang = firstParam(sp.ang) || '1';
+  const source = firstParam(sp.source) || 'G';
+  try {
+    const data = await fetchJson(
+      buildApiUrl({
+        ang: Number(ang),
+        source: source as Parameters<typeof buildApiUrl>[0]['source'],
+        API_URL,
+      }),
+    );
+    if (!data) return {};
+    return card(versesFromResponse(data), {
+      title: `Ang ${ang}`,
+      url: `${SITE}/ang?ang=${encodeURIComponent(ang)}&source=${encodeURIComponent(source)}`,
+    });
+  } catch {
+    return {};
+  }
+}
+
+/** /hukamnama?date= — the day's Hukamnama opening verse + translation. */
+export async function hukamnamaMetadata(sp: SearchParams): Promise<Metadata> {
+  const date = firstParam(sp.date) || 'today';
+  try {
+    // buildApiUrl's `hukam` is a numeric id; the day's Hukamnama is date-based,
+    // so hit the date endpoint directly (…/v2/hukamnamas/{today|YYYY/MM/DD}).
+    // Validate the date (slashes are path separators, so no encodeURIComponent)
+    // to keep the path well-formed and reject anything unexpected.
+    const safeDate = /^(today|\d{4}\/\d{1,2}\/\d{1,2})$/.test(date)
+      ? date
+      : 'today';
+    const base = API_BASE.replace(/\/$/, '');
+    const data = await fetchJson(`${base}/hukamnamas/${safeDate}`);
+    if (!data) return {};
+    return card(versesFromResponse(data), {
+      title: 'Hukamnama',
+      url: `${SITE}/hukamnama${date !== 'today' ? `?date=${encodeURIComponent(date)}` : ''}`,
+    });
+  } catch {
+    return {};
+  }
+}
+
+/** /amrit-keertan/shabads/[shabadId] — first verse + translation. */
+export async function amritKeertanMetadata(shabadId: string): Promise<Metadata> {
+  if (!shabadId) return {};
+  try {
+    const data = await fetchJson(
+      `${process.env.AMRIT_KEERTAN_SHABADS_API_URL}/${encodeURIComponent(shabadId)}`,
+    );
+    if (!data) return {};
+    return card(versesFromResponse(data), {
+      url: `${SITE}/amrit-keertan/shabads/${encodeURIComponent(shabadId)}`,
+    });
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * /sundar-gutka/[...subpath] — a Bani. The subpath is a numeric id or a
+ * dash-cased transliterated name; a name is resolved to an id via the banis
+ * list first, then the bani is fetched for its opening verse + translation.
+ */
+export async function sundarGutkaMetadata(subpath: string[]): Promise<Metadata> {
+  const key = subpath?.[0];
+  if (!key) return {};
+  try {
+    let id: number | string | undefined = /^\d+$/.test(key) ? key : undefined;
+    if (id === undefined) {
+      const list = (await fetchJson(`${process.env.BANIS_API_URL}`)) as
+        | SundarGutkaBaani[]
+        | { rows?: SundarGutkaBaani[] }
+        | null;
+      const banies = Array.isArray(list) ? list : (list?.rows ?? []);
+      id = baaniNameToIdMapper(banies, key);
+    }
+    if (id === undefined) return {};
+    const data = await fetchJson(`${process.env.BANIS_API_URL}/${id}`);
+    if (!data) return {};
+    // Use the Unicode bani name — baniInfo.gurmukhi is Akhar/ASCII-encoded and
+    // would render as latin gibberish in a link preview.
+    const info = (data as { baniInfo?: { unicode?: string } }).baniInfo;
+    return card(
+      versesFromResponse(data).filter((v) => v?.mangalPosition !== 'above'),
+      {
+        title: info?.unicode,
+        url: `${SITE}/sundar-gutka/${encodeURIComponent(key)}`,
       },
-      twitter: { title, description },
-    };
+    );
   } catch {
     return {};
   }
