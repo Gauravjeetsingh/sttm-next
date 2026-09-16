@@ -1,16 +1,16 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import type { Metadata } from 'next';
+import AngClient from './AngClient';
+import { angMetadata } from '@/util/link-preview';
 
-const NextAng = dynamic(
-  () => import('@/pages/Ang/NextAng'),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  return angMetadata(await searchParams);
+}
 
 export default function AngRoute() {
-  return <NextAng />;
+  return <AngClient />;
 }

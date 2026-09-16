@@ -48,8 +48,14 @@ export const buildVersePreview = (
 
 // Pulls the verse array out of the various shabad/bani API response shapes.
 export const versesFromResponse = (data: unknown): RawVerse[] => {
-  const d = data as { verses?: unknown; shabads?: { verses?: unknown }[] };
+  const d = data as {
+    verses?: unknown;
+    page?: unknown;
+    shabads?: { verses?: unknown }[];
+  };
   if (Array.isArray(d?.verses)) return d.verses as RawVerse[];
+  // Ang responses hold the verses under `page` instead of `verses`.
+  if (Array.isArray(d?.page)) return d.page as RawVerse[];
   if (Array.isArray(d?.shabads?.[0]?.verses)) {
     return d.shabads![0].verses as RawVerse[];
   }

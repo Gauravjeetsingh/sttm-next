@@ -1,21 +1,13 @@
-'use client';
+import React from 'react';
+import MyPothiFolderClient from './MyPothiFolderClient';
+import { privateMetadata } from '@/util/link-preview';
 
-import React, { use } from 'react';
-import dynamic from 'next/dynamic';
+export const metadata = privateMetadata('My Pothi');
 
-const NextMyPothiFolder = dynamic(
-  () => import('@/pages/MyPothi/NextMyPothiFolder'),
-  {
-    ssr: false,
-    loading: () => null,
-  },
-);
-
-interface PageProps {
+export default function Page({
+  params,
+}: {
   params: Promise<{ folderId: string }>;
-}
-
-export default function MyPothiFolderRoute({ params }: PageProps) {
-  const { folderId } = use(params);
-  return <NextMyPothiFolder folderId={folderId} />;
+}) {
+  return <MyPothiFolderClient params={params} />;
 }

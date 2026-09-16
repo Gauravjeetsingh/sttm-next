@@ -1,16 +1,12 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import RehatMaryadhaLangClient from './RehatMaryadhaLangClient';
+import { staticMetadata } from '@/util/link-preview';
 
-const NextRehatMaryadha = dynamic(
-  () => import('@/pages/RehatMaryadha/NextRehatMaryadha'),
-  {
-    ssr: false,
-    loading: () => null,
-  }
+export const metadata = staticMetadata(
+  'Sikh Rehat Maryada',
+  'The Sikh Rehat Maryada (Code of Conduct) on SikhiToTheMax.',
 );
 
-export default function RehatMaryadhaLangRoute() {
-  return <NextRehatMaryadha />;
+export default function Page() {
+  return <RehatMaryadhaLangClient />;
 }

@@ -1,16 +1,9 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import BhaiNandLalVaaranClient from './BhaiNandLalVaaranClient';
+import { staticMetadata } from '@/util/link-preview';
 
-const NextBhaiNandLalVaaranIndex = dynamic(
-  () => import('@/pages/BhaiNandLalVaaranIndex/NextBhaiNandLalVaaranIndex'),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
+export const metadata = staticMetadata('Bhai Nand Lal Ji Vaaran — Index', 'Index of Bhai Nand Lal Ji Vaaran on SikhiToTheMax.');
 
-export default function BhaiNandLalVaaranRoute() {
-  return <NextBhaiNandLalVaaranIndex />;
+export default function Page() {
+  return <BhaiNandLalVaaranClient />;
 }

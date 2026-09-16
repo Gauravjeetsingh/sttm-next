@@ -1,16 +1,12 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import SriGuruGranthSahibClient from './SriGuruGranthSahibClient';
+import { staticMetadata } from '@/util/link-preview';
 
-const NextGranthIndex = dynamic(
-  () => import('@/pages/GranthIndex/NextGranthIndex'),
-  {
-    ssr: false,
-    loading: () => null,
-  }
+export const metadata = staticMetadata(
+  'Sri Guru Granth Sahib Ji — Index',
+  'Index of Sri Guru Granth Sahib Ji on SikhiToTheMax.',
 );
 
-export default function SriGuruGranthSahibRoute() {
-  return <NextGranthIndex title="Index - Sri Guru Granth Sahib Ji - SikhiToTheMax" pathname="/index/sri-guru-granth-sahib" />;
+export default function Page() {
+  return <SriGuruGranthSahibClient />;
 }

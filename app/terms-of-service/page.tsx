@@ -1,16 +1,9 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import TermsOfServiceClient from './TermsOfServiceClient';
+import { staticMetadata } from '@/util/link-preview';
 
-const NextTermsOfService = dynamic(
-  () => import('@/pages/TermsOfService/NextTermsOfService'),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
+export const metadata = staticMetadata('Terms of Service', 'Terms of Service for SikhiToTheMax.');
 
-export default function TermsOfServiceRoute() {
-  return <NextTermsOfService />;
+export default function Page() {
+  return <TermsOfServiceClient />;
 }
