@@ -71,6 +71,69 @@ function card(
   };
 }
 
+// A card that isn't built from verses (e.g. a shared Pothi).
+function plainCard(title: string, description: string, url?: string): Metadata {
+  const t = `${title} | SikhiToTheMax`;
+  return {
+    title: t,
+    description,
+    openGraph: {
+      title: t,
+      description,
+      ...(url ? { url } : {}),
+      images: [DEFAULT_OG_IMAGE],
+    },
+    twitter: { title: t, description },
+  };
+}
+
+/** /explain/[shabadId] — the shabad's opening verse + translation. */
+export async function explainMetadata(shabadId: string): Promise<Metadata> {
+  if (!shabadId) return {};
+  try {
+    const data = await fetchJson(buildApiUrl({ id: Number(shabadId), API_URL }));
+    if (!data) return {};
+    return card(versesFromResponse(data), {
+      url: `${SITE}/explain/${encodeURIComponent(shabadId)}`,
+    });
+  } catch {
+    return {};
+  }
+}
+
+/** /public/pothi/[ownerId]/[folderId] — a shared Pothi's name + item count. */
+export async function publicPothiMetadata(
+  ownerId: string,
+  folderId: string,
+): Promise<Metadata> {
+  if (!ownerId || !folderId) return {};
+  try {
+    // Public endpoint — no auth needed (don't call fetchPublicPothi: it reads
+    // localStorage for a bearer, which isn't available server-side).
+    const base = (
+      process.env.KHALIS_USER_STORE_API || 'http://localhost:3500'
+    ).replace(/\/+$/, '');
+    const res = await fetch(
+      `${base}/public/folders/${encodeURIComponent(ownerId)}/${encodeURIComponent(folderId)}`,
+      { next: { revalidate: 3600 } },
+    );
+    if (!res.ok) return {};
+    const pothi = (await res.json()) as { name?: string; items?: unknown[] };
+    if (!pothi?.name) return {};
+    const count = Array.isArray(pothi.items) ? pothi.items.length : 0;
+    const description = `A shared Pothi on SikhiToTheMax${
+      count ? ` — ${count} shabad${count === 1 ? '' : 's'} & banis` : ''
+    }.`;
+    return plainCard(
+      pothi.name,
+      description,
+      `${SITE}/public/pothi/${encodeURIComponent(ownerId)}/${encodeURIComponent(folderId)}`,
+    );
+  } catch {
+    return {};
+  }
+}
+
 /** /shabad?id= — opening Gurmukhi line + English translation. */
 export async function shabadMetadata(sp: SearchParams): Promise<Metadata> {
   const id = firstParam(sp.id);

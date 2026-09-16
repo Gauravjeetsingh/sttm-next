@@ -1,15 +1,7 @@
-'use client';
-
-import React, { use } from 'react';
-import dynamic from 'next/dynamic';
-
-const NextPublicPothi = dynamic(
-  () => import('@/pages/PublicPothi/NextPublicPothi'),
-  {
-    ssr: false,
-    loading: () => null,
-  },
-);
+import React from 'react';
+import type { Metadata } from 'next';
+import PublicPothiClient from './PublicPothiClient';
+import { publicPothiMetadata } from '@/util/link-preview';
 
 interface PageProps {
   // Public folders are keyed by (ownerId, folderId) — folder ids are only
@@ -17,7 +9,11 @@ interface PageProps {
   params: Promise<{ ownerId: string; folderId: string }>;
 }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { ownerId, folderId } = await params;
+  return publicPothiMetadata(ownerId, folderId);
+}
+
 export default function PublicPothiRoute({ params }: PageProps) {
-  const { ownerId, folderId } = use(params);
-  return <NextPublicPothi ownerId={ownerId} folderId={folderId} />;
+  return <PublicPothiClient params={params} />;
 }
