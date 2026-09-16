@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: 'SikhiToTheMax - Search Gurbani by First Letter',
   icons: {
     icon: '/favicon.ico',
-    apple: '/assets/images/sundar-gutka-flat-icon.png',
+    apple: '/assets/images/sttm_icon.png',
   },
   manifest: '/manifest.json',
   openGraph: {
