@@ -48,12 +48,29 @@ function verseEnglish(v: PreviewVerse): string {
   return typeof text === 'string' ? text.trim() : '';
 }
 
+// A verse-count guard for structural labels (Salok, Pauri, …), which — unlike a
+// raag/mehla designation — can also appear inside an ordinary verse. Mirrors
+// khalis-ai's isHeadingOnlyLine: a bare label line is short.
+const MAX_HEADING_WORDS = 8;
+
 // A shabad's first line is often a raag/mehla heading (sirlekh) or the ੴ mangal
 // rather than a meaningful verse to preview. BaniDB doesn't flag these, so
-// detect them by signature: they carry ਮਹਲਾ (mehla) or ਰਾਗੁ (raag), or start
-// with the ੴ mangal.
+// detect them by signature.
 function isRaagHeading(gurmukhi: string): boolean {
-  return /ਮਹਲਾ|ਰਾਗੁ/.test(gurmukhi) || gurmukhi.startsWith('ੴ');
+  if (!gurmukhi) return false;
+  // The ੴ mangal, or a raag/author designation: ਮਹਲਾ (mehla), its short form ਮਃ,
+  // or ਰਾਗੁ (raag). These tokens effectively never occur in a verse body, so
+  // match them anywhere in the line.
+  if (gurmukhi.startsWith('ੴ')) return true;
+  if (/ਮਹਲਾ|ਮਃ|ਰਾਗੁ/.test(gurmukhi)) return true;
+  // Structural labels — ਸਲੋਕੁ (salok), ਪਉੜੀ (pauri), ਛੰਤ (chhant), ਅਸਟਪਦੀ
+  // (ashtapadi), ਡਖਣੇ (dakhne) — can appear within a verse, so only treat a
+  // short, label-only line as a heading (never a full verse that mentions one).
+  const words = gurmukhi.split(/\s+/).filter(Boolean).length;
+  return (
+    words <= MAX_HEADING_WORDS &&
+    /ਸਲੋਕੁ|ਸਲੋਕ|ਪਉੜੀ|ਅਸਟਪਦੀ|ਡਖਣੇ|ਛੰਤ/.test(gurmukhi)
+  );
 }
 
 // Pick the verse to preview. When the URL carries ?highlight=<verseId>, use
