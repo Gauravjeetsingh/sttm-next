@@ -6,7 +6,6 @@ import type { Metadata } from 'next';
 import { buildApiUrl } from '@sttm/banidb';
 import {
   versesFromResponse,
-  buildVersePreview,
   type RawVerse,
 } from '@/pages/MyPothi/build-verse-preview';
 import { baaniNameToIdMapper } from '@/pages/SundarGutka/utils/baani-name-to-id-mapper';
@@ -23,20 +22,55 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const firstParam = (v: string | string[] | undefined): string =>
   (Array.isArray(v) ? v[0] : v) ?? '';
 
-type TranslatedVerse = RawVerse & {
+// The highlighted verse id from a `highlight` param. Multi-shabad URLs pass a
+// comma-joined list (one id per shabad); preview the first.
+const highlightId = (sp: SearchParams): string =>
+  firstParam(sp.highlight).split(',')[0].trim();
+
+// A verse carrying its id (for highlight matching) and English translations.
+type PreviewVerse = RawVerse & {
+  verseId?: number | string;
   translation?: { en?: Record<string, unknown> };
 };
 
-// English translation of the opening (non-mangal) verse: BaniDB canonical
-// (bdb), then Manmohan Singh / Sant Singh Khalsa fallbacks.
-function firstEnglish(verses: RawVerse[]): string {
-  const v = verses.find((x) => x?.mangalPosition !== 'above') as
-    | TranslatedVerse
-    | undefined;
-  const en = v?.translation?.en;
+// The verse's Gurmukhi (unicode). Shabad verses hold it at verse.unicode; bani
+// verses one level deeper at verse.verse.unicode.
+function verseGurmukhi(v: PreviewVerse): string {
+  return (v.verse?.verse?.unicode ?? v.verse?.unicode ?? v.unicode ?? '').trim();
+}
+
+// The verse's English translation: BaniDB canonical (bdb), then Manmohan Singh
+// (ms) / Sant Singh Khalsa (ssk) fallbacks.
+function verseEnglish(v: PreviewVerse): string {
+  const en = v.translation?.en;
   if (!en) return '';
   const text = en.bdb ?? en.ms ?? en.ssk ?? Object.values(en)[0];
   return typeof text === 'string' ? text.trim() : '';
+}
+
+// A shabad's first line is often a raag/mehla heading (sirlekh) or the ੴ mangal
+// rather than a meaningful verse to preview. BaniDB doesn't flag these, so
+// detect them by signature: they carry ਮਹਲਾ (mehla) or ਰਾਗੁ (raag), or start
+// with the ੴ mangal.
+function isRaagHeading(gurmukhi: string): boolean {
+  return /ਮਹਲਾ|ਰਾਗੁ/.test(gurmukhi) || gurmukhi.startsWith('ੴ');
+}
+
+// Pick the verse to preview. When the URL carries ?highlight=<verseId>, use
+// that verse. Otherwise skip a leading raag/mehla heading and use the first
+// real verse (falling back to the first verse if that's all there is). Per
+// feedback: never default to the first verse, which is usually the raag heading.
+function pickPreviewVerse(
+  verses: PreviewVerse[],
+  highlightId?: string,
+): PreviewVerse | undefined {
+  const usable = verses.filter((v) => v?.mangalPosition !== 'above');
+  if (!usable.length) return undefined;
+  if (highlightId) {
+    const hit = usable.find((v) => String(v.verseId) === String(highlightId));
+    if (hit) return hit;
+  }
+  return usable.find((v) => !isRaagHeading(verseGurmukhi(v))) ?? usable[0];
 }
 
 async function fetchJson(url: string): Promise<unknown> {
@@ -45,18 +79,24 @@ async function fetchJson(url: string): Promise<unknown> {
   return res.json();
 }
 
-// Build a card from a verse array. `title` overrides the default (opening
-// Gurmukhi line); the description leads with the English translation and falls
-// back to the Gurmukhi preview.
+// Build a card from a verse array. Previews the highlighted verse (when the URL
+// carries one) or the first non-heading verse. `title` overrides the default
+// (the previewed verse's Gurmukhi line); the description leads with that verse's
+// English translation and falls back to its Gurmukhi.
 function card(
   verses: RawVerse[],
-  { title, url }: { title?: string; url?: string },
+  {
+    title,
+    url,
+    highlightId,
+  }: { title?: string; url?: string; highlightId?: string },
 ): Metadata {
-  const gurmukhi = buildVersePreview(verses);
+  const verse = pickPreviewVerse(verses as PreviewVerse[], highlightId);
+  if (!verse) return {};
+  const gurmukhi = verseGurmukhi(verse);
   if (!gurmukhi) return {};
-  const firstLine = gurmukhi.split('  ')[0];
-  const english = firstEnglish(verses);
-  const t = title ? `${title} | SikhiToTheMax` : `${firstLine} | SikhiToTheMax`;
+  const english = verseEnglish(verse);
+  const t = title ? `${title} | SikhiToTheMax` : `${gurmukhi} | SikhiToTheMax`;
   const description = english || gurmukhi;
   return {
     title: t,
@@ -164,6 +204,7 @@ export async function shabadMetadata(sp: SearchParams): Promise<Metadata> {
     if (!data) return {};
     return card(versesFromResponse(data), {
       url: `${SITE}/shabad?id=${encodeURIComponent(id)}`,
+      highlightId: highlightId(sp),
     });
   } catch {
     return {};
@@ -186,6 +227,7 @@ export async function angMetadata(sp: SearchParams): Promise<Metadata> {
     return card(versesFromResponse(data), {
       title: `Ang ${ang}`,
       url: `${SITE}/ang?ang=${encodeURIComponent(ang)}&source=${encodeURIComponent(source)}`,
+      highlightId: highlightId(sp),
     });
   } catch {
     return {};
