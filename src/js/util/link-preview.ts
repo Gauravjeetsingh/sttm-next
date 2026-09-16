@@ -71,6 +71,27 @@ function card(
   };
 }
 
+// Static metadata for a content/index page: a specific title + description with
+// the STTM logo image (so its card isn't the generic site default).
+export function staticMetadata(title: string, description: string): Metadata {
+  const t = `${title} | SikhiToTheMax`;
+  return {
+    title: t,
+    description,
+    openGraph: { title: t, description, images: [DEFAULT_OG_IMAGE] },
+    twitter: { title: t, description },
+  };
+}
+
+// Metadata for a private / user-specific / utility page: a title, plus
+// robots noindex so it isn't crawled or indexed.
+export function privateMetadata(title: string): Metadata {
+  return {
+    title: `${title} | SikhiToTheMax`,
+    robots: { index: false, follow: false },
+  };
+}
+
 // A card that isn't built from verses (e.g. a shared Pothi).
 function plainCard(title: string, description: string, url?: string): Metadata {
   const t = `${title} | SikhiToTheMax`;

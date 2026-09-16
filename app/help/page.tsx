@@ -1,13 +1,9 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import HelpClient from './HelpClient';
+import { staticMetadata } from '@/util/link-preview';
 
-const NextHelp = dynamic(() => import('@/pages/Help/NextHelp'), {
-  ssr: false,
-  loading: () => null,
-});
+export const metadata = staticMetadata('Help & Support', 'Help and support for using SikhiToTheMax.');
 
-export default function HelpRoute() {
-  return <NextHelp />;
+export default function Page() {
+  return <HelpClient />;
 }

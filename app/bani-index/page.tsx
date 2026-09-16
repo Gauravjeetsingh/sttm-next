@@ -1,16 +1,9 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import BaniIndexClient from './BaniIndexClient';
+import { staticMetadata } from '@/util/link-preview';
 
-const NextBaniIndex = dynamic(
-  () => import('@/pages/BaniIndex/NextBaniIndex'),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
+export const metadata = staticMetadata('Bani Index', 'Browse Banis, Shabads, and Vaaran on SikhiToTheMax.');
 
-export default function IndexRoute() {
-  return <NextBaniIndex />;
+export default function Page() {
+  return <BaniIndexClient />;
 }

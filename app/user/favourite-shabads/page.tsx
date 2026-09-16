@@ -1,16 +1,9 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import FavouriteShabadsClient from './FavouriteShabadsClient';
+import { privateMetadata } from '@/util/link-preview';
 
-const NextFavouriteShabads = dynamic(
-  () => import('@/pages/FavouriteShabads/NextFavouriteShabads'),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
+export const metadata = privateMetadata('Favourite Shabads');
 
-export default function FavouriteShabadsRoute() {
-  return <NextFavouriteShabads />;
+export default function Page() {
+  return <FavouriteShabadsClient />;
 }
