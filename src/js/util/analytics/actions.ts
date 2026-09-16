@@ -102,6 +102,12 @@ export const ACTIONS = {
   EXPLAIN_CONTINUE_READING_CLICKED: 'explain_continue_reading_clicked',
   EXPLAIN_BACK_TO_SHABAD_CLICKED: 'explain_back_to_shabad_clicked',
 
+  // Deep dive
+  DEEP_DIVE_OPENED: 'deep_dive_opened',
+  DEEP_DIVE_FROM_HERE_CLICKED: 'deep_dive_from_here_clicked',
+  DEEP_DIVE_BACK_TO_SHABAD_CLICKED: 'deep_dive_back_to_shabad_clicked',
+  DEEP_DIVE_RELATED_SHABAD_CLICKED: 'deep_dive_related_shabad_clicked',
+
   // Sidebar
   SIDEBAR_NEED_HELP: 'sidebar_need_help',
   SIDEBAR_LOGIN: 'sidebar_login',

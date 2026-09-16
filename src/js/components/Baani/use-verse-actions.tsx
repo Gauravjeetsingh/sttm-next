@@ -26,6 +26,7 @@ import {
 } from '@/util';
 import { setGurbaniVerses, setModalOpen } from '@/features/actions';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
+import { toDeepDiveURL } from '@/util/deep-dive-handoff';
 
 interface UseVerseActionsOptions {
   type: string;
@@ -49,14 +50,20 @@ export function useVerseActions({
   steekLanguages,
   englishTranslationLanguages = [],
 }: UseVerseActionsOptions): UseVerseActionsReturn {
-  const isAiTranslation = englishTranslationLanguages.includes('sahib singh english');
+  const isAiTranslation = englishTranslationLanguages.includes(
+    'sahib singh english'
+  );
   // Fired alongside the standard "copied" toast when the AI translation
   // source is active, so the user notices the disclaimer instead of it
   // getting drowned out at the bottom of the screen. Uses the
   // toast-top-right positioning class shared with text-selection share.
   const notifyAiCopyWarning = useCallback(() => {
     if (!isAiTranslation) return;
-    showToast(TEXTS.SHABAD_REVIEW.AI_TRANSLATION_COPY_WARNING, 5000, 'toast-top-right');
+    showToast(
+      TEXTS.SHABAD_REVIEW.AI_TRANSLATION_COPY_WARNING,
+      5000,
+      'toast-top-right'
+    );
   }, [isAiTranslation]);
   const dispatch = useDispatch();
 
@@ -64,7 +71,9 @@ export function useVerseActions({
     (shabad: GurbaniVerse): string => {
       return [
         shabad.verse.unicode,
-        ...transliterationLanguages.map((lang) => transliterationMap[lang](shabad)),
+        ...transliterationLanguages.map((lang) =>
+          transliterationMap[lang](shabad)
+        ),
         ...translationLanguages.map((lang) => translationMap[lang](shabad)),
         ...steekLanguages.map((lang) => steekMap[lang](shabad)),
       ].join('\n');
@@ -119,6 +128,20 @@ export function useVerseActions({
       });
     }
 
+    // Hands the verse over (Gurmukhi, translation, Shabad) so the deep-dive
+    // page shows it before its request answers.
+    items.push({
+      icon: 'sparkles',
+      label: 'Deep dive',
+      onClick: (verse) => {
+        clickEvent({
+          action: ACTIONS.DEEP_DIVE_OPENED,
+          label: `verse:${verse.verseId}`,
+        });
+        window.location.href = toDeepDiveURL([verse]);
+      },
+    });
+
     items.push({
       icon: 'pothi',
       label: 'Add to Pothi',
@@ -147,7 +170,11 @@ export function useVerseActions({
       icon: 'question-circle-solid',
       label: 'Report a Problem',
       onClick: () => {
-        window.open('https://support.khalisfoundation.org/support/tickets/new', '_blank', 'noopener');
+        window.open(
+          'https://support.khalisfoundation.org/support/tickets/new',
+          '_blank',
+          'noopener'
+        );
       },
     });
 
@@ -158,5 +185,7 @@ export function useVerseActions({
   // this is a pending product decision, so the actions/menuActions above are
   // kept intact. Flip `showLineActions` to `true` to restore them.
   const showLineActions = false;
-  return showLineActions ? { actions, menuActions } : { actions: [], menuActions: [] };
+  return showLineActions
+    ? { actions, menuActions }
+    : { actions: [], menuActions: [] };
 }
