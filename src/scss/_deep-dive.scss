@@ -1,0 +1,626 @@
+// "Deep dive" into selected lines of a Shabad.
+//
+//   .deep-dive-page  — the /deep-dive/<verseIds> page: header, not found /
+//                      failed states, and the dive.
+//   .deep-dive       — a note, the graph, and the search keys folded away.
+//   .deep-dive-graph — the graph: the selected lines in a card in the middle,
+//                      each related Shabad a card at the end of an edge, as
+//                      near as its closeness puts it and flagged by how it
+//                      relates. Cards are DOM; edges SVG.
+//
+// The header matches the explain page (_shabad-explain.scss) and sits in a
+// reading column (__column); the graph runs the full width of the page.
+
+.deep-dive-page {
+  padding: var(--sui-spacing-4) var(--sui-spacing-3) var(--sui-spacing-8);
+  font-family: var(--sui-typography-fonts-primary);
+  color: var(--sui-semantic-foreground-default);
+
+  // The header, states and footer read in a column; the graph between them
+  // does not.
+  &__column {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-2);
+    padding-bottom: var(--sui-spacing-4);
+    margin-bottom: var(--sui-spacing-4);
+    border-bottom: 1px solid var(--sui-semantic-border-muted);
+  }
+
+  &__toolbar {
+    display: flex;
+    margin-bottom: var(--sui-spacing-2);
+  }
+
+  &__back {
+    border-radius: var(--sui-radii-full);
+    white-space: nowrap;
+  }
+
+  &__eyebrow {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-xs);
+    line-height: var(--sui-typography-line-heights-xs);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sui-semantic-accent-default);
+  }
+
+  // The first selected line: its Gurmukhi when banidb had it, else its
+  // translation.
+  &__title {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-2xl);
+    line-height: var(--sui-typography-line-heights-xl);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-foreground-default);
+    text-wrap: balance;
+
+    // Unicode Gurmukhi (U+0A00) — renders without the legacy `.gurbani-font`
+    // class. Weighted normal: the Gurmukhi faces have no bold and synthesise
+    // one badly.
+    &--gurmukhi {
+      font-size: var(--sui-typography-font-sizes-3xl);
+      line-height: var(--sui-typography-line-heights-2xl);
+      font-weight: var(--sui-typography-font-weights-normal);
+    }
+  }
+
+  &__meta {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-sm);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  // Loading / not found / failed — a quiet card in the reading column.
+  &__state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sui-spacing-3);
+    padding: var(--sui-spacing-4);
+    border: 1px solid var(--sui-semantic-border-muted);
+    border-radius: var(--sui-radii-xl);
+    background: var(--sui-semantic-background-surface);
+  }
+
+  &__state-text {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-base);
+    line-height: var(--sui-typography-line-heights-base);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  &__footer {
+    display: flex;
+    padding-top: var(--sui-spacing-4);
+    margin-top: var(--sui-spacing-6);
+    border-top: 1px solid var(--sui-semantic-border-muted);
+  }
+
+  @include mobile {
+    padding-top: var(--sui-spacing-3);
+
+    &__title {
+      font-size: var(--sui-typography-font-sizes-xl);
+      line-height: var(--sui-typography-line-heights-lg);
+    }
+  }
+}
+
+.deep-dive {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sui-spacing-3);
+  font-family: var(--sui-typography-fonts-primary);
+
+  &__column {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  // A one-line note above the graph or inside the folded panel.
+  &__note {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-sm);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  // The search keys: a debug panel under the graph, folded.
+  &__queries {
+    padding: var(--sui-spacing-3) var(--sui-spacing-4);
+    border: 1px dashed var(--sui-semantic-border-muted);
+    border-radius: var(--sui-radii-xl);
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-sm);
+  }
+
+  &__queries-summary {
+    cursor: pointer;
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-sm);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-accent-default);
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
+  &__queries[open] &__queries-summary {
+    margin-bottom: var(--sui-spacing-2);
+  }
+
+  &__query-group {
+    margin-top: var(--sui-spacing-3);
+  }
+
+  &__query-title {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-xs);
+    line-height: var(--sui-typography-line-heights-xs);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  // The global reset strips list markers (see _reset.scss), so put them back.
+  &__query-list {
+    margin: var(--sui-spacing-1) 0 0;
+    padding-left: var(--sui-spacing-4);
+    list-style: disc;
+  }
+
+  &__query {
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-sm);
+    color: var(--sui-semantic-foreground-muted);
+
+    & + & {
+      margin-top: var(--sui-spacing-1);
+    }
+  }
+}
+
+.deep-dive-graph {
+  // The two judged relations get a colour each: reinforcing in the accent,
+  // taking further in the theme's success green (the design system has one
+  // accent family; the status colours are the only other hues). A light
+  // tint of each for tags and fills, the same recipe as the system's Badge.
+  --deep-dive-supports: var(--sui-semantic-accent-default);
+  --deep-dive-supports-soft: var(--sui-semantic-accent-muted);
+  --deep-dive-deepens: var(--sui-colors-success);
+  --deep-dive-deepens-soft: color-mix(
+    in srgb,
+    var(--sui-colors-success) 22%,
+    transparent
+  );
+
+  position: relative;
+  border: 1px solid var(--sui-semantic-border-muted);
+  border-radius: var(--sui-radii-xl);
+  overflow: hidden;
+  // A faint dot grid on the surface-alt ground, so the pan reads as movement.
+  // Dotted in the subtle foreground at less than half strength: the muted
+  // border is a hair off the light surface and vanishes there, the subtle
+  // foreground at full strength is too loud.
+  background-color: var(--sui-semantic-background-surface-alt);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--sui-semantic-foreground-subtle) 40%, transparent)
+      1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+
+  &__toolbar {
+    position: absolute;
+    top: var(--sui-spacing-2);
+    right: var(--sui-spacing-2);
+    z-index: 3;
+    display: flex;
+    gap: var(--sui-spacing-1);
+  }
+
+  &__tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 var(--sui-spacing-2);
+    border: 1px solid var(--sui-semantic-border-default);
+    border-radius: var(--sui-radii-full);
+    background: var(--sui-semantic-background-surface);
+    color: var(--sui-semantic-foreground-default);
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: 1;
+    font-weight: var(--sui-typography-font-weights-semibold);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--sui-semantic-accent-default);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sui-semantic-border-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  &__tool-icon {
+    display: block;
+  }
+
+  // The window onto the canvas. Tall enough for the ring to read; the canvas
+  // is moved under it by transform, never by scroll (touch-action: none so a
+  // finger pans the graph rather than the page).
+  &__viewport {
+    position: relative;
+    height: min(82vh, 900px);
+    min-height: 480px;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+
+    &--dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+  }
+
+  &__canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  &__edges {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+  }
+
+  // Edges take their relation's colour, so the flag reads from a distance
+  // too. Unjudged (fallback) and still-loading edges are dashed and quiet.
+  &__edge {
+    stroke: var(--sui-semantic-border-default);
+    stroke-width: 2;
+
+    &--supports {
+      stroke: var(--deep-dive-supports);
+    }
+
+    &--deepens {
+      stroke: var(--deep-dive-deepens);
+    }
+
+    &--related,
+    &--pending {
+      stroke-dasharray: 6 6;
+    }
+  }
+
+  &__nodes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // A node's slot: its card is centred on the point the layout gave it.
+  &__node {
+    position: absolute;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-2);
+    padding: var(--sui-spacing-3);
+    border: 1px solid var(--sui-semantic-border-muted);
+    border-top-width: 3px;
+    border-radius: var(--sui-radii-xl);
+    background: var(--sui-semantic-background-surface);
+    box-shadow: var(--sui-shadows-sm);
+
+    // The flag: a bar along the top in the relation's colour.
+    &--supports {
+      border-top-color: var(--deep-dive-supports);
+    }
+
+    &--deepens {
+      border-top-color: var(--deep-dive-deepens);
+    }
+
+    // Standing in for a card still to come.
+    &--placeholder {
+      min-height: 150px;
+      border-style: dashed;
+      border-top-width: 1px;
+      box-shadow: none;
+      background: var(--sui-semantic-background-glass);
+    }
+
+    // The selected lines — what the whole graph was generated from:
+    // positioned directly (it isn't in the node list), tinted and ringed in
+    // the accent so it is the first thing seen.
+    &--selected {
+      position: absolute;
+      z-index: 2;
+      transform: translate(-50%, -50%);
+      border: 2px solid var(--sui-semantic-accent-default);
+      background: color-mix(
+        in srgb,
+        var(--sui-semantic-accent-default) 12%,
+        var(--sui-semantic-background-surface)
+      );
+      box-shadow:
+        0 0 0 6px var(--sui-semantic-accent-muted),
+        var(--sui-shadows-lg);
+
+      .deep-dive-graph__gurmukhi {
+        font-size: var(--sui-typography-font-sizes-xl);
+        line-height: var(--sui-typography-line-heights-xl);
+      }
+    }
+  }
+
+  &__card-eyebrow {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-xs);
+    line-height: var(--sui-typography-line-heights-xs);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sui-semantic-accent-default);
+  }
+
+  // The relation flag: a small tinted tag with its mark. The colour sits in
+  // the mark and the tint, not the words — the status hues are too light for
+  // small text on the light surface.
+  &__relation {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px var(--sui-spacing-2) 2px 6px;
+    border-radius: var(--sui-radii-full);
+    color: var(--sui-semantic-foreground-muted);
+    border: 1px solid var(--sui-semantic-border-muted);
+
+    &--supports,
+    &--deepens {
+      color: var(--sui-semantic-foreground-default);
+      border-color: transparent;
+    }
+
+    &--supports {
+      background: var(--deep-dive-supports-soft);
+
+      .deep-dive-graph__relation-mark {
+        color: var(--deep-dive-supports);
+      }
+    }
+
+    &--deepens {
+      background: var(--deep-dive-deepens-soft);
+
+      .deep-dive-graph__relation-mark {
+        color: var(--deep-dive-deepens);
+      }
+    }
+  }
+
+  &__relation-mark {
+    flex: none;
+  }
+
+  // Loading bars, pulsing.
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-2);
+  }
+
+  &__skeleton-line {
+    display: block;
+    height: 12px;
+    border-radius: var(--sui-radii-full);
+    background: var(--sui-semantic-border-muted);
+    animation: deep-dive-pulse 1.4s ease-in-out infinite;
+
+    &:first-child {
+      height: 10px;
+    }
+  }
+
+  &__verse {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    & + & {
+      padding-top: var(--sui-spacing-2);
+      border-top: 1px solid var(--sui-semantic-border-muted);
+    }
+
+    // In the reader: the line search reached, ruled in the accent.
+    &--matched {
+      padding-left: var(--sui-spacing-2);
+      border-left: 2px solid var(--sui-semantic-accent-default);
+    }
+  }
+
+  // Unicode Gurmukhi (U+0A00) — renders without the legacy `.gurbani-font`
+  // class, same as the explain article's passages.
+  &__gurmukhi {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-lg);
+    line-height: var(--sui-typography-line-heights-lg);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  // Body text of the card, so the default foreground — the muted one is too
+  // faint on the light surface for a paragraph. Its smaller size against the
+  // Gurmukhi keeps the hierarchy.
+  &__translation {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-sm);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  // The card's actions, pills like the page's other buttons: the Shabad
+  // itself, and a new dive with this line in the middle.
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sui-spacing-2);
+    margin-top: var(--sui-spacing-1);
+  }
+
+  &__open {
+    align-self: flex-start;
+    padding: var(--sui-spacing-1) var(--sui-spacing-3);
+    border: 1px solid var(--sui-semantic-border-default);
+    border-radius: var(--sui-radii-full);
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-sm);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-accent-default);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      border-color: var(--sui-semantic-accent-default);
+      background: var(--sui-semantic-accent-muted);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sui-semantic-border-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  // A related card expanded to its whole Shabad: over the graph, centred,
+  // still a card — so the reader stays in the graph. The backdrop dims the
+  // graph in the overlay token and closes on click.
+  &__reader-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sui-spacing-3);
+    background: color-mix(
+      in srgb,
+      var(--sui-semantic-background-overlay) 45%,
+      transparent
+    );
+  }
+
+  &__reader {
+    width: min(640px, 100%);
+    max-height: 100%;
+    overflow-y: auto;
+    padding: var(--sui-spacing-4);
+    gap: var(--sui-spacing-3);
+    box-shadow: var(--sui-shadows-xl);
+    animation: deep-dive-reader-in var(--sui-transitions-duration-normal)
+      var(--sui-transitions-timing-ease);
+  }
+
+  &__reader-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sui-spacing-1) var(--sui-spacing-2);
+    align-items: center;
+  }
+
+  &__reader-title {
+    grid-column: 1;
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-lg);
+    line-height: var(--sui-typography-line-heights-base);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  &__reader-tools {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    gap: var(--sui-spacing-1);
+    align-self: start;
+  }
+
+  // Every line of the Shabad; the global reset already strips the markers.
+  &__reader-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-2);
+  }
+
+  @include mobile {
+    &__viewport {
+      height: min(72vh, 640px);
+      min-height: 420px;
+    }
+
+    &__reader {
+      padding: var(--sui-spacing-3);
+    }
+  }
+}
+
+@keyframes deep-dive-reader-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes deep-dive-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deep-dive-graph__skeleton-line {
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .deep-dive-graph__reader {
+    animation: none;
+  }
+}

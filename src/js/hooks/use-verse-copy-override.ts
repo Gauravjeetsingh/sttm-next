@@ -31,34 +31,41 @@ interface UseVerseCopyOverrideArgs<T extends GurbaniVerse> {
   displayPrefs: VerseBlockOptions;
 }
 
-interface UseVerseCopyOverrideReturn {
+interface UseVerseCopyOverrideReturn<T extends GurbaniVerse> {
   /** Run the same builder as the native copy override — useful for
    *  in-app "Copy"/"Share" buttons that produce their text via
    *  `selectionActions` rather than through the OS clipboard. */
   expandSelectionToVerses: (fallback: string) => string;
+  /** The source verses the current selection touches, in render order —
+   *  for a selection action that wants the verses themselves rather than
+   *  their text (the deep dive). Empty when nothing in here is selected. */
+  selectedVerses: () => T[];
 }
 
 export function useVerseCopyOverride<T extends GurbaniVerse>({
   containerRef,
   verses,
   displayPrefs,
-}: UseVerseCopyOverrideArgs<T>): UseVerseCopyOverrideReturn {
+}: UseVerseCopyOverrideArgs<T>): UseVerseCopyOverrideReturn<T> {
+  const selectedVerses = useCallback((): T[] => {
+    if (typeof window === 'undefined') return [];
+    const root = containerRef.current;
+    if (!root) return [];
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return [];
+    return findSelectedVerses(root, selection.getRangeAt(0), verses);
+  }, [containerRef, verses]);
+
   const expandSelectionToVerses = useCallback(
     (fallback: string): string => {
-      if (typeof window === 'undefined') return fallback;
-      const root = containerRef.current;
-      if (!root) return fallback;
-      const selection = window.getSelection();
-      if (!selection || selection.rangeCount === 0) return fallback;
-      const range = selection.getRangeAt(0);
-      const matched = findSelectedVerses(root, range, verses);
+      const matched = selectedVerses();
       if (matched.length === 0) return fallback;
       return matched
         .map((v) => buildVerseBlock(v, displayPrefs))
         .filter(Boolean)
         .join('\n\n');
     },
-    [containerRef, verses, displayPrefs],
+    [selectedVerses, displayPrefs],
   );
 
   useEffect(() => {
@@ -80,5 +87,5 @@ export function useVerseCopyOverride<T extends GurbaniVerse>({
     return () => document.removeEventListener('copy', handleCopy);
   }, [containerRef, expandSelectionToVerses]);
 
-  return { expandSelectionToVerses };
+  return { expandSelectionToVerses, selectedVerses };
 }

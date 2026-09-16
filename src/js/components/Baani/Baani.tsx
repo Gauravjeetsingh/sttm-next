@@ -3,6 +3,8 @@ import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
 import { useVerseCopyOverride } from '@/hooks/use-verse-copy-override';
+import { MAXIMUM_DEEP_DIVE_SELECTED_VERSES } from '@/util/deep-dive-api';
+import { toDeepDiveURL } from '@/util/deep-dive-handoff';
 import { Divider, GurbaniVerseList, useSharedTooltip, Icon, type ViewMode } from '@khalisfoundation/sikhi-ui';
 
 import HighlightedSearchResult from '../Search/SearchResults/HighlightedResult';
@@ -365,7 +367,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
   // Native ⌘C/Ctrl+C inside this Baani + the in-app Copy/Share buttons
   // both flow through here, emitting the data-built gurbani block (so
   // gurmukhi is always native unicode regardless of the chosen font).
-  const { expandSelectionToVerses } = useVerseCopyOverride({
+  const { expandSelectionToVerses, selectedVerses } = useVerseCopyOverride({
     containerRef: verseContainerRef,
     verses: filteredGurbani,
     displayPrefs: useMemo(
@@ -453,6 +455,36 @@ const Baani: React.FC<BaaniProps> = (props) => {
                   import('@/util').then(({ showToast }) => showToast('Copied to clipboard'));
                 });
               }
+            },
+          },
+          {
+            // Deep dive into the selected line(s): the selection is the
+            // gesture, so one line or a run of them (up to eight, of one
+            // Shabad) goes over with its Gurmukhi and translation in hand
+            // (see util/deep-dive-handoff).
+            icon: <Icon name="sparkles" className="sui-icon--sm" />,
+            label: 'Deep dive',
+            onClick: () => {
+              const verses = selectedVerses();
+              const toast = (message: string) =>
+                import('@/util').then(({ showToast }) => showToast(message));
+              if (verses.length === 0) {
+                toast('Select a line to dive into');
+                return;
+              }
+              if (verses.some((verse) => verse.shabadId !== verses[0].shabadId)) {
+                toast('Select lines from one Shabad to dive into');
+                return;
+              }
+              if (verses.length > MAXIMUM_DEEP_DIVE_SELECTED_VERSES) {
+                toast(`Select up to ${MAXIMUM_DEEP_DIVE_SELECTED_VERSES} lines to dive into`);
+                return;
+              }
+              clickEvent({
+                action: ACTIONS.DEEP_DIVE_OPENED,
+                label: `text-selection:${verses.map((verse) => verse.verseId).join(',')}`,
+              });
+              window.location.href = toDeepDiveURL(verses);
             },
           },
         ]}
