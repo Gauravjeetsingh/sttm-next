@@ -1,13 +1,9 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import AboutClient from './AboutClient';
+import { staticMetadata } from '@/util/link-preview';
 
-const NextAbout = dynamic(() => import('@/pages/About/NextAbout'), {
-  ssr: false,
-  loading: () => null,
-});
+export const metadata = staticMetadata('About', 'About SikhiToTheMax — free Gurbani search and reading by the Khalis Foundation.');
 
-export default function AboutRoute() {
-  return <NextAbout />;
+export default function Page() {
+  return <AboutClient />;
 }

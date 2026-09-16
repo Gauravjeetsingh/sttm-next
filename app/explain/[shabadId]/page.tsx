@@ -1,19 +1,17 @@
-'use client';
-
 import React from 'react';
-import { useParams } from 'next/navigation';
-import dynamic from 'next/dynamic';
-import NotFound from '../../not-found';
-
-const NextExplain = dynamic(() => import('@/pages/Explain/NextExplain'), {
-  ssr: false,
-  loading: () => null,
-});
+import type { Metadata } from 'next';
+import ExplainClient from './ExplainClient';
+import { explainMetadata } from '@/util/link-preview';
 
 // /explain/<shabadId> — the full-article view of a Khalis AI explanation.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ shabadId: string }>;
+}): Promise<Metadata> {
+  return explainMetadata((await params).shabadId);
+}
+
 export default function ExplainRoute() {
-  const params = useParams<{ shabadId: string }>();
-  const shabadId = Number(params?.shabadId);
-  if (!Number.isSafeInteger(shabadId) || shabadId <= 0) return <NotFound />;
-  return <NextExplain shabadId={shabadId} />;
+  return <ExplainClient />;
 }

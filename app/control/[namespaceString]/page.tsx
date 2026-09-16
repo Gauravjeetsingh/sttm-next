@@ -1,16 +1,9 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import ControlNamespaceClient from './ControlNamespaceClient';
+import { privateMetadata } from '@/util/link-preview';
 
-const NextWebController = dynamic(
-  () => import('@/pages/WebController/NextWebController'),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
+export const metadata = privateMetadata('Web Controller');
 
-export default function ControlNamespaceRoute() {
-  return <NextWebController />;
+export default function Page() {
+  return <ControlNamespaceClient />;
 }

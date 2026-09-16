@@ -1,13 +1,9 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import SyncClient from './SyncClient';
+import { privateMetadata } from '@/util/link-preview';
 
-const NextSync = dynamic(() => import('@/pages/Sync/NextSync'), {
-  ssr: false,
-  loading: () => null,
-});
+export const metadata = privateMetadata('Sangat Sync');
 
-export default function SyncRoute() {
-  return <NextSync />;
+export default function Page() {
+  return <SyncClient />;
 }

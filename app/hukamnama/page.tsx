@@ -1,16 +1,16 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import type { Metadata } from 'next';
+import HukamnamaClient from './HukamnamaClient';
+import { hukamnamaMetadata } from '@/util/link-preview';
 
-const NextHukamnama = dynamic(
-  () => import('@/pages/Hukamnama/NextHukamnama'),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  return hukamnamaMetadata(await searchParams);
+}
 
 export default function HukamnamaRoute() {
-  return <NextHukamnama />;
+  return <HukamnamaClient />;
 }

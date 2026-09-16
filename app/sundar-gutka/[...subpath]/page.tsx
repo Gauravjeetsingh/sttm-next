@@ -1,16 +1,16 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import type { Metadata } from 'next';
+import SundarGutkaBaaniClient from './SundarGutkaBaaniClient';
+import { sundarGutkaMetadata } from '@/util/link-preview';
 
-const NextSundarGutkaBaani = dynamic(
-  () => import('@/pages/SundarGutka/NextSundarGutkaBaani'),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ subpath: string[] }>;
+}): Promise<Metadata> {
+  return sundarGutkaMetadata((await params).subpath ?? []);
+}
 
 export default function SundarGutkaSubRoute() {
-  return <NextSundarGutkaBaani />;
+  return <SundarGutkaBaaniClient />;
 }

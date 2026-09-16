@@ -1,0 +1,18 @@
+'use client';
+
+import React, { use } from 'react';
+import dynamic from 'next/dynamic';
+
+const NextShabadReview = dynamic(
+  () => import('@/components/ShabadReview/NextShabadReview'),
+  { ssr: false, loading: () => null },
+);
+
+export default function ShabadReviewClient({
+  params,
+}: {
+  params: Promise<{ shabadId: string }>;
+}) {
+  const { shabadId } = use(params);
+  return <NextShabadReview shabadId={shabadId} />;
+}

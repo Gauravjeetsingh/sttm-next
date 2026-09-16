@@ -8,16 +8,21 @@ import '@khalisfoundation/sikhi-ui/styles.css';
 import '../src/scss/style.scss';
 
 export const metadata: Metadata = {
+  // Resolves relative image/URL fields (e.g. the OG image below, and per-page
+  // metadata) to absolute URLs — link-preview crawlers require absolute image
+  // URLs, so without this the preview image silently fails to load.
+  metadataBase: new URL('https://www.sikhitothemax.org'),
   title: 'SikhiToTheMax',
   description: 'SikhiToTheMax - Search Gurbani by First Letter',
   icons: {
     icon: '/favicon.ico',
-    apple: '/assets/images/sundar-gutka-flat-icon.png',
+    apple: '/assets/images/sttm_icon.png',
   },
   manifest: '/manifest.json',
   openGraph: {
     type: 'website',
     url: 'https://www.sikhitothemax.org',
+    siteName: 'SikhiToTheMax',
     title: 'SikhiToTheMax',
     description: 'SikhiToTheMax - Search Gurbani by First Letter',
     images: [
@@ -25,6 +30,7 @@ export const metadata: Metadata = {
         url: '/assets/images/sttm_banner.png',
         width: 1500,
         height: 1000,
+        alt: 'SikhiToTheMax',
       },
     ],
   },
@@ -32,6 +38,9 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     site: '@khalisfound',
     creator: '@khalisfound',
+    title: 'SikhiToTheMax',
+    description: 'SikhiToTheMax - Search Gurbani by First Letter',
+    images: ['/assets/images/sttm_banner.png'],
   },
   appleWebApp: {
     capable: true,

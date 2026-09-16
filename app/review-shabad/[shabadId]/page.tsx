@@ -1,21 +1,13 @@
-'use client';
+import React from 'react';
+import ShabadReviewClient from './ShabadReviewClient';
+import { privateMetadata } from '@/util/link-preview';
 
-import React, { use } from 'react';
-import dynamic from 'next/dynamic';
+export const metadata = privateMetadata('Shabad Review');
 
-const NextShabadReview = dynamic(
-  () => import('@/components/ShabadReview/NextShabadReview'),
-  {
-    ssr: false,
-    loading: () => null,
-  },
-);
-
-interface PageProps {
+export default function Page({
+  params,
+}: {
   params: Promise<{ shabadId: string }>;
-}
-
-export default function ReviewShabadRoute({ params }: PageProps) {
-  const { shabadId } = use(params);
-  return <NextShabadReview shabadId={shabadId} />;
+}) {
+  return <ShabadReviewClient params={params} />;
 }

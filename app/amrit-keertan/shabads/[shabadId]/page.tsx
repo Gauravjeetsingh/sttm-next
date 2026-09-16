@@ -1,16 +1,16 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import type { Metadata } from 'next';
+import AmritKeertanShabadsClient from './AmritKeertanShabadsClient';
+import { amritKeertanMetadata } from '@/util/link-preview';
 
-const NextAmritKeertanShabads = dynamic(
-  () => import('@/pages/AmritKeertanShabads/NextAmritKeertanShabads'),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ shabadId: string }>;
+}): Promise<Metadata> {
+  return amritKeertanMetadata((await params).shabadId);
+}
 
 export default function AmritKeertanShabadsRoute() {
-  return <NextAmritKeertanShabads />;
+  return <AmritKeertanShabadsClient />;
 }

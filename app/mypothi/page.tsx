@@ -1,13 +1,9 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import MyPothiClient from './MyPothiClient';
+import { privateMetadata } from '@/util/link-preview';
 
-const NextMyPothi = dynamic(() => import('@/pages/MyPothi/NextMyPothi'), {
-  ssr: false,
-  loading: () => null,
-});
+export const metadata = privateMetadata('My Pothi');
 
-export default function MyPothiRoute() {
-  return <NextMyPothi />;
+export default function Page() {
+  return <MyPothiClient />;
 }

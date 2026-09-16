@@ -1,16 +1,9 @@
-'use client';
-
 import React from 'react';
-import dynamic from 'next/dynamic';
+import AmritKeertanIndexClient from './AmritKeertanIndexClient';
+import { staticMetadata } from '@/util/link-preview';
 
-const NextAmritKeertanIndex = dynamic(
-  () => import('@/pages/AmritKeertanIndex/NextAmritKeertanIndex'),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
+export const metadata = staticMetadata('Amrit Keertan — Index', 'Index of Amrit Keertan on SikhiToTheMax.');
 
-export default function AmritKeertanRoute() {
-  return <NextAmritKeertanIndex />;
+export default function Page() {
+  return <AmritKeertanIndexClient />;
 }
