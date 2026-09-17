@@ -240,4 +240,20 @@ describe('Present — verses on screen', () => {
     render(<Present />);
     expect(screen.getByTestId('display')).toBeEmptyDOMElement();
   });
+
+  // The overlay sits over the page, so the page's own scrollbar has to go
+  // while it's up — otherwise two show side by side, one scrolling nothing.
+  it('locks the page behind it against scrolling for as long as it is open', () => {
+    const { unmount } = render(<Present />);
+    expect(document.body).toHaveClass('present-open');
+    unmount();
+    expect(document.body).not.toHaveClass('present-open');
+  });
+
+  it('leaves the page alone when there is nothing to present', () => {
+    mockVerseCount = 0;
+    const { container } = render(<Present />);
+    expect(container).toBeEmptyDOMElement();
+    expect(document.body).not.toHaveClass('present-open');
+  });
 });

@@ -11,6 +11,7 @@ import type { IUser } from '@/types/user';
 // import { getWriterList, getRaagList } from '@/util';
 import { SEARCH_TYPES } from '@/constants';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { markFreshAsk } from '@/util/khalis-ai-fresh-ask';
 import { ROUTES } from '@/routes';
 
 // interface Writer {
@@ -183,6 +184,9 @@ export const AskKhalisAI = ({
     // Start a new chat: hand off to the shabad page without a shabad id — the
     // Khalis AI turn runs there (resolving the primary shabad + a grounded
     // answer) so the loading and progress show on the shabad page itself.
+    // Marked as fresh so the page starts it even if it repeats the question
+    // the current thread opened with (which a reload would otherwise look like).
+    markFreshAsk(activeQuery);
     router.push(
       `${ROUTES.SHABAD}?type=${SEARCH_TYPES.ASK_A_QUESTION}&q=${encodeURIComponent(activeQuery)}&source=${source}`,
     );

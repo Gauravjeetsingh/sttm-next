@@ -4,6 +4,8 @@ import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
 import { useVerseCopyOverride } from '@/hooks/use-verse-copy-override';
 import { useShabadContext } from '@/hooks/use-shabad-context';
+import { useTranslationSourceTooltip } from '@/hooks/use-translation-source-tooltip';
+import { TranslationSourceTooltip } from './TranslationSourceTooltip';
 import { toDeepDiveURL } from '@/util/deep-dive-handoff';
 import { findClickedVerse } from '@/util/shabad/verse-copy';
 import { Divider, GurbaniVerseList, useSharedTooltip, Icon, type ViewMode } from '@khalisfoundation/sikhi-ui';
@@ -416,6 +418,10 @@ const Baani: React.FC<BaaniProps> = (props) => {
   // Gurmukhi and translation handed over so the next page shows them at
   // once. Caught before word tooltips, which the click would otherwise be
   // for.
+  // Names a translation's source in full while its trailing initials are
+  // hovered (the initials themselves are drawn by the stylesheet).
+  const sourceTooltip = useTranslationSourceTooltip();
+
   const onDeepDivePickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
     const root = verseContainerRef.current;
     const target = event.target as Element;
@@ -438,9 +444,10 @@ const Baani: React.FC<BaaniProps> = (props) => {
 
   return (
     <>
-      {/* With several English or Punjabi sources on, the first verse labels
-          each translation (see _translation-sources.scss). Later verses use
-          source markers that reveal the initials on hover. */}
+      {/* With several English or Punjabi sources on, each translation is
+          tagged with its source's initials and stands a unit gap from the
+          next (see _translation-sources.scss); hovering the initials names
+          the source. */}
       <div
         ref={verseContainerRef}
         style={{ display: 'contents' }}
@@ -454,7 +461,9 @@ const Baani: React.FC<BaaniProps> = (props) => {
             .join(' ') || undefined
         }
         onClickCapture={isDeepDivePicking ? onDeepDivePickCapture : undefined}
+        {...(hasMultipleEnglishSources || hasMultiplePunjabiSources ? sourceTooltip.handlers : {})}
       >
+      <TranslationSourceTooltip tooltip={sourceTooltip.tooltip} />
       <GurbaniVerseList
         verses={filteredGurbani}
         highlight={highlight != null ? parseInt(String(highlight), 10) : undefined}

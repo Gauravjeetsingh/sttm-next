@@ -14,6 +14,7 @@ import { ROUTES } from '@/routes';
 import { useShabadContext } from '@/hooks';
 import { KhalisAiEmptyTurn } from '@/components/Search/KhalisAiEmptyTurn';
 import { isExplainTurn } from '@/hooks/use-khalis-ai-turn';
+import { consumeFreshAsk } from '@/util/khalis-ai-fresh-ask';
 import ShabadSkeleton from './ShabadSkeleton';
 
 interface Props {
@@ -83,14 +84,18 @@ const Shabad = (props: Props) => {
       return;
     }
     if (seededQuestionRef.current === props.q) return;
+    seededQuestionRef.current = props.q;
+    // Asked just now from a composer outside the chat (home page, search
+    // page): a new chat, whatever the thread holds — even the same question,
+    // which the reload check below would otherwise mistake for a reload.
+    const fresh = consumeFreshAsk(props.q);
     // A reload of an existing chat: the persisted thread starts with this
     // question. Count it as seeded — clearing the chat empties the thread
     // before the URL's `q` catches up, and that gap must not read as a new
     // question and re-ask the one just cleared.
     const alreadyThisChat =
       conversation.length > 0 && conversation[0].question === props.q;
-    seededQuestionRef.current = props.q;
-    if (alreadyThisChat) return;
+    if (!fresh && alreadyThisChat) return;
     lastResolvedShabadIdRef.current = '';
     startConversation(props.q);
   }, [conversationHydrated, isFromAskQuestion, props.q, conversation, startConversation]);

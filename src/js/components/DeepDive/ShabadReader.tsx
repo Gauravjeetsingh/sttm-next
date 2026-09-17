@@ -60,7 +60,7 @@ interface ShabadReaderProps {
   /** The selection the graph was made from — for the analytics label. */
   selection: string;
   onClose: () => void;
-  /** The "Dive from here" pill: the same one the card carries. */
+  /** The "Explore from here" pill: the same one the card carries. */
   dive: React.ReactNode;
 }
 

@@ -59,11 +59,11 @@ describe('DeepDive page', () => {
     expect(document.querySelectorAll('.deep-dive-graph__card--placeholder').length).toBeGreaterThan(0);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Selected line');
     expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent('16224');
-    expect(document.title).toBe('Deep dive - SikhiToTheMax');
+    expect(document.title).toBe('Explore Gurbani - SikhiToTheMax');
     expect(mockLoadSelectedLines).toHaveBeenCalledWith([16224], expect.anything());
     const title = await screen.findByRole('heading', { level: 1, name: 'ਹਉ ਪਾਪੀ ਤੂੰ ਬਖਸਣਹਾਰੁ ॥' });
     expect(title).toHaveAttribute('lang', 'pa');
-    expect(document.title).toBe('Deep dive: ਹਉ ਪਾਪੀ ਤੂੰ ਬਖਸਣਹਾਰੁ ॥ - SikhiToTheMax');
+    expect(document.title).toBe('Explore Gurbani: ਹਉ ਪਾਪੀ ਤੂੰ ਬਖਸਣਹਾਰੁ ॥ - SikhiToTheMax');
     expect(mockFetchDeepDive).toHaveBeenCalledWith([16224], expect.anything());
     // The selected Shabad and each related one.
     expect(mockLoadGurmukhi).toHaveBeenCalledWith([1393, 2872, 4305], expect.anything());

@@ -6,6 +6,13 @@
 // shabad links inline at the end of the shabad's own content.
 // See src/js/components/Present/Present.tsx.
 
+// While the overlay is up the page beneath it must not scroll: the overlay
+// covers the viewport, so the body's scrollbar would sit next to the stage's
+// own and move nothing visible. Set from Present for as long as it's mounted.
+body.present-open {
+  overflow: hidden;
+}
+
 .present-overlay {
   position: fixed;
   inset: 0;

@@ -170,6 +170,20 @@ export const Present: React.FC = () => {
   const controlsVisible = useControlsVisible(total > 0);
   const [openPopup, setOpenPopup] = useState<'meanings' | 'display' | 'presenter' | null>(null);
 
+  // The overlay is fixed over the page, but the page underneath keeps its own
+  // height — so the body's scrollbar would still show beside the stage's,
+  // scrolling content nobody can see. Locked for exactly as long as the
+  // overlay is mounted (styles under body.present-open), rather than tied to
+  // the `fullscreen-view` class, which not every path into/out of fullScreenMode
+  // sets (the Sync page, a native Esc exit). Skipped while there's nothing to
+  // show (the `return null` below) — no overlay, nothing to lock behind.
+  const isOpen = !!shabadData && total > 0;
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    document.body.classList.add('present-open');
+    return () => document.body.classList.remove('present-open');
+  }, [isOpen]);
+
   // Mirrors the Actions "Present" button's enter path (see
   // ShabadSettings/Actions.tsx) in reverse: drop the redux flag and exit the
   // native Fullscreen API / body class together.
@@ -178,7 +192,7 @@ export const Present: React.FC = () => {
     toggleFullScreenMode(false);
   };
 
-  if (!shabadData || total === 0) return null;
+  if (!isOpen) return null;
 
   return (
     <div className="present-overlay">
