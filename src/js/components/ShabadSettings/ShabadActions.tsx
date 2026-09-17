@@ -35,7 +35,7 @@ interface ShabadActionsProps {
 // single 3-dot overflow menu covering everything (mobile).
 export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', className }) => {
   const dispatch = useDispatch();
-  const { shabadData, handleCopyAll } = useShabadContext();
+  const { shabadData, handleCopyAll, isDeepDivePicking, setDeepDivePicking } = useShabadContext();
 
   const pathname = usePathname();
   const isSundarGutka = !!pathname?.startsWith('/sundar-gutka/');
@@ -98,6 +98,14 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     if (ang) window.location.href = toAngURL({ ang, source: sourceId });
   };
 
+  // Deep dive mode: the banner above the shabad says a line is wanted, and
+  // the next line clicked opens its deep dive (see Baani). Picked again, it
+  // turns the mode off.
+  const handleDeepDive = () => {
+    clickEvent({ action: ACTIONS.DEEP_DIVE_MODE_TOGGLED, label: isDeepDivePicking ? 'off' : 'on' });
+    setDeepDivePicking(!isDeepDivePicking);
+  };
+
   const handleReportProblem = () => {
     window.open('https://support.khalisfoundation.org/support/tickets/new', '_blank', 'noopener');
   };
@@ -111,6 +119,12 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
 
   const actionIcon = ({ name }: ActionItem): React.ReactNode =>
     name ? <Icon name={name} className="sui-icon--sm" /> : null;
+
+  const deepDiveAction: ActionItem = {
+    name: 'sparkles',
+    label: isDeepDivePicking ? 'Exit deep dive' : 'Deep dive',
+    onClick: handleDeepDive,
+  };
 
   // Shown both as the icon row (desktop) and inside the popup.
   const actions: ActionItem[] = [
@@ -132,6 +146,7 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     ...(isSundarGutka
       ? []
       : [{ name: 'book-home' as IconName, label: 'Open Ang', onClick: handleOpenAng }]),
+    deepDiveAction,
     { name: 'question-circle-solid', label: 'Report a Problem', onClick: handleReportProblem },
   ];
 
@@ -149,6 +164,7 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
       ? []
       : [{ name: 'book-home' as IconName, label: 'Open Ang', onClick: handleOpenAng }]),
     { name: 'maximize', label: 'Present', onClick: handlePresent },
+    deepDiveAction,
   ];
 
   if (mode === 'menu') {

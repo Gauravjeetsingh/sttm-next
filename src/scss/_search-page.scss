@@ -116,6 +116,16 @@
   }
 }
 
+// The Ask Khalis AI box (components/Search/AskKhalisAI.tsx) opens two lines
+// tall wherever it is rendered — the home page, the search page, the side
+// panel composer — so it reads as a place to write a question, not a search
+// box. The design system's textarea sizes to its content (`field-sizing:
+// content`), which overrides the `rows` attribute, so the height has to be set
+// as a floor: two lines of text plus the textarea's own 12px vertical padding.
+.ask-khalis-ai .sui-search-bar__textarea {
+  min-height: calc(2lh + 24px);
+}
+
 .search-bar-container {
   display: flex;
   flex-direction: column;

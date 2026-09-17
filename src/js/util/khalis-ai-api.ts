@@ -191,8 +191,8 @@ export interface TurnProgressDetail {
   sentenceCount?: number;
   // Whether the stage ran, was served from the retrieval cache, or fell back
   // to deterministic search order because the reranker timed out or gave an
-  // unusable answer. A trail that claims to show reasoning must not present a
-  // cache hit as work done.
+  // unusable answer. Only the fallbacks show in the trail; a cache hit reads
+  // like a fresh search.
   source?: 'cached' | 'computed' | 'timeout_fallback' | 'validation_fallback';
   // The rewrite's read of the person asking, which shapes the answer's tone.
   // Not shown in the trail — it is the model's guess about the reader, not a
@@ -407,4 +407,77 @@ export async function regenerateTurn(
     throw new Error(`khalis-ai regenerate failed: ${response.status}`);
   }
   await streamSse(response, onEvent);
+}
+
+// --- Answer feedback ---------------------------------------------------------
+//
+// POST /feedback (CreateFeedbackRequestSchema in @khalis-ai/contracts): a vote
+// on one answer, addressed by the `auditTraceId` its answer_complete terminal
+// carried. A rating or a reason is required; the comment is free text. The
+// backend keeps every distinct submission for a trace (an identical resend is
+// deduplicated), so a vote can be followed by its reason, or changed.
+export type FeedbackRating = 'up' | 'down';
+export type FeedbackReason = 'wrong_shabad' | 'hallucination' | 'not_helpful' | 'other';
+export const FEEDBACK_COMMENT_MAX_LENGTH = 500;
+
+export interface TurnFeedback {
+  rating?: FeedbackRating;
+  reason?: FeedbackReason;
+  comment?: string;
+}
+
+// The feedback limit (per session and per address, over a minute) was hit;
+// `retryAfterSeconds` is the backend's Retry-After.
+export class KhalisAiFeedbackRateLimitError extends Error {
+  retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number) {
+    super('khalis-ai feedback rate limited');
+    this.name = 'KhalisAiFeedbackRateLimitError';
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+function postFeedback(
+  auditTraceId: string,
+  feedback: TurnFeedback,
+  csrf: string,
+  signal?: AbortSignal,
+): Promise<Response> {
+  const comment = feedback.comment?.trim();
+  return fetch(`${BASE}/feedback`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {
+      'content-type': 'application/json',
+      'x-csrf-token': csrf,
+      ...authHeader(),
+    },
+    body: JSON.stringify({
+      auditTraceId,
+      ...(feedback.rating ? { rating: feedback.rating } : {}),
+      ...(feedback.reason ? { reason: feedback.reason } : {}),
+      ...(comment ? { comment: comment.slice(0, FEEDBACK_COMMENT_MAX_LENGTH) } : {}),
+    }),
+    signal,
+  });
+}
+
+// Send feedback on an answer. Resolves with the backend's feedback id. Unlike a
+// turn, an auth failure is not retried on a fresh session: the answer being
+// rated lives in the current backend session, and a new one would not know it.
+export async function sendTurnFeedback(
+  auditTraceId: string,
+  feedback: TurnFeedback,
+  signal?: AbortSignal,
+): Promise<string> {
+  const csrf = await ensureSession();
+  const response = await postFeedback(auditTraceId, feedback, csrf, signal);
+  if (response.status === 429) {
+    const retryAfter = Number(response.headers.get('retry-after'));
+    throw new KhalisAiFeedbackRateLimitError(Number.isFinite(retryAfter) ? retryAfter : 60);
+  }
+  if (!response.ok) throw new Error(`khalis-ai feedback failed: ${response.status}`);
+  const { feedbackId } = (await response.json()) as { feedbackId: string };
+  return feedbackId;
 }

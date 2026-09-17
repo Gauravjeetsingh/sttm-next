@@ -6,6 +6,7 @@ import { PrimaryButton } from '@khalisfoundation/sikhi-ui';
 
 import FootNav from '@/components/FootNav';
 import Baani from '@/components/Baani';
+import DeepDiveFrame from '@/components/DeepDive/DeepDiveFrame';
 import RelatedShabads from '@/components/RelatedShabads';
 import { ShabadNavArrowLeft, ShabadNavArrowRight } from '@/components/ShabadNavArrows';
 import { MultiPageBaani } from './MultiPageBaani';
@@ -355,6 +356,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
         <div id="shabad" className={`shabad display display-${type}`}>
           <div className="shabad-container">
             {/* `shabad-content` is the scrape target for handleCopyAll. */}
+            <DeepDiveFrame>
             <div className="shabad-content">
               {isMultiPage ? (
                 <>
@@ -376,6 +378,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
                 />
               )}
             </div>
+            </DeepDiveFrame>
             {/* Hide the standalone skeleton once the load-next button is on
                 screen — the button takes over the loading indicator. */}
             {isLoadingContent && !(isMultiPage && pages && pages.length > 0) && (

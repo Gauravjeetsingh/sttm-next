@@ -19,9 +19,18 @@ const step = (over: Partial<ThinkingStep> = {}): ThinkingStep => ({
 });
 
 describe('KhalisAiThinking', () => {
-  it('renders nothing before the first progress event', () => {
+  it('renders nothing for a settled turn that streamed no progress', () => {
     const { container } = render(<KhalisAiThinking steps={[]} />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  // Before the first progress event there is no trail to open, but the turn
+  // has started and should read as in progress rather than as a stall.
+  it('shows the dots and a status, with nothing to open, until the first progress event', () => {
+    const { container } = render(<KhalisAiThinking steps={[]} running />);
+    expect(screen.getByRole('status')).toHaveTextContent('Asking Khalis AI…');
+    expect(container.querySelectorAll('.khalis-ai-thinking__dot')).toHaveLength(3);
+    expect(container.querySelector('details')).not.toBeInTheDocument();
   });
 
   // A thread persisted before the trail existed has no `thinking` field.
@@ -35,14 +44,21 @@ describe('KhalisAiThinking', () => {
     expect(container.querySelector('details')).not.toHaveAttribute('open');
   });
 
-  it('is headed "Thinking…" until the answer lands, then as how it was reached', () => {
-    const { rerender } = render(<KhalisAiThinking steps={[step()]} running />);
-    expect(screen.getByText('Thinking…')).toBeInTheDocument();
+  it('is headed by the running stage until the answer lands, then as how it was reached', () => {
+    const { container, rerender } = render(<KhalisAiThinking steps={[step()]} running />);
+    expect(screen.getByRole('status')).toHaveTextContent('Searching Gurbani for shabads…');
+    expect(container.querySelector('details')).toHaveClass('khalis-ai-thinking--running');
     expect(screen.queryByText('How this answer was reached')).not.toBeInTheDocument();
+    // The count is for reading the record back; while running, the stage is
+    // the whole story.
+    expect(screen.queryByText('1 step')).not.toBeInTheDocument();
 
     rerender(<KhalisAiThinking steps={[step({ durationMs: 1200 })]} running={false} />);
-    expect(screen.getByText('How this answer was reached')).toBeInTheDocument();
-    expect(screen.queryByText('Thinking…')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('How this answer was reached');
+    expect(container.querySelector('details')).not.toHaveClass('khalis-ai-thinking--running');
+    expect(screen.getByText('1 step')).toBeInTheDocument();
+    // Dots beside a settled answer would read as something still loading.
+    expect(container.querySelector('.khalis-ai-thinking__dot')).not.toBeInTheDocument();
   });
 
   it('counts the search through its retrieval queries, one after another', () => {
@@ -52,23 +68,24 @@ describe('KhalisAiThinking', () => {
         detail: { retrievalQueries: ['what to wear', 'dress in Sikhi', 'modest clothing'] },
       });
       render(<KhalisAiThinking steps={[searching]} running />);
-      expect(screen.getByText('Searching Gurbani (1 of 3)…')).toBeInTheDocument();
+      // The status row and the running step in the trail show the same phase.
+      expect(screen.getAllByText('Searching Gurbani (1 of 3)…')).toHaveLength(2);
 
       act(() => {
         jest.advanceTimersByTime(SEARCH_QUERY_PHASE_MS);
       });
-      expect(screen.getByText('Searching Gurbani (2 of 3)…')).toBeInTheDocument();
+      expect(screen.getAllByText('Searching Gurbani (2 of 3)…')).toHaveLength(2);
 
       act(() => {
         jest.advanceTimersByTime(SEARCH_QUERY_PHASE_MS);
       });
-      expect(screen.getByText('Searching Gurbani (3 of 3)…')).toBeInTheDocument();
+      expect(screen.getAllByText('Searching Gurbani (3 of 3)…')).toHaveLength(2);
 
       // The list is exhausted, so the last query holds until the stage ends.
       act(() => {
         jest.advanceTimersByTime(SEARCH_QUERY_PHASE_MS * 5);
       });
-      expect(screen.getByText('Searching Gurbani (3 of 3)…')).toBeInTheDocument();
+      expect(screen.getAllByText('Searching Gurbani (3 of 3)…')).toHaveLength(2);
     } finally {
       jest.useRealTimers();
     }

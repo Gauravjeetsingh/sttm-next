@@ -1,0 +1,81 @@
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom';
+
+const mockContext = {
+  shabadData: { type: 'shabad', info: { shabadId: 1 }, gurbani: [] },
+  handleCopyAll: jest.fn(),
+  isDeepDivePicking: false,
+  setDeepDivePicking: jest.fn(),
+};
+const mockClickEvent = jest.fn();
+
+jest.mock('react-redux', () => ({ useDispatch: () => jest.fn() }));
+jest.mock('next/navigation', () => ({ usePathname: () => '/shabad' }));
+jest.mock('@/hooks', () => ({
+  useShabadContext: () => mockContext,
+  useShabadFavouriteAction: () => ({ isUserFavourite: false, handleFavourite: jest.fn() }),
+  useMultiView: () => ({
+    addShabadToMultiView: jest.fn(),
+    removeShabadFromMultiView: jest.fn(),
+    isShabadInMultiView: () => false,
+  }),
+}));
+jest.mock('@/features/actions', () => ({}));
+jest.mock('@/features/pothi/pothiSlice', () => ({ setStagedBani: jest.fn() }));
+jest.mock('@/util', () => ({
+  clickEvent: (...args: unknown[]) => mockClickEvent(...args),
+  ACTIONS: { DEEP_DIVE_MODE_TOGGLED: 'deep_dive_mode_toggled' },
+  multiviewFormattedShabad: () => null,
+}));
+jest.mock('@khalisfoundation/sikhi-ui', () => ({
+  Icon: ({ name }: { name: string }) => <i data-icon={name} />,
+  PrimaryButton: ({ children, ...props }: any) => <button {...props}>{children}</button>,
+  // The popup as a flat list of its items, always open.
+  PopupMenu: ({ items, children }: any) => (
+    <div>
+      {children}
+      <ul>
+        {items.map((item: any) => (
+          <li key={item.key}>
+            <button type="button" onClick={item.onClick}>
+              {item.icon}
+              {item.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ),
+}));
+
+import { ShabadActions } from '../ShabadActions';
+
+describe('ShabadActions deep dive', () => {
+  beforeEach(() => {
+    mockContext.isDeepDivePicking = false;
+    mockContext.setDeepDivePicking.mockClear();
+    mockClickEvent.mockClear();
+  });
+
+  it.each(['menu', 'icons'] as const)('turns deep dive mode on from the %s overflow', (mode) => {
+    render(<ShabadActions mode={mode} />);
+    const item = screen.getByRole('button', { name: 'Deep dive' });
+    // Last in the desktop overflow; just ahead of "Report a Problem" on mobile.
+    const labels = screen.getAllByRole('listitem').map((li) => li.textContent);
+    const expectedNext = mode === 'menu' ? 'Report a Problem' : undefined;
+    expect(labels[labels.indexOf('Deep dive') + 1]).toBe(expectedNext);
+    expect(item.querySelector('[data-icon="sparkles"]')).not.toBeNull();
+    fireEvent.click(item);
+    expect(mockContext.setDeepDivePicking).toHaveBeenCalledWith(true);
+    expect(mockClickEvent).toHaveBeenCalledWith({ action: 'deep_dive_mode_toggled', label: 'on' });
+  });
+
+  it('offers to leave the mode once it is on', () => {
+    mockContext.isDeepDivePicking = true;
+    render(<ShabadActions mode="menu" />);
+    expect(screen.queryByRole('button', { name: 'Deep dive' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Exit deep dive' }));
+    expect(mockContext.setDeepDivePicking).toHaveBeenCalledWith(false);
+  });
+});

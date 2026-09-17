@@ -38,7 +38,7 @@ interface UseVerseCopyOverrideReturn<T extends GurbaniVerse> {
   expandSelectionToVerses: (fallback: string) => string;
   /** The source verses the current selection touches, in render order —
    *  for a selection action that wants the verses themselves rather than
-   *  their text (the deep dive). Empty when nothing in here is selected. */
+   *  their text. Empty when nothing in here is selected. */
   selectedVerses: () => T[];
 }
 

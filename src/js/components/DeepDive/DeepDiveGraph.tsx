@@ -57,6 +57,8 @@ const PLACEHOLDER_CLOSENESS = [0.9, 0.7, 0.55, 0.8, 0.45, 0.65];
 const MIN_SCALE = 0.4;
 const MAX_SCALE = 1.6;
 const ZOOM_STEP = 1.25;
+// A trackpad pinch arrives as wheel deltas; this many pixels doubles the scale.
+const WHEEL_ZOOM_RATE = 0.02;
 // A drag shorter than this is a click, not a pan.
 const DRAG_THRESHOLD = 4;
 
@@ -219,8 +221,6 @@ const ZoomIcon: React.FC<{ direction: 'in' | 'out' }> = ({ direction }) => (
 interface DeepDiveGraphProps {
   /** The selection as requested. */
   verseIds: number[];
-  /** The selected Shabad, once known. */
-  shabadId: number | null;
   /** The selected lines as far as they are known: the reader chose them, so
    *  they show from the start; an empty list means only the ids are known. */
   selectedLines: SelectedLine[];
@@ -235,11 +235,11 @@ interface DeepDiveGraphProps {
  * flagged by whether it reinforces the idea or takes it further. Cards are
  * DOM (wrapping text, a real link); only the edges are SVG. While the dive is
  * generating, empty cards hold the ring. The canvas pans by dragging and
- * zooms with the buttons; it fits into view on load.
+ * zooms with the buttons, a trackpad pinch or two fingers; it fits into view
+ * on load.
  */
 export const DeepDiveGraph: React.FC<DeepDiveGraphProps> = ({
   verseIds,
-  shabadId,
   selectedLines,
   related,
   gurmukhi,
@@ -340,20 +340,114 @@ export const DeepDiveGraph: React.FC<DeepDiveGraphProps> = ({
     return () => observer.disconnect();
   }, [fit]);
 
-  const zoomBy = (factor: number) => {
-    const viewport = viewportRef.current;
-    if (!viewport) return;
+  // Zoom about a viewport point, so whatever is under it stays under it.
+  const zoomAt = useCallback((factor: number, px: number, py: number) => {
     setView((current) => {
       const scale = clamp(current.scale * factor, MIN_SCALE, MAX_SCALE);
       const ratio = scale / current.scale;
-      const cx = viewport.clientWidth / 2;
-      const cy = viewport.clientHeight / 2;
       return {
         scale,
-        x: cx - (cx - current.x) * ratio,
-        y: cy - (cy - current.y) * ratio,
+        x: px - (px - current.x) * ratio,
+        y: py - (py - current.y) * ratio,
       };
     });
+  }, []);
+
+  const zoomBy = (factor: number) => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    zoomAt(factor, viewport.clientWidth / 2, viewport.clientHeight / 2);
+  };
+
+  // A trackpad pinch reaches the page as a wheel event with ctrlKey set. It
+  // would zoom the page unless prevented, and React registers wheel listeners
+  // passive, so the listener is attached by hand.
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return undefined;
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      zoomAt(
+        2 ** (-event.deltaY * WHEEL_ZOOM_RATE),
+        event.clientX - rect.left,
+        event.clientY - rect.top
+      );
+    };
+    viewport.addEventListener('wheel', onWheel, { passive: false });
+    return () => viewport.removeEventListener('wheel', onWheel);
+  }, [zoomAt]);
+
+  // Pointers down in the viewport; two of them are a pinch, which scales the
+  // canvas by how far apart they move and keeps the canvas point that was
+  // between them between them, so it pans along with the fingers too.
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{
+    distance: number;
+    scale: number;
+    anchor: GraphPoint;
+  } | null>(null);
+
+  const pinchPointers = (viewport: HTMLDivElement) => {
+    const [a, b] = Array.from(pointers.current.values());
+    const rect = viewport.getBoundingClientRect();
+    return {
+      distance: Math.hypot(b.x - a.x, b.y - a.y),
+      midX: (a.x + b.x) / 2 - rect.left,
+      midY: (a.y + b.y) / 2 - rect.top,
+    };
+  };
+
+  const startPinch = (viewport: HTMLDivElement) => {
+    drag.current = null;
+    const { distance, midX, midY } = pinchPointers(viewport);
+    pinch.current = {
+      distance: Math.max(distance, 1),
+      scale: view.scale,
+      anchor: {
+        x: (midX - view.x) / view.scale,
+        y: (midY - view.y) / view.scale,
+      },
+    };
+    setDragging(true);
+    pointers.current.forEach((_, id) => viewport.setPointerCapture?.(id));
+  };
+
+  const movePinch = (viewport: HTMLDivElement) => {
+    const current = pinch.current;
+    if (!current) return;
+    const { distance, midX, midY } = pinchPointers(viewport);
+    const scale = clamp(
+      current.scale * (distance / current.distance),
+      MIN_SCALE,
+      MAX_SCALE
+    );
+    setView({
+      scale,
+      x: midX - current.anchor.x * scale,
+      y: midY - current.anchor.y * scale,
+    });
+  };
+
+  const endPinch = () => {
+    if (!pinch.current || pointers.current.size >= 2) return;
+    pinch.current = null;
+    // A finger still down carries on as a pan.
+    const [remaining] = Array.from(pointers.current.entries());
+    if (!remaining) {
+      setDragging(false);
+      return;
+    }
+    const [pointerId, { x, y }] = remaining;
+    drag.current = {
+      pointerId,
+      startX: x,
+      startY: y,
+      originX: view.x,
+      originY: view.y,
+      moved: true,
+    };
   };
 
   // Whether a pointer is down in the viewport. Focus that arrives during a
@@ -362,8 +456,9 @@ export const DeepDiveGraph: React.FC<DeepDiveGraphProps> = ({
   const pointerDown = useRef(false);
   // A press that ends outside the viewport still ends.
   useEffect(() => {
-    const release = () => {
+    const release = (event: PointerEvent) => {
       pointerDown.current = false;
+      pointers.current.delete(event.pointerId);
     };
     window.addEventListener('pointerup', release);
     window.addEventListener('pointercancel', release);
@@ -375,6 +470,13 @@ export const DeepDiveGraph: React.FC<DeepDiveGraphProps> = ({
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     pointerDown.current = true;
+    pointers.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
+    // A second finger, wherever it lands, turns the press into a pinch.
+    if (pointers.current.size === 2) startPinch(event.currentTarget);
+    if (pointers.current.size >= 2) return;
     // A press on a link or button is for the link or button.
     if ((event.target as Element).closest('a, button')) return;
     if (event.button !== 0) return;
@@ -389,6 +491,15 @@ export const DeepDiveGraph: React.FC<DeepDiveGraphProps> = ({
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const pointer = pointers.current.get(event.pointerId);
+    if (pointer) {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+    }
+    if (pinch.current) {
+      if (pointer) movePinch(event.currentTarget);
+      return;
+    }
     const current = drag.current;
     if (!current || current.pointerId !== event.pointerId) return;
     const dx = event.clientX - current.startX;
@@ -408,6 +519,8 @@ export const DeepDiveGraph: React.FC<DeepDiveGraphProps> = ({
 
   const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     pointerDown.current = false;
+    pointers.current.delete(event.pointerId);
+    endPinch();
     const current = drag.current;
     if (!current || current.pointerId !== event.pointerId) return;
     drag.current = null;
@@ -553,9 +666,7 @@ export const DeepDiveGraph: React.FC<DeepDiveGraphProps> = ({
             }}
             aria-label="Selected lines"
           >
-            <p className="deep-dive-graph__card-eyebrow">
-              Selected{shabadId ? ` · Shabad ${shabadId}` : ''}
-            </p>
+            <p className="deep-dive-graph__card-eyebrow">Selected</p>
             {(selectedLines.length
               ? selectedLines
               : verseIds.map((verseId) => ({ verseId, text: '' }))

@@ -56,15 +56,17 @@ const CARD_LABEL_OVERRIDES: Record<string, { label: string; tagline: string }> =
 const cardSourceLabel = (key: string): { label: string; tagline?: string } =>
   CARD_LABEL_OVERRIDES[key] ?? { label: (TEXTS.TRANSLATION_SOURCES as Record<string, string>)[key] ?? key };
 
-// Two-letter initials shown in each source card's top-left badge. A lookup
-// rather than derived from the label — e.g. "Dr. Manmohan Singh" reads as
-// "MS" (skipping the honorific) while "Prof Sahib Singh" keeps its "P", so
-// there's no single consistent rule to derive these from the text.
+// Initials shown in each source card's top-left badge. A lookup rather than
+// derived from the label — e.g. "Dr. Manmohan Singh" reads as "MS" (skipping
+// the honorific) while "Prof Sahib Singh" keeps its "P", so there's no single
+// consistent rule to derive these from the text. The English entries must
+// stay unique and in step with _translation-sources.scss, which stamps the
+// same initials beside each translation block when several are on.
 const CARD_INITIALS: Record<string, string> = {
   BaniDB: 'BD',
   'sahib singh': 'PS',
   'sahib singh english': 'PS',
-  'prof sahib singh short': 'PS',
+  'prof sahib singh short': 'PSS',
   'prof sahib singh': 'PA',
   fareedkot: 'FT',
   'manmohan singh': 'MS',
@@ -213,6 +215,12 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
                           key={source}
                           type="button"
                           aria-pressed={checked}
+                          // Lets _translation-sources.scss tint the initials
+                          // chip with the same colour that marks this source's
+                          // translations in the shabad, so the panel doubles
+                          // as the legend.
+                          data-language={lang}
+                          data-source={source}
                           className={[
                             'meanings-settings__source-card',
                             checked && 'meanings-settings__source-card--selected',

@@ -97,6 +97,52 @@ export function buildVerseBlock(verse: GurbaniVerse, opts: VerseBlockOptions): s
   return lines.filter(Boolean).join('\n');
 }
 
+const isLine = (element: Element) => element.classList.contains('sui-gurbani-line');
+
+// How many verses a mixed-view wrapper holds: one per `.sui-gurbani-line`
+// in its own gurmukhi paragraph (several in paragraph mode), at least one.
+function wrapperLineCount(wrapper: HTMLElement): number {
+  const paragraph = wrapper.querySelector('.sui-mixed-view-baani-paragraph');
+  const lines = paragraph ? Array.from(paragraph.children).filter(isLine).length : 0;
+  return Math.max(lines, 1);
+}
+
+// The source-data verse a click on `target` inside `root` landed on, or null
+// off the verses. Same markup walk as findSelectedVerses: in the mixed view
+// the wrapper (gurmukhi, transliteration and translation alike) names the
+// verse, and within a paragraph-mode wrapper the line's position among its
+// siblings picks one; in reading mode each child of the gurmukhi paragraph
+// is a verse.
+export function findClickedVerse<T>(
+  root: HTMLElement,
+  target: Element,
+  verses: T[],
+): T | null {
+  const wrappers = root.querySelectorAll<HTMLElement>('.sui-mixed-view-baani-wrapper');
+
+  if (wrappers.length > 0) {
+    let offset = 0;
+    for (const wrapper of Array.from(wrappers)) {
+      const lineCount = wrapperLineCount(wrapper);
+      if (wrapper.contains(target)) {
+        const line = target.closest('.sui-gurbani-line');
+        const siblings = line?.parentElement
+          ? Array.from(line.parentElement.children).filter(isLine)
+          : [];
+        const index = Math.max(0, Math.min(siblings.indexOf(line!), lineCount - 1));
+        return verses[offset + index] ?? null;
+      }
+      offset += lineCount;
+    }
+    return null;
+  }
+
+  const paragraph = root.querySelector<HTMLElement>('.sui-mixed-view-baani-paragraph');
+  if (!paragraph) return null;
+  const index = Array.from(paragraph.children).findIndex((line) => line.contains(target));
+  return index === -1 ? null : (verses[index] ?? null);
+}
+
 // Walks the live selection inside `root` and returns the source-data
 // verses the user's selection touches, in stored order. Caller is
 // responsible for feeding the matched verses into `buildVerseBlock`.
@@ -124,14 +170,7 @@ export function findSelectedVerses<T>(
     // mode maps correctly.
     let offset = 0;
     for (const wrapper of Array.from(wrappers)) {
-      const paragraph = wrapper.querySelector('.sui-mixed-view-baani-paragraph');
-      let lineCount = 0;
-      if (paragraph) {
-        for (const child of Array.from(paragraph.children)) {
-          if (child.classList.contains('sui-gurbani-line')) lineCount++;
-        }
-      }
-      if (lineCount === 0) lineCount = 1;
+      const lineCount = wrapperLineCount(wrapper);
       if (safeIntersects(wrapper)) {
         for (let i = 0; i < lineCount; i++) {
           const verse = verses[offset + i];

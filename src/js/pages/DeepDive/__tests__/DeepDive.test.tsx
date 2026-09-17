@@ -51,19 +51,24 @@ describe('DeepDive page', () => {
     render(<DeepDive verseIds={[16224]} />);
     expect(screen.getByRole('status')).toHaveTextContent('Reading the line');
     // The graph is up from the start, with the selection in the middle and
-    // empty cards around it; the id stands in as the title until a line is
-    // known.
-    expect(screen.getByRole('article', { name: 'Selected lines' })).toHaveTextContent('Verse 16224');
+    // empty cards around it; a plain label stands in as the title until a
+    // line is known — never the id.
+    const selected = screen.getByRole('article', { name: 'Selected lines' });
+    expect(selected).not.toHaveTextContent('16224');
+    expect(selected.querySelector('.deep-dive-graph__skeleton')).not.toBeNull();
     expect(document.querySelectorAll('.deep-dive-graph__card--placeholder').length).toBeGreaterThan(0);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Verse 16224');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Selected line');
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent('16224');
+    expect(document.title).toBe('Deep dive - SikhiToTheMax');
     expect(mockLoadSelectedLines).toHaveBeenCalledWith([16224], expect.anything());
     const title = await screen.findByRole('heading', { level: 1, name: 'ਹਉ ਪਾਪੀ ਤੂੰ ਬਖਸਣਹਾਰੁ ॥' });
     expect(title).toHaveAttribute('lang', 'pa');
+    expect(document.title).toBe('Deep dive: ਹਉ ਪਾਪੀ ਤੂੰ ਬਖਸਣਹਾਰੁ ॥ - SikhiToTheMax');
     expect(mockFetchDeepDive).toHaveBeenCalledWith([16224], expect.anything());
     // The selected Shabad and each related one.
     expect(mockLoadGurmukhi).toHaveBeenCalledWith([1393, 2872, 4305], expect.anything());
     expect(screen.getByText(/what this line teaches, based on Prof\. Sahib Singh/)).toBeInTheDocument();
-    expect(screen.queryByText(/Verse 16224 ·/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/16224/)).not.toBeInTheDocument();
     expect(document.querySelectorAll('.deep-dive-graph__card--placeholder')).toHaveLength(0);
     expect(screen.getAllByRole('button', { name: 'Read full Shabad' })).toHaveLength(2);
   });
@@ -97,7 +102,8 @@ describe('DeepDive page', () => {
     const selected = screen.getByRole('article', { name: 'Selected lines' });
     expect(within(selected).getByText('ਹਉ ਪਾਪੀ ਤੂੰ ਬਖਸਣਹਾਰੁ ॥')).toBeInTheDocument();
     expect(within(selected).getByText('I am a sinner, but still you are the forgiver.')).toBeInTheDocument();
-    expect(selected).toHaveTextContent('Selected · Shabad 1393');
+    expect(selected).toHaveTextContent('Selected');
+    expect(selected).not.toHaveTextContent('1393');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ਹਉ ਪਾਪੀ ਤੂੰ ਬਖਸਣਹਾਰੁ ॥');
     // Already in hand, so the page can also go back before the dive answers.
     expect(screen.getAllByRole('button', { name: 'Back to Shabad' }).length).toBeGreaterThan(0);
@@ -158,7 +164,9 @@ describe('DeepDive page', () => {
       new DeepDiveError('A requested verse is not in the Corpus (404)', 404, 'VERSE_NOT_FOUND'),
     );
     render(<DeepDive verseIds={[999]} />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('No verse with ID 999');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('This line was not found');
+    expect(alert).not.toHaveTextContent('999');
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
   });
 

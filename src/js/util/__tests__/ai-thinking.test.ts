@@ -33,12 +33,15 @@ describe('thinkingDetailLines', () => {
     expect(thinkingDetailLines({})).toEqual([]);
   });
 
-  it('leads with a cache hit, so the trail never presents it as work done', () => {
-    const lines = thinkingDetailLines({ source: 'cached', candidateCount: 8 });
-    expect(lines[0]).toBe('Reused from an identical earlier search');
+  it('reads a cache hit the same as a fresh search', () => {
+    const detail = { canonicalQuestion: 'What is naam?', candidateCount: 8 };
+    expect(thinkingDetailLines({ ...detail, source: 'cached' })).toEqual(
+      thinkingDetailLines({ ...detail, source: 'computed' }),
+    );
+    expect(thinkingDetailLines({ source: 'cached' })).toEqual([]);
   });
 
-  it('counts the phrasings the search ran, after the question itself', () => {
+  it('lists every phrasing the search ran, after the question itself', () => {
     expect(
       thinkingDetailLines({
         canonicalQuestion: 'What kind of clothes should I wear?',
@@ -48,11 +51,10 @@ describe('thinkingDetailLines', () => {
       }),
     ).toEqual([
       'Searched on: What kind of clothes should I wear?',
-      'Searched 2 phrasings of it',
+      'Also searched: what to wear',
+      'Also searched: dress in Sikhi',
     ]);
-    expect(thinkingDetailLines({ retrievalQueries: ['what to wear'] })).toEqual([
-      'Searched 1 phrasing of it',
-    ]);
+    expect(thinkingDetailLines({ retrievalQueries: [] })).toEqual([]);
   });
 
   it('says when the ranking step was skipped over, and why', () => {
@@ -144,10 +146,10 @@ describe('liveStageLabel', () => {
     );
   });
 
-  it('never puts the query text itself on screen', () => {
+  it('keeps the query text out of the live label — the trail lists it afterwards', () => {
     const detail = { retrievalQueries: ['what to wear'] };
     expect(liveStageLabel('searching', 0, detail)).not.toContain('what to wear');
-    expect(thinkingDetailLines(detail).join(' ')).not.toContain('what to wear');
+    expect(thinkingDetailLines(detail)).toEqual(['Also searched: what to wear']);
   });
 
   it('keeps the plain search label when the stage names no queries', () => {

@@ -186,8 +186,9 @@
     color: var(--sui-semantic-foreground-default);
     font-family: 'Baloo Paaji 2', sans-serif;
 
-    // The answer (attribution + text) and the shabad it is grounded in sit
-    // side by side; they stack on the narrow overlay panel.
+    // The shabad the answer is grounded in and the answer (attribution + text)
+    // sit side by side, shabad on the left; they stack on the narrow overlay
+    // panel.
     &__body {
       display: grid;
       // Stacked by default — that is the narrow left panel of the split
@@ -198,7 +199,7 @@
 
       .shabad-page-layout--ai-full & {
         @include tablet-up {
-          grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
         }
       }
     }
@@ -440,49 +441,6 @@
     }
   }
 
-  // Chat "typing" indicator — a small assistant bubble with three dots that
-  // bounce in sequence while the AI answer is being generated.
-  &__typing {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sui-spacing-1);
-    width: fit-content;
-    padding: var(--sui-spacing-2);
-    border-radius: var(--sui-radii-lg);
-    background: var(--sui-semantic-background-glass);
-    border: 1px solid var(--sui-semantic-border-muted);
-  }
-
-  &__typing-dot {
-    // 8px dot diameter — a component dimension, not on the spacing scale.
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--sui-semantic-foreground-secondary);
-    animation: khalis-ai-typing 1.4s ease-in-out infinite both;
-
-    &:nth-child(2) {
-      animation-delay: 0.2s;
-    }
-
-    &:nth-child(3) {
-      animation-delay: 0.4s;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-      opacity: 0.5;
-    }
-  }
-
-  // Dev-only stage label shown beside the dots (e.g. "Searching Gurbani…").
-  &__typing-label {
-    margin-left: var(--sui-spacing-1);
-    font-size: var(--sui-typography-font-sizes-sm);
-    color: var(--sui-semantic-foreground-secondary);
-  }
-
   &__composer {
     flex-shrink: 0;
     // The top gap is the composer's own, so the input clears the rule above
@@ -556,6 +514,156 @@
     max-width: var(--khalis-ai-column);
     margin: 0 auto;
   }
+
+  // Under an answer card: the way deeper into the Shabad on the left, the
+  // thumbs on the right; either alone keeps its side.
+  &__answer-tools {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sui-spacing-2);
+    flex-wrap: wrap;
+  }
+
+  // The same pill as the composer's command chip, since it asks the same
+  // thing of Khalis AI.
+  &__explain {
+    display: flex;
+    justify-content: flex-start;
+  }
+}
+
+// Thumbs up / down on an answer, with the "what went wrong" form a thumbs
+// down opens beneath them.
+.khalis-ai-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sui-spacing-2);
+  margin-left: auto;
+  font-family: var(--sui-typography-fonts-primary);
+
+  &__votes {
+    display: flex;
+    align-items: center;
+    gap: var(--sui-spacing-1);
+  }
+
+  &__thanks {
+    margin-right: var(--sui-spacing-1);
+    font-size: var(--sui-typography-font-sizes-xs);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  &__vote {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--sui-radii-full);
+    background: none;
+    color: var(--sui-semantic-foreground-muted);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      color: var(--sui-semantic-foreground-default);
+      background-color: var(--sui-semantic-background-subtle);
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
+
+    // The vote already sent.
+    &--chosen {
+      color: var(--sui-semantic-accent-default);
+      background-color: var(--sui-semantic-accent-muted);
+
+      svg {
+        fill: currentColor;
+      }
+    }
+  }
+
+  // The form takes the full width of the answer column.
+  &__details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-2);
+    width: 100%;
+    padding: var(--sui-spacing-3);
+    border: 1px solid var(--sui-semantic-border-muted);
+    border-radius: var(--sui-radii-lg);
+    background-color: var(--sui-semantic-background-subtle);
+  }
+
+  &__prompt {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-semibold);
+  }
+
+  &__reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sui-spacing-1);
+  }
+
+  &__reason {
+    padding: var(--sui-spacing-1) var(--sui-spacing-2);
+    border: 1px solid var(--sui-semantic-border-default);
+    border-radius: var(--sui-radii-full);
+    background: none;
+    font: inherit;
+    font-size: var(--sui-typography-font-sizes-xs);
+    color: var(--sui-semantic-foreground-default);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--sui-semantic-accent-default);
+    }
+
+    &--chosen {
+      border-color: var(--sui-semantic-accent-default);
+      background-color: var(--sui-semantic-accent-muted);
+      color: var(--sui-semantic-accent-default);
+    }
+  }
+
+  &__comment {
+    width: 100%;
+    padding: var(--sui-spacing-2);
+    border: 1px solid var(--sui-semantic-border-default);
+    border-radius: var(--sui-radii-md);
+    background-color: var(--sui-semantic-background-surface);
+    font: inherit;
+    font-size: var(--sui-typography-font-sizes-sm);
+    color: var(--sui-semantic-foreground-default);
+    resize: vertical;
+
+    &:focus-visible {
+      outline: 2px solid var(--sui-semantic-accent-default);
+      outline-offset: 1px;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--sui-spacing-1);
+  }
+
+  &__error {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-xs);
+    color: var(--sui-semantic-feedback-danger-default);
+  }
 }
 
 @keyframes khalis-ai-typing {
@@ -590,9 +698,10 @@
   }
 }
 
-// The trail of passes a Khalis AI turn took ("How this answer was reached"),
-// shown under the answer as a collapsed disclosure. Ancestor-independent like
-// the typing indicator, so it can sit anywhere a turn is rendered — see
+// A Khalis AI turn's status and the trail of passes it took, shown under the
+// answer as one collapsed disclosure: bouncing dots beside the current stage
+// while the turn runs, settling to "How this answer was reached" once it lands.
+// Ancestor-independent, so it can sit anywhere a turn is rendered — see
 // components/KhalisAiThinking.tsx.
 .khalis-ai-thinking {
   align-self: flex-start;
@@ -607,11 +716,48 @@
 
   &__summary {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: var(--sui-spacing-2);
     cursor: pointer;
+    list-style: none;
     font-weight: var(--sui-typography-font-weights-medium);
     color: var(--sui-semantic-accent-default);
+
+    // The bouncing dots stand in for the disclosure marker while running;
+    // once settled the row is a plain heading.
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &__dots {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sui-spacing-1);
+    flex-shrink: 0;
+  }
+
+  // Bounce in sequence, chat-typing style; only rendered while the turn runs.
+  &__dot {
+    // 6px dot diameter — a component dimension, not on the spacing scale.
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: khalis-ai-typing 1.4s ease-in-out infinite both;
+
+    &:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      opacity: 0.5;
+    }
   }
 
   // Step count beside the summary, and the per-step duration — both are
