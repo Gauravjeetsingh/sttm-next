@@ -13,12 +13,13 @@ import { getShabadId, getShabadList, translationMap, transliterationMap } from '
 import { AskKhalisAI } from './AskKhalisAI';
 import { KhalisAiEmptyTurn } from './KhalisAiEmptyTurn';
 import { KhalisAiSupportNotice } from './KhalisAiSupportNotice';
+import { KhalisAiExplainProgress } from '@/components/KhalisAiExplainProgress';
 import { KhalisAiThinking } from '@/components/KhalisAiThinking';
 import type { ShabadListItem as Suggestion } from '@/util/shabad/get-shabad-list';
 import SearchForm, { type SearchFormRenderProps } from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
-import { type ConversationTurn, explainCommand } from '@/hooks/use-khalis-ai-turn';
+import { type ConversationTurn, explainCommand, isExplainTurn } from '@/hooks/use-khalis-ai-turn';
 import { toExplainVerses } from '@/util/explain-api';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
@@ -705,9 +706,14 @@ const AITurn: React.FC<{ turn: ConversationTurn; busy: boolean }> = ({ turn, bus
             stage, with the trail growing a step at a time behind it) and,
             once the answer lands, the collapsed record of how it was reached.
             Outside the status branch below so it stays put across that
-            change. Renders nothing after a turn that streamed no progress —
-            an explain turn answers from its own endpoint. */}
-        <KhalisAiThinking steps={turn.thinking} running={turn.status === 'loading'} />
+            change. An explain turn answers from its own endpoint and streams
+            no progress, so while it runs its status is paced on the client
+            instead, and nothing is kept once the explanation lands. */}
+        {isExplainTurn(turn) ? (
+          turn.status === 'loading' && <KhalisAiExplainProgress />
+        ) : (
+          <KhalisAiThinking steps={turn.thinking} running={turn.status === 'loading'} />
+        )}
         {/* Crisis support arrives before the answer and stays with the turn;
             it goes first so it is read before anything else. */}
         {turn.supportResources && <KhalisAiSupportNotice support={turn.supportResources} />}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { SearchBar, useSpeechRecognition } from '@khalisfoundation/sikhi-ui';
+import { SearchBar } from '@khalisfoundation/sikhi-ui';
 import type { SearchBarProps } from '@khalisfoundation/sikhi-ui';
 import { fetchQuota, type QuotaInfo } from '@/util/khalis-ai-api';
 import { useGetUser } from '@/hooks/use-get-user';
@@ -10,7 +10,7 @@ import type { IUser } from '@/types/user';
 // fetch, the `filters` object, and the SearchBar props are all commented below.
 // import { getWriterList, getRaagList } from '@/util';
 import { SEARCH_TYPES } from '@/constants';
-import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
+import { clickEvent, ACTIONS } from '@/util/analytics';
 import { ROUTES } from '@/routes';
 
 // interface Writer {
@@ -189,16 +189,19 @@ export const AskKhalisAI = ({
     setIsSearching(false);
   };
 
-  const speech = useSpeechRecognition({
-    lang: 'en-US',
-    onResult: (transcript) => {
-      clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_SUCCEEDED, label: transcript });
-      setQuery(transcript);
-      // Auto-submit after giving React a tick to commit the query state
-      setTimeout(() => handleSearch(transcript), 100);
-    },
-    onError: (error) => errorEvent({ action: ACTIONS.ASK_VOICE_INPUT_FAILED, label: error }),
-  });
+  // Voice input is hidden for Khalis AI for now. The wiring is kept, commented,
+  // so it can be re-enabled — the hook here and the mic props on the SearchBar
+  // below (import `useSpeechRecognition` from the design system again).
+  // const speech = useSpeechRecognition({
+  //   lang: 'en-US',
+  //   onResult: (transcript) => {
+  //     clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_SUCCEEDED, label: transcript });
+  //     setQuery(transcript);
+  //     // Auto-submit after giving React a tick to commit the query state
+  //     setTimeout(() => handleSearch(transcript), 100);
+  //   },
+  //   onError: (error) => errorEvent({ action: ACTIONS.ASK_VOICE_INPUT_FAILED, label: error }),
+  // });
 
   const quotaText =
     user && quota && Number.isFinite(quota.remaining) ? quotaHintText(quota) : null;
@@ -207,8 +210,16 @@ export const AskKhalisAI = ({
     <>
       <SearchBar
         // `ask-khalis-ai` opens the box two lines tall wherever the asker is
-        // rendered (see _search-page.scss).
-        className={className ? `ask-khalis-ai ${className}` : 'ask-khalis-ai'}
+        // rendered — home page, search page, side panel — and `--empty` keeps
+        // the end of the box bare until there is something to send, when the
+        // enter key appears (see _search-page.scss).
+        className={[
+          'ask-khalis-ai',
+          !query?.trim() && 'ask-khalis-ai--empty',
+          className,
+        ]
+          .filter(Boolean)
+          .join(' ')}
         variant="chat"
         wrapperVariant={wrapperVariant}
         values={{ query, source }}
@@ -216,12 +227,13 @@ export const AskKhalisAI = ({
         // filters={filters}
         onChange={handleChange}
         onSearch={() => handleSearch()}
-        onMicClick={!busy && speech.isSupported ? () => {
-          clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' });
-          speech.toggle();
-        } : undefined}
-        isRecording={speech.isListening}
-        stream={speech.stream}
+        // Voice input hidden for Khalis AI for now (see above).
+        // onMicClick={!busy && speech.isSupported ? () => {
+        //   clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' });
+        //   speech.toggle();
+        // } : undefined}
+        // isRecording={speech.isListening}
+        // stream={speech.stream}
         placeholder={busy ? 'Please wait for the current answer…' : 'Ask a question from Gurbani...'}
         // enableFilters
         textareaProps={{

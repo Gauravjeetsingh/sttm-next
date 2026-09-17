@@ -567,17 +567,54 @@
     background: none;
     color: var(--sui-semantic-foreground-muted);
     cursor: pointer;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 
+    // Hovering a thumb previews the vote: it takes the accent the chosen
+    // state uses (outlined, not filled — the fill is reserved for the vote
+    // sent) and the thumb nudges the way it points.
     &:hover:not(:disabled),
     &:focus-visible {
-      color: var(--sui-semantic-foreground-default);
-      background-color: var(--sui-semantic-background-subtle);
+      color: var(--sui-semantic-accent-default);
+      border-color: var(--sui-semantic-accent-muted);
+      background-color: var(--sui-semantic-background-surface-alt);
     }
 
     &:disabled {
       cursor: default;
       opacity: 0.6;
+    }
+
+    svg {
+      transition: transform 0.15s ease;
+    }
+
+    &--up:hover:not(:disabled) svg {
+      transform: translateY(-1px);
+    }
+
+    // The same glyph turned over, so it is nudged downward in its own frame.
+    &--down svg {
+      transform: rotate(180deg);
+    }
+
+    &--down:hover:not(:disabled) svg {
+      transform: rotate(180deg) translateY(-1px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      svg {
+        transition: none;
+      }
+
+      &--up:hover:not(:disabled) svg {
+        transform: none;
+      }
+
+      &--down:hover:not(:disabled) svg {
+        transform: rotate(180deg);
+      }
     }
 
     // The vote already sent.
@@ -600,7 +637,7 @@
     padding: var(--sui-spacing-3);
     border: 1px solid var(--sui-semantic-border-muted);
     border-radius: var(--sui-radii-lg);
-    background-color: var(--sui-semantic-background-subtle);
+    background-color: var(--sui-semantic-background-surface-alt);
   }
 
   &__prompt {
