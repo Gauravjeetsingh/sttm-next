@@ -447,51 +447,42 @@ describe('Home — empty submission prevented', () => {
   });
 });
 
-describe('Home — voice supported vs unsupported', () => {
+// Voice input is hidden for Khalis AI for now (see AskKhalisAI): the composer
+// offers no mic and never starts the speech hook.
+describe('Home — voice input hidden', () => {
   afterEach(() => {
     jest.clearAllMocks();
     mockCapturedProps = {};
+    mockCapturedSpeechOptions = {};
     mockSearchQuery = '';
   });
 
-  it('renders mic button on Ask Khalis AI tab', async () => {
+  it('offers no mic on the Ask Khalis AI tab', async () => {
     await act(async () => {
       renderHome(1);
     });
 
-    expect(screen.getByTestId('mic-btn')).toBeInTheDocument();
+    expect(mockCapturedProps.onMicClick).toBeUndefined();
+    expect(mockCapturedProps.isRecording).toBeUndefined();
+    expect(mockCapturedSpeechOptions.onResult).toBeUndefined();
   });
 
-  it('passes onResult callback to useSpeechRecognition', async () => {
+  it('keeps the send key hidden until something is typed', async () => {
     await act(async () => {
       renderHome(1);
     });
-
-    expect(mockCapturedSpeechOptions.onResult).toBeDefined();
-    expect(typeof mockCapturedSpeechOptions.onResult).toBe('function');
-  });
-
-  it('transcription result updates the query value', async () => {
-    await act(async () => {
-      renderHome(1);
-    });
+    expect(mockCapturedProps.className).toContain('ask-khalis-ai--empty');
 
     act(() => {
-      mockCapturedSpeechOptions.onResult('test query');
+      mockCapturedProps.onChange({ query: 'what is naam' });
     });
+    expect(mockCapturedProps.className).not.toContain('ask-khalis-ai--empty');
 
-    expect(mockCapturedProps.values.query).toBe('test query');
-  });
-
-  it('renders without errors when voice is unsupported', async () => {
-    await act(async () => {
-      renderHome(1);
+    // Whitespace alone is nothing to send.
+    act(() => {
+      mockCapturedProps.onChange({ query: '   ' });
     });
-
-    expect(screen.getByTestId('ask-search-bar')).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('mic-btn'));
-    expect(screen.getByTestId('ask-search-bar')).toBeInTheDocument();
-    expect(mockHistoryPush).not.toHaveBeenCalled();
+    expect(mockCapturedProps.className).toContain('ask-khalis-ai--empty');
   });
 });
 

@@ -14,8 +14,9 @@ import {
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 // The design system has no thumbs pair, so they are drawn here (as the deep
-// dive graph draws its zoom icons).
-const ThumbIcon: React.FC<{ direction: 'up' | 'down' }> = ({ direction }) => (
+// dive graph draws its zoom icons). One glyph for both: the button's
+// `--down` modifier turns it over (see _search-side-panel.scss).
+const ThumbIcon: React.FC = () => (
   <svg
     width="16"
     height="16"
@@ -26,7 +27,6 @@ const ThumbIcon: React.FC<{ direction: 'up' | 'down' }> = ({ direction }) => (
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
-    style={direction === 'down' ? { transform: 'rotate(180deg)' } : undefined}
   >
     <path d="M7 10v12" />
     <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
@@ -126,6 +126,7 @@ export const KhalisAiFeedback: React.FC<KhalisAiFeedbackProps> = ({ turn }) => {
             type="button"
             className={cn(
               'khalis-ai-feedback__vote',
+              `khalis-ai-feedback__vote--${direction}`,
               rating === direction && 'khalis-ai-feedback__vote--chosen',
             )}
             aria-label={direction === 'up' ? 'Helpful' : 'Not helpful'}
@@ -134,7 +135,7 @@ export const KhalisAiFeedback: React.FC<KhalisAiFeedbackProps> = ({ turn }) => {
             disabled={pending !== null}
             onClick={() => vote(direction)}
           >
-            <ThumbIcon direction={direction} />
+            <ThumbIcon />
           </button>
         ))}
       </div>
