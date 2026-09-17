@@ -12,8 +12,6 @@ import {
   FolderItem,
   FoldersState,
 } from '@/features/folders/foldersSlice';
-import { getSundarGutkaBaanies } from '@/pages/SundarGutka/use-sundar-gutka';
-import { NITNEM_BANIS, POPULAR_BANIS } from '@/constants/baanis';
 import { IUser } from '@/types/user';
 import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
 
@@ -99,35 +97,6 @@ export function isSameFoldersState(a: FoldersState, b: FoldersState): boolean {
   return true;
 }
 
-// Seeded the first time a user shows up with no Sundar Gutka folders
-// anywhere (server or local) — gives them a starting point instead of an
-// empty list. Bani titles come from the same banis list the SG page itself
-// renders from, so a bani missing from that response is just skipped.
-export function buildDefaultFolders(baanies: { ID: number; gurmukhiUni: string }[]): Folder[] {
-  const byId = new Map(baanies.map((b) => [b.ID, b]));
-  const ts = Date.now();
-  const makeFolder = (name: string, baaniIds: number[]): Folder => ({
-    id: crypto.randomUUID(),
-    name,
-    source: 'sundar-gutka',
-    items: baaniIds
-      .map((baaniId) => byId.get(baaniId))
-      .filter((b): b is { ID: number; gurmukhiUni: string } => !!b)
-      .map((bani) => ({
-        id: crypto.randomUUID(),
-        type: 'bani' as const,
-        baaniId: bani.ID,
-        title: bani.gurmukhiUni,
-      })),
-    createdAt: ts,
-    updatedAt: ts,
-  });
-  return [
-    makeFolder('Nitnem', NITNEM_BANIS),
-    makeFolder('Popular Banis', POPULAR_BANIS),
-  ];
-}
-
 export function mergeFolders(server: FoldersState, local: FoldersState): FoldersState {
   // Start from server folders; preserves server ordering.
   const merged: Folder[] = server.folders.map((f) => ({
@@ -198,34 +167,6 @@ export function useSyncFolders() {
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initialSyncDone = useRef(false);
 
-  // Guests never reach the login-sync effect below, so without this they'd
-  // see an empty folder list indefinitely. Seed the same starter folders
-  // locally only — nothing is saved to a server since there's no account
-  // yet. `folders` is redux-persist'd, so this only fires once (the local
-  // state stops being empty after); if the guest later logs in, these seeded
-  // folders flow into the normal first-sync save path below like any other
-  // local folder.
-  useEffect(() => {
-    if (user?.nameID) return;
-    if ((folders?.folders.length ?? 0) > 0) return;
-
-    let cancelled = false;
-    (async () => {
-      const baanies = await getSundarGutkaBaanies();
-      if (cancelled) return;
-      const defaults = buildDefaultFolders(baanies);
-      if (defaults.some((f) => f.items.length > 0)) {
-        dispatch(hydrateFolders({ folders: defaults }));
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-    // Only re-check when login state changes — not on every folders update
-    // (this effect's own dispatch would otherwise re-trigger it).
-  }, [user?.nameID]);
-
   // On user login: fetch from server and merge.
   useEffect(() => {
     if (!user?.nameID) {
@@ -269,20 +210,10 @@ export function useSyncFolders() {
         // case GET returns 200 with an empty filtered set and we still
         // want the first-time save path.
         if (!serverState || serverState.folders.length === 0) {
-          // First-time: save local config to server (only if it has content + is valid).
+          // First-time: save any local Sundar Gutka folders to the server. A
+          // brand-new user with nothing local simply starts empty (no seeding).
           if (localState.folders.length > 0 && isValidFoldersState(localState)) {
             await saveFolders('sundar-gutka', localState.folders);
-          } else if (localState.folders.length === 0) {
-            // Brand-new user — nothing saved on the server, nothing local
-            // either. Seed a couple of starter folders instead of an empty
-            // list.
-            const baanies = await getSundarGutkaBaanies();
-            const defaults = buildDefaultFolders(baanies);
-            const defaultsState: FoldersState = { folders: defaults };
-            if (defaults.some((f) => f.items.length > 0) && isValidFoldersState(defaultsState)) {
-              dispatch(hydrateFolders(defaultsState));
-              await saveFolders('sundar-gutka', defaults);
-            }
           }
         } else {
           const merged = mergeFolders(serverState, localState);
