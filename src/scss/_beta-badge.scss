@@ -1,0 +1,30 @@
+// Compact maturity marker shared by experimental Khalis AI entry points.
+.feature-beta-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 14px;
+  margin-inline-start: 5px;
+  padding: 0 4px;
+  border: 1px solid color-mix(in srgb, var(--sui-colors-amber) 40%, transparent);
+  border-radius: var(--sui-radii-sm);
+  background: color-mix(in srgb, var(--sui-colors-amber) 20%, transparent);
+  color: var(--sui-semantic-accent-default);
+  font-family: var(--sui-typography-fonts-primary);
+  font-size: 8px;
+  font-weight: var(--sui-typography-font-weights-semibold);
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: translateY(-35%);
+  vertical-align: baseline;
+}
+
+// PopupMenu's icon and label are separate siblings. Wrapping only the Deep
+// Dive label keeps sparkles on the left while its Beta marker sits directly
+// after the text on the right.
+.shabad-actions__menu-label {
+  display: inline-flex;
+  align-items: baseline;
+}

@@ -9,6 +9,7 @@ import { useShabadContext } from '@/hooks';
 import { getShabadId } from '@/util';
 import { toExplainVerses } from '@/util/explain-api';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { BetaBadge } from '@/components/BetaBadge';
 
 /**
  * A suggested-command chip above the Khalis AI composer. Pressing it posts
@@ -64,6 +65,7 @@ export const ExplainShabadChip: React.FC = () => {
         }}
       >
         Explain this Shabad
+        <BetaBadge />
       </PrimaryButton>
     </div>
   );

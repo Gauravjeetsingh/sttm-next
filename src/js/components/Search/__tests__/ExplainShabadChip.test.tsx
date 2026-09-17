@@ -45,6 +45,7 @@ describe('ExplainShabadChip', () => {
   it('offers the command in split view, where the Shabad is open beside the chat', () => {
     render(<ExplainShabadChip />);
     expect(screen.getByText('Explain this Shabad')).toBeInTheDocument();
+    expect(screen.getByText('Beta')).toBeInTheDocument();
   });
 
   it('hides in the full-width chat, where no Shabad is on screen', () => {
