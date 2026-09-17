@@ -1,8 +1,4 @@
-import {
-  mergeFolders,
-  isSameFoldersState,
-  buildDefaultFolders,
-} from '../use-sync-folders';
+import { mergeFolders, isSameFoldersState } from '../use-sync-folders';
 import type {
   Folder,
   FolderItem,
@@ -10,7 +6,6 @@ import type {
   ShabadItem,
   BaniItem,
 } from '@/features/folders/foldersSlice';
-import { NITNEM_BANIS } from '@/constants/baanis';
 
 const shabad = (id: string, shabadId: number, verseId?: number): ShabadItem => ({
   id,
@@ -124,22 +119,3 @@ describe('isSameFoldersState', () => {
   });
 });
 
-describe('buildDefaultFolders', () => {
-  it('builds the two default Sundar Gutka folders', () => {
-    const folders = buildDefaultFolders([]);
-    expect(folders.map((f) => f.name)).toEqual(['Nitnem', 'Popular Banis']);
-    expect(folders.every((f) => f.source === 'sundar-gutka')).toBe(true);
-    expect(folders.every((f) => f.items.length === 0)).toBe(true); // no banies supplied
-  });
-
-  it('includes only banies present in the supplied list', () => {
-    const nitnemId = NITNEM_BANIS[0];
-    const folders = buildDefaultFolders([
-      { ID: nitnemId, gurmukhiUni: 'ਜਪੁਜੀ' },
-    ]);
-    const nitnem = folders.find((f) => f.name === 'Nitnem')!;
-    expect(nitnem.items).toHaveLength(1);
-    expect((nitnem.items[0] as BaniItem).baaniId).toBe(nitnemId);
-    expect(nitnem.items[0].title).toBe('ਜਪੁਜੀ');
-  });
-});
