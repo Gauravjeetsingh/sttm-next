@@ -43,6 +43,7 @@ jest.mock('@/hooks', () => ({
 }));
 
 import Shabad from '../index';
+import { markFreshAsk } from '@/util/khalis-ai-fresh-ask';
 
 const page = (q: string) => <Shabad random={false} highlight="" id="" q={q} type="9" />;
 
@@ -52,6 +53,7 @@ describe('Shabad page — seeding the chat from the URL question', () => {
     mockHydrated = true;
     mockStartConversation.mockClear();
     mockSetRephrasedTranslationLoading.mockClear();
+    window.sessionStorage.clear();
   });
 
   it('starts a chat for a new question once the stored thread has hydrated', () => {
@@ -87,6 +89,39 @@ describe('Shabad page — seeding the chat from the URL question', () => {
     rerender(page(''));
     rerender(page('What is peace?'));
     expect(mockStartConversation).toHaveBeenCalledTimes(2);
+  });
+
+  // The home/search page composer marks its question before navigating here
+  // (markFreshAsk); the same URL without the mark is a reload.
+  it('starts a new chat for a question asked afresh even if the thread opened with it', () => {
+    mockConversation = [
+      { question: 'What is peace?', status: 'answered' },
+      { question: 'And how do I find it?', status: 'answered' },
+    ];
+    markFreshAsk('What is peace?');
+    render(page('What is peace?'));
+    expect(mockStartConversation).toHaveBeenCalledWith('What is peace?');
+  });
+
+  it('uses the fresh mark once, so the reload that follows does not re-ask', () => {
+    mockConversation = [{ question: 'What is peace?', status: 'answered' }];
+    markFreshAsk('What is peace?');
+    const { unmount } = render(page('What is peace?'));
+    expect(mockStartConversation).toHaveBeenCalledTimes(1);
+
+    // A reload: a fresh mount, the same URL, the same thread, no mark left.
+    unmount();
+    render(page('What is peace?'));
+    expect(mockStartConversation).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a fresh mark left for some other question', () => {
+    mockConversation = [{ question: 'What is peace?', status: 'answered' }];
+    markFreshAsk('What is naam?');
+    render(page('What is peace?'));
+    expect(mockStartConversation).not.toHaveBeenCalled();
+    // And it is spent, not kept for a later visit.
+    expect(window.sessionStorage.getItem('khalis-ai:fresh-ask')).toBeNull();
   });
 
   it('does not restart the chat as the streaming turn updates', () => {
