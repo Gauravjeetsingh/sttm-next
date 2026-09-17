@@ -31,13 +31,27 @@ import Explain from '../index';
 import { EXPLANATION } from '@/util/test-fixtures/explain';
 
 const VERSES = [{ gurmukhi: 'ਸਤਿਗੁਰ', puu_ss: 'ਅਰਥ', translation: 'English' }];
+const TOKEN_KEY = '__khalis_auth_token__';
 
 describe('Explain page', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    // Explaining is for signed-in users; the signed-out case clears this.
+    window.localStorage.setItem(TOKEN_KEY, 'test-token');
     mockPush.mockClear();
     mockFetchExplanation.mockReset().mockResolvedValue(EXPLANATION);
     mockLoadExplainVerses.mockReset().mockResolvedValue(VERSES);
+  });
+
+  it('asks a signed-out reader to sign in, even with a cached explanation', async () => {
+    window.localStorage.removeItem(TOKEN_KEY);
+    cacheExplanation(189, EXPLANATION);
+    render(<Explain shabadId={189} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/sign in/iu);
+    expect(screen.getByRole('button', { name: 'Sign in to continue' })).toBeInTheDocument();
+    expect(screen.queryByText('What this line means.')).not.toBeInTheDocument();
+    expect(mockLoadExplainVerses).not.toHaveBeenCalled();
+    expect(mockFetchExplanation).not.toHaveBeenCalled();
   });
 
   it('renders the cached explanation without refetching', async () => {

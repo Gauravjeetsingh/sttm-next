@@ -29,9 +29,9 @@ const ERROR_INTERNAL =
 const ERROR_UNREACHABLE = 'Khalis AI could not be reached. Check your connection and try again.';
 
 // Codes the client itself sets on an error turn, with the reader's message
-// already in `message` (see SHABAD_NOT_FOUND / INVALID_EXPLAIN_COMMAND in
-// hooks/use-khalis-ai-turn).
-const CLIENT_CODES = new Set(['SHABAD_NOT_FOUND', 'INVALID_EXPLAIN_COMMAND']);
+// already in `message` (see SHABAD_NOT_FOUND / INVALID_EXPLAIN_COMMAND /
+// LOGIN_REQUIRED in hooks/use-khalis-ai-turn).
+const CLIENT_CODES = new Set(['SHABAD_NOT_FOUND', 'INVALID_EXPLAIN_COMMAND', 'LOGIN_REQUIRED']);
 
 // The slice of a turn's state this reads (see KhalisAiTurnState).
 interface EmptyTurn {
@@ -50,8 +50,9 @@ export function emptyTurnMessage(turn: EmptyTurn): string | null {
     case 'no_match':
       return turn.message || NO_MATCH_FALLBACK;
     case 'error':
-      // A client-side reason (an explain command that found no shabad, or
-      // was not a valid command) is composed for the reader, id and all.
+      // A client-side reason (an explain command that found no shabad, was
+      // not a valid command, or needs a sign-in) is composed for the reader,
+      // id and all.
       if (turn.code && CLIENT_CODES.has(turn.code)) return turn.message || ERROR_INTERNAL;
       // The backend's error message (and the raw Error text a client failure
       // carries) is written for a log, not a reader — the code decides.
