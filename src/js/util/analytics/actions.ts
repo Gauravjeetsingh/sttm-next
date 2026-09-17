@@ -46,6 +46,7 @@ export const ACTIONS = {
   ASK_VOICE_INPUT_FAILED: 'ask_voice_input_failed',
   ASK_CLEAR_CHAT: 'ask_clear_chat',
   ASK_REPORT_UNANSWERED: 'ask_report_unanswered',
+  ASK_ANSWER_RATED: 'ask_answer_rated',
 
   // Footer
   FOOTER_LINK_CLICKED: 'footer_link_clicked',
@@ -103,6 +104,7 @@ export const ACTIONS = {
   EXPLAIN_BACK_TO_SHABAD_CLICKED: 'explain_back_to_shabad_clicked',
 
   // Deep dive
+  DEEP_DIVE_MODE_TOGGLED: 'deep_dive_mode_toggled',
   DEEP_DIVE_OPENED: 'deep_dive_opened',
   DEEP_DIVE_FROM_HERE_CLICKED: 'deep_dive_from_here_clicked',
   DEEP_DIVE_BACK_TO_SHABAD_CLICKED: 'deep_dive_back_to_shabad_clicked',

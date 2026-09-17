@@ -21,6 +21,7 @@ import {
   multiviewFormattedShabad,
 } from '@/util';
 import { TEXTS } from '@/constants';
+import { BetaBadge } from '@/components/BetaBadge';
 
 type IconName = React.ComponentProps<typeof Icon>['name'];
 
@@ -35,7 +36,7 @@ interface ShabadActionsProps {
 // single 3-dot overflow menu covering everything (mobile).
 export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', className }) => {
   const dispatch = useDispatch();
-  const { shabadData, handleCopyAll } = useShabadContext();
+  const { shabadData, handleCopyAll, isDeepDivePicking, setDeepDivePicking } = useShabadContext();
 
   const pathname = usePathname();
   const isSundarGutka = !!pathname?.startsWith('/sundar-gutka/');
@@ -98,6 +99,14 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     if (ang) window.location.href = toAngURL({ ang, source: sourceId });
   };
 
+  // Deep dive mode: the banner above the shabad says a line is wanted, and
+  // the next line clicked opens its deep dive (see Baani). Picked again, it
+  // turns the mode off.
+  const handleDeepDive = () => {
+    clickEvent({ action: ACTIONS.DEEP_DIVE_MODE_TOGGLED, label: isDeepDivePicking ? 'off' : 'on' });
+    setDeepDivePicking(!isDeepDivePicking);
+  };
+
   const handleReportProblem = () => {
     window.open('https://support.khalisfoundation.org/support/tickets/new', '_blank', 'noopener');
   };
@@ -107,10 +116,30 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     onClick: () => void;
     /** Design-system icon name. */
     name?: IconName;
+    /** Marks an experimental action inside the overflow menu. */
+    beta?: boolean;
   };
 
   const actionIcon = ({ name }: ActionItem): React.ReactNode =>
     name ? <Icon name={name} className="sui-icon--sm" /> : null;
+
+  // PopupMenu currently types labels as strings even though it renders any
+  // React node. Keep normal labels untouched and use a node only where the
+  // Beta badge must sit after the Deep Dive text.
+  const actionLabel = (action: ActionItem): string =>
+    (action.beta ? (
+      <span className="shabad-actions__menu-label">
+        {action.label}
+        <BetaBadge ariaHidden />
+      </span>
+    ) : action.label) as unknown as string;
+
+  const deepDiveAction: ActionItem = {
+    name: 'sparkles',
+    label: isDeepDivePicking ? 'Exit deep dive' : 'Deep dive',
+    beta: true,
+    onClick: handleDeepDive,
+  };
 
   // Shown both as the icon row (desktop) and inside the popup.
   const actions: ActionItem[] = [
@@ -132,6 +161,7 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     ...(isSundarGutka
       ? []
       : [{ name: 'book-home' as IconName, label: 'Open Ang', onClick: handleOpenAng }]),
+    deepDiveAction,
     { name: 'question-circle-solid', label: 'Report a Problem', onClick: handleReportProblem },
   ];
 
@@ -149,6 +179,7 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
       ? []
       : [{ name: 'book-home' as IconName, label: 'Open Ang', onClick: handleOpenAng }]),
     { name: 'maximize', label: 'Present', onClick: handlePresent },
+    deepDiveAction,
   ];
 
   if (mode === 'menu') {
@@ -157,7 +188,7 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
         placement="bottom-end"
         items={[...actions, ...menuOnlyActions].map((action) => ({
           key: action.label,
-          label: action.label,
+          label: actionLabel(action),
           icon: actionIcon(action),
           onClick: action.onClick,
         }))}
@@ -195,7 +226,7 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
         placement="bottom-end"
         items={overflowActions.map((action) => ({
           key: action.label,
-          label: action.label,
+          label: actionLabel(action),
           icon: actionIcon(action),
           onClick: action.onClick,
         }))}

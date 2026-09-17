@@ -52,7 +52,12 @@ describe('Explain page', () => {
   it('titles the article with the first Gurmukhi line', async () => {
     cacheExplanation(189, EXPLANATION);
     render(<Explain shabadId={189} />);
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('ਸਤਿਗੁਰ');
+    const title = await screen.findByRole('heading', { level: 1 });
+    expect(title).toHaveTextContent('ਸਤਿਗੁਰ');
+    expect(document.title).toBe(`${title.textContent} explained - SikhiToTheMax`);
+    // Neither the id nor a claim about how the article was written.
+    expect(document.body).not.toHaveTextContent('189');
+    expect(document.body).not.toHaveTextContent(/AI-written|AI-generated/);
   });
 
   it('fetches, shows and caches the explanation when nothing is cached', async () => {
@@ -67,7 +72,9 @@ describe('Explain page', () => {
   it('says so when the shabad does not exist', async () => {
     mockLoadExplainVerses.mockRejectedValue(new ShabadNotFoundError(999));
     render(<Explain shabadId={999} />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('No shabad with ID 999');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('This Shabad was not found');
+    expect(alert).not.toHaveTextContent('999');
     expect(mockFetchExplanation).not.toHaveBeenCalled();
   });
 

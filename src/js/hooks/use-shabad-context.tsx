@@ -17,6 +17,7 @@ import {
   useKhalisAiConversation,
   type ConversationTurn,
 } from '@/hooks/use-khalis-ai-turn';
+import type { TurnFeedback } from '@/util/khalis-ai-api';
 
 import type { ExplainVerseInput } from '@/util/explain-api';
 import type { GurbaniVerse } from '@/types/shabad';
@@ -68,6 +69,11 @@ interface ShabadContextValue {
   setRephrasedTranslationLoading: (loading: boolean) => void;
   reviewEligibility: ReviewEligibility;
   setReviewEligibility: (eligibility: ReviewEligibility) => void;
+  /** Deep dive mode: the reader asked to dive (from the shabad actions) and
+   *  is choosing a line — the next line clicked opens its deep dive. Shared
+   *  between the actions menu, the banner announcing the mode and Baani. */
+  isDeepDivePicking: boolean;
+  setDeepDivePicking: (picking: boolean) => void;
   // Khalis AI chat as a growing thread, shared between the shabad section (main
   // reading pane follows the newest turn) and the side panel (renders the whole
   // thread + composer). `startConversation` begins a fresh chat; `askFollowUp`
@@ -84,6 +90,8 @@ interface ShabadContextValue {
   explainShabad: (shabadId: number, verses: ExplainVerseInput[]) => void;
   /** Re-ground a turn's answer in a user-chosen shabad (banidb ShabadID). */
   regenerateForShabad: (turnId: string, banidbShabadId: string) => void;
+  /** The reader's vote on a turn's answer, sent to the backend. */
+  rateTurn: (turnId: string, feedback: TurnFeedback) => Promise<void>;
 }
 
 const ShabadContext = createContext<ShabadContextValue>({
@@ -97,6 +105,8 @@ const ShabadContext = createContext<ShabadContextValue>({
   setRephrasedTranslationLoading: () => {},
   reviewEligibility: DEFAULT_REVIEW_ELIGIBILITY,
   setReviewEligibility: () => {},
+  isDeepDivePicking: false,
+  setDeepDivePicking: () => {},
   conversation: [],
   currentTurn: null,
   conversationHydrated: false,
@@ -105,6 +115,7 @@ const ShabadContext = createContext<ShabadContextValue>({
   resetConversation: () => {},
   explainShabad: () => {},
   regenerateForShabad: () => {},
+  rateTurn: () => Promise.resolve(),
 });
 
 export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -114,6 +125,7 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [reviewEligibility, setReviewEligibility] = useState<ReviewEligibility>(
     DEFAULT_REVIEW_ELIGIBILITY,
   );
+  const [isDeepDivePicking, setDeepDivePicking] = useState(false);
   const {
     turns: conversation,
     currentTurn,
@@ -123,6 +135,7 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     reset: resetConversation,
     explain: explainShabad,
     regenerate: regenerateForShabad,
+    rate: rateTurn,
   } = useKhalisAiConversation();
 
   const translationLanguages = useSelector((state: { translationLanguages: string[] }) => state.translationLanguages);
@@ -206,6 +219,8 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setRephrasedTranslationLoading,
     reviewEligibility,
     setReviewEligibility,
+    isDeepDivePicking,
+    setDeepDivePicking,
     conversation,
     currentTurn,
     conversationHydrated,
@@ -214,7 +229,8 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     resetConversation,
     explainShabad,
     regenerateForShabad,
-  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility, conversation, currentTurn, conversationHydrated, startConversation, askFollowUp, resetConversation, explainShabad, regenerateForShabad]);
+    rateTurn,
+  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility, isDeepDivePicking, conversation, currentTurn, conversationHydrated, startConversation, askFollowUp, resetConversation, explainShabad, regenerateForShabad, rateTurn]);
 
   return (
     <ShabadContext.Provider value={value}>

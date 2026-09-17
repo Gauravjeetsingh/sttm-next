@@ -26,9 +26,9 @@ export default function NextDeepDive({
     <div id="app-root">
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
-          <Layout
-            title={`Deep dive into ${verseIds.length > 1 ? 'verses' : 'verse'} ${verseIds.join(', ')} - SikhiToTheMax`}
-          >
+          {/* The page names itself after the selected line once it is known
+              (see pages/DeepDive); ids never show. */}
+          <Layout title="Deep dive - SikhiToTheMax">
             {/* Keyed by the selection: a dive from a card is a new page, not
                 the old one with new ids. */}
             <DeepDive

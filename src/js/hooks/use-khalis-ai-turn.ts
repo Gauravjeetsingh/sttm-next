@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { askTurn, regenerateTurn, resetKhalisAiSession, TurnEvent, TurnStage, KhalisAiQuotaError, type QuotaInfo, type SupportResources } from '@/util/khalis-ai-api';
+import { askTurn, regenerateTurn, resetKhalisAiSession, sendTurnFeedback, TurnEvent, TurnStage, KhalisAiQuotaError, type QuotaInfo, type SupportResources, type TurnFeedback } from '@/util/khalis-ai-api';
 import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from '@/util/khalis-ai-ids';
 import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
 import {
@@ -62,6 +62,13 @@ export interface KhalisAiTurnState {
   // a different shabad (optimistic concurrency uses the version).
   turnId: string | null;
   turnVersion: number | null;
+  // The backend's audit trace for this answer, from the answer_complete
+  // terminal — what feedback on the answer is addressed to. Null until then,
+  // and for a turn that did not answer.
+  auditTraceId: string | null;
+  // The reader's vote on this answer as last sent to the backend, kept with
+  // the turn so it shows after a reload. Null until they vote.
+  feedback: TurnFeedback | null;
   // The banidb VerseID to highlight for each related (candidate) ShabadID — from
   // the sources event's per-candidate matchedPassagePreview. Lets a related-shabad card
   // show the verse the AI actually matched instead of the shabad's first line.
@@ -90,18 +97,10 @@ const INITIAL: KhalisAiTurnState = {
   groundedVerseId: null,
   turnId: null,
   turnVersion: null,
+  auditTraceId: null,
+  feedback: null,
   thinking: [],
 };
-
-/**
- * Identifies the current run of the turn's stage, for `useStageElapsed`: a
- * stage can run more than once in a turn (a rejected pass is retried), so the
- * stage name alone would not restart the phase clock on the second pass.
- */
-export function aiTurnStageRunKey(turn: KhalisAiTurnState | null): string | null {
-  const last = turn?.thinking[turn.thinking.length - 1];
-  return last ? `${last.stage}-${last.emittedAt ?? ''}-${turn!.thinking.length}` : null;
-}
 
 // An answer verse as it arrives on the terminal event: the backend-selected
 // line(s) the answer is grounded in, whose evidenceId carries the banidb VerseID.
@@ -187,6 +186,9 @@ function applyTurnEvent(
         status: 'answered',
         stage: null,
         answer: event.data.answer?.text ?? null,
+        auditTraceId: event.data.auditTraceId ?? null,
+        // A new answer (a regeneration) is unrated.
+        feedback: null,
         selectedShabadId:
           toBanidbShabadId(event.data.selectedShabad.shabadId) ??
           getState().selectedShabadId,
@@ -356,6 +358,10 @@ export interface KhalisAiConversation {
    *  by its banidb ShabadID. Updates that turn in place. No-op if the turn is
    *  unsettled, already grounded there, or its backend identity is unknown. */
   regenerate: (turnId: string, banidbShabadId: string) => void;
+  /** Send the reader's vote on a turn's answer to the backend, and keep it
+   *  with the turn. Rejects when the backend refuses it (rate limit, session
+   *  gone); the turn is left as it was. No-op for a turn with no answer. */
+  rate: (turnId: string, feedback: TurnFeedback) => Promise<void>;
 }
 
 function conversationTurnId(): string {
@@ -684,7 +690,14 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     });
   }, []);
 
+  const rate = useCallback(async (turnLocalId: string, feedback: TurnFeedback) => {
+    const turn = turnsRef.current.find((t) => t.id === turnLocalId);
+    if (!turn?.auditTraceId) return;
+    await sendTurnFeedback(turn.auditTraceId, feedback);
+    setTurns((prev) => prev.map((t) => (t.id === turnLocalId ? { ...t, feedback } : t)));
+  }, []);
+
   const currentTurn = turns.length > 0 ? turns[turns.length - 1] : null;
 
-  return { turns, currentTurn, hydrated, ask, start, reset, explain, regenerate };
+  return { turns, currentTurn, hydrated, ask, start, reset, explain, regenerate, rate };
 }

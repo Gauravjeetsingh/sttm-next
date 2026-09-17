@@ -145,7 +145,7 @@ export const ShabadReader: React.FC<ShabadReaderProps> = ({
             </span>
           </p>
           <h2 id={titleId} className="deep-dive-graph__reader-title">
-            Shabad {banidbId}
+            Full Shabad
           </h2>
           <div className="deep-dive-graph__reader-tools">
             <Link
@@ -195,7 +195,7 @@ export const ShabadReader: React.FC<ShabadReaderProps> = ({
         {state.status === 'ready' && (
           <ol
             className="deep-dive-graph__reader-lines"
-            aria-label={`Shabad ${banidbId}, every line`}
+            aria-label="Every line of the Shabad"
           >
             {state.lines.map((line) => {
               const matched = line.verseId === shabad.matchedVerse.verseId;

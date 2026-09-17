@@ -206,7 +206,9 @@ export const AskKhalisAI = ({
   return (
     <>
       <SearchBar
-        className={className}
+        // `ask-khalis-ai` opens the box two lines tall wherever the asker is
+        // rendered (see _search-page.scss).
+        className={className ? `ask-khalis-ai ${className}` : 'ask-khalis-ai'}
         variant="chat"
         wrapperVariant={wrapperVariant}
         values={{ query, source }}

@@ -22,7 +22,8 @@ export const RELATION_LABELS: Record<DeepDiveRelation, string> = {
 
 /**
  * One line: its Gurmukhi (when banidb had it) over its translation. A line
- * known only by id (the feed had no text for it yet) shows the id.
+ * with neither yet (the feed had no text for it) shows a skeleton; ids are
+ * never shown.
  */
 export const VerseLines: React.FC<{
   verse: SelectedLine;
@@ -36,9 +37,11 @@ export const VerseLines: React.FC<{
           {line}
         </p>
       )}
-      <p className="deep-dive-graph__translation">
-        {verse.text || `Verse ${verse.verseId}`}
-      </p>
+      {verse.text ? (
+        <p className="deep-dive-graph__translation">{verse.text}</p>
+      ) : (
+        !line && <SkeletonLines widths={['100%', '72%']} />
+      )}
     </div>
   );
 };

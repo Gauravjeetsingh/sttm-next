@@ -91,9 +91,15 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
   );
 
   // The first Gurmukhi line stands as the article's title once the explanation
-  // is in; until then (and for a shabad with no verses) the id does.
+  // is in; until then (and for a shabad with no verses) a plain label does —
+  // ids are never shown.
   const firstLine =
     state.status === 'ready' ? state.explanation.passages[0]?.gurmukhi[0] : undefined;
+
+  // The browser tab too: the line once it is known, never the id.
+  useEffect(() => {
+    document.title = `${firstLine ? `${firstLine} explained` : 'Shabad explained'} - SikhiToTheMax`;
+  }, [firstLine]);
 
   return (
     <main className="explain-page">
@@ -103,12 +109,11 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
         {firstLine ? (
           <h1 className="explain-page__title explain-page__title--gurmukhi">{firstLine}</h1>
         ) : (
-          <h1 className="explain-page__title">Shabad {shabadId}</h1>
+          <h1 className="explain-page__title">Shabad explained</h1>
         )}
         <p className="explain-page__meta">
-          {firstLine ? `Shabad ${shabadId} · ` : ''}
-          An AI-written explanation — read it alongside the Shabad and the teeka,
-          not in place of them.
+          An explanation to read alongside the Shabad and the teeka, not in
+          place of them.
         </p>
       </header>
 
@@ -122,7 +127,7 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
       {state.status === 'not_found' && (
         <div className="explain-page__state explain-page__state--error" role="alert">
           <p className="explain-page__state-text">
-            No shabad with ID {shabadId} was found. Check the number and try again.
+            This Shabad was not found. Go back and open it again.
           </p>
         </div>
       )}

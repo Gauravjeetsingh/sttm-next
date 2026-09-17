@@ -38,6 +38,11 @@ exports[`Home — snapshots snapshot: Ask Khalis AI tab active 1`] = `
               role="tab"
             >
               Ask Khalis AI
+              <span
+                class="feature-beta-badge"
+              >
+                Beta
+              </span>
             </button>
           </div>
           <a
@@ -56,7 +61,7 @@ exports[`Home — snapshots snapshot: Ask Khalis AI tab active 1`] = `
           data-testid="tab-panel-1"
         >
           <div
-            class="search-bar-with-voice"
+            class="ask-khalis-ai search-bar-with-voice"
             data-testid="ask-search-bar"
             data-variant="chat"
           >
@@ -162,6 +167,11 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with filters selected 1`] = 
               role="tab"
             >
               Ask Khalis AI
+              <span
+                class="feature-beta-badge"
+              >
+                Beta
+              </span>
             </button>
           </div>
           <a
@@ -180,7 +190,7 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with filters selected 1`] = 
           data-testid="tab-panel-1"
         >
           <div
-            class="search-bar-with-voice"
+            class="ask-khalis-ai search-bar-with-voice"
             data-testid="ask-search-bar"
             data-variant="chat"
           >
@@ -286,6 +296,11 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with voice error state 1`] =
               role="tab"
             >
               Ask Khalis AI
+              <span
+                class="feature-beta-badge"
+              >
+                Beta
+              </span>
             </button>
           </div>
           <a
@@ -304,7 +319,7 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with voice error state 1`] =
           data-testid="tab-panel-1"
         >
           <div
-            class="search-bar-with-voice"
+            class="ask-khalis-ai search-bar-with-voice"
             data-testid="ask-search-bar"
             data-variant="chat"
           >
@@ -410,6 +425,11 @@ exports[`Home — snapshots snapshot: Search tab active 1`] = `
               role="tab"
             >
               Ask Khalis AI
+              <span
+                class="feature-beta-badge"
+              >
+                Beta
+              </span>
             </button>
           </div>
           <a
@@ -517,6 +537,11 @@ exports[`Home — snapshots snapshot: long question text layout 1`] = `
               role="tab"
             >
               Ask Khalis AI
+              <span
+                class="feature-beta-badge"
+              >
+                Beta
+              </span>
             </button>
           </div>
           <a
@@ -535,7 +560,7 @@ exports[`Home — snapshots snapshot: long question text layout 1`] = `
           data-testid="tab-panel-1"
         >
           <div
-            class="search-bar-with-voice"
+            class="ask-khalis-ai search-bar-with-voice"
             data-testid="ask-search-bar"
             data-variant="chat"
           >

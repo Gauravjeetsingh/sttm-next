@@ -3,8 +3,9 @@ import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { InView } from 'react-intersection-observer';
 import { useVerseCopyOverride } from '@/hooks/use-verse-copy-override';
-import { MAXIMUM_DEEP_DIVE_SELECTED_VERSES } from '@/util/deep-dive-api';
+import { useShabadContext } from '@/hooks/use-shabad-context';
 import { toDeepDiveURL } from '@/util/deep-dive-handoff';
+import { findClickedVerse } from '@/util/shabad/verse-copy';
 import { Divider, GurbaniVerseList, useSharedTooltip, Icon, type ViewMode } from '@khalisfoundation/sikhi-ui';
 
 import HighlightedSearchResult from '../Search/SearchResults/HighlightedResult';
@@ -79,6 +80,12 @@ function filterGurbaniOnSgBaaniLength<T extends Record<string, unknown>>(
     : undefined;
   return key ? gurbani.filter((c) => !!c[key]) : gurbani;
 }
+
+// What deep dive mode shows with the Gurmukhi: Prof Sahib Singh's English
+// (`translation.ai.ss`, merged onto every verse by ShabadContent), the
+// translation the deep dive hands over and shows. Nothing else.
+const DEEP_DIVE_TRANSLATION_SOURCE = 'sahib singh english';
+const NO_LANGUAGES: string[] = [];
 
 function getOrderedSteekLanguages(selected: string[]): string[] {
   return STEEK_LANGUAGES.filter((l: string) => selected.some((sL) => sL === l));
@@ -238,22 +245,39 @@ const Baani: React.FC<BaaniProps> = (props) => {
       : gurbani;
   }, [gurbani, isSundarGutkaRoute, sgBaaniLength]);
 
+  // Deep dive mode (entered from the shabad actions; DeepDiveFrame around
+  // the shabad says so): the reader is choosing a line, and the next one
+  // clicked opens its deep dive. The reading is stripped down to what the
+  // dive itself shows — the Gurmukhi and Prof Sahib Singh's English (see
+  // util/deep-dive-handoff) — whatever the display settings say.
+  const { isDeepDivePicking, setDeepDivePicking } = useShabadContext();
+
   // Language lists
   const orderedSteekLanguages = useMemo(
-    () => getOrderedSteekLanguages(steekLanguages),
-    [steekLanguages]
+    () => (isDeepDivePicking ? [] : getOrderedSteekLanguages(steekLanguages)),
+    [steekLanguages, isDeepDivePicking]
   );
   const effectiveTranslationLanguages = useMemo(
-    () => getEffectiveTranslationLanguages(translationLanguages, orderedSteekLanguages),
-    [translationLanguages, orderedSteekLanguages]
+    () =>
+      isDeepDivePicking
+        ? []
+        : getEffectiveTranslationLanguages(translationLanguages, orderedSteekLanguages),
+    [translationLanguages, orderedSteekLanguages, isDeepDivePicking]
   );
   const sortedEnglishSources = useMemo(
-    () => [...(englishTranslationLanguages || [])].sort(),
-    [englishTranslationLanguages]
+    () =>
+      isDeepDivePicking
+        ? [DEEP_DIVE_TRANSLATION_SOURCE]
+        : [...(englishTranslationLanguages || [])].sort(),
+    [englishTranslationLanguages, isDeepDivePicking]
   );
+  const shownTransliterationLanguages = isDeepDivePicking ? NO_LANGUAGES : transliterationLanguages;
+  const shownSteekLanguages = isDeepDivePicking ? NO_LANGUAGES : steekLanguages;
+  const hasMultipleEnglishSources = sortedEnglishSources.length > 1;
+  const hasMultiplePunjabiSources = shownSteekLanguages.length > 1;
   const sortedHindiSources = useMemo(
-    () => [...(hindiTranslationLanguages || [])].sort(),
-    [hindiTranslationLanguages]
+    () => (isDeepDivePicking ? [] : [...(hindiTranslationLanguages || [])].sort()),
+    [hindiTranslationLanguages, isDeepDivePicking]
   );
 
   // Mahankosh callbacks
@@ -367,20 +391,20 @@ const Baani: React.FC<BaaniProps> = (props) => {
   // Native ⌘C/Ctrl+C inside this Baani + the in-app Copy/Share buttons
   // both flow through here, emitting the data-built gurbani block (so
   // gurmukhi is always native unicode regardless of the chosen font).
-  const { expandSelectionToVerses, selectedVerses } = useVerseCopyOverride({
+  const { expandSelectionToVerses } = useVerseCopyOverride({
     containerRef: verseContainerRef,
     verses: filteredGurbani,
     displayPrefs: useMemo(
       () => ({
         translationLanguages: effectiveTranslationLanguages,
-        transliterationLanguages,
+        transliterationLanguages: shownTransliterationLanguages,
         englishTranslationLanguages: sortedEnglishSources,
         hindiTranslationLanguages: sortedHindiSources,
         steekLanguages: orderedSteekLanguages,
       }),
       [
         effectiveTranslationLanguages,
-        transliterationLanguages,
+        shownTransliterationLanguages,
         sortedEnglishSources,
         sortedHindiSources,
         orderedSteekLanguages,
@@ -388,9 +412,49 @@ const Baani: React.FC<BaaniProps> = (props) => {
     ),
   });
 
+  // The line clicked in deep dive mode opens its deep dive, with its
+  // Gurmukhi and translation handed over so the next page shows them at
+  // once. Caught before word tooltips, which the click would otherwise be
+  // for.
+  const onDeepDivePickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
+    const root = verseContainerRef.current;
+    const target = event.target as Element;
+    const verse =
+      root && !target.closest('a, button')
+        ? findClickedVerse(root, target, filteredGurbani)
+        : null;
+    if (!verse) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    clickEvent({
+      action: ACTIONS.DEEP_DIVE_OPENED,
+      label: `pick:${verse.verseId}`,
+    });
+    setDeepDivePicking(false);
+    window.location.href = toDeepDiveURL([verse]);
+  };
+
   return (
     <>
-      <div ref={verseContainerRef} style={{ display: 'contents' }}>
+      {/* With several English or Punjabi sources on, the first verse labels
+          each translation (see _translation-sources.scss). Later verses use
+          source markers that reveal the initials on hover. */}
+      <div
+        ref={verseContainerRef}
+        style={{ display: 'contents' }}
+        className={
+          [
+            hasMultipleEnglishSources && 'multi-english-sources',
+            hasMultiplePunjabiSources && 'multi-punjabi-sources',
+            isDeepDivePicking && 'deep-dive-picking',
+          ]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
+        onClickCapture={isDeepDivePicking ? onDeepDivePickCapture : undefined}
+      >
       <GurbaniVerseList
         verses={filteredGurbani}
         highlight={highlight != null ? parseInt(String(highlight), 10) : undefined}
@@ -411,11 +475,11 @@ const Baani: React.FC<BaaniProps> = (props) => {
         rightAlign={rightAlignGurbani}
         isReadingMode={isReadingMode}
         isParagraphMode={isParagraphMode}
-        transliterationLanguages={transliterationLanguages}
+        transliterationLanguages={shownTransliterationLanguages}
         translationLanguages={effectiveTranslationLanguages}
         englishTranslationSources={sortedEnglishSources}
         hindiTranslationSources={sortedHindiSources}
-        steekLanguages={steekLanguages}
+        steekLanguages={shownSteekLanguages}
         enableMahankoshTooltip={isMahaanKoshTooltipEnabled}
         mahankosh={{
           onWordHover: handleMahankoshWordHover,
@@ -455,36 +519,6 @@ const Baani: React.FC<BaaniProps> = (props) => {
                   import('@/util').then(({ showToast }) => showToast('Copied to clipboard'));
                 });
               }
-            },
-          },
-          {
-            // Deep dive into the selected line(s): the selection is the
-            // gesture, so one line or a run of them (up to eight, of one
-            // Shabad) goes over with its Gurmukhi and translation in hand
-            // (see util/deep-dive-handoff).
-            icon: <Icon name="sparkles" className="sui-icon--sm" />,
-            label: 'Deep dive',
-            onClick: () => {
-              const verses = selectedVerses();
-              const toast = (message: string) =>
-                import('@/util').then(({ showToast }) => showToast(message));
-              if (verses.length === 0) {
-                toast('Select a line to dive into');
-                return;
-              }
-              if (verses.some((verse) => verse.shabadId !== verses[0].shabadId)) {
-                toast('Select lines from one Shabad to dive into');
-                return;
-              }
-              if (verses.length > MAXIMUM_DEEP_DIVE_SELECTED_VERSES) {
-                toast(`Select up to ${MAXIMUM_DEEP_DIVE_SELECTED_VERSES} lines to dive into`);
-                return;
-              }
-              clickEvent({
-                action: ACTIONS.DEEP_DIVE_OPENED,
-                label: `text-selection:${verses.map((verse) => verse.verseId).join(',')}`,
-              });
-              window.location.href = toDeepDiveURL(verses);
             },
           },
         ]}

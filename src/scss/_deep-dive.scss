@@ -7,9 +7,94 @@
 //                      each related Shabad a card at the end of an edge, as
 //                      near as its closeness puts it and flagged by how it
 //                      relates. Cards are DOM; edges SVG.
+//   .deep-dive-frame — on the shabad page: the border around the shabad
+//                      while a line is being chosen, "deep dive mode is on"
+//                      and Cancel set into its top edge, and the lines
+//                      themselves offering to be picked.
 //
 // The header matches the explain page (_shabad-explain.scss) and sits in a
 // reading column (__column); the graph runs the full width of the page.
+
+// The frame's legend sits on the border like a fieldset's: pulled up by half
+// its height, each piece painting the page background over the line.
+.deep-dive-frame {
+  position: relative;
+  margin-top: var(--sui-spacing-4);
+  padding: var(--sui-spacing-5) var(--sui-spacing-3) var(--sui-spacing-3);
+  border: 1px solid var(--sui-semantic-accent-muted);
+  border-radius: var(--sui-radii-lg);
+  font-family: var(--sui-typography-fonts-primary);
+
+  &__legend {
+    position: absolute;
+    top: 0;
+    left: var(--sui-spacing-3);
+    right: var(--sui-spacing-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sui-spacing-2);
+    transform: translateY(-50%);
+    // Only the legend's pieces take clicks; the gap between them is border.
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
+  }
+
+  &__heading {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sui-spacing-1);
+    margin: 0;
+    padding: 0 var(--sui-spacing-2);
+    background-color: var(--sui-semantic-background-page);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    line-height: 1.4;
+    color: var(--sui-semantic-accent-default);
+    white-space: nowrap;
+  }
+
+  &__icon {
+    flex: none;
+  }
+
+  &__mode {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  &__cancel {
+    flex: none;
+    // Cuts the border line around the button the way the heading's
+    // background does.
+    box-shadow: 0 0 0 6px var(--sui-semantic-background-page);
+    background-color: var(--sui-semantic-background-page);
+  }
+
+  @include mobile {
+    &__hint {
+      display: none;
+    }
+  }
+}
+
+// While a line is being chosen every line offers itself: a pointer and a
+// tint on hover, in place of the word tooltips a click is otherwise for.
+.deep-dive-picking {
+  .sui-gurbani-line,
+  .sui-mixed-view-baani-wrapper {
+    cursor: pointer;
+  }
+
+  .sui-mixed-view-baani-wrapper:hover,
+  .sui-gurbani-line:hover {
+    background-color: var(--sui-semantic-accent-muted);
+    border-radius: var(--sui-radii-md);
+  }
+}
 
 .deep-dive-page {
   padding: var(--sui-spacing-4) var(--sui-spacing-3) var(--sui-spacing-8);
