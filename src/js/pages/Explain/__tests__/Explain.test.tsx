@@ -62,7 +62,7 @@ describe('Explain page', () => {
 
   it('fetches, shows and caches the explanation when nothing is cached', async () => {
     render(<Explain shabadId={189} />);
-    expect(screen.getByRole('status')).toHaveTextContent('Preparing the explanation');
+    expect(screen.getByRole('status')).toHaveTextContent('Reading the Shabad alongside the teeka…');
     expect(await screen.findByText('What this line means.')).toBeInTheDocument();
     expect(mockLoadExplainVerses).toHaveBeenCalledWith(189, expect.anything());
     expect(mockFetchExplanation).toHaveBeenCalledWith(189, VERSES, expect.anything());

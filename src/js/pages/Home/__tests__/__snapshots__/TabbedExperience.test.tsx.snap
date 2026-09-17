@@ -61,7 +61,7 @@ exports[`Home — snapshots snapshot: Ask Khalis AI tab active 1`] = `
           data-testid="tab-panel-1"
         >
           <div
-            class="ask-khalis-ai search-bar-with-voice"
+            class="ask-khalis-ai ask-khalis-ai--empty search-bar-with-voice"
             data-testid="ask-search-bar"
             data-variant="chat"
           >
@@ -190,7 +190,7 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with filters selected 1`] = 
           data-testid="tab-panel-1"
         >
           <div
-            class="ask-khalis-ai search-bar-with-voice"
+            class="ask-khalis-ai ask-khalis-ai--empty search-bar-with-voice"
             data-testid="ask-search-bar"
             data-variant="chat"
           >
@@ -319,7 +319,7 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with voice error state 1`] =
           data-testid="tab-panel-1"
         >
           <div
-            class="ask-khalis-ai search-bar-with-voice"
+            class="ask-khalis-ai ask-khalis-ai--empty search-bar-with-voice"
             data-testid="ask-search-bar"
             data-variant="chat"
           >

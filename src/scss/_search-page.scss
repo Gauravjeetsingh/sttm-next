@@ -126,6 +126,44 @@
   min-height: calc(2lh + 24px);
 }
 
+// The composer's send button shows an enter key (↵) in place of the design
+// system's paper plane: pressing Enter is how a question is sent, and the
+// button says so. The design system has no enter glyph and its SearchBar
+// exposes no slot for the send icon, so the swap is done here — the glyph
+// is drawn as a mask over the button so it takes the button's own colour
+// through hover and disabled, and the plane beneath is hidden but keeps its
+// box so the button does not change size. Scoped to the Khalis AI composer;
+// the search input keeps its own button.
+.ask-khalis-ai .sui-search-bar__action-row-right button[aria-label='Send'] {
+  position: relative;
+
+  svg {
+    visibility: hidden;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 20px;
+    height: 20px;
+    margin: auto;
+    background-color: currentColor;
+    // Corner-down-left arrow, 2px round stroke on a 24-box — the same
+    // drawing conventions as the thumbs in KhalisAiFeedback.
+    $enter-key: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 10 4 15 9 20'/%3E%3Cpath d='M20 4v7a4 4 0 0 1-4 4H4'/%3E%3C/svg%3E";
+    -webkit-mask: url($enter-key) center / contain no-repeat;
+    mask: url($enter-key) center / contain no-repeat;
+  }
+}
+
+// Nothing to send yet: the end of the box is bare, and the enter key appears
+// with the first character typed. Hidden rather than removed so the action
+// row keeps its height either way.
+.ask-khalis-ai--empty .sui-search-bar__action-row-right button[aria-label='Send'] {
+  visibility: hidden;
+}
+
 .search-bar-container {
   display: flex;
   flex-direction: column;

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PrimaryButton, Icon, Skeleton } from '@khalisfoundation/sikhi-ui';
 
+import { KhalisAiExplainProgress } from '@/components/KhalisAiExplainProgress';
 import { ShabadExplain } from '@/components/ShabadExplain/ShabadExplain';
 import { ROUTES } from '@/routes';
 import { toShabadURL } from '@/util';
@@ -117,9 +118,11 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
         </p>
       </header>
 
+      {/* The same paced status the chat shows for an explain turn (the
+          endpoint streams no progress); it carries its own live region. */}
       {state.status === 'loading' && (
-        <div className="explain-page__state" role="status" aria-live="polite">
-          <p className="explain-page__state-text">Preparing the explanation…</p>
+        <div className="explain-page__state">
+          <KhalisAiExplainProgress className="explain-page__progress" />
           <Skeleton count={4} width="100%" />
         </div>
       )}
