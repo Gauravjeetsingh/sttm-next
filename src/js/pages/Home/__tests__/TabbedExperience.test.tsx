@@ -294,6 +294,7 @@ describe('Home — tab switching shows correct UI', () => {
     });
     expect(screen.getByTestId('ask-search-bar')).toBeInTheDocument();
     expect(screen.queryByTestId('search-bar-group')).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Ask Khalis AI Beta/i })).toBeInTheDocument();
   });
 
   it('dispatches setSearchTabIndex(1) when clicking Ask Khalis AI tab', () => {

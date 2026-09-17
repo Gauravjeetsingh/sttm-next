@@ -183,14 +183,20 @@ const DeepDive: React.FC<DeepDiveProps> = ({ verseIds, shabadHint = null }) => {
   const selectedVerses: SelectedLine[] =
     state.status === 'ready' ? state.result.selectedVerses : selectedLines;
   // The first selected line stands as the page's title — its Gurmukhi when
-  // banidb had it, else its translation; until either is known, the ids do.
+  // banidb had it, else its translation.
   const firstVerse = selectedVerses[0];
   const firstGurmukhi = firstVerse
     ? gurmukhi.get(firstVerse.verseId)
     : undefined;
   const firstLine = firstGurmukhi || firstVerse?.text || '';
   const several = verseIds.length > 1;
-  const idsLabel = `${several ? 'Verses' : 'Verse'} ${verseIds.join(', ')}`;
+  // Until either is known, a plain label does — ids are never shown.
+  const pendingLabel = several ? 'Selected lines' : 'Selected line';
+
+  // The browser tab too: the line once it is known, never the ids.
+  useEffect(() => {
+    document.title = `Deep dive${firstLine ? `: ${firstLine}` : ''} - SikhiToTheMax`;
+  }, [firstLine]);
 
   return (
     <main className="deep-dive-page">
@@ -204,7 +210,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ verseIds, shabadHint = null }) => {
             className={`deep-dive-page__title${firstGurmukhi ? ' deep-dive-page__title--gurmukhi' : ''}`}
             lang={firstGurmukhi ? 'pa' : undefined}
           >
-            {firstLine || idsLabel}
+            {firstLine || pendingLabel}
           </h1>
           <p className="deep-dive-page__meta">
             Gurbani that reinforces or develops what{' '}
@@ -219,8 +225,8 @@ const DeepDive: React.FC<DeepDiveProps> = ({ verseIds, shabadHint = null }) => {
             role="alert"
           >
             <p className="deep-dive-page__state-text">
-              No verse with ID {verseIds.join(', ')} was found. Check the number
-              and try again.
+              {several ? 'These lines were' : 'This line was'} not found. Go
+              back to the Shabad and choose {several ? 'them' : 'it'} again.
             </p>
           </div>
         )}
@@ -254,7 +260,6 @@ const DeepDive: React.FC<DeepDiveProps> = ({ verseIds, shabadHint = null }) => {
       {(state.status === 'loading' || state.status === 'ready') && (
         <DeepDiveArticle
           verseIds={verseIds}
-          shabadId={shabadId}
           selectedLines={selectedVerses}
           result={state.status === 'ready' ? state.result : null}
           gurmukhi={gurmukhi}

@@ -62,8 +62,8 @@ export const REWRITE_PHASE_AFTER_MS = 3_000;
 // query, so the live label counts through them on the client — this long on
 // each — and holds on the last until the stage ends. Paced so a search that
 // finishes early still showed a few of them, and a slow one is seen to be
-// working through the list rather than stuck. Only the count is shown: the
-// queries themselves are search scaffolding, not something the reader asked.
+// working through the list rather than stuck. The live label shows only the
+// count; the trail lists the phrasings themselves once the stage is recorded.
 export const SEARCH_QUERY_PHASE_MS = 2_000;
 
 // How often the live clock behind these labels ticks (see useStageElapsed).
@@ -117,8 +117,9 @@ export function doneStageLabel(stage: TurnStage, detail: TurnProgressDetail | nu
 export function thinkingDetailLines(detail: TurnProgressDetail | null): string[] {
   if (!detail) return [];
   const lines: string[] = [];
-  // First, because it reframes everything below it: nothing was recomputed.
-  if (detail.source === 'cached') lines.push('Reused from an identical earlier search');
+  // A cache hit (`source: 'cached'`) is not called out: the trail reads the
+  // same as for a fresh search, from the detail the stage carries either way.
+  // The fallbacks are, since they change what the answer was drawn from.
   if (detail.source === 'timeout_fallback') {
     lines.push('Kept the search order — the ranking step took too long');
   }
@@ -126,14 +127,9 @@ export function thinkingDetailLines(detail: TurnProgressDetail | null): string[]
     lines.push('Kept the search order — the ranking step gave an unusable answer');
   }
   if (detail.canonicalQuestion) lines.push(`Searched on: ${detail.canonicalQuestion}`);
-  // How many ways the question was put to the search — the phrasings
-  // themselves are scaffolding and stay out of the trail.
-  if (detail.retrievalQueries?.length) {
-    const count = detail.retrievalQueries.length;
-    lines.push(
-      count === 1 ? 'Searched 1 phrasing of it' : `Searched ${count} phrasings of it`,
-    );
-  }
+  // Every other way the question was put to the search, one per line, so the
+  // reader can see what the shabads were actually found by.
+  detail.retrievalQueries?.forEach((query) => lines.push(`Also searched: ${query}`));
   if (detail.concepts?.length) lines.push(`Concepts: ${detail.concepts.join(', ')}`);
   if (detail.facets?.length) lines.push(`Angles searched: ${detail.facets.join(', ')}`);
   if (detail.intent) lines.push(`Read as a ${detail.intent} question`);

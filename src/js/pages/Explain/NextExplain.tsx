@@ -20,7 +20,9 @@ export default function NextExplain({ shabadId }: { shabadId: number }) {
     <div id="app-root">
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
-          <Layout title={`Shabad ${shabadId} explained - SikhiToTheMax`}>
+          {/* The page names itself after the first line once it is known
+              (see pages/Explain); the id never shows. */}
+          <Layout title="Shabad explained - SikhiToTheMax">
             <Explain shabadId={shabadId} />
           </Layout>
           <Notifier />

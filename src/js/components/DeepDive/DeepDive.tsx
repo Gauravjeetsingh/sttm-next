@@ -27,8 +27,6 @@ const QueryList: React.FC<{ title: string; queries: string[] }> = ({
 interface DeepDiveProps {
   /** The selection as requested. */
   verseIds: number[];
-  /** The selected Shabad, as far as it is known. */
-  shabadId: number | null;
   /** The selected lines as far as they are known — the reader chose them, so
    *  they show from the start, ahead of the dive. */
   selectedLines: SelectedLine[];
@@ -44,7 +42,6 @@ interface DeepDiveProps {
  */
 export const DeepDive: React.FC<DeepDiveProps> = ({
   verseIds,
-  shabadId,
   selectedLines,
   result,
   gurmukhi,
@@ -86,7 +83,6 @@ export const DeepDive: React.FC<DeepDiveProps> = ({
 
       <DeepDiveGraph
         verseIds={verseIds}
-        shabadId={shabadId}
         selectedLines={selectedLines}
         related={related}
         gurmukhi={gurmukhi}

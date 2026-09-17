@@ -114,7 +114,7 @@ const READING = [
 ];
 
 const renderReady = () =>
-  render(<DeepDive verseIds={[16224]} shabadId={1393} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
+  render(<DeepDive verseIds={[16224]} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
 
 describe('DeepDive', () => {
   beforeEach(() => {
@@ -124,10 +124,11 @@ describe('DeepDive', () => {
   });
 
   it('puts the selected lines in the middle, Gurmukhi over translation', () => {
-    render(<DeepDive verseIds={[16224]} shabadId={1393} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
+    render(<DeepDive verseIds={[16224]} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
     const selected = screen.getByRole('article', { name: 'Selected lines' });
     expect(selected).toHaveClass('deep-dive-graph__card--selected');
-    expect(selected).toHaveTextContent('Selected · Shabad 1393');
+    expect(selected).toHaveTextContent('Selected');
+    expect(selected).not.toHaveTextContent('1393');
     expect(within(selected).getByText('ਹਉ ਪਾਪੀ ਤੂੰ ਬਖਸਣਹਾਰੁ ॥')).toHaveAttribute('lang', 'pa');
     expect(within(selected).getByText('I am a sinner, but still you are the forgiver.')).toBeInTheDocument();
   });
@@ -140,7 +141,7 @@ describe('DeepDive', () => {
         DEEP_DIVE.selectedVerses[0],
       ],
     };
-    render(<DeepDive verseIds={[16223, 16224]} shabadId={1393} selectedLines={result.selectedVerses} result={result} gurmukhi={GURMUKHI} />);
+    render(<DeepDive verseIds={[16223, 16224]} selectedLines={result.selectedVerses} result={result} gurmukhi={GURMUKHI} />);
     const selected = screen.getByRole('article', { name: 'Selected lines' });
     expect(within(selected).getByText('The central line of the Shabad.')).toBeInTheDocument();
     expect(within(selected).getByText('I am a sinner, but still you are the forgiver.')).toBeInTheDocument();
@@ -167,7 +168,8 @@ describe('DeepDive', () => {
   it('expands a card into a reader over the graph with every line, the matched one marked', async () => {
     renderReady();
     fireEvent.click(screen.getAllByRole('button', { name: 'Read full Shabad' })[0]);
-    const dialog = screen.getByRole('dialog', { name: 'Shabad 2872' });
+    const dialog = screen.getByRole('dialog', { name: 'Full Shabad' });
+    expect(dialog).not.toHaveTextContent('2872');
     expect(mockLoadShabadReading).toHaveBeenCalledWith(2872);
     expect(within(dialog).getByRole('status', { name: 'Loading the Shabad' })).toBeInTheDocument();
 
@@ -263,7 +265,7 @@ describe('DeepDive', () => {
   });
 
   it('flags each card and its edge by the relation, with the reason as a tooltip and no scores', () => {
-    render(<DeepDive verseIds={[16224]} shabadId={1393} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
+    render(<DeepDive verseIds={[16224]} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
     const nodes = within(screen.getByRole('list', { name: 'Related Shabads' })).getAllByRole('listitem');
     const deepens = within(nodes[0]).getByText('Takes it further');
     expect(deepens).toHaveClass('deep-dive-graph__relation--deepens');
@@ -282,7 +284,7 @@ describe('DeepDive', () => {
 
   it('flags a reinforcing Shabad too', () => {
     const result = { ...DEEP_DIVE, related: [{ ...DEEP_DIVE.related[0], relation: 'supports' as const }] };
-    render(<DeepDive verseIds={[16224]} shabadId={1393} selectedLines={result.selectedVerses} result={result} gurmukhi={GURMUKHI} />);
+    render(<DeepDive verseIds={[16224]} selectedLines={result.selectedVerses} result={result} gurmukhi={GURMUKHI} />);
     expect(screen.getByText('Reinforces')).toHaveClass('deep-dive-graph__relation--supports');
     expect(screen.getByText('Reinforces')).toHaveAttribute('title', expect.stringContaining('the Divine pardons'));
     expect(document.querySelector('.deep-dive-graph__edge')).toHaveClass('deep-dive-graph__edge--supports');
@@ -292,7 +294,7 @@ describe('DeepDive', () => {
     render(
       <DeepDive
         verseIds={[16224]}
-        shabadId={1393}
+       
         selectedLines={[{ verseId: 16224, text: 'I am a sinner, but still you are the forgiver.' }]}
         result={null}
         gurmukhi={GURMUKHI}
@@ -311,12 +313,11 @@ describe('DeepDive', () => {
     expect(screen.queryByText('How these were found')).not.toBeInTheDocument();
   });
 
-  it('names the selected lines by id until their text is known', () => {
-    render(<DeepDive verseIds={[16223, 16224]} shabadId={null} selectedLines={[]} result={null} gurmukhi={new Map()} />);
+  it('holds a skeleton for each selected line until its text is known, never its id', () => {
+    render(<DeepDive verseIds={[16223, 16224]} selectedLines={[]} result={null} gurmukhi={new Map()} />);
     const selected = screen.getByRole('article', { name: 'Selected lines' });
-    expect(selected).toHaveTextContent('Verse 16223');
-    expect(selected).toHaveTextContent('Verse 16224');
-    expect(selected.querySelector('.deep-dive-graph__skeleton')).toBeNull();
+    expect(selected).not.toHaveTextContent(/1622[34]/);
+    expect(selected.querySelectorAll('.deep-dive-graph__verse .deep-dive-graph__skeleton')).toHaveLength(2);
   });
 
   it('makes no claim about reinforcing or taking further when the reranker did not run', () => {
@@ -331,20 +332,20 @@ describe('DeepDive', () => {
         wholeShabadFit: null,
       })),
     };
-    render(<DeepDive verseIds={[16224]} shabadId={1393} selectedLines={fallback.selectedVerses} result={fallback} gurmukhi={GURMUKHI} />);
+    render(<DeepDive verseIds={[16224]} selectedLines={fallback.selectedVerses} result={fallback} gurmukhi={GURMUKHI} />);
     expect(screen.getByRole('status')).toHaveTextContent('The nearer a card, the closer its teaching.');
     expect(screen.getByRole('status')).not.toHaveTextContent(/reinforce|take it further/);
   });
 
   it('still shows the selected card when nothing related came back', () => {
-    render(<DeepDive verseIds={[16224]} shabadId={1393} selectedLines={DEEP_DIVE.selectedVerses} result={{ ...DEEP_DIVE, related: [] }} gurmukhi={GURMUKHI} />);
+    render(<DeepDive verseIds={[16224]} selectedLines={DEEP_DIVE.selectedVerses} result={{ ...DEEP_DIVE, related: [] }} gurmukhi={GURMUKHI} />);
     expect(screen.getByRole('status')).toHaveTextContent(/No other Shabad came close enough/);
     expect(screen.getByRole('article', { name: 'Selected lines' })).toBeInTheDocument();
     expect(within(screen.getByRole('list', { name: 'Related Shabads' })).queryByRole('listitem')).not.toBeInTheDocument();
   });
 
   it('zooms with the buttons, which carry zoom icons rather than glyphs', () => {
-    render(<DeepDive verseIds={[16224]} shabadId={1393} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
+    render(<DeepDive verseIds={[16224]} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
     expect(canvasScale()).toBe(1);
     expect(screen.getByRole('button', { name: 'Zoom in' }).querySelector('svg')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Zoom out' })).not.toHaveTextContent(/[+−-]/);
@@ -355,8 +356,43 @@ describe('DeepDive', () => {
     expect(canvasScale()).toBeCloseTo(0.8);
   });
 
+  it('zooms with a trackpad pinch, which arrives as a ctrl+wheel, but not a plain scroll', () => {
+    render(<DeepDive verseIds={[16224]} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
+    const viewport = screen.getByTestId('deep-dive-canvas').parentElement!;
+    fireEvent.wheel(viewport, { deltaY: -50 });
+    expect(canvasScale()).toBe(1);
+    // Fingers apart: 50px of delta would double the scale.
+    expect(fireEvent.wheel(viewport, { deltaY: -25, ctrlKey: true })).toBe(false);
+    expect(canvasScale()).toBeCloseTo(Math.SQRT2);
+    // Fingers together, and no further than the floor.
+    fireEvent.wheel(viewport, { deltaY: 500, ctrlKey: true });
+    expect(canvasScale()).toBeCloseTo(0.4);
+  });
+
+  it('zooms with two fingers, about the point between them', () => {
+    render(<DeepDive verseIds={[16224]} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
+    const canvas = screen.getByTestId('deep-dive-canvas');
+    const viewport = canvas.parentElement!;
+    fireEvent.pointerDown(viewport, { pointerId: 1, pointerType: 'touch', clientX: 100, clientY: 100 });
+    fireEvent.pointerDown(viewport, { pointerId: 2, pointerType: 'touch', clientX: 200, clientY: 100 });
+    expect(viewport).toHaveClass('deep-dive-graph__viewport--dragging');
+    // Fingers spread from 100px to 150px apart: 1.5x, with the canvas point
+    // that was under the midpoint (150, 100) under the new midpoint (175, 100).
+    fireEvent.pointerMove(viewport, { pointerId: 2, clientX: 250, clientY: 100 });
+    expect(canvas.style.transform).toBe('translate(-50px, -50px) scale(1.5)');
+    // Past the ceiling the scale holds, though the midpoint still leads.
+    fireEvent.pointerMove(viewport, { pointerId: 2, clientX: 400, clientY: 100 });
+    expect(canvas.style.transform).toBe('translate(10px, -60px) scale(1.6)');
+    // Lifting one finger ends the pinch; the other pans.
+    fireEvent.pointerUp(viewport, { pointerId: 2 });
+    fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 110, clientY: 130 });
+    expect(canvas.style.transform).toBe('translate(20px, -30px) scale(1.6)');
+    fireEvent.pointerUp(viewport, { pointerId: 1 });
+    expect(viewport).not.toHaveClass('deep-dive-graph__viewport--dragging');
+  });
+
   it('offers a new dive from each card, handing its line over so the next page shows it at once', () => {
-    render(<DeepDive verseIds={[16224]} shabadId={1393} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
+    render(<DeepDive verseIds={[16224]} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
     const nodes = within(screen.getByRole('list', { name: 'Related Shabads' })).getAllByRole('listitem');
     const dive = within(nodes[0]).getByRole('link', { name: 'Dive from here' });
     expect(dive).toHaveAttribute('href', '/deep-dive/32271?shabad=2872');
@@ -397,7 +433,7 @@ describe('DeepDive', () => {
   });
 
   it('keeps both query lists out of the graph, in a folded panel', () => {
-    render(<DeepDive verseIds={[16224]} shabadId={1393} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
+    render(<DeepDive verseIds={[16224]} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
     const panel = screen.getByText('How these were found').closest('details');
     expect(panel).not.toHaveAttribute('open');
     expect(within(panel!).getByRole('heading', { name: 'The same principle' })).toBeInTheDocument();

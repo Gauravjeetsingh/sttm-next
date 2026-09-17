@@ -3,6 +3,7 @@ import React from 'react';
 import { useStageElapsed } from '@/hooks/use-stage-elapsed';
 import {
   formatStepDuration,
+  liveStageLabel,
   runningStepLabel,
   thinkingDetailLines,
   type ThinkingStep,
@@ -16,14 +17,17 @@ interface KhalisAiThinkingProps {
 }
 
 /**
- * The trail of passes a Khalis AI turn took, as a collapsed disclosure under
- * the answer — each step naming what that pass decided rather than just which
- * phase ran. Built from the backend's `progress` events (see `ai-thinking`),
- * and rendered both while the turn streams (the trail grows as it goes) and
- * after it settles, so an answer can be read back against how it was reached.
+ * The status of a Khalis AI turn and the trail of passes it took, as one
+ * disclosure under the answer: while the turn runs, bouncing dots beside a
+ * label naming the current stage — "Searching Gurbani (2 of 3)…" — which
+ * settles to "How this answer was reached" (dots gone) once the answer lands. Opening it
+ * lists each pass, naming what that pass decided rather than just which phase
+ * ran. Built from the backend's `progress` events (see `ai-thinking`).
  *
- * Collapsed by default: it is there for the reader who wants to check the
- * working, not something the answer has to be read past.
+ * Shown from the moment the turn starts (with nothing to open until the first
+ * progress event) so a long turn reads as progress rather than a stall, and
+ * kept after it settles, collapsed, so an answer can be read back against how
+ * it was reached without having to be read past.
  */
 export const KhalisAiThinking: React.FC<KhalisAiThinkingProps> = ({
   steps,
@@ -40,18 +44,58 @@ export const KhalisAiThinking: React.FC<KhalisAiThinkingProps> = ({
     running ? `${running.stage}-${running.emittedAt ?? ''}-${steps?.length ?? 0}` : null,
   );
 
-  if (!steps?.length) return null;
+  if (!steps?.length && !turnRunning) return null;
+
+  const classes = [
+    'khalis-ai-thinking',
+    turnRunning && 'khalis-ai-thinking--running',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  // Present tense while the answer is still on its way: there is no answer
+  // yet to have been reached. Before the first progress event the stage is
+  // unknown, and the label says only that the question has been asked.
+  const status = turnRunning
+    ? liveStageLabel(running?.stage ?? null, elapsedMs, running?.detail ?? null)
+    : 'How this answer was reached';
+
+  const summary = (
+    <>
+      {/* Only while running: still dots beside a settled answer would read as
+          something still loading. */}
+      {turnRunning && (
+        <span className="khalis-ai-thinking__dots" aria-hidden="true">
+          <span className="khalis-ai-thinking__dot" />
+          <span className="khalis-ai-thinking__dot" />
+          <span className="khalis-ai-thinking__dot" />
+        </span>
+      )}
+      {/* A live region, so a screen reader hears the stage move on. */}
+      <span className="khalis-ai-thinking__status" role="status">
+        {status}
+      </span>
+      {!turnRunning && (
+        <span className="khalis-ai-thinking__count">
+          {steps!.length === 1 ? '1 step' : `${steps!.length} steps`}
+        </span>
+      )}
+    </>
+  );
+
+  // Nothing to open yet: the status row alone.
+  if (!steps?.length) {
+    return (
+      <div className={classes}>
+        <div className="khalis-ai-thinking__summary">{summary}</div>
+      </div>
+    );
+  }
 
   return (
-    <details className={`khalis-ai-thinking${className ? ` ${className}` : ''}`}>
-      <summary className="khalis-ai-thinking__summary">
-        {/* Present tense while the answer is still on its way: there is no
-            answer yet to have been reached. */}
-        {turnRunning ? 'Thinking…' : 'How this answer was reached'}
-        <span className="khalis-ai-thinking__count">
-          {steps.length === 1 ? '1 step' : `${steps.length} steps`}
-        </span>
-      </summary>
+    <details className={classes}>
+      <summary className="khalis-ai-thinking__summary">{summary}</summary>
       <ol className="khalis-ai-thinking__steps">
         {steps.map((step, index) => {
           const lines = thinkingDetailLines(step.detail);
@@ -67,8 +111,9 @@ export const KhalisAiThinking: React.FC<KhalisAiThinkingProps> = ({
               </p>
               {lines.length > 0 && (
                 <ul className="khalis-ai-thinking__detail">
-                  {lines.map((line) => (
-                    <li key={line}>{line}</li>
+                  {lines.map((line, lineIndex) => (
+                    // Two phrasings can read the same; the index keeps them apart.
+                    <li key={`${lineIndex}-${line}`}>{line}</li>
                   ))}
                 </ul>
               )}

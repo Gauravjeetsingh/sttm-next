@@ -9,9 +9,8 @@ import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon, cn } fro
 import { setSearchTabIndex, setKhalisAiLayout } from '@/features/search/searchSlice';
 import { setSearchPanelOpen } from '@/features/actions';
 import { SEARCH_TYPES } from '@/constants';
-import { getShabadList, translationMap, transliterationMap } from '@/util';
+import { getShabadId, getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
-import { KhalisAiTyping } from '@/components/KhalisAiTyping';
 import { KhalisAiEmptyTurn } from './KhalisAiEmptyTurn';
 import { KhalisAiSupportNotice } from './KhalisAiSupportNotice';
 import { KhalisAiThinking } from '@/components/KhalisAiThinking';
@@ -19,9 +18,8 @@ import type { ShabadListItem as Suggestion } from '@/util/shabad/get-shabad-list
 import SearchForm, { type SearchFormRenderProps } from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
-import { aiTurnStageRunKey, type ConversationTurn } from '@/hooks/use-khalis-ai-turn';
-import { useStageElapsed } from '@/hooks/use-stage-elapsed';
-import { liveStageLabel } from '@/util/ai-thinking';
+import { type ConversationTurn, explainCommand } from '@/hooks/use-khalis-ai-turn';
+import { toExplainVerses } from '@/util/explain-api';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
   DEFAULT_SEARCH_SOURCE,
@@ -38,6 +36,7 @@ import {
 import { ShabadExplainPreview } from '@/components/ShabadExplain/ShabadExplainPreview';
 import { inlineMarkdown } from '@/util/inline-markdown';
 import { ExplainShabadChip } from './ExplainShabadChip';
+import { KhalisAiFeedback } from './KhalisAiFeedback';
 import { KhalisAiRateLimitNotice } from './KhalisAiRateLimitNotice';
 
 interface SearchSidePanelProps {
@@ -534,66 +533,9 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   const lines = shabad?.lines ?? [];
   return (
     <>
-      <div className="ai-answer-card">
-        {/* Only offered in the full-width chat — the split layout already has the
-          Shabad open, so it carries no control of its own, and small screens
-          carry theirs on the shabad block below instead. */}
-        {turn.answer && isFullWidth && !isSmallScreen && (
-          <PrimaryButton
-            className="ai-answer-card__expand"
-            variant="ghost"
-            mode="icon"
-            size="sm"
-            aria-label="Open the Shabad beside the chat"
-            title="Open the Shabad beside the chat"
-            onClick={() => {
-              clickEvent({
-                action: ACTIONS.SIDE_PANEL_TAB_CHANGED,
-                label: 'khalis-ai-layout:split',
-              });
-              dispatch(setKhalisAiLayout('split'));
-              scrollToHighlightedVerse();
-            }}
-          >
-            <Icon name="maximize" />
-          </PrimaryButton>
-        )}
-        <div className="ai-answer-card__body">
-          <div className="ai-answer-card__text">
-            {turn.answer && shabad && (
-              <p className="ai-answer-card__heading">
-                {groundingHeading(shabad.writer, shabad.ang)}
-              </p>
-            )}
-            {/* The answer is model-written, so it can carry inline emphasis;
-              `turn.message` is our own copy and passes through unchanged. */}
-            <p className="ai-answer-card__answer">
-              {turn.answer ? inlineMarkdown(turn.answer) : turn.message}
-            </p>
-          </div>
-          {/* Only in the full-width chat: the split layout has the whole Shabad
-            open in the reading pane beside it. */}
-          {turn.answer && isFullWidth && !isSmallScreen && lines.length > 0 && (
-            <div className="ai-answer-card__shabad" ref={shabadRef}>
-              {lines.map((line) => (
-                <p
-                  key={line.verseId}
-                  ref={line.verseId === groundedVerseId ? groundedRef : undefined}
-                  className={cn(
-                    'ai-answer-card__line',
-                    isGrounded(line.verseId) && 'ai-answer-card__line--grounded',
-                  )}
-                >
-                  {line.unicode}
-                </p>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-      {/* Small screens: the shabad rides in a block of its own, previewing a few
-        lines around the answer verse. Its control closes the chat, leaving the
-        whole shabad on the page behind it. */}
+      {/* Small screens: the shabad rides in a block of its own above the
+        answer, previewing a few lines around the answer verse. Its control
+        closes the chat, leaving the whole shabad on the page behind it. */}
       {turn.answer && isSmallScreen && lines.length > 0 && (
         <div className="ai-answer-card ai-answer-card--shabad">
           <PrimaryButton
@@ -626,7 +568,103 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
           </div>
         </div>
       )}
+      <div className="ai-answer-card">
+        {/* Only offered in the full-width chat — the split layout already has the
+          Shabad open, so it carries no control of its own, and small screens
+          carry theirs on the shabad block above instead. */}
+        {turn.answer && isFullWidth && !isSmallScreen && (
+          <PrimaryButton
+            className="ai-answer-card__expand"
+            variant="ghost"
+            mode="icon"
+            size="sm"
+            aria-label="Open the Shabad beside the chat"
+            title="Open the Shabad beside the chat"
+            onClick={() => {
+              clickEvent({
+                action: ACTIONS.SIDE_PANEL_TAB_CHANGED,
+                label: 'khalis-ai-layout:split',
+              });
+              dispatch(setKhalisAiLayout('split'));
+              scrollToHighlightedVerse();
+            }}
+          >
+            <Icon name="maximize" />
+          </PrimaryButton>
+        )}
+        <div className="ai-answer-card__body">
+          {/* Only in the full-width chat: the split layout has the whole Shabad
+            open in the reading pane beside it. First in the row, so the
+            shabad reads before the answer drawn from it. */}
+          {turn.answer && isFullWidth && !isSmallScreen && lines.length > 0 && (
+            <div className="ai-answer-card__shabad" ref={shabadRef}>
+              {lines.map((line) => (
+                <p
+                  key={line.verseId}
+                  ref={line.verseId === groundedVerseId ? groundedRef : undefined}
+                  className={cn(
+                    'ai-answer-card__line',
+                    isGrounded(line.verseId) && 'ai-answer-card__line--grounded',
+                  )}
+                >
+                  {line.unicode}
+                </p>
+              ))}
+            </div>
+          )}
+          <div className="ai-answer-card__text">
+            {turn.answer && shabad && (
+              <p className="ai-answer-card__heading">
+                {groundingHeading(shabad.writer, shabad.ang)}
+              </p>
+            )}
+            {/* The answer is model-written, so it can carry inline emphasis;
+              `turn.message` is our own copy and passes through unchanged. */}
+            <p className="ai-answer-card__answer">
+              {turn.answer ? inlineMarkdown(turn.answer) : turn.message}
+            </p>
+          </div>
+        </div>
+      </div>
     </>
+  );
+};
+
+/**
+ * Under an answer: a way into the whole Shabad it was drawn from, as an
+ * explain turn (`/explain <shabadId>`) appended to the thread. The reading
+ * pane's own verses are used when the Shabad is the one open beside the chat
+ * (nothing refetched); otherwise the command fetches them by id. Hidden while
+ * a turn is generating, as the composer is.
+ */
+const AITurnExplain: React.FC<{ turn: ConversationTurn; busy: boolean }> = ({ turn, busy }) => {
+  const { shabadData, explainShabad, askFollowUp } = useShabadContext();
+  const shabadId = Number(turn.selectedShabadId);
+  if (busy || !turn.answer || !Number.isSafeInteger(shabadId) || shabadId <= 0) return null;
+
+  const onPage =
+    shabadData?.info && String(getShabadId(shabadData.info)) === String(shabadId)
+      ? toExplainVerses(shabadData.gurbani ?? [])
+      : [];
+
+  return (
+    <div className="khalis-ai-chat__explain">
+      <PrimaryButton
+        variant="outline"
+        size="sm"
+        shape="circle"
+        type="button"
+        className="khalis-ai-chat__command"
+        leftIcon={<Icon name="sparkles" className="sui-icon--sm" />}
+        onClick={() => {
+          clickEvent({ action: ACTIONS.EXPLAIN_SHABAD_CLICKED, label: `answer:${shabadId}` });
+          if (onPage.length) explainShabad(shabadId, onPage);
+          else askFollowUp(explainCommand(shabadId));
+        }}
+      >
+        Go deeper into this Shabad
+      </PrimaryButton>
+    </div>
   );
 };
 
@@ -652,16 +690,10 @@ const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   );
 };
 
-const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
+const AITurn: React.FC<{ turn: ConversationTurn; busy: boolean }> = ({ turn, busy }) => {
   // A turn that ended without an answer: no match, refused, or an error.
   const isTerminalEmpty =
     turn.status === 'no_match' || turn.status === 'refused' || turn.status === 'error';
-  const runningStep = turn.thinking[turn.thinking.length - 1];
-  const stageLabel = liveStageLabel(
-    turn.stage,
-    useStageElapsed(aiTurnStageRunKey(turn)),
-    runningStep?.detail ?? null,
-  );
 
   return (
     <div className="khalis-ai-chat__turn">
@@ -669,19 +701,17 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
         {turn.question}
       </div>
       <div className="khalis-ai-chat__message khalis-ai-chat__message--assistant">
-        {/* Outside the status branch below, so the trail is there while the
-            turn is still streaming (it grows a step at a time, headed
-            "Thinking…") and stays put once the answer lands (headed as how
-            it was reached). Renders nothing until the first progress
-            event, and never for an explain turn — that answers from its own
-            endpoint and streams no progress. */}
+        {/* The turn's status while it streams (bouncing dots and the current
+            stage, with the trail growing a step at a time behind it) and,
+            once the answer lands, the collapsed record of how it was reached.
+            Outside the status branch below so it stays put across that
+            change. Renders nothing after a turn that streamed no progress —
+            an explain turn answers from its own endpoint. */}
         <KhalisAiThinking steps={turn.thinking} running={turn.status === 'loading'} />
         {/* Crisis support arrives before the answer and stays with the turn;
             it goes first so it is read before anything else. */}
         {turn.supportResources && <KhalisAiSupportNotice support={turn.supportResources} />}
-        {turn.status === 'loading' ? (
-          <KhalisAiTyping label={stageLabel} />
-        ) : turn.status === 'rate_limited' ? (
+        {turn.status === 'loading' ? null : turn.status === 'rate_limited' ? (
           <KhalisAiRateLimitNotice quota={turn.quota} />
         ) : turn.explanation ? (
           // A `/explain <shabadId>` turn — the explanation's summary with a
@@ -697,6 +727,12 @@ const AITurn: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
         ) : (
           <>
             <AIAnswerCard turn={turn} />
+            {/* Under the answer: a way deeper into its Shabad on the left, and
+                the thumbs on the right. */}
+            <div className="khalis-ai-chat__answer-tools">
+              <AITurnExplain turn={turn} busy={busy} />
+              <KhalisAiFeedback turn={turn} />
+            </div>
             <AITurnRelated turn={turn} />
           </>
         )}
@@ -738,6 +774,12 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   const handleClearChat = useCallback(() => {
     clickEvent({ action: ACTIONS.ASK_CLEAR_CHAT, label: `turns:${conversation.length}` });
     resetConversation();
+    // The URL changes only when the page is showing the chat's own answer —
+    // Ask mode with a question, where the shabad on the page is the one the
+    // chat chose. A shabad the reader came to themselves (the panel opened
+    // from the rail) stays put: clearing the chat must not navigate away from
+    // it, and the shabad page bounces a bare /shabad to a random one.
+    if (!isAISearch || !urlQuery) return;
     // Clear the question params through the Next router (not window.history) so
     // useSearchParams — and the shabad page's `props.q` — reliably update to
     // empty. A raw history.replaceState leaves `props.q` stale, which can
@@ -749,7 +791,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
     params.delete('highlight');
     const qs = params.toString();
     router.replace(qs ? `${ROUTES.SHABAD}?${qs}` : ROUTES.SHABAD, { scroll: false });
-  }, [conversation.length, resetConversation, router, searchParams]);
+  }, [conversation.length, resetConversation, router, searchParams, isAISearch, urlQuery]);
 
   // Auto-switch to AI tab when coming from AI search
   useEffect(() => {
@@ -759,6 +801,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
   }, [isAISearch, urlQuery, dispatch]);
 
   const tabModifier = searchTabIndex === 1 ? 'search-side-panel--ai' : 'search-side-panel--search';
+  const isGenerating = conversation.some((turn) => turn.status === 'loading');
 
   return (
     <aside className={`search-side-panel ${tabModifier} ${isOpen ? 'search-side-panel--open' : ''}`}>
@@ -791,9 +834,11 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                     </div>
                   ) : (
                     <>
-                      {conversation.map((turn) => <AITurn key={turn.id} turn={turn} />)}
+                      {conversation.map((turn) => (
+                        <AITurn key={turn.id} turn={turn} busy={isGenerating} />
+                      ))}
                       {/* Hidden while a turn is still generating. */}
-                      {!conversation.some((turn) => turn.status === 'loading') && (
+                      {!isGenerating && (
                         <div className="khalis-ai-chat__clear">
                           <PrimaryButton
                             variant="outline"
@@ -821,15 +866,14 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
 
                     // Disable the composer and block sending while a turn is
                     // streaming, so a follow-up can't abort the in-flight answer.
-                    busy={conversation.some((turn) => turn.status === 'loading')}
+                    busy={isGenerating}
                     // Don't auto-focus (which pops the mobile keyboard and hides
                     // the loading answer) when a question is already pending —
                     // either we arrived here from a submitted question or a turn
                     // is still generating. The reader can tap the input to ask a
                     // follow-up once they've read the answer.
                     autoFocus={
-                      !((isAISearch && !!urlQuery) ||
-                        conversation.some((turn) => turn.status === 'loading'))
+                      !((isAISearch && !!urlQuery) || isGenerating)
                     }
                     // Bumps whenever a turn's status changes (e.g. loading →
                     // answered) so the "N left today" hint refetches once the

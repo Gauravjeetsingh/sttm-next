@@ -8,3 +8,16 @@ window.HTMLMediaElement.prototype.play = () => {
 window.HTMLMediaElement.prototype.pause = () => {
   /* do nothing */
 };
+
+// jsdom has no PointerEvent, so fireEvent.pointerDown and friends would
+// dispatch a bare Event with no pointerId or coordinates.
+if (typeof window.PointerEvent === 'undefined') {
+  window.PointerEvent = class PointerEvent extends window.MouseEvent {
+    constructor(type, init = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 0;
+      this.pointerType = init.pointerType ?? 'mouse';
+      this.isPrimary = init.isPrimary ?? false;
+    }
+  };
+}
