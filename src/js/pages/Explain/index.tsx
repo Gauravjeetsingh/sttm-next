@@ -9,6 +9,7 @@ import { ShabadExplain } from '@/components/ShabadExplain/ShabadExplain';
 import { ROUTES } from '@/routes';
 import { toShabadURL } from '@/util';
 import { clickEvent, pageView, ACTIONS } from '@/util/analytics';
+import { hasSessionToken, loginWithSso } from '@/util/auth';
 import {
   fetchShabadExplanation,
   loadExplainVerses,
@@ -24,6 +25,7 @@ interface ExplainProps {
 type ExplainState =
   | { status: 'loading' }
   | { status: 'ready'; explanation: ShabadExplanation }
+  | { status: 'login_required' }
   | { status: 'not_found' }
   | { status: 'error'; message: string | null };
 
@@ -35,6 +37,10 @@ type ExplainState =
  * straight from the cache. A shared link or a cleared browser has no cache,
  * and then the page runs the same request the chat would (banidb verses →
  * explain endpoint) and caches the result itself.
+ *
+ * Explaining is for signed-in users only (the same gate the chat's explain
+ * turn applies): signed out, the page asks for a sign-in that returns here,
+ * and requests nothing — not even the cache is read.
  */
 const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
   const router = useRouter();
@@ -47,6 +53,11 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
   }, [shabadId]);
 
   useEffect(() => {
+    if (!hasSessionToken()) {
+      setState({ status: 'login_required' });
+      return undefined;
+    }
+
     const cached = readCachedExplanation(shabadId);
     if (cached) {
       setState({ status: 'ready', explanation: cached });
@@ -124,6 +135,23 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
         <div className="explain-page__state">
           <KhalisAiExplainProgress className="explain-page__progress" />
           <Skeleton count={4} width="100%" />
+        </div>
+      )}
+
+      {state.status === 'login_required' && (
+        <div className="explain-page__state explain-page__state--error" role="alert">
+          <p className="explain-page__state-text">
+            Sign in to use Explain this Shabad. It is only available to signed-in users.
+          </p>
+          <PrimaryButton
+            variant="default"
+            size="sm"
+            shape="circle"
+            type="button"
+            onClick={() => loginWithSso()}
+          >
+            Sign in to continue
+          </PrimaryButton>
         </div>
       )}
 

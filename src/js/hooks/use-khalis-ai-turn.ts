@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { askTurn, regenerateTurn, resetKhalisAiSession, sendTurnFeedback, TurnEvent, TurnStage, KhalisAiQuotaError, type QuotaInfo, type SupportResources, type TurnFeedback } from '@/util/khalis-ai-api';
 import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from '@/util/khalis-ai-ids';
-import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
+import { hasSessionToken } from '@/util/auth';
 import {
   fetchShabadExplanation,
   loadExplainVerses,
@@ -334,6 +334,11 @@ export function parseExplainCommand(question: string): ExplainCommand | null {
 // by util/ai-turn-notice.
 export const SHABAD_NOT_FOUND = 'SHABAD_NOT_FOUND';
 export const INVALID_EXPLAIN_COMMAND = 'INVALID_EXPLAIN_COMMAND';
+export const LOGIN_REQUIRED = 'LOGIN_REQUIRED';
+
+/** What a signed-out reader is told when they try to explain a shabad. */
+export const LOGIN_REQUIRED_MESSAGE =
+  'Sign in to use Explain this Shabad. It is only available to signed-in users.';
 
 export interface KhalisAiConversation {
   turns: ConversationTurn[];
@@ -385,14 +390,7 @@ const CONVERSATION_AUTH_KEY = 'khalis-ai:conversation-auth';
 // the resolved `user`, so it's stable from first paint and unaffected by the
 // async /user fetch.
 function currentAuthStamp(): 'in' | 'out' {
-  try {
-    if (typeof window === 'undefined') return 'out';
-    const stored = window.localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN);
-    const queryToken = new URLSearchParams(window.location.search).get('token');
-    return stored || queryToken ? 'in' : 'out';
-  } catch {
-    return 'out';
-  }
+  return hasSessionToken() ? 'in' : 'out';
 }
 
 // A turn is worth persisting only once it reaches a terminal state — a
@@ -532,6 +530,10 @@ export function useKhalisAiConversation(): KhalisAiConversation {
   // from the explain endpoint, which bypasses runFor entirely: no tester
   // routing, no legacy fallback, no backend chat session. `load` supplies the
   // verses — the reading pane's own, or a fetch by id for a typed command.
+  //
+  // Explaining is for signed-in users only. A signed-out reader still gets the
+  // command posted as their message, answered by a sign-in notice in place of
+  // the explanation (see KhalisAiEmptyTurn), and nothing is requested.
   const runExplain = useCallback(
     (
       shabadId: number,
@@ -540,6 +542,18 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     ) => {
       const id = conversationTurnId();
       const question = explainCommand(shabadId);
+      if (!hasSessionToken()) {
+        const notice: ConversationTurn = {
+          id,
+          question,
+          ...INITIAL,
+          status: 'error',
+          code: LOGIN_REQUIRED,
+          message: LOGIN_REQUIRED_MESSAGE,
+        };
+        setTurns((prev) => (replace ? [notice] : [...prev, notice]));
+        return;
+      }
       const turn: ConversationTurn = { id, question, ...INITIAL, status: 'loading' };
       setTurns((prev) => (replace ? [turn] : [...prev, turn]));
 
