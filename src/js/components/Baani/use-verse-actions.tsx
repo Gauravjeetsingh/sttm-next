@@ -132,7 +132,7 @@ export function useVerseActions({
     // page shows it before its request answers.
     items.push({
       icon: 'sparkles',
-      label: 'Deep dive',
+      label: 'Explore Gurbani',
       onClick: (verse) => {
         clickEvent({
           action: ACTIONS.DEEP_DIVE_OPENED,

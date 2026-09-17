@@ -8,8 +8,8 @@ import { clickEvent, ACTIONS } from '@/util/analytics';
 
 /**
  * Frames the shabad while deep dive mode is on: a border around the lines
- * with "Deep dive mode is on" and a Cancel button set into its top edge, so
- * the whole shabad reads as the thing to choose from. Once "Deep dive" is
+ * with "Explore Gurbani mode is on" and a Cancel button set into its top edge, so
+ * the whole shabad reads as the thing to choose from. Once "Explore Gurbani" is
  * picked from the shabad actions the frame stays until a line is clicked
  * (Baani opens its deep dive), Cancel, or Escape. Off, it renders only its
  * children.
@@ -36,8 +36,8 @@ export const DeepDiveFrame: React.FC<{ children: React.ReactNode }> = ({ childre
         <h4 id="deep-dive-frame-heading" className="deep-dive-frame__heading" role="status">
           <Icon name="sparkles" className="deep-dive-frame__icon" size={16} />
           <span>
-            <span className="deep-dive-frame__mode">Deep dive</span> mode is on
-            <span className="deep-dive-frame__hint"> — choose a line</span>
+            <span className="deep-dive-frame__mode">Explore Gurbani</span> mode is on
+            <span className="deep-dive-frame__hint"> — choose a verse</span>
           </span>
         </h4>
         <PrimaryButton

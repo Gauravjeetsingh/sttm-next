@@ -1,29 +1,30 @@
-// Per-source indicators for English and Punjabi translations.
+// Telling apart several translations of one language.
 //
-// With more than one English source ticked, label each translation in the
-// first verse with a small initials chip. Subsequent verses use a quiet,
-// source-coloured dot that becomes the initials while that translation line
-// is hovered. This keeps the source order legible without repeating a label
-// beside every line. The Meanings settings panel reuses the tint on each
-// selected source card, so the picker doubles as the legend.
+// With more than one English (or Punjabi) source ticked, a verse carries two
+// or three translations of the same language stacked one under the other,
+// and unmarked they run together into what reads as a single paragraph. Two
+// things set them apart: each source stands a full unit gap from the next —
+// the same distance as any two parts of the verse card — and every
+// translation ends with the source's initials in small quiet type ("— MS"),
+// which become the source's full name while the translation is hovered.
 //
 // Gated on `.multi-english-sources` / `.multi-punjabi-sources`, which
 // Baani.tsx sets on the verse container only when 2+ sources for that language
-// are on; fullscreen (projector) view is deliberately left out.
+// are on; fullscreen (projector) view is deliberately left out. Split view
+// gives each source its own column, so nothing is needed there.
 //
 // DOM hook: the library's <Translation> puts the source key straight into the
 // blockquote's class list (`class="sui-gurbani-translation manmohan singh"`),
 // so `[class*="manmohan singh"]` is the only per-source handle we have today.
 // If @khalisfoundation/sikhi-ui ever emits a `data-source` attribute instead,
-// swap the two selector helpers below and nothing else needs to change.
+// swap the selector helpers below and nothing else needs to change.
 
 @use 'sass:list';
 
 // source key → (initials, display name, tint). Keys match
 // ENGLISH_TRANSLATION_LANGUAGES and the shabad.ts accessor map; initials match
-// the Meanings source cards (CARD_INITIALS). Tints are mid-luminance so the
-// chip fill reads on both light and dark pages; text uses of the tint are
-// mixed toward the theme foreground (see `source-text-color`) for contrast.
+// the Meanings source cards (CARD_INITIALS), which tint their initials chip
+// from this table when selected.
 //
 // Order matters for one pair: "prof sahib singh short" contains
 // "prof sahib singh", so its rule must come later to win the tie.
@@ -52,14 +53,15 @@ $punjabi-translation-sources: (
   @return '.sui-gurbani-translation[class*="#{$key}"]';
 }
 
-// Reading mode renders one <p> per source with inline spans for each verse,
-// so its one label belongs on the paragraph.
-@function source-paragraph-selector($key) {
-  @return '.sui-reading-mode-baani-translation:has(> .sui-gurbani-reading-translation[class*="#{$key}"])';
-}
-
 @function punjabi-source-block-selector($key) {
   @return '.sui-gurbani-steek[class*="#{$key}"]';
+}
+
+// Reading mode renders one <p> per source with inline spans for each verse;
+// the paragraph is what gets set off and labelled, matched by the source it
+// holds.
+@function source-paragraph-selector($key) {
+  @return '.sui-reading-mode-baani-translation:has(> .sui-gurbani-reading-translation[class*="#{$key}"])';
 }
 
 @function punjabi-source-paragraph-selector($key) {
@@ -80,16 +82,101 @@ $punjabi-source-paragraphs: ();
   $punjabi-source-paragraphs: list.append($punjabi-source-paragraphs, punjabi-source-paragraph-selector($key), comma);
 }
 
-// Label text colour: the tint pulled toward the theme's foreground so it
-// darkens on light pages and lightens on dark ones without a second table.
-@function source-text-color() {
-  @return color-mix(in srgb, var(--translation-source-tint) 65%, var(--sui-semantic-foreground-default));
+// The trailing label: small caps-height type in the UI face, kept on the
+// translation's last line, in the subtle foreground — a light grey that reads
+// as a footnote rather than a badge — the same for every source, since a
+// colour per source pulled the eye more than it told apart. Hovering the
+// initials floats the full name above them (useTranslationSourceTooltip
+// reads `--translation-source-name` off the block and places the tooltip).
+@mixin source-label {
+  &::after {
+    content: '— ' var(--translation-source-initials);
+    margin-left: 0.6em;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: 0.6em;
+    font-weight: var(--sui-typography-font-weights-medium);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: 0.1em;
+    white-space: nowrap;
+    color: var(--sui-semantic-foreground-subtle);
+    user-select: none;
+    pointer-events: none;
+  }
 }
 
-// Keep marker geometry independent of the user's translation font size. A
-// fixed leading gutter places dots, rectangles and initials inside each row
-// like bullets without shifting the text on hover.
-$source-marker-gutter: 34px;
+// The tooltip itself: a small dark pill fixed to the viewport, centred on the
+// point the hook gives it and lifted clear of the line. Fades in rather than
+// popping, and never catches the pointer, so moving onto it cannot close it.
+.translation-source-tooltip {
+  position: fixed;
+  z-index: 20;
+  transform: translate(-50%, calc(-100% - 6px));
+  padding: 4px 8px;
+  border-radius: var(--sui-radii-sm);
+  background: var(--sui-semantic-foreground-default);
+  color: var(--sui-semantic-background-page);
+  font-family: var(--sui-typography-fonts-primary);
+  font-size: var(--sui-typography-font-sizes-xs);
+  font-weight: var(--sui-typography-font-weights-medium);
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: translation-source-tooltip-in 120ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes translation-source-tooltip-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+// Mixed view stacks a language's source blocks inside one container with no
+// spacing of its own, so each block after the first opens a unit gap above
+// itself (`--verse-unit-gap`, set with the card's own spacing in
+// _shabad-page.scss). Reading mode needs nothing: its paragraphs are already
+// a unit gap apart through the container's flex gap.
+@mixin source-gap {
+  margin-top: var(--verse-unit-gap);
+}
+
+// Mixed view renders one block per source under the verse
+// (`…-translation-english`, `…-steek-<language>`), even when that source has
+// nothing for this verse. Only blocks with a translation in them count: the
+// gap opens above every such block that follows another, so an empty source
+// in between neither adds a gap nor breaks the chain.
+.multi-english-sources {
+  // Hand each block its initials, name and tint; the label below is
+  // source-agnostic.
+  @each $key, $meta in $english-translation-sources {
+    #{source-block-selector($key)},
+    #{source-paragraph-selector($key)} {
+      --translation-source-initials: '#{list.nth($meta, 1)}';
+      --translation-source-name: '#{list.nth($meta, 2)}';
+      --translation-source-tint: #{list.nth($meta, 3)};
+    }
+  }
+
+  .sui-mixed-view-baani-translation-english:has(.sui-gurbani-translation)
+    ~ .sui-mixed-view-baani-translation-english:has(.sui-gurbani-translation) {
+    @include source-gap;
+  }
+
+  // The English blockquote holds its text directly, so the label follows the
+  // last line; in reading mode the paragraph holds every verse, one label.
+  :is(.sui-mixed-view-baani, .sui-split-view-baani) :is(#{$source-blocks}):not(:empty),
+  :is(#{$source-paragraphs}) {
+    @include source-label;
+  }
+}
 
 .multi-punjabi-sources {
   @each $key, $meta in $punjabi-translation-sources {
@@ -101,196 +188,29 @@ $source-marker-gutter: 34px;
     }
   }
 
-  :is(.sui-mixed-view-baani, .sui-split-view-baani) :is(#{$punjabi-source-blocks}),
+  // Sikhi UI renders an empty steek block when the source object exists but
+  // has no text for this verse; those must not open a gap.
+  [class*='sui-mixed-view-baani-steek-']:has(.sui-gurbani-steek:not(:empty))
+    ~ [class*='sui-mixed-view-baani-steek-']:has(.sui-gurbani-steek:not(:empty)) {
+    @include source-gap;
+  }
+
+  // The steek blockquote wraps its text in a block <div>, so the label goes on
+  // that inner div to stay on the text's last line rather than a line of its
+  // own. (The inner div inherits the custom properties from the blockquote.)
+  :is(.sui-mixed-view-baani, .sui-split-view-baani) :is(#{$punjabi-source-blocks}) > div:not(:empty),
   :is(#{$punjabi-source-paragraphs}) {
-    position: relative;
-    padding-left: $source-marker-gutter;
-
-    // Sikhi UI can render an empty steek block when the source object exists
-    // but has no text for this verse. Do not leave an orphaned marker behind.
-    &:empty::before,
-    &:empty::after {
-      content: none;
-    }
-
-    // Punjabi sources use a small rectangle rather than the English dot, so
-    // the two language systems stay visually distinct.
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0.65em;
-      left: 13px;
-      width: 8px;
-      height: 5px;
-      border-radius: 1px;
-      background: source-text-color();
-      pointer-events: none;
-      transition: opacity 120ms ease;
-    }
-
-    &::after {
-      content: var(--translation-source-initials);
-      position: absolute;
-      top: 0.3em;
-      left: 0;
-      display: inline-block;
-      padding: 2px 5px;
-      border-radius: var(--sui-radii-sm);
-      background: color-mix(in srgb, var(--translation-source-tint) 18%, var(--sui-semantic-background-page));
-      color: source-text-color();
-      font-family: var(--sui-typography-fonts-primary);
-      font-size: 10px;
-      font-weight: var(--sui-typography-font-weights-semibold);
-      letter-spacing: 0.06em;
-      line-height: 1.4;
-      text-transform: uppercase;
-      white-space: nowrap;
-      user-select: none;
-      pointer-events: none;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 120ms ease;
-    }
-
-    &:hover::before {
-      opacity: 0;
-    }
-
-    &:hover::after {
-      opacity: 1;
-      visibility: visible;
-    }
-  }
-
-  .sui-mixed-view-baani-wrapper:first-child
-    .sui-mixed-view-baani-steek
-    .sui-gurbani-line:first-child
-    > :is(#{$punjabi-source-blocks})::before,
-  .sui-split-view-baani-wrapper
-    > .sui-split-view-baani-steek:first-child
-    > :is(#{$punjabi-source-blocks}):first-child::before,
-  :is(#{$punjabi-source-paragraphs})::before {
-    opacity: 0;
-  }
-
-  .sui-mixed-view-baani-wrapper:first-child
-    .sui-mixed-view-baani-steek
-    .sui-gurbani-line:first-child
-    > :is(#{$punjabi-source-blocks})::after,
-  .sui-split-view-baani-wrapper
-    > .sui-split-view-baani-steek:first-child
-    > :is(#{$punjabi-source-blocks}):first-child::after,
-  :is(#{$punjabi-source-paragraphs})::after {
-    opacity: 1;
-    visibility: visible;
+    @include source-label;
   }
 }
 
-.multi-english-sources {
-  // Hand each block its initials, name and tint; everything below is
-  // source-agnostic.
-  @each $key, $meta in $english-translation-sources {
-    #{source-block-selector($key)},
-    #{source-paragraph-selector($key)} {
-      --translation-source-initials: '#{list.nth($meta, 1)}';
-      --translation-source-name: '#{list.nth($meta, 2)}';
-      --translation-source-tint: #{list.nth($meta, 3)};
-    }
-  }
-
-  :is(.sui-mixed-view-baani, .sui-split-view-baani) :is(#{$source-blocks}),
-  :is(#{$source-paragraphs}) {
-    position: relative;
-    padding-left: $source-marker-gutter;
-
-    // A source may be available elsewhere in the Shabad but empty for this
-    // verse. Its row should not show a dot or initials without translation.
-    &:empty::before,
-    &:empty::after {
-      content: none;
-    }
-
-    // Later verses get a small source-coloured dot in the gutter.
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0.65em;
-      left: 14px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: source-text-color();
-      pointer-events: none;
-      transition: opacity 120ms ease;
-    }
-
-    // The initials occupy the same gutter position and replace the dot on
-    // hover. They remain visible for the first verse (the legend) below.
-    &::after {
-      content: var(--translation-source-initials);
-      position: absolute;
-      top: 0.3em;
-      left: 0;
-      display: inline-block;
-      padding: 2px 5px;
-      border-radius: var(--sui-radii-sm);
-      background: color-mix(in srgb, var(--translation-source-tint) 18%, var(--sui-semantic-background-page));
-      color: source-text-color();
-      font-family: var(--sui-typography-fonts-primary);
-      font-size: 10px;
-      font-weight: var(--sui-typography-font-weights-semibold);
-      letter-spacing: 0.06em;
-      line-height: 1.4;
-      text-transform: uppercase;
-      white-space: nowrap;
-      user-select: none;
-      pointer-events: none;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 120ms ease;
-    }
-
-    &:hover::before {
-      opacity: 0;
-    }
-
-    &:hover::after {
-      opacity: 1;
-      visibility: visible;
-    }
-  }
-
-  // The first rendered verse is the legend: its labels stay visible. Mixed
-  // and split layouts have different wrappers, so each needs its own precise
-  // first-verse selector.
-  .sui-mixed-view-baani-wrapper:first-child
-    .sui-mixed-view-baani-translation-english
-    > .sui-gurbani-line:first-child
-    > :is(#{$source-blocks})::before,
-  .sui-split-view-baani-wrapper
-    > .sui-split-view-baani-translation:first-child
-    > :is(#{$source-blocks}):first-child::before,
-  :is(#{$source-paragraphs})::before {
-    opacity: 0;
-  }
-
-  .sui-mixed-view-baani-wrapper:first-child
-    .sui-mixed-view-baani-translation-english
-    > .sui-gurbani-line:first-child
-    > :is(#{$source-blocks})::after,
-  .sui-split-view-baani-wrapper
-    > .sui-split-view-baani-translation:first-child
-    > :is(#{$source-blocks}):first-child::after,
-  :is(#{$source-paragraphs})::after {
-    opacity: 1;
-    visibility: visible;
-  }
+// Meanings settings: a selected source card's initials chip takes the
+// source's tint, so the sources chosen read apart from one another in the
+// picker. Scoped to the English tab — Punjabi steek shares some source keys.
+@function source-text-color() {
+  @return color-mix(in srgb, var(--translation-source-tint) 65%, var(--sui-semantic-foreground-default));
 }
 
-// Legend: the selected source card's initials chip takes the same tinted
-// fill as the chips beside the translations, so the picker shows which colour
-// belongs to whom. Scoped to the English tab — Punjabi steek shares some
-// source keys.
 .meanings-settings__source-card--selected[data-language='english'] {
   @each $key, $meta in $english-translation-sources {
     &[data-source='#{$key}'] .meanings-settings__source-card-initials {

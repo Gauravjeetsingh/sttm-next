@@ -192,7 +192,7 @@ describe('DeepDive', () => {
       'href',
       expect.stringContaining('highlight=32271'),
     );
-    expect(within(dialog).getByRole('link', { name: 'Dive from here' })).toHaveAttribute(
+    expect(within(dialog).getByRole('link', { name: 'Explore from here' })).toHaveAttribute(
       'href',
       '/deep-dive/32271?shabad=2872',
     );
@@ -394,7 +394,7 @@ describe('DeepDive', () => {
   it('offers a new dive from each card, handing its line over so the next page shows it at once', () => {
     render(<DeepDive verseIds={[16224]} selectedLines={DEEP_DIVE.selectedVerses} result={DEEP_DIVE} gurmukhi={GURMUKHI} />);
     const nodes = within(screen.getByRole('list', { name: 'Related Shabads' })).getAllByRole('listitem');
-    const dive = within(nodes[0]).getByRole('link', { name: 'Dive from here' });
+    const dive = within(nodes[0]).getByRole('link', { name: 'Explore from here' });
     expect(dive).toHaveAttribute('href', '/deep-dive/32271?shabad=2872');
     // Nothing stashed until the link is followed.
     expect(readDeepDiveHandoff([32271])).toBeNull();
@@ -414,7 +414,7 @@ describe('DeepDive', () => {
       label: 'verses:16224:verse:32271',
     });
     // The second card's line had no Gurmukhi from banidb; the handoff says so.
-    fireEvent.click(within(nodes[1]).getByRole('link', { name: 'Dive from here' }));
+    fireEvent.click(within(nodes[1]).getByRole('link', { name: 'Explore from here' }));
     expect(readDeepDiveHandoff([48010])!.lines[0].gurmukhi).toBe('');
   });
 

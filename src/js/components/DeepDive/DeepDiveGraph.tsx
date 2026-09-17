@@ -587,7 +587,7 @@ export const DeepDiveGraph: React.FC<DeepDiveGraphProps> = ({
       href={deepDiveHref([asSource(target, banidbId, gurmukhi)])}
       onClick={() => diveFromHere(target, banidbId)}
     >
-      Dive from here
+      Explore from here
     </Link>
   );
 

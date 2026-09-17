@@ -28,7 +28,7 @@ export default function NextDeepDive({
         <div className="app-main-content">
           {/* The page names itself after the selected line once it is known
               (see pages/DeepDive); ids never show. */}
-          <Layout title="Deep dive - SikhiToTheMax">
+          <Layout title="Explore Gurbani - SikhiToTheMax">
             {/* Keyed by the selection: a dive from a card is a new page, not
                 the old one with new ids. */}
             <DeepDive

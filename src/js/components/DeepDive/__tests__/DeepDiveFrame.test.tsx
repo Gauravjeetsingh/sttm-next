@@ -35,7 +35,7 @@ describe('DeepDiveFrame', () => {
   it('frames the shabad, saying the mode is on, and cancels', () => {
     mockContext.isDeepDivePicking = true;
     renderFrame();
-    const frame = screen.getByRole('region', { name: /Deep dive mode is on/ });
+    const frame = screen.getByRole('region', { name: /Explore Gurbani mode is on/ });
     expect(frame).toContainElement(screen.getByText('the shabad'));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(mockContext.setDeepDivePicking).toHaveBeenCalledWith(false);

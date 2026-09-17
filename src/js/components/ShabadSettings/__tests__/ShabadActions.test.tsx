@@ -60,12 +60,12 @@ describe('ShabadActions deep dive', () => {
 
   it.each(['menu', 'icons'] as const)('turns deep dive mode on from the %s overflow', (mode) => {
     render(<ShabadActions mode={mode} />);
-    const item = screen.getByRole('button', { name: 'Deep dive' });
+    const item = screen.getByRole('button', { name: 'Explore Gurbani' });
     expect(item).toHaveTextContent('Beta');
     // Last in the desktop overflow; just ahead of "Report a Problem" on mobile.
     const labels = screen.getAllByRole('listitem').map((li) => li.textContent);
     const expectedNext = mode === 'menu' ? 'Report a Problem' : undefined;
-    const deepDiveIndex = labels.findIndex((label) => label?.includes('Deep dive'));
+    const deepDiveIndex = labels.findIndex((label) => label?.includes('Explore Gurbani'));
     expect(labels[deepDiveIndex + 1]).toBe(expectedNext);
     expect(item.querySelector('[data-icon="sparkles"]')).not.toBeNull();
     fireEvent.click(item);
@@ -76,8 +76,8 @@ describe('ShabadActions deep dive', () => {
   it('offers to leave the mode once it is on', () => {
     mockContext.isDeepDivePicking = true;
     render(<ShabadActions mode="menu" />);
-    expect(screen.queryByRole('button', { name: 'Deep dive' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Exit deep dive' }));
+    expect(screen.queryByRole('button', { name: 'Explore Gurbani' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Exit Explore Gurbani' }));
     expect(mockContext.setDeepDivePicking).toHaveBeenCalledWith(false);
   });
 });
