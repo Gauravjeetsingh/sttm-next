@@ -34,6 +34,14 @@ import { clickEvent, ACTIONS } from '@/util/analytics';
 
 const MAX_HISTORY = 50;
 
+// Controller data-flow tracing (matches use-controller-socket's [CTRL-WEB]).
+// Traces the load handlers: incoming request → API fetch → response → render.
+const _ts = () => new Date().toISOString().slice(11, 23);
+const clog = (...a: unknown[]) =>
+  console.log('%c[CTRL-WEB]', 'color:#09c;font-weight:bold', _ts(), ...a);
+const cerr = (...a: unknown[]) =>
+  console.error('%c[CTRL-WEB]', 'color:#e33;font-weight:bold', _ts(), ...a);
+
 interface ControllerVerse extends GurbaniVerse {
   mangalPosition?: string | null;
   [key: string]: unknown;
@@ -220,12 +228,14 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     // after the user has picked a different ceremony, the echo carries
     // the previous ceremony's id. Drop it so we don't overwrite the
     // user's pick.
+    clog('handleCeremony(', { ceremonyID, highlight, fromEcho }, ')');
     const target = navTargetRef.current;
     if (
       fromEcho &&
       target &&
       (target.type !== 'ceremony' || target.id !== ceremonyID)
     ) {
+      clog('  handleCeremony: echo ignored — a newer nav target is active', target);
       return;
     }
     if (!fromEcho) {
@@ -242,6 +252,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       currentCeremony === ceremonyID &&
       (shabadDataRef.current?.verses?.length ?? 0) > 0
     ) {
+      clog('  handleCeremony: same ceremony loaded — moving highlight to', highlight, '(no refetch)');
       if (highlight !== undefined) {
         // Only update the highlight if the incoming verseId actually maps
         // to a row in the local list. Desktop emits its Realm-local
@@ -251,7 +262,10 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
         setShabadData((prev) => {
           if (!prev) return prev;
           const hasRow = prev.verses?.some((v) => v.verseId === highlight);
-          if (!hasRow) return prev;
+          if (!hasRow) {
+            clog('  handleCeremony: echo highlight', highlight, 'not in local rows — keeping current');
+            return prev;
+          }
           return { ...prev, highlight };
         });
       }
@@ -260,11 +274,20 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     setLoading(true);
     setShabadData(null);
     const seq = ++navSeqRef.current;
-    fetch(`${process.env.CEREMONIES_URL}${ceremonyID}`)
-      .then((r) => r.json())
+    const ceremonyUrl = `${process.env.CEREMONIES_URL}${ceremonyID}`;
+    clog('  handleCeremony: fetch', ceremonyUrl, '(seq', seq, ')');
+    fetch(ceremonyUrl)
+      .then((r) => {
+        clog('  handleCeremony: HTTP', r.status, 'for ceremony', ceremonyID);
+        return r.json();
+      })
       .then((data: ShabadData & { verses: unknown[] }) => {
-        if (seq !== navSeqRef.current) return;
+        if (seq !== navSeqRef.current) {
+          clog('  handleCeremony: stale response dropped (seq', seq, '≠', navSeqRef.current, ')');
+          return;
+        }
         if (!data) {
+          cerr('  handleCeremony: empty response for ceremony', ceremonyID);
           setLoading(false);
           return;
         }
@@ -383,6 +406,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
           highlight: validatedHighlight,
           homeId: firstVerseId,
         };
+        clog('  handleCeremony: render ceremony', ceremonyID, '—', processedVerses.length, 'verses, highlight', validatedHighlight);
         setSearchData(null);
         setShabadData(processed);
         setLoading(false);
@@ -391,6 +415,10 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
           'ceremony',
           pickHistoryLabel(data, 'ceremony', ceremonyID)
         );
+      })
+      .catch((err) => {
+        cerr('  handleCeremony: fetch failed for ceremony', ceremonyID, err);
+        if (seq === navSeqRef.current) setLoading(false);
       });
   };
 
@@ -400,12 +428,14 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     homeId?: number,
     fromEcho = false,
   ) => {
+    clog('handleShabad(', { shabadId, highlight, homeId, fromEcho }, ')');
     const target = navTargetRef.current;
     if (
       fromEcho &&
       target &&
       (target.type !== 'shabad' || target.id !== shabadId)
     ) {
+      clog('  handleShabad: echo ignored — a newer nav target is active', target);
       return;
     }
     if (!fromEcho) {
@@ -416,11 +446,23 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     setLoading(true);
     const seq = ++navSeqRef.current;
     const url = encodeURI(buildApiUrl({ id: Number(shabadId), API_URL: process.env.API_URL }));
+    clog('  handleShabad: fetch', url, '(seq', seq, ')');
     fetch(url)
-      .then((r) => r.json())
+      .then((r) => {
+        clog('  handleShabad: HTTP', r.status, 'for shabad', shabadId);
+        return r.json();
+      })
       .then((data: ShabadData) => {
-        if (seq !== navSeqRef.current) return;
-        if (!data) return;
+        if (seq !== navSeqRef.current) {
+          clog('  handleShabad: stale response dropped (seq', seq, '≠', navSeqRef.current, ')');
+          return;
+        }
+        if (!data) {
+          cerr('  handleShabad: empty response for shabad', shabadId);
+          setLoading(false);
+          return;
+        }
+        clog('  handleShabad: got', data.verses?.length ?? 0, 'verses for shabad', shabadId);
         // The controller emits `verse.shabadId` per verse, but BaniDB's shabad
         // response doesn't reliably put shabadId on every verse row — so it can
         // be undefined, and emitting `shabadId: undefined` crashes the desktop on
@@ -439,6 +481,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
           highlight: highlight ?? firstVerseId,
           homeId: homeId ?? highlight ?? firstVerseId,
         };
+        clog('  handleShabad: render shabad', shabadId, '— highlight', processed.highlight, 'homeId', processed.homeId);
         setShabadData(processed);
         setLoading(false);
         addHistoryEntry(
@@ -447,7 +490,8 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
           pickHistoryLabel(data, 'shabad', shabadId, highlight)
         );
       })
-      .catch(() => {
+      .catch((err) => {
+        cerr('  handleShabad: fetch failed for shabad', shabadId, err);
         if (seq === navSeqRef.current) setLoading(false);
       });
   };
@@ -459,12 +503,14 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     mangalPosition = 'above',
     fromEcho = false,
   ) => {
+    clog('handleBani(', { baniID, highlight, baniLength, mangalPosition, fromEcho }, ')');
     const target = navTargetRef.current;
     if (
       fromEcho &&
       target &&
       (target.type !== 'bani' || target.id !== baniID)
     ) {
+      clog('  handleBani: echo ignored — a newer nav target is active', target);
       return;
     }
     if (!fromEcho) {
@@ -479,6 +525,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
       currentBani === baniID &&
       (shabadDataRef.current?.verses?.length ?? 0) > 0
     ) {
+      clog('  handleBani: same bani already loaded — moving highlight to', highlight, '(no refetch)');
       if (highlight !== undefined) {
         // Keep the previous highlight if the incoming verseId doesn't
         // exist locally — desktop may echo back a Realm-local id that
@@ -495,12 +542,25 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     setLoading(true);
     setShabadData(null);
     const seq = ++navSeqRef.current;
-    fetch(`${process.env.BANIS_API_URL}/${baniID}`)
-      .then((r) => r.json())
+    const baniUrl = `${process.env.BANIS_API_URL}/${baniID}`;
+    clog('  handleBani: fetch', baniUrl, '(seq', seq, ')');
+    fetch(baniUrl)
+      .then((r) => {
+        clog('  handleBani: HTTP', r.status, 'for bani', baniID);
+        return r.json();
+      })
       .then((data: ShabadData & { verses: unknown[] }) => {
-        if (seq !== navSeqRef.current) return;
-        if (!data) return;
+        if (seq !== navSeqRef.current) {
+          clog('  handleBani: stale response dropped (seq', seq, '≠', navSeqRef.current, ')');
+          return;
+        }
+        if (!data) {
+          cerr('  handleBani: empty response for bani', baniID);
+          setLoading(false);
+          return;
+        }
         const processedVerses = versesToGurbani(data.verses, baniLength, mangalPosition) as ControllerVerse[];
+        clog('  handleBani: bani', baniID, '→', processedVerses.length, 'verses (len:', baniLength, ')');
         // Validate any caller-supplied highlight against the loaded verse
         // list — same reasoning as in handleCeremony.
         const firstVerseId = processedVerses[0]?.verseId;
@@ -509,6 +569,9 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
             processedVerses.some((v) => v.verseId === highlight)
             ? highlight
             : firstVerseId;
+        if (highlight !== undefined && validatedHighlight !== highlight) {
+          clog('  handleBani: highlight', highlight, 'not in verse list — fell back to first verse', firstVerseId);
+        }
         const processed: ShabadData = {
           ...data,
           type: 'bani',
@@ -516,6 +579,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
           highlight: validatedHighlight,
           homeId: firstVerseId,
         };
+        clog('  handleBani: render bani', baniID, '— highlight', validatedHighlight);
         setSearchData(null);
         setShabadData(processed);
         setLoading(false);
@@ -524,6 +588,10 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
           'bani',
           pickHistoryLabel(data, 'bani', baniID)
         );
+      })
+      .catch((err) => {
+        cerr('  handleBani: fetch failed for bani', baniID, err);
+        if (seq === navSeqRef.current) setLoading(false);
       });
   };
 

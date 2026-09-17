@@ -10,6 +10,18 @@ import {
   clearControllerDisconnect,
 } from '@/features/controller/controllerSlice';
 
+// --- Controller sync logging -------------------------------------------------
+// Verbose, always-on tracing of the web-controller ↔ sync-server ↔ desktop
+// message flow, so a mis-sync can be diagnosed from the browser console with no
+// rebuild. Every hop is tagged `[CTRL-WEB]` + a ms timestamp; grep/filter on it.
+const ts = () => new Date().toISOString().slice(11, 23);
+const clog = (...a: unknown[]) =>
+  console.log('%c[CTRL-WEB]', 'color:#0a7;font-weight:bold', ts(), ...a);
+const cwarn = (...a: unknown[]) =>
+  console.warn('%c[CTRL-WEB]', 'color:#e80;font-weight:bold', ts(), ...a);
+const cerr = (...a: unknown[]) =>
+  console.error('%c[CTRL-WEB]', 'color:#e33;font-weight:bold', ts(), ...a);
+
 export interface ControllerSocket {
   emit: (event: string, payload: unknown) => void;
   on: (event: string, cb: (data: SocketMessage) => void) => void;
@@ -116,6 +128,16 @@ export function useControllerSocket({
   const connectedRef = useRef(false);
   const handlersRef = useRef({ onShabad, onCeremony, onBani, onSettings, onHistory, onDisconnect });
 
+  // The desktop echoes every applied change back to us. For bani/ceremony that
+  // echo carries a lagging verse (its Realm-local crossPlatformId, resolved one
+  // render behind), and applying it drags our highlight to the *previous* verse
+  // — the "shows the previous bani verse" bug. When WE drove the change the web
+  // already holds the right verse from the user's click, so ignore the desktop's
+  // bani/ceremony echo for a short window after we emit — the same idea as the
+  // `host === 'sttm-web'` self-echo skip, but for the desktop's round-trip.
+  const lastWebNavAtRef = useRef(0);
+  const ECHO_SUPPRESS_MS = 2500;
+
   const isPaused = useSelector(
     (state: { controller?: { isPaused?: boolean } }) => Boolean(state.controller?.isPaused)
   );
@@ -124,7 +146,17 @@ export function useControllerSocket({
 
   const wrapSocket = (raw: ControllerSocket): ControllerSocket => ({
     emit: (event, payload) => {
-      if (isPausedRef.current) return;
+      if (isPausedRef.current) {
+        cwarn('EMIT skipped (paused):', event, payload);
+        return;
+      }
+      const pType = (payload as { type?: string } | undefined)?.type;
+      if (pType === 'bani' || pType === 'ceremony') {
+        // Remember we just drove a bani/ceremony change, so the desktop's echo
+        // of it (arriving shortly) can be ignored instead of lagging our verse.
+        lastWebNavAtRef.current = Date.now();
+      }
+      clog('EMIT →', event, payload);
       raw.emit(event, payload);
     },
     on: (event, cb) => raw.on(event, cb),
@@ -169,6 +201,7 @@ export function useControllerSocket({
 
   useEffect(() => {
     if (!disconnectRequested) return;
+    cwarn('disconnect requested (redux) — tearing down socket');
     const sock = rawSocketRef.current as unknown as { close?: () => void; disconnect?: () => void } | null;
     sock?.disconnect?.();
     sock?.close?.();
@@ -183,11 +216,18 @@ export function useControllerSocket({
   }, [disconnectRequested, dispatch]);
 
   const connect = (code: string, pin: string) => {
+    const joinUrl = `${process.env.SYNC_API_URL}sync/join/${code}`;
+    clog('CONNECT start — code:', code, '| joining:', joinUrl);
     setLoading(true);
-    fetch(`${process.env.SYNC_API_URL}sync/join/${code}`)
-      .then((r) => r.json())
+    fetch(joinUrl)
+      .then((r) => {
+        clog('join HTTP', r.status, r.statusText);
+        return r.json();
+      })
       .then(({ data, error: err }: JoinResponse) => {
+        clog('join response:', { data, error: err });
         if (err || data === undefined) {
+          cerr('CONNECT failed — bad code / no namespace', { error: err });
           errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'code' });
           setError(err);
           setCodeError(true);
@@ -199,14 +239,22 @@ export function useControllerSocket({
 
         const ns = data.namespaceString;
         const ioFactory = (window as unknown as SocketWindow).io;
-        if (!ns || typeof ioFactory !== 'function') return;
+        if (!ns || typeof ioFactory !== 'function') {
+          cerr('CONNECT abort — missing namespace or window.io not loaded', {
+            ns,
+            hasIo: typeof ioFactory,
+          });
+          return;
+        }
 
+        clog('opening socket namespace:', `${process.env.SYNC_API_URL}${ns}`);
         const newSocket = ioFactory(`${process.env.SYNC_API_URL}${ns}`);
         rawSocketRef.current = newSocket;
         const wrapped = wrapSocket(newSocket);
         socketRef.current = wrapped;
 
         // request-control should always go through (it's the join handshake, not a sync event)
+        clog('EMIT → data (request-control) pin:', pin);
         newSocket.emit('data', {
           host: 'sttm-web',
           type: 'request-control',
@@ -214,6 +262,7 @@ export function useControllerSocket({
         });
 
         newSocket.on('close', () => {
+          cwarn('socket "close" received — disconnecting');
           setConnected(false);
           setError(false);
           setNamespaceString('');
@@ -222,7 +271,9 @@ export function useControllerSocket({
         });
 
         newSocket.on('data', (d) => {
+          clog('RECV ← data:', d);
           if (d.type === 'response-control') {
+            clog('  → response-control, success:', d.success);
             if (d.success) {
               clickEvent({ action: ACTIONS.CONTROLLER_CONNECTED, label: ns });
               setConnected(true);
@@ -234,6 +285,7 @@ export function useControllerSocket({
               setDesktopSettings(d.settings || null);
               setLoading(false);
             } else {
+              cerr('  → response-control FAILED — wrong pin');
               errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'pin' });
               setConnected(false);
               setError(true);
@@ -244,18 +296,42 @@ export function useControllerSocket({
             return;
           }
 
-          if (d.verseChange || d.host === 'sttm-web') return;
+          if (d.verseChange || d.host === 'sttm-web') {
+            clog('  → skipped (verseChange or own echo):', {
+              verseChange: d.verseChange,
+              host: d.host,
+            });
+            return;
+          }
 
           const h = handlersRef.current;
-          if (d.type === 'shabad' && d.id !== undefined) h.onShabad?.(d.id, d.highlight, d.homeId);
+          if (d.type === 'shabad' && d.id !== undefined) {
+            clog('  → shabad id:', d.id, 'highlight:', d.highlight, 'homeId:', d.homeId);
+            h.onShabad?.(d.id, d.highlight, d.homeId);
+          }
           // Prefer `verseId` (BaniDB-global) over `highlight` (which the
           // desktop emits as its Realm-local crossPlatformId — that field
           // never matches anything on web).
-          if (d.type === 'ceremony' && d.id !== undefined)
-            h.onCeremony?.(d.id, d.verseId ?? d.highlight);
-          if (d.type === 'bani' && d.id !== undefined)
-            h.onBani?.(d.id, d.verseId ?? d.highlight, d.baniLength, d.mangalPosition);
+          const sinceWebNav = Date.now() - lastWebNavAtRef.current;
+          const echoSuppressed = sinceWebNav < ECHO_SUPPRESS_MS;
+          if (d.type === 'ceremony' && d.id !== undefined) {
+            if (echoSuppressed) {
+              clog('  → ceremony echo IGNORED (web drove nav', sinceWebNav, 'ms ago — avoids stale-verse loop)');
+            } else {
+              clog('  → ceremony id:', d.id, 'verseId:', d.verseId, 'highlight:', d.highlight);
+              h.onCeremony?.(d.id, d.verseId ?? d.highlight);
+            }
+          }
+          if (d.type === 'bani' && d.id !== undefined) {
+            if (echoSuppressed) {
+              clog('  → bani echo IGNORED (web drove nav', sinceWebNav, 'ms ago — avoids stale-verse loop)');
+            } else {
+              clog('  → bani id:', d.id, 'verseId:', d.verseId, 'highlight:', d.highlight, 'len:', d.baniLength);
+              h.onBani?.(d.id, d.verseId ?? d.highlight, d.baniLength, d.mangalPosition);
+            }
+          }
           if (d.type === 'history' && d.action) {
+            clog('  → history action:', d.action, 'entries:', d.entries?.length ?? (d.entry ? 1 : 0));
             h.onHistory?.({
               action: d.action,
               entries: d.entries,
@@ -263,6 +339,7 @@ export function useControllerSocket({
             });
           }
           if (d.type === 'settings' && d.settings) {
+            clog('  → settings:', d.settings);
             // Merge instead of replace so a partial payload (or one where the
             // desktop emits NaN for fields it can't resolve) doesn't blow away
             // the rest of the settings we already had from response-control.
@@ -288,6 +365,7 @@ export function useControllerSocket({
         });
       })
       .catch((err: unknown) => {
+        cerr('CONNECT network error:', err);
         errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'network' });
         setError(err);
         setPinError(false);
