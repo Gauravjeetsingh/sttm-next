@@ -195,7 +195,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ verseIds, shabadHint = null }) => {
 
   // The browser tab too: the line once it is known, never the ids.
   useEffect(() => {
-    document.title = `Deep dive${firstLine ? `: ${firstLine}` : ''} - SikhiToTheMax`;
+    document.title = `Explore Gurbani${firstLine ? `: ${firstLine}` : ''} - SikhiToTheMax`;
   }, [firstLine]);
 
   return (
@@ -205,7 +205,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ verseIds, shabadHint = null }) => {
           {backButton && (
             <div className="deep-dive-page__toolbar">{backButton}</div>
           )}
-          <p className="deep-dive-page__eyebrow">Khalis AI · Deep dive</p>
+          <p className="deep-dive-page__eyebrow">Khalis AI · Explore Gurbani</p>
           <h1
             className={`deep-dive-page__title${firstGurmukhi ? ' deep-dive-page__title--gurmukhi' : ''}`}
             lang={firstGurmukhi ? 'pa' : undefined}
@@ -237,7 +237,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ verseIds, shabadHint = null }) => {
             role="alert"
           >
             <p className="deep-dive-page__state-text">
-              The deep dive couldn&apos;t be prepared right now.
+              This exploration couldn&apos;t be prepared right now.
               {state.message ? ` (${state.message})` : ''}
             </p>
             {state.retryable && (

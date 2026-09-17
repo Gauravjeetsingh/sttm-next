@@ -385,6 +385,15 @@ blockquote {
   gap: 24px;
 }
 
+// One rhythm inside a verse card: the Gurmukhi line, the transliteration,
+// each translation and the steek all sit the same distance apart, and so do
+// two translations of one language (see _translation-sources.scss, which
+// reads the token).
+.sui-mixed-view-baani-wrapper {
+  --verse-unit-gap: var(--sui-spacing-2);
+  gap: var(--verse-unit-gap);
+}
+
 .shabad-content>div {
   margin-bottom: 1rem;
 }

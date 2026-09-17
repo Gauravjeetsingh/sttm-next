@@ -247,7 +247,7 @@ export async function fetchDeepDive(
     const problem = toRecord(await res.json().catch(() => null));
     const message = str(problem.detail) || str(problem.title);
     throw new DeepDiveError(
-      message ? `${message} (${res.status})` : `deep dive request failed: ${res.status}`,
+      message ? `${message} (${res.status})` : `Explore Gurbani request failed: ${res.status}`,
       res.status,
       str(problem.code) || null,
       problem.retryable === true,

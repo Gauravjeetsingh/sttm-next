@@ -140,7 +140,7 @@ describe('fetchDeepDive', () => {
     });
     const error = await fetchDeepDive([16224]).catch((e: unknown) => e);
     expect(error).toMatchObject({
-      message: 'deep dive request failed: 502',
+      message: 'Explore Gurbani request failed: 502',
       status: 502,
       code: null,
       retryable: false,

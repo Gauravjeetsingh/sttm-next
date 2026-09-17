@@ -125,7 +125,7 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
 
   // PopupMenu currently types labels as strings even though it renders any
   // React node. Keep normal labels untouched and use a node only where the
-  // Beta badge must sit after the Deep Dive text.
+  // Beta badge must sit after the Explore Gurbani text.
   const actionLabel = (action: ActionItem): string =>
     (action.beta ? (
       <span className="shabad-actions__menu-label">
@@ -136,7 +136,7 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
 
   const deepDiveAction: ActionItem = {
     name: 'sparkles',
-    label: isDeepDivePicking ? 'Exit deep dive' : 'Deep dive',
+    label: isDeepDivePicking ? 'Exit Explore Gurbani' : 'Explore Gurbani',
     beta: true,
     onClick: handleDeepDive,
   };
