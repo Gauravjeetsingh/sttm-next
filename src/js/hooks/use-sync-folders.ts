@@ -4,6 +4,7 @@ import { useGetUser } from './use-get-user';
 import { saveFolders } from '@/util/folders-api';
 import { getSharedFolders } from './folders-sync-cache';
 import { consumeFolderSaveSkip } from './folders-sync-control';
+import { useRefetchOnFocus } from './use-refetch-on-focus';
 import {
   hydrateFolders,
   resetFolders,
@@ -166,8 +167,11 @@ export function useSyncFolders() {
   ) as FoldersState | undefined;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initialSyncDone = useRef(false);
+  // Bumps when the tab regains focus, so a folder deleted on another device
+  // (e.g. the Sundar Gutka app) is pulled without a full re-login.
+  const refetchNonce = useRefetchOnFocus();
 
-  // On user login: fetch from server and merge.
+  // On user login (and on tab refocus): fetch from server and merge.
   useEffect(() => {
     if (!user?.nameID) {
       initialSyncDone.current = false;
@@ -252,8 +256,8 @@ export function useSyncFolders() {
     return () => {
       cancelled = true;
     };
-    // Only run on user login/logout, not on every folders change.
-  }, [user?.nameID]);
+    // Run on user login/logout and on tab refocus, not on every folders change.
+  }, [user?.nameID, refetchNonce]);
 
   // On Redux folders changes: debounced PUT to server.
   useEffect(() => {
