@@ -58,6 +58,49 @@ describe('mergeFolders (login merge)', () => {
     expect(folders.map((f) => f.name)).toEqual(['One', 'Two', 'Local Only']);
   });
 
+  // Regression (SG app → web): a folder deleted on another device was
+  // resurrected on the web's next sync because mergeFolders always re-appended a
+  // local folder missing from the server. A confirmed-synced (unsynced:false)
+  // folder now gone from the server is a remote delete → drop it.
+  it('drops a confirmed-synced (unsynced:false) folder the server no longer has', () => {
+    const server = { folders: [folder('s1', 'One', [])] };
+    const local = {
+      folders: [
+        folder('s1', 'One', []),
+        { ...folder('gone', 'Deleted On App', []), unsynced: false },
+      ],
+    };
+    const { folders } = mergeFolders(server, local);
+    expect(folders.map((f) => f.name)).toEqual(['One']);
+  });
+
+  it('keeps a fresh offline (unsynced:true) folder missing from the server', () => {
+    const server = { folders: [folder('s1', 'One', [])] };
+    const local = {
+      folders: [{ ...folder('new', 'Offline New', []), unsynced: true }],
+    };
+    const { folders } = mergeFolders(server, local);
+    expect(folders.map((f) => f.name)).toEqual(['One', 'Offline New']);
+  });
+
+  it('keeps a pre-flag (unsynced undefined) folder missing from the server', () => {
+    const server = { folders: [folder('s1', 'One', [])] };
+    const local = { folders: [folder('legacy', 'Pre-flag', [])] };
+    const { folders } = mergeFolders(server, local);
+    expect(folders.map((f) => f.name)).toEqual(['One', 'Pre-flag']);
+  });
+
+  it('drops a confirmed-synced item the server no longer has from a matched folder', () => {
+    const server = { folders: [folder('f', 'F', [bani('a', 10)])] };
+    const local = {
+      folders: [
+        folder('f', 'F', [bani('a', 10), { ...bani('gone', 11), unsynced: false }]),
+      ],
+    };
+    const { folders } = mergeFolders(server, local);
+    expect(folders[0].items.map((i) => i.id)).toEqual(['a']);
+  });
+
   // Regression: a freshly added item vanished on reload because the merged
   // folder inherited the server's older `updatedAt`, so the follow-up PUT lost
   // the server's strictly-greater last-write-wins guard (silent no-op), the
