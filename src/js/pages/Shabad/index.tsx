@@ -106,20 +106,32 @@ const Shabad = (props: Props) => {
     }
   }, [currentTurn?.selectedShabadId]);
 
-  // Keep the URL authoritative: when the latest AI turn selects a different
-  // shabad, navigate through Next.js so useSearchParams updates props.id.
+  // Keep the URL authoritative: when the latest AI turn selects a shabad,
+  // navigate through Next.js so useSearchParams updates props.id. Each
+  // resolved turn is followed once (keyed by turn + shabad, so a regenerated
+  // turn is followed again): after that the reader may open an earlier turn's
+  // shabad from the chat (the answer card's expand control sets `id` and
+  // `highlight`), and the pane must stay on it rather than snap back here.
+  const followedTurnRef = useRef<string | null>(null);
   useEffect(() => {
     const selectedShabadId = currentTurn?.selectedShabadId;
-    if (
-      !isFromAskQuestion ||
-      !selectedShabadId ||
-      selectedShabadId === props.id
-    ) return;
+    if (!isFromAskQuestion || !currentTurn || !selectedShabadId) return;
+    const key = `${currentTurn.id}:${selectedShabadId}`;
+    if (followedTurnRef.current === key) return;
+    const isFirst = followedTurnRef.current === null;
+    followedTurnRef.current = key;
+    // Mounted with a shabad already in the URL — a reload, or a turn's shabad
+    // opened from the chat on another page — that shabad stays.
+    if (isFirst && props.id) return;
 
     const params = new URLSearchParams(searchParams.toString());
+    // A highlight pinned by opening an earlier turn's shabad; the new turn's
+    // own answer verse (currentTurn.groundedVerseId) takes over below.
+    if (selectedShabadId === props.id && !params.has('highlight')) return;
     params.set('id', selectedShabadId);
+    params.delete('highlight');
     router.replace(ROUTES.SHABAD + '?' + params.toString(), { scroll: false });
-  }, [currentTurn?.selectedShabadId, isFromAskQuestion, props.id, router, searchParams]);
+  }, [currentTurn, isFromAskQuestion, props.id, router, searchParams]);
 
   // Drive the existing answer-gated UI (ShabadMeta hides until ready) from the
   // newest turn.
@@ -129,10 +141,14 @@ const Shabad = (props: Props) => {
       setRephrasedTranslation(null);
       return;
     }
-    // An explain turn answers about the shabad already showing — it must not
-    // put the reading pane back on a skeleton while it streams.
+    // The skeleton (and the hidden meta) only while a question streams with
+    // nothing to show yet — the first ask, before any shabad has resolved. A
+    // follow-up keeps the shabad already showing until it resolves its own
+    // (the pane then follows it, see resolvedId), and an explain turn answers
+    // about the shabad already showing, so neither goes back to a skeleton.
+    const hasShabad = Boolean(props.id || lastResolvedShabadIdRef.current);
     setRephrasedTranslationLoading(
-      currentTurn?.status === 'loading' && !isExplainTurn(currentTurn),
+      currentTurn?.status === 'loading' && !isExplainTurn(currentTurn) && !hasShabad,
     );
     if (currentTurn?.answer) {
       setRephrasedTranslation({
@@ -144,6 +160,7 @@ const Shabad = (props: Props) => {
   }, [
     currentTurn,
     isFromAskQuestion,
+    props.id,
     setRephrasedTranslation,
     setRephrasedTranslationLoading,
   ]);
