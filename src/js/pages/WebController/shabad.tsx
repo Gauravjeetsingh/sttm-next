@@ -55,6 +55,14 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
     });
   }, [socket, onActiveVerseChange]);
 
+  // GurbaniVerseList calls this with the active verse's DOM node whenever the
+  // highlight moves (verse click, arrow-key navigation, or a controller/socket
+  // update). Scroll it into view so the selection never walks off-screen — the
+  // list wasn't following the highlight during arrow-key navigation.
+  const scrollHighlightIntoView = useCallback((node: HTMLDivElement | null) => {
+    node?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, []);
+
   const handleVerseClick = useCallback(
     (verseId: number) => {
       const lineIndex = data.verses?.findIndex((v) => v.verseId === verseId) ?? -1;
@@ -92,6 +100,7 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
         verses={data.verses}
         unicode
         highlight={activeVerseId}
+        highlightRef={scrollHighlightIntoView}
         fontSize={1.125}
         translationFontSize={0.8}
         transliterationFontSize={0.8}
