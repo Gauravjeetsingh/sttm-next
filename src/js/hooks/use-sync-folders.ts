@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useGetUser } from './use-get-user';
 import { saveFolders } from '@/util/folders-api';
+import { useWindowFocusSignal } from '@khalisfoundation/sikhi-ui';
 import { getSharedFolders } from './folders-sync-cache';
 import { consumeFolderSaveSkip } from './folders-sync-control';
-import { useRefetchOnFocus } from './use-refetch-on-focus';
 import {
   hydrateFolders,
   resetFolders,
@@ -169,7 +169,7 @@ export function useSyncFolders() {
   const initialSyncDone = useRef(false);
   // Bumps when the tab regains focus, so a folder deleted on another device
   // (e.g. the Sundar Gutka app) is pulled without a full re-login.
-  const refetchNonce = useRefetchOnFocus();
+  const focusSignal = useWindowFocusSignal();
 
   // On user login (and on tab refocus): fetch from server and merge.
   useEffect(() => {
@@ -257,7 +257,7 @@ export function useSyncFolders() {
       cancelled = true;
     };
     // Run on user login/logout and on tab refocus, not on every folders change.
-  }, [user?.nameID, refetchNonce]);
+  }, [user?.nameID, focusSignal]);
 
   // On Redux folders changes: debounced PUT to server.
   useEffect(() => {
