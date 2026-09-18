@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useGetUser } from './use-get-user';
 import { saveFolders } from '@/util/folders-api';
 import { getSharedFolders } from './folders-sync-cache';
+import { useRefetchOnFocus } from './use-refetch-on-focus';
 import { consumeFolderSaveSkip } from './folders-sync-control';
 import {
   hydratePothi,
@@ -232,8 +233,12 @@ export function useSyncPothi() {
   ) as PothiState | undefined;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initialSyncDone = useRef(false);
+  // Bumps when the tab regains focus, so we re-pull the server and reflect a
+  // folder deleted on another device (e.g. the Sundar Gutka app) without a
+  // full re-login.
+  const refetchNonce = useRefetchOnFocus();
 
-  // On user login: fetch from server, filter to mypothi, merge.
+  // On user login (and on tab refocus): fetch from server, filter to mypothi, merge.
   useEffect(() => {
     if (!user?.nameID) {
       initialSyncDone.current = false;
@@ -347,7 +352,7 @@ export function useSyncPothi() {
     return () => {
       cancelled = true;
     };
-  }, [user?.nameID]);
+  }, [user?.nameID, refetchNonce]);
 
   // On pothi.folders changes: debounced PUT.
   useEffect(() => {
