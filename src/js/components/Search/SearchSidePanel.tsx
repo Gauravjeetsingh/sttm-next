@@ -594,10 +594,13 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
           </PrimaryButton>
         )}
         <div className="ai-answer-card__body">
-          {/* Only in the full-width chat: the split layout has the whole Shabad
-            open in the reading pane beside it. First in the row, so the
-            shabad reads before the answer drawn from it. */}
-          {turn.answer && isFullWidth && !isSmallScreen && lines.length > 0 && (
+          {/* The grounded shabad, first so it reads before the answer drawn
+            from it: beside the answer in the full-width chat, stacked above
+            it in the split layout's narrow panel (the reading pane beside the
+            chat shows the whole Shabad, but the highlighted verses should
+            still sit with the answer). Small screens carry their own
+            preview block above the card instead. */}
+          {turn.answer && !isSmallScreen && lines.length > 0 && (
             <div className="ai-answer-card__shabad" ref={shabadRef}>
               {lines.map((line) => (
                 <p
