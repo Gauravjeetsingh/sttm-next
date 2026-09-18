@@ -18,6 +18,10 @@ export interface BaniItem {
   preview?: string;
   /** Pinned to the top (MyPothi only; typed here for the shared unified list). */
   pinned?: boolean;
+  /** Not yet confirmed-synced to the server (set on local create, cleared by
+   *  `markFoldersSynced`). Lets the merge tell a fresh offline item from one
+   *  deleted on another device. */
+  unsynced?: boolean;
 }
 
 // Reserved for cross-source rendering — SG folders themselves never
@@ -35,6 +39,8 @@ export interface ShabadItem {
   preview?: string;
   /** Pinned to the top (MyPothi only; typed here for the shared unified list). */
   pinned?: boolean;
+  /** Not yet confirmed-synced to the server (see BaniItem.unsynced). */
+  unsynced?: boolean;
 }
 
 export type FolderItem = ShabadItem | BaniItem;
@@ -55,6 +61,11 @@ export interface Folder {
   isPublic?: boolean;
   /** Pinned to the top (MyPothi only; typed here for the shared unified list). */
   pinned?: boolean;
+  /** Not yet confirmed-synced to the server (set on local create, cleared by
+   *  `markFoldersSynced`). Lets `mergeFolders` distinguish a fresh offline
+   *  folder (keep & push) from one deleted on another device (drop) — without
+   *  it every server-removed folder was resurrected on the next sync. */
+  unsynced?: boolean;
 }
 
 export interface FoldersState {
@@ -93,6 +104,9 @@ const foldersSlice = createSlice({
           items: [],
           createdAt: ts,
           updatedAt: ts,
+          // Fresh, not-yet-synced — so a later remote delete is a delete, not
+          // a resurrection (see mergeFolders).
+          unsynced: true,
         });
       },
       prepare(name: string) {
@@ -126,7 +140,9 @@ const foldersSlice = createSlice({
           (i) => i.type === 'bani' && i.baaniId === action.payload.item.baaniId,
         );
         if (dup) return;
-        folder.items.push(action.payload.item);
+        // Mark unsynced so a later remote delete of this item drops it instead
+        // of resurrecting it on the next merge.
+        folder.items.push({ ...action.payload.item, unsynced: true });
         folder.updatedAt = now();
       },
       prepare(input: {
@@ -234,6 +250,27 @@ const foldersSlice = createSlice({
     hydrateFolders(_state, action: PayloadAction<FoldersState>) {
       return action.payload;
     },
+    // Clear the `unsynced` flag on folders/items the server now reflects
+    // (called after a successful sync/save with the exact folder + item ids).
+    // Anything not in the payload keeps `unsynced: true` and isn't lost. Once
+    // cleared, a later remote delete is treated as a delete (dropped by the
+    // merge), not a fresh offline folder (resurrected).
+    markFoldersSynced(
+      state,
+      action: PayloadAction<{ id: string; itemIds: string[] }[]>,
+    ) {
+      const byId = new Map(
+        action.payload.map((f) => [f.id, new Set(f.itemIds)] as const),
+      );
+      for (const folder of state.folders) {
+        const itemIds = byId.get(folder.id);
+        if (!itemIds) continue;
+        folder.unsynced = false;
+        for (const item of folder.items) {
+          if (itemIds.has(item.id)) item.unsynced = false;
+        }
+      }
+    },
     // Clear all folder state — dispatched when a different account signs in (or
     // on logout) so the next user's sync doesn't merge/leak the previous user's
     // folders (a session ending drops only the token, not this persisted slice).
@@ -258,6 +295,7 @@ export const {
   reorderFolders,
   setFolderPublic,
   hydrateFolders,
+  markFoldersSynced,
   resetFolders,
   setFoldersSyncedUser,
 } = foldersSlice.actions;
