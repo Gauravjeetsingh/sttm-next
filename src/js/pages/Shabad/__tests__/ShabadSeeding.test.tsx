@@ -147,4 +147,13 @@ describe('Shabad page — seeding the chat from the URL question', () => {
     rerender(page('What is peace?'));
     expect(mockSetRephrasedTranslationLoading).toHaveBeenLastCalledWith(false);
   });
+
+  it('keeps the shabad already showing while a follow-up streams', () => {
+    mockConversation = [
+      { question: 'What is peace?', status: 'answered', selectedShabadId: '1' },
+      { question: 'And contentment?', status: 'loading' },
+    ];
+    render(<Shabad random={false} highlight="" id="1" q="What is peace?" type="9" />);
+    expect(mockSetRephrasedTranslationLoading).toHaveBeenLastCalledWith(false);
+  });
 });

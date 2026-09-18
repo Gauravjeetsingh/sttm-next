@@ -3,7 +3,7 @@ import type { GurbaniVerse, ShabadInfo } from '@/types/shabad';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { ROUTES } from '@/routes';
 import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon, cn } from '@khalisfoundation/sikhi-ui';
 import { setSearchTabIndex, setKhalisAiLayout } from '@/features/search/searchSlice';
@@ -521,6 +521,55 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   // previewing a few lines, and its control closes the panel to reveal the
   // whole shabad on the page underneath.
   const isSmallScreen = useMediaQuery('(max-width: 1024px)');
+  // Every expand control opens THIS turn's shabad in the reading pane — not
+  // whatever the pane happens to show (the newest turn's, or the page the
+  // panel was opened on). The URL gets `id`, the answer verse as `highlight`
+  // and `type=ask`: BaaniPageLayout resets the panel on every URL change and
+  // keeps it open only for an ask URL, so without `type` the chat would close
+  // under the reader (a shabad page opened from the rail carries none). On
+  // the shabad page the URL is amended in place, keeping the chat params;
+  // from any other page it navigates there. A different shabad remounts the
+  // pane and Baani scrolls to its highlight itself; the same shabad is
+  // scrolled here.
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  // Small screens close the panel to reveal the shabad. When the URL changes
+  // that close has to wait for the change to land: the layout's effect
+  // re-opens the panel on the ask URL, and runs after this component's
+  // effects, so the close is queued behind that flush.
+  const closePanelOnParamsRef = useRef<string | null>(null);
+  useEffect(() => {
+    const pending = closePanelOnParamsRef.current;
+    if (pending === null) return;
+    closePanelOnParamsRef.current = null;
+    if (pending !== searchParams.toString()) return;
+    queueMicrotask(() => dispatch(setSearchPanelOpen(false)));
+  }, [searchParams, dispatch]);
+  const openInReadingPane = ({ closePanel = false } = {}) => {
+    if (!turn.selectedShabadId) {
+      if (closePanel) dispatch(setSearchPanelOpen(false));
+      scrollToHighlightedVerse();
+      return;
+    }
+    const onShabadPage = pathname === ROUTES.SHABAD;
+    const params = new URLSearchParams(onShabadPage ? searchParams.toString() : '');
+    params.set('type', String(SEARCH_TYPES.ASK_A_QUESTION));
+    params.set('id', turn.selectedShabadId);
+    if (groundedVerseId) params.set('highlight', groundedVerseId);
+    else params.delete('highlight');
+    const next = params.toString();
+    const sameShabad = onShabadPage && searchParams.get('id') === turn.selectedShabadId;
+    if (next !== searchParams.toString()) {
+      if (closePanel) closePanelOnParamsRef.current = next;
+      const url = `${ROUTES.SHABAD}?${next}`;
+      if (onShabadPage) router.replace(url, { scroll: false });
+      else router.push(url);
+    } else if (closePanel) {
+      dispatch(setSearchPanelOpen(false));
+    }
+    if (sameShabad) scrollToHighlightedVerse();
+  };
   useEffect(() => {
     const column = shabadRef.current;
     const line = groundedRef.current;
@@ -548,8 +597,7 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
             title="Open the full Shabad"
             onClick={() => {
               clickEvent({ action: ACTIONS.SIDE_PANEL_CLOSED, label: 'khalis-ai:open-shabad' });
-              dispatch(setSearchPanelOpen(false));
-              scrollToHighlightedVerse();
+              openInReadingPane({ closePanel: true });
             }}
           >
             <Icon name="maximize" />
@@ -570,34 +618,37 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
         </div>
       )}
       <div className="ai-answer-card">
-        {/* Only offered in the full-width chat — the split layout already has the
-          Shabad open, so it carries no control of its own, and small screens
-          carry theirs on the shabad block above instead. */}
-        {turn.answer && isFullWidth && !isSmallScreen && (
+        {/* Opens this turn's Shabad in the reading pane beside the chat — from
+          the full-width chat that also switches to the split layout. Small
+          screens carry theirs on the shabad block above instead. */}
+        {turn.answer && !isSmallScreen && (
           <PrimaryButton
             className="ai-answer-card__expand"
             variant="ghost"
             mode="icon"
             size="sm"
-            aria-label="Open the Shabad beside the chat"
-            title="Open the Shabad beside the chat"
+            aria-label="Open this Shabad beside the chat"
+            title="Open this Shabad beside the chat"
             onClick={() => {
               clickEvent({
                 action: ACTIONS.SIDE_PANEL_TAB_CHANGED,
-                label: 'khalis-ai-layout:split',
+                label: isFullWidth ? 'khalis-ai-layout:split' : `khalis-ai:open-shabad:${turn.selectedShabadId}`,
               });
-              dispatch(setKhalisAiLayout('split'));
-              scrollToHighlightedVerse();
+              if (isFullWidth) dispatch(setKhalisAiLayout('split'));
+              openInReadingPane();
             }}
           >
             <Icon name="maximize" />
           </PrimaryButton>
         )}
         <div className="ai-answer-card__body">
-          {/* Only in the full-width chat: the split layout has the whole Shabad
-            open in the reading pane beside it. First in the row, so the
-            shabad reads before the answer drawn from it. */}
-          {turn.answer && isFullWidth && !isSmallScreen && lines.length > 0 && (
+          {/* The grounded shabad, first so it reads before the answer drawn
+            from it: beside the answer in the full-width chat, stacked above
+            it in the split layout's narrow panel (the reading pane beside the
+            chat shows the whole Shabad, but the highlighted verses should
+            still sit with the answer). Small screens carry their own
+            preview block above the card instead. */}
+          {turn.answer && !isSmallScreen && lines.length > 0 && (
             <div className="ai-answer-card__shabad" ref={shabadRef}>
               {lines.map((line) => (
                 <p
