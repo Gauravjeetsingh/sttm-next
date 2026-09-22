@@ -3,8 +3,6 @@ import { useRouter } from 'next/navigation';
 import { SearchBar } from '@khalisfoundation/sikhi-ui';
 import type { SearchBarProps } from '@khalisfoundation/sikhi-ui';
 import { fetchQuota, type QuotaInfo } from '@/util/khalis-ai-api';
-import { useGetUser } from '@/hooks/use-get-user';
-import type { IUser } from '@/types/user';
 // Filters (source / writer / raag) are hidden for Khalis AI for now. The code is
 // kept, commented, so it can be re-enabled — imports, state, the writer/raag
 // fetch, the `filters` object, and the SearchBar props are all commented below.
@@ -83,11 +81,10 @@ export const AskKhalisAI = ({
   const [query, setQuery] = useState(defaultQuery);
   const [source] = useState(defaultSource);
 
-  // Small "N left today" hint. Fetched read-only (no consume) on mount, and
-  // refreshed shortly after asking a follow-up in place. Shown only to a
-  // logged-in reader: the anonymous allowance is a single question, so a count
-  // tells them nothing the limit notice won't when they hit it.
-  const { user } = useGetUser<IUser>();
+  // Small usage hint ("N% usage left"). Fetched read-only (no consume) on mount,
+  // and refreshed shortly after asking a follow-up in place. Shown to everyone,
+  // logged in or not: anonymous callers have their own daily token budget too,
+  // so the percentage is just as meaningful for them.
   const [quota, setQuota] = useState<QuotaInfo | null>(null);
   const refreshQuota = useCallback(() => {
     fetchQuota().then((q) => {
@@ -208,7 +205,7 @@ export const AskKhalisAI = ({
   // });
 
   const quotaText =
-    user && quota && Number.isFinite(quota.remaining) ? quotaHintText(quota) : null;
+    quota && Number.isFinite(quota.remaining) ? quotaHintText(quota) : null;
 
   return (
     <>
