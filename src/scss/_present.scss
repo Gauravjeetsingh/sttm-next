@@ -101,14 +101,22 @@ body.present-open {
     overflow-y: auto;
     @include scrollbar;
 
-    // Multi View: a scrolling stack of shabads, each with its own header and a
-    // divider between them. Children take the full width (not centred slides) so
-    // the dividers span and the per-shabad headers lay out normally.
+    // Multi View: a scrolling stack of shabads, each with a compact header and
+    // a divider between them, verses centred like the single-shabad slide.
+    // Children span the full width (so the dividers and centred text line up),
+    // and the content is centred.
     &--multiview {
       align-items: stretch;
+      text-align: center;
+
+      .present-overlay__multiview-header {
+        margin: 4px 0 20px;
+        font-size: var(--sui-typography-font-sizes-sm);
+        opacity: 0.7;
+      }
 
       .present-overlay__multiview-divider {
-        margin: 24px 0;
+        margin: 32px 0;
       }
     }
 
