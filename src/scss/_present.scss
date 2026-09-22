@@ -110,8 +110,10 @@ body.present-open {
 
       // The page's metadata bar is capped to the content column and centred
       // (max-width + margin: auto). Full-screen has no content column, so drop
-      // both and let the header span the stage like the verses below it.
-      .metadata-shabad,
+      // both and let the header span the stage like the verses below it. The
+      // source rule is `#metadata.metadata-shabad` (an ID), so this override
+      // must carry the ID too to win on specificity.
+      #metadata.metadata-shabad,
       .meta-audio {
         max-width: none;
         margin-left: 0;
