@@ -41,6 +41,10 @@ interface ShabadData {
    *  (ShabadMeta) is suppressed since ListOfShabads renders its own per-shabad
    *  meta. */
   isMultiView?: boolean;
+  /** Multi View only: the shabads kept as structured groups so full-screen
+   *  (Present) can render each with its own header + divider instead of one
+   *  undifferentiated verse run. */
+  multiViewShabads?: { info: any; nav?: any; verses: any[] }[];
 }
 
 interface RephrasedTranslation {

@@ -101,6 +101,17 @@ body.present-open {
     overflow-y: auto;
     @include scrollbar;
 
+    // Multi View: a scrolling stack of shabads, each with its own header and a
+    // divider between them. Children take the full width (not centred slides) so
+    // the dividers span and the per-shabad headers lay out normally.
+    &--multiview {
+      align-items: stretch;
+
+      .present-overlay__multiview-divider {
+        margin: 24px 0;
+      }
+    }
+
     // Paged: centred on the page the way a presenter slide reads — vertically
     // as well as horizontally, text included — rather than pinned under the
     // topbar. The wider gutters keep verses clear of the side arrows.

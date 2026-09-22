@@ -81,7 +81,19 @@ const ListOfShabads: React.FC<ListOfShabadsProps> = ({
   // next single shabad isn't shadowed by it.
   useEffect(() => {
     const allVerses = shabads.flatMap((shabad) => shabad?.verses ?? []);
-    setShabadData({ type, info: null, gurbani: allVerses, isMultiView: true });
+    setShabadData({
+      type,
+      info: null,
+      gurbani: allVerses,
+      isMultiView: true,
+      // Keep each shabad as its own group so full-screen (Present) can render a
+      // header + divider between them, rather than one continuous run of verses.
+      multiViewShabads: shabads.map((shabad) => ({
+        info: shabad?.shabadInfo,
+        nav: shabad?.navigation,
+        verses: shabad?.verses ?? [],
+      })),
+    });
     return () => setShabadData(null);
   }, [shabads, type, setShabadData]);
 
