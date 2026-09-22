@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { unicode } from 'anvaad-js';
 
 import {
   TYPES,
@@ -711,6 +712,12 @@ export default class SearchForm extends React.PureComponent<
         displayGurmukhiKeyboard: !prevState.autoDetectGurmukhi
           ? prevState.displayGurmukhiKeyboard
           : false,
+        // Gurmukhi mode renders the input as Unicode, so the query may hold
+        // Unicode; switching to English shows the raw value, so normalize it
+        // back to the ASCII (Gurbani font) encoding.
+        query: prevState.autoDetectGurmukhi
+          ? unicode(prevState.query, true)
+          : prevState.query,
       }),
       () => {
         this.currentPlaceholderIndex = 0;

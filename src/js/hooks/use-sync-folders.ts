@@ -7,6 +7,7 @@ import { getSharedFolders } from './folders-sync-cache';
 import { consumeFolderSaveSkip } from './folders-sync-control';
 import {
   hydrateFolders,
+  markFoldersSynced,
   resetFolders,
   setFoldersSyncedUser,
   Folder,
@@ -124,11 +125,17 @@ export function mergeFolders(server: FoldersState, local: FoldersState): Folders
       const seen = new Set(match.items.map(itemKey));
       for (const item of localFolder.items ?? []) {
         const key = itemKey(item);
-        if (!seen.has(key)) {
-          match.items.push(item);
-          seen.add(key);
-          mutated = true;
+        if (seen.has(key)) continue;
+        if (item.unsynced === false) {
+          // Confirmed-synced before, now gone from the server → deleted on
+          // another device (e.g. the Sundar Gutka app) → skip so it isn't
+          // resurrected. (A new item is unsynced:true, a pre-flag one undefined
+          // — both are kept.)
+          continue;
         }
+        match.items.push(item);
+        seen.add(key);
+        mutated = true;
       }
       // The merged folder is built from the SERVER row and inherits its
       // `updatedAt`. When it folds in a local-only item, the follow-up PUT is
@@ -144,8 +151,13 @@ export function mergeFolders(server: FoldersState, local: FoldersState): Folders
       if (mutated) {
         match.updatedAt = Math.max(localFolder.updatedAt, match.updatedAt + 1);
       }
+    } else if (localFolder.unsynced === false) {
+      // Confirmed-synced before, now gone from the server → deleted on another
+      // device. Skip it so a remote delete isn't resurrected here. (A new folder
+      // is unsynced:true, and a pre-flag folder is undefined — both are kept.)
+      continue;
     } else {
-      // Local-only folder: append to the merged list.
+      // Local-only folder (fresh offline, or a pre-flag row): append it.
       const copy: Folder = {
         ...localFolder,
         items: [...(localFolder.items ?? [])],
@@ -218,6 +230,16 @@ export function useSyncFolders() {
           // brand-new user with nothing local simply starts empty (no seeding).
           if (localState.folders.length > 0 && isValidFoldersState(localState)) {
             await saveFolders('sundar-gutka', localState.folders);
+            // Now on the server → clear `unsynced` so a later remote delete is
+            // dropped by the merge instead of resurrected.
+            dispatch(
+              markFoldersSynced(
+                localState.folders.map((f) => ({
+                  id: f.id,
+                  itemIds: f.items.map((i) => i.id),
+                })),
+              ),
+            );
           }
         } else {
           const merged = mergeFolders(serverState, localState);
@@ -229,12 +251,28 @@ export function useSyncFolders() {
               label: `count:${localOnly}`,
             });
           }
-          // Skip the PUT if the merge didn't produce any new content beyond server state.
-          if (
-            !isSameFoldersState(merged, serverState) &&
-            isValidFoldersState(merged)
-          ) {
+          // The server reflects `merged` only when it already matched it, or when
+          // the PUT below runs (valid + different). Skip the PUT otherwise.
+          const alreadyMatchedServer = isSameFoldersState(merged, serverState);
+          const pushedToServer =
+            !alreadyMatchedServer && isValidFoldersState(merged);
+          if (pushedToServer) {
             await saveFolders('sundar-gutka', merged.folders);
+          }
+          // Mark folders/items confirmed-synced ONLY when the server actually
+          // reflects them (already matched, or the PUT ran). Marking synced when
+          // the PUT was skipped (merged failed validation) would be a lie — they
+          // aren't on the server, and the next merge would drop them as "deleted
+          // elsewhere". Leaving them unsynced keeps them for a later valid sync.
+          if (alreadyMatchedServer || pushedToServer) {
+            dispatch(
+              markFoldersSynced(
+                merged.folders.map((f) => ({
+                  id: f.id,
+                  itemIds: f.items.map((i) => i.id),
+                })),
+              ),
+            );
           }
         }
         // Stamp the account so the next sync can detect a user change.
@@ -284,6 +322,17 @@ export function useSyncFolders() {
     debounceRef.current = setTimeout(() => {
       saveFolders('sundar-gutka', snapshot.folders)
         .then(() => {
+          // These folders + items are now on the server — clear `unsynced` so a
+          // later remote delete is treated as a delete (dropped), not a fresh
+          // offline one (resurrected).
+          dispatch(
+            markFoldersSynced(
+              snapshot.folders.map((f) => ({
+                id: f.id,
+                itemIds: f.items.map((i) => i.id),
+              })),
+            ),
+          );
           clickEvent({ action: ACTIONS.FOLDERS_SYNC_SUCCEEDED, label: 'type:save' });
         })
         .catch((err) => {
