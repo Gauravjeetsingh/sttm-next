@@ -1,32 +1,18 @@
 'use client';
 
-import React from 'react';
-import { GlobalHotKeys, configure } from 'react-hotkeys';
-import Layout from '@/components/Layout';
-import NotFound from '@/pages/NotFound';
-import { AppSidebar } from '@/components/AppSidebar';
-import { Notifier } from '@/components/Notifier';
-import { GlobalHandlers, GlobalShortcuts } from '@/Shortcuts';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
-configure({
-  defaultKeyEvent: 'keydown',
-  defaultComponent: 'div',
-  ignoreTags: ['input', 'dialog', 'textarea'],
-  defaultTabIndex: -1,
-});
-
+// All old-site URLs are mapped into the new site, so a redirect from the old
+// design lands on a real page. Anything that still isn't found (an unmapped old
+// URL, or a stray link) is sent to the home page rather than a dead end — see
+// issue #151.
 export default function NextNotFound() {
-  return (
-    <div id="app-root">
-      <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
-        <div className="app-main-content">
-          <Layout title="Page not found - SikhiToTheMax">
-            <NotFound />
-          </Layout>
-          <Notifier />
-        </div>
-        <AppSidebar />
-      </GlobalHotKeys>
-    </div>
-  );
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace('/');
+  }, [router]);
+
+  return null;
 }
