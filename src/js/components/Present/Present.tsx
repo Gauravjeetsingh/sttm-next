@@ -4,9 +4,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@/features/store/hooks';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { PrimaryButton, Icon, Tooltip, cn } from '@khalisfoundation/sikhi-ui';
+import { PrimaryButton, Icon, Tooltip, cn, Divider } from '@khalisfoundation/sikhi-ui';
 
 import Baani from '@/components/Baani';
+import Meta from '@/components/Meta';
 import { Meanings, Display, PresenterView } from '@/components/ShabadSettings';
 import { ShabadNavArrowLeft, ShabadNavArrowRight } from '@/components/ShabadNavArrows';
 import { useShabadContext, useShabadNavigation } from '@/hooks';
@@ -194,6 +195,38 @@ export const Present: React.FC = () => {
 
   if (!isOpen) return null;
 
+  // Multi View full-screen: render each shabad as its own group (header +
+  // divider + verses) instead of one undifferentiated run of verses — which
+  // otherwise reads as a single shabad. Bypasses the single-shabad pagination.
+  const multiViewShabads = shabadData.multiViewShabads;
+  const isMultiViewMode = !!shabadData.isMultiView && !!multiViewShabads?.length;
+
+  // Shared Baani props for the single-shabad slide and each Multi View group.
+  const baniProps = {
+    type: shabadData.type,
+    splitView: false,
+    showFullScreen: false,
+    isParagraphMode: false,
+    isSundarGutkaRoute,
+    isReadingMode: false,
+    sgBaaniLength,
+    larivaarAssist,
+    larivaar,
+    unicode,
+    fontSize,
+    lineHeight,
+    fontFamily,
+    translationFontSize,
+    transliterationFontSize,
+    transliterationLanguages,
+    translationLanguages,
+    englishTranslationLanguages,
+    hindiTranslationLanguages,
+    steekLanguages,
+    visraams,
+    visraamStyle,
+  };
+
   return (
     <div className="present-overlay">
       <div
@@ -317,48 +350,58 @@ export const Present: React.FC = () => {
       <div
         className={cn(
           'present-overlay__stage',
+          isMultiViewMode && 'present-overlay__stage--multiview',
           // Paged verses sit in the middle of the page — horizontally and
           // vertically — rather than under the topbar with the rest of the
-          // screen empty below them.
-          pageSize > 0 && 'present-overlay__stage--paged',
-          isSpread && 'present-overlay__stage--spread',
+          // screen empty below them. (Multi View is a scrolling stack, never
+          // paged.)
+          !isMultiViewMode && pageSize > 0 && 'present-overlay__stage--paged',
+          !isMultiViewMode && isSpread && 'present-overlay__stage--spread',
         )}
       >
-        <Baani
-          gurbani={visibleVerses}
-          type={shabadData.type}
-          highlight={undefined}
-          splitView={false}
-          showFullScreen={false}
-          isParagraphMode={false}
-          isSundarGutkaRoute={isSundarGutkaRoute}
-          isReadingMode={false}
-          sgBaaniLength={sgBaaniLength}
-          larivaarAssist={larivaarAssist}
-          larivaar={larivaar}
-          unicode={unicode}
-          fontSize={fontSize}
-          lineHeight={lineHeight}
-          fontFamily={fontFamily}
-          translationFontSize={translationFontSize}
-          transliterationFontSize={transliterationFontSize}
-          // A page of verses is centred whatever the reading-view alignment
-          // setting says: it's a slide, not a column of text to read down.
-          centerAlignGurbani={pageSize > 0 || centerAlignGurbani}
-          transliterationLanguages={transliterationLanguages}
-          translationLanguages={translationLanguages}
-          englishTranslationLanguages={englishTranslationLanguages}
-          hindiTranslationLanguages={hindiTranslationLanguages}
-          steekLanguages={steekLanguages}
-          visraams={visraams}
-          visraamStyle={visraamStyle}
-        />
+        {isMultiViewMode ? (
+          multiViewShabads!.map((shabad, index) => (
+            <React.Fragment key={index}>
+              {index > 0 && (
+                <Divider
+                  variant="fade"
+                  className="present-overlay__multiview-divider"
+                />
+              )}
+              <Meta
+                isArrowsHidden
+                isUnicode={unicode}
+                info={shabad.info}
+                nav={shabad.nav}
+                type={shabadData.type}
+                translationLanguages={translationLanguages}
+                transliterationLanguages={transliterationLanguages}
+              />
+              <Baani
+                {...baniProps}
+                gurbani={shabad.verses}
+                highlight={undefined}
+                // Respect the reader's alignment setting (left stays left).
+                centerAlignGurbani={centerAlignGurbani}
+              />
+            </React.Fragment>
+          ))
+        ) : (
+          <Baani
+            {...baniProps}
+            gurbani={visibleVerses}
+            highlight={undefined}
+            // A page of verses is centred whatever the reading-view alignment
+            // setting says: it's a slide, not a column of text to read down.
+            centerAlignGurbani={pageSize > 0 || centerAlignGurbani}
+          />
+        )}
 
         {/* Only when the shabad is paged: the rest of it is off screen, so
             unlike the shabad-to-shabad links below these have to be reachable
             at all times (like the exit button) rather than fading on idle.
             Disabled instead of hidden at either end, so they don't shift. */}
-        {pageSize > 0 && (
+        {!isMultiViewMode && pageSize > 0 && (
           <>
             <PrimaryButton
               className="present-overlay__page-nav present-overlay__page-nav--prev"

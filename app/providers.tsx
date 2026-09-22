@@ -10,6 +10,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
   const [ProvidersComponent, setProvidersComponent] = useState<React.ComponentType<{ children: React.ReactNode }> | null>(null);
 
+  // Note: we intentionally do NOT set the "new design" preference just because
+  // the user landed here. Opting in is an explicit action — clicking the
+  // new-design link on the old site (which sets the cookie there). Otherwise a
+  // user who chose "Go back to previous design" (which clears the cookie) would
+  // be silently re-opted-in on their next visit to the new site, and could
+  // never use both sites freely by URL. See @/util/design-preference and #151.
+
   useEffect(() => {
     // Dynamically import providers only on client
     Promise.all([

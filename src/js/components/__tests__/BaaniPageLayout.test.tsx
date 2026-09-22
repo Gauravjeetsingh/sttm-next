@@ -140,6 +140,28 @@ describe('BaaniPageLayout', () => {
     });
   });
 
+  it('hides the Multi View rail item when Multi View is empty', () => {
+    renderLayout();
+    expect(screen.queryByTestId('rail-multi-view')).not.toBeInTheDocument();
+  });
+
+  it('shows the Multi View rail item once shabads/banis have been added', () => {
+    renderLayout({}, { multipleShabads: [{ type: 'shabad', id: 1, shabadId: 100 }] });
+    expect(screen.getByTestId('rail-multi-view')).toBeInTheDocument();
+  });
+
+  it('opens the Multi View panel when its rail item is clicked', () => {
+    const { store } = renderLayout(
+      {},
+      { multipleShabads: [{ type: 'shabad', id: 1, shabadId: 100 }] },
+    );
+    fireEvent.click(screen.getByTestId('rail-multi-view'));
+    expect(store.getActions()).toContainEqual({
+      type: 'SET_MULTI_VIEW_PANEL',
+      payload: true,
+    });
+  });
+
   it('opens Khalis AI from the rail in the split layout, at the Search panel width', () => {
     const { store } = renderLayout();
     fireEvent.click(screen.getByTestId('rail-khalis-ai'));

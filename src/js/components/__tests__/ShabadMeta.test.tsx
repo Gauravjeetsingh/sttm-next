@@ -71,6 +71,12 @@ describe('ShabadMeta', () => {
     expect(container.innerHTML).toBe('');
   });
 
+  it('returns null in Multi View (ListOfShabads renders its own per-shabad meta)', () => {
+    mockContextValue = { shabadData: { ...mockShabadData, isMultiView: true } };
+    const { container } = renderMeta();
+    expect(container.innerHTML).toBe('');
+  });
+
   it('renders Meta even when source.english is missing (Meta handles it)', () => {
     mockContextValue = { shabadData: { ...mockShabadData, info: { source: '' } } };
     renderMeta();
