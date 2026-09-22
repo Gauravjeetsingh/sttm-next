@@ -1,13 +1,16 @@
 // Cross-site "which design" preference, shared between the old site
 // (sikhitothemax.org) and this one (next.sikhitothemax.org) via a cookie scoped
-// to the shared parent domain. `sttm_design=new` means the user is on the new
-// design, so the old site auto-redirects them here on future visits; clearing
-// it (Go back to previous design) sends them back to the old site and stops the
-// redirect. localStorage can't be shared across the two origins — this must be
-// a cookie.
+// to the shared parent domain. `sttm_design=new` means the user explicitly
+// opted into the new design, so the old site auto-redirects them here on future
+// visits. localStorage can't be shared across the two origins — this must be a
+// cookie.
+//
+// Opting in is an explicit action and only the OLD site sets the cookie (on its
+// new-design link click). This side never sets it — merely landing on the new
+// site must not opt a user in, or "Go back to previous design" (which clears
+// the cookie) could never stick. So here we only ever CLEAR it. See #151.
 
 const COOKIE = 'sttm_design';
-const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 // Scope to `.sikhitothemax.org` so both hosts see it. On any other host
 // (localhost, previews) omit the domain so the cookie still sets for local
@@ -17,13 +20,6 @@ const domainAttr = (): string => {
   return window.location.hostname.endsWith('sikhitothemax.org')
     ? '; domain=.sikhitothemax.org'
     : '';
-};
-
-/** Remember that the user is on the new design (so the old site redirects here
- *  next time). Safe to call on every load. */
-export const rememberNewDesign = (): void => {
-  if (typeof document === 'undefined') return;
-  document.cookie = `${COOKIE}=new${domainAttr()}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax`;
 };
 
 /** Forget the preference — used by "Go back to previous design" so the old site
