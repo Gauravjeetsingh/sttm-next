@@ -4,11 +4,19 @@ import React, { useState, useEffect } from 'react';
 import { ThemeProvider, ToastHost } from '@khalisfoundation/sikhi-ui';
 
 import { PothiSyncManager } from '@/components/PothiSyncManager';
+import { rememberNewDesign } from '@/util/design-preference';
 
 // Lazy load all providers to ensure they only run on client
 export function Providers({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
   const [ProvidersComponent, setProvidersComponent] = useState<React.ComponentType<{ children: React.ReactNode }> | null>(null);
+
+  // Remember that this user is on the new design, so the old site auto-redirects
+  // them here on future visits (see @/util/design-preference and the old site's
+  // redirect-on-load). Cleared by "Go back to previous design".
+  useEffect(() => {
+    rememberNewDesign();
+  }, []);
 
   useEffect(() => {
     // Dynamically import providers only on client

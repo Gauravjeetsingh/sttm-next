@@ -8,6 +8,7 @@ import {
   isNewDesignBannerVisible,
   subscribeNewDesignBannerVisibility,
 } from '@/util/new-design-banner';
+import { forgetNewDesign } from '@/util/design-preference';
 
 const footerLinks = [
   { id: 'help', label: 'Help', href: 'https://support.khalisfoundation.org/' },
@@ -57,9 +58,12 @@ const Footer: React.FC = () => {
           <a
             className="footer__whatsnew-link"
             href={OLD_VERSION_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => clickEvent({ action: ACTIONS.NEW_DESIGN_BANNER_OLD_VERSION_CLICKED, label: 'footer' })}
+            // Same tab: this is a "return to the old site", and clearing the
+            // preference first stops the old site redirecting straight back.
+            onClick={() => {
+              clickEvent({ action: ACTIONS.NEW_DESIGN_BANNER_OLD_VERSION_CLICKED, label: 'footer' });
+              forgetNewDesign();
+            }}
           >
             Go back to old version
           </a>
