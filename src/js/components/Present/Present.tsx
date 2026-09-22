@@ -7,6 +7,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { PrimaryButton, Icon, Tooltip, cn, Divider } from '@khalisfoundation/sikhi-ui';
 
 import Baani from '@/components/Baani';
+import Meta from '@/components/Meta';
 import { Meanings, Display, PresenterView } from '@/components/ShabadSettings';
 import { ShabadNavArrowLeft, ShabadNavArrowRight } from '@/components/ShabadNavArrows';
 import { useShabadContext, useShabadNavigation } from '@/hooks';
@@ -200,23 +201,6 @@ export const Present: React.FC = () => {
   const multiViewShabads = shabadData.multiViewShabads;
   const isMultiViewMode = !!shabadData.isMultiView && !!multiViewShabads?.length;
 
-  // A compact, presenter-appropriate header for each Multi View shabad —
-  // source · writer · ang — rather than the page's full Meta bar (audio player
-  // + page chrome), which sits wrong on the presenter stage.
-  const multiViewHeaderText = (info: {
-    source?: { english?: string; pageNo?: number | null };
-    writer?: { english?: string };
-  }) =>
-    [
-      info?.source?.english,
-      info?.writer?.english && info.writer.english !== 'null'
-        ? info.writer.english
-        : null,
-      info?.source?.pageNo != null ? `Ang ${info.source.pageNo}` : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
-
   // Shared Baani props for the single-shabad slide and each Multi View group.
   const baniProps = {
     type: shabadData.type,
@@ -384,17 +368,21 @@ export const Present: React.FC = () => {
                   className="present-overlay__multiview-divider"
                 />
               )}
-              {multiViewHeaderText(shabad.info) && (
-                <div className="present-overlay__multiview-header">
-                  {multiViewHeaderText(shabad.info)}
-                </div>
-              )}
+              <Meta
+                isArrowsHidden
+                isUnicode={unicode}
+                info={shabad.info}
+                nav={shabad.nav}
+                type={shabadData.type}
+                translationLanguages={translationLanguages}
+                transliterationLanguages={transliterationLanguages}
+              />
               <Baani
                 {...baniProps}
                 gurbani={shabad.verses}
                 highlight={undefined}
-                // Centred like the single-shabad presenter slide.
-                centerAlignGurbani
+                // Respect the reader's alignment setting (left stays left).
+                centerAlignGurbani={centerAlignGurbani}
               />
             </React.Fragment>
           ))
