@@ -101,6 +101,30 @@ body.present-open {
     overflow-y: auto;
     @include scrollbar;
 
+    // Multi View: a scrolling stack of shabads, each with its Meta header and a
+    // divider between them. Children span the full width so each shabad keeps
+    // its own alignment (the reader's left/centre setting is honoured), rather
+    // than being forced to centre.
+    &--multiview {
+      align-items: stretch;
+
+      // The page's metadata bar is capped to the content column and centred
+      // (max-width + margin: auto). Full-screen has no content column, so drop
+      // both and let the header span the stage like the verses below it. The
+      // source rule is `#metadata.metadata-shabad` (an ID), so this override
+      // must carry the ID too to win on specificity.
+      #metadata.metadata-shabad,
+      .meta-audio {
+        max-width: none;
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      .present-overlay__multiview-divider {
+        margin: 32px 0;
+      }
+    }
+
     // Paged: centred on the page the way a presenter slide reads — vertically
     // as well as horizontally, text included — rather than pinned under the
     // topbar. The wider gutters keep verses clear of the side arrows.

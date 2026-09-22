@@ -36,6 +36,15 @@ interface ShabadData {
   hideAddButton?: boolean;
   nav?: { previous?: number | string; next?: number | string };
   isMultiPage?: boolean;
+  /** Multi View (multiple shabads on one page): `gurbani` holds every shabad's
+   *  verses in sequence so Present shows them all, and the layout header
+   *  (ShabadMeta) is suppressed since ListOfShabads renders its own per-shabad
+   *  meta. */
+  isMultiView?: boolean;
+  /** Multi View only: the shabads kept as structured groups so full-screen
+   *  (Present) can render each with its own header + divider instead of one
+   *  undifferentiated verse run. */
+  multiViewShabads?: { info: any; nav?: any; verses: any[] }[];
 }
 
 interface RephrasedTranslation {
@@ -60,7 +69,9 @@ const DEFAULT_REVIEW_ELIGIBILITY: ReviewEligibility = {
 
 interface ShabadContextValue {
   shabadData: ShabadData | null;
-  setShabadData: (data: ShabadData) => void;
+  // Accepts null to clear the context — e.g. on unmount, so a stale single
+  // shabad doesn't leak into the Multi View page's header / full-screen.
+  setShabadData: (data: ShabadData | null) => void;
   handleCopyAll: () => void;
   handleEmbed: () => void;
   rephrasedTranslation: RephrasedTranslation | null;

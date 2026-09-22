@@ -20,7 +20,10 @@ const ShabadMeta = () => {
   const urlType = searchParams?.get('type') || '';
   const isFromAskQuestion = parseInt(urlType, 10) === SEARCH_TYPES.ASK_A_QUESTION;
 
-  if (!shabadData || fullScreenMode) return null;
+  // Multi View renders its own per-shabad meta (ListOfShabads); this
+  // single-shabad layout header would otherwise stack a stale header on the
+  // first shabad (#153).
+  if (!shabadData || shabadData.isMultiView || fullScreenMode) return null;
   if (isFromAskQuestion && (isRephrasedTranslationLoading || !rephrasedTranslation)) return null;
 
   const { type, info, nav, isMultiPage } = shabadData;
