@@ -1199,7 +1199,7 @@ describe('WebControllerPage', () => {
     expect(screen.queryByTestId('history-item-bani-2')).not.toBeInTheDocument();
   });
 
-  it('emits history:add to the socket when handleShabad records a new entry', async () => {
+  it('records history locally but does NOT broadcast history:add (crashes the released desktop)', async () => {
     const emit = jest.fn();
     mockSocketState.connected = true;
     mockSocketState.socket = { emit };
@@ -1215,18 +1215,16 @@ describe('WebControllerPage', () => {
     await act(async () => {
       mockSocketState.capturedOptions.onShabad(77);
     });
+    // Local history still updates…
     await waitFor(() =>
       expect(screen.getByTestId('history-item-shabad-77')).toBeInTheDocument()
     );
-    expect(emit).toHaveBeenCalledWith(
+    // …but no `type: 'history'` is ever put on the wire. The released STTM
+    // Desktop routes an unknown message type to `undefined(...)` and crashes on
+    // select, so this emit is suppressed until the guarded desktop ships.
+    expect(emit).not.toHaveBeenCalledWith(
       'data',
-      expect.objectContaining({
-        host: 'sttm-web',
-        type: 'history',
-        pin: 4321,
-        action: 'add',
-        entry: expect.objectContaining({ shabadId: 77, kind: 'shabad' }),
-      })
+      expect.objectContaining({ type: 'history' })
     );
   });
 
