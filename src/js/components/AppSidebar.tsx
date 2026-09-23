@@ -10,6 +10,7 @@ import { ROUTES } from '@/routes';
 import DonateButton from './DonateButton';
 import { openFreshworksWidget } from '@/util/freshworks';
 import { logout } from '@/util/auth';
+import { forgetNewDesign } from '@/util/design-preference';
 
 // Same target as the desktop footer's "Go back to old version" link.
 const OLD_VERSION_URL = 'https://sikhitothemax.org';
@@ -99,9 +100,12 @@ export const AppSidebar = () => {
           <a
             className="sidebar-footer__old-version"
             href={OLD_VERSION_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => clickEvent({ action: ACTIONS.NEW_DESIGN_BANNER_OLD_VERSION_CLICKED, label: 'sidebar' })}
+            // Same tab, and clear the preference first — otherwise the old site
+            // redirects an opted-in user straight back here (#151).
+            onClick={() => {
+              clickEvent({ action: ACTIONS.NEW_DESIGN_BANNER_OLD_VERSION_CLICKED, label: 'sidebar' });
+              forgetNewDesign();
+            }}
           >
             Go back to old version
           </a>
