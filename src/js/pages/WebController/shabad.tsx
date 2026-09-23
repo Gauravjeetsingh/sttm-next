@@ -45,15 +45,24 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
     setActiveVerseId(highlight);
   }, [highlight]);
 
+  // Keep the latest callback in a ref so the socket listener below can depend
+  // only on `socket` — otherwise it re-registered on every render (the wrapped
+  // ControllerSocket has no `off`), leaking a listener each time and processing
+  // every desktop message N times.
+  const onActiveVerseChangeRef = React.useRef(onActiveVerseChange);
+  useEffect(() => {
+    onActiveVerseChangeRef.current = onActiveVerseChange;
+  }, [onActiveVerseChange]);
+
   useEffect(() => {
     if (!socket) return;
     socket.on('data', (d) => {
       if (d.host !== 'sttm-web' && d.verseChange && !d.homeId && d.highlight !== undefined) {
         setActiveVerseId(d.highlight);
-        onActiveVerseChange?.(d.highlight);
+        onActiveVerseChangeRef.current?.(d.highlight);
       }
     });
-  }, [socket, onActiveVerseChange]);
+  }, [socket]);
 
   const handleVerseClick = useCallback(
     (verseId: number) => {
