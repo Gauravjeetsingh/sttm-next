@@ -9,16 +9,54 @@ import { useSundarGutka } from './use-sundar-gutka';
 import { useFolders } from './use-folders';
 import { CreateFolderDialog } from './CreateFolderDialog';
 import { AddBaaniDialog } from './AddBaaniDialog';
+import { RenameFolderDialog } from './RenameFolderDialog';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
 import { setModalOpen } from '@/features/actions';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import { useMultiView } from '@/hooks';
 
+type RowMenuItem = { key: string; label: string; danger?: boolean; onClick: () => void };
+
+// Per-row dots menu. The wrapper swallows the click so it doesn't reach the
+// row's Link / expand handler; touch users get the trigger pinned on.
+const RowMenu: React.FC<{ label: string; items: RowMenuItem[]; className?: string }> = ({
+  label,
+  items,
+  className,
+}) => {
+  const interactionMode = useInteractionMode();
+  return (
+    <div
+      className={cn(
+        'sundar-gutka-side-panel__menu-trigger',
+        interactionMode === 'touch' && 'sundar-gutka-side-panel__menu-trigger--always-visible',
+        className,
+      )}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+    >
+      <PopupMenu placement="bottom-end" items={items}>
+        <PrimaryButton
+          variant="plain"
+          mode="icon"
+          size="sm"
+          shape="circle"
+          aria-label={label}
+          title="Options"
+        >
+          <Icon name="dots-vertical-circle" className="sui-icon--sm" />
+        </PrimaryButton>
+      </PopupMenu>
+    </div>
+  );
+};
+
 const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
   const dispatch = useDispatch();
   const { baanies, isLoading } = useSundarGutka();
   const { addBaniToMultiView } = useMultiView();
-  const interactionMode = useInteractionMode();
 
   if (isLoading) {
     return (
@@ -73,51 +111,29 @@ const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
             >
               {baani.gurmukhiUni}
             </Link>
-            <div
-              className={cn(
-                'sundar-gutka-side-panel__menu-trigger',
-                interactionMode === 'touch' && 'sundar-gutka-side-panel__menu-trigger--always-visible',
-              )}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
-            >
-              <PopupMenu
-                placement="bottom-end"
-                items={[
-                  {
-                    key: 'add-to-pothi',
-                    label: 'Add to Pothi',
-                    onClick: () =>
-                      handleAddToPothi(
-                        { preventDefault() { }, stopPropagation() { } } as React.MouseEvent,
-                        baani,
-                      ),
-                  },
-                  {
-                    key: 'add-to-multi-view',
-                    label: 'Add to Multi View',
-                    onClick: () =>
-                      handleAddToPothiView(
-                        { preventDefault() { }, stopPropagation() { } } as React.MouseEvent,
-                        baani,
-                      ),
-                  },
-                ]}
-              >
-                <PrimaryButton
-                  variant="plain"
-                  mode="icon"
-                  size="sm"
-                  shape="circle"
-                  aria-label={`Options for ${baani.transliteration}`}
-                  title="Options"
-                >
-                  <Icon name="dots-vertical-circle" className="sui-icon--sm" />
-                </PrimaryButton>
-              </PopupMenu>
-            </div>
+            <RowMenu
+              label={`Options for ${baani.transliteration}`}
+              items={[
+                {
+                  key: 'add-to-pothi',
+                  label: 'Add to Pothi',
+                  onClick: () =>
+                    handleAddToPothi(
+                      { preventDefault() { }, stopPropagation() { } } as React.MouseEvent,
+                      baani,
+                    ),
+                },
+                {
+                  key: 'add-to-multi-view',
+                  label: 'Add to Multi View',
+                  onClick: () =>
+                    handleAddToPothiView(
+                      { preventDefault() { }, stopPropagation() { } } as React.MouseEvent,
+                      baani,
+                    ),
+                },
+              ]}
+            />
           </li>
         ))}
       </ul>
@@ -126,9 +142,10 @@ const BaaniList: React.FC<{ query?: string }> = ({ query = '' }) => {
 };
 
 const FolderList: React.FC = () => {
-  const { folders } = useFolders();
+  const { folders, deleteFolder, removeBaani } = useFolders();
   const { baanies } = useSundarGutka();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [renameTarget, setRenameTarget] = useState<{ id: string; name: string } | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [pickerFolderId, setPickerFolderId] = useState<string | null>(null);
 
@@ -148,31 +165,61 @@ const FolderList: React.FC = () => {
             const folderBaanies = baanies?.filter((b) => folderBaaniIds.has(b.ID)) ?? [];
             return (
               <li key={folder.id}>
-                <div
-                  className="sundar-gutka-side-panel__item sundar-gutka-side-panel__folder-item"
-                  onClick={() => setExpandedIds((prev) => {
-                    const next = new Set(prev);
-                    if (isExpanded) next.delete(folder.id);
-                    else next.add(folder.id);
-                    return next;
-                  })}
-                >
-                  <Icon
-                    name="arrow-right-waves-solid"
-                    className={`sui-icon--sm sundar-gutka-side-panel__folder-arrow ${isExpanded ? 'sundar-gutka-side-panel__folder-arrow--expanded' : ''}`}
+                <div className="sundar-gutka-side-panel__row">
+                  <div
+                    className="sundar-gutka-side-panel__item sundar-gutka-side-panel__folder-item"
+                    onClick={() => setExpandedIds((prev) => {
+                      const next = new Set(prev);
+                      if (isExpanded) next.delete(folder.id);
+                      else next.add(folder.id);
+                      return next;
+                    })}
+                  >
+                    <Icon
+                      name="arrow-right-waves-solid"
+                      className={`sui-icon--sm sundar-gutka-side-panel__folder-arrow ${isExpanded ? 'sundar-gutka-side-panel__folder-arrow--expanded' : ''}`}
+                    />
+                    <span className="sundar-gutka-side-panel__folder-name">{folder.name}</span>
+                  </div>
+                  <RowMenu
+                    label={`Options for ${folder.name}`}
+                    className="sundar-gutka-side-panel__menu-trigger--folder"
+                    items={[
+                      {
+                        key: 'rename',
+                        label: 'Rename',
+                        onClick: () => setRenameTarget({ id: folder.id, name: folder.name }),
+                      },
+                      {
+                        key: 'delete',
+                        label: 'Delete',
+                        danger: true,
+                        onClick: () => deleteFolder(folder.id),
+                      },
+                    ]}
                   />
-                  <span className="sundar-gutka-side-panel__folder-name">{folder.name}</span>
                 </div>
                 {isExpanded && (
                   <ul className="sundar-gutka-side-panel__folder-banis">
                     {folderBaanies.map((baani) => (
-                      <li key={baani.ID}>
+                      <li key={baani.ID} className="sundar-gutka-side-panel__row">
                         <Link
                           href={`${ROUTES.SUNDAR_GUTKA}/${sanitizeBaani(baani.transliteration).split(' ').join('-')}`}
                           className="sundar-gutka-side-panel__item"
                         >
                           {baani.gurmukhiUni}
                         </Link>
+                        <RowMenu
+                          label={`Options for ${baani.transliteration}`}
+                          items={[
+                            {
+                              key: 'delete',
+                              label: 'Delete',
+                              danger: true,
+                              onClick: () => removeBaani(folder.id, baani.ID),
+                            },
+                          ]}
+                        />
                       </li>
                     ))}
                     <li>
@@ -206,6 +253,8 @@ const FolderList: React.FC = () => {
       <CreateFolderDialog isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
 
       <AddBaaniDialog folderId={pickerFolderId} onClose={() => setPickerFolderId(null)} />
+
+      <RenameFolderDialog folder={renameTarget} onClose={() => setRenameTarget(null)} />
     </div>
   );
 };

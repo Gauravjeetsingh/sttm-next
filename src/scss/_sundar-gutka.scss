@@ -173,6 +173,11 @@
     opacity: 0;
     color: var(--sui-semantic-foreground-muted);
     transition: opacity var(--sui-transitions-duration-fast) var(--sui-transitions-timing-ease);
+
+    // Folder rows sit in a 12px margin band, not the items' 24px.
+    &--folder {
+      right: 24px;
+    }
   }
 
   &__row:hover &__menu-trigger,
