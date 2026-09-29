@@ -380,8 +380,9 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
           return {
             ...r,
             // Mark the row as a description-only section label so the
-            // verse-click emit can skip it — synthetic verseIds 1/2/3
-            // would otherwise land on real verses on the desktop side.
+            // verse-click emit sends it by position only — synthetic
+            // verseIds 1/2/3 would otherwise land on real verses on the
+            // desktop side.
             isDescription: true,
             verse: {
               ...r.verse,

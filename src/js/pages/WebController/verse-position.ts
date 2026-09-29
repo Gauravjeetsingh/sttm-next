@@ -1,22 +1,16 @@
 // A verse's position in a bani / ceremony, shared with the desktop: 1-based,
-// counting only real verse rows. The web and desktop number the same rows in
-// the same order, but their verse ids live in different spaces, so the
-// position is how each side tells the other which verse is showing. The web
-// also shows description-only rows the desktop doesn't have (Anand Karaj's
-// section labels, `isDescription`), so those aren't counted.
+// counting every row. The web and desktop list the same rows in the same
+// order (Anand Karaj's English section rows included), but their verse ids
+// live in different spaces, so the position is how each side tells the other
+// which verse is showing.
 
 interface PositionedVerse {
   verseId: number;
-  isDescription?: boolean;
 }
 
-const isCounted = (verse: PositionedVerse) => !verse.isDescription;
-
-/** The position of the row at `index`, or undefined for a description row. */
-export const positionOf = (verses: PositionedVerse[], index: number): number | undefined => {
-  if (index < 0 || index >= verses.length || !isCounted(verses[index])) return undefined;
-  return verses.slice(0, index + 1).filter(isCounted).length;
-};
+/** The position of the row at `index`, or undefined when it's out of range. */
+export const positionOf = (verses: PositionedVerse[], index: number): number | undefined =>
+  index >= 0 && index < verses.length ? index + 1 : undefined;
 
 /** The verseId of the row at `position`, or undefined when there's none. */
 export const verseAtPosition = (
@@ -24,7 +18,7 @@ export const verseAtPosition = (
   position: number | undefined,
 ): number | undefined => {
   if (!position || position < 1) return undefined;
-  return verses.filter(isCounted)[position - 1]?.verseId;
+  return verses[position - 1]?.verseId;
 };
 
 /**
