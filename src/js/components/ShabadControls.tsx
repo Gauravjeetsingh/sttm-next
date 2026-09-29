@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { VISRAAM } from '../constants';
 import { clearVisraamClass } from '../util';
 import { QUICK_SETTINGS, ADVANCED_SETTINGS, CONTROLLER_SETTINGS, CONTROLLER_ADVANCED_SETTINGS } from '../constants/settings';
@@ -19,65 +18,6 @@ interface ShabadControlsProps {
 }
 
 class ShabadControls extends React.PureComponent<ShabadControlsProps> {
-  static propTypes = {
-    setTranslationLanguages: PropTypes.func,
-    setTransliterationLanguages: PropTypes.func,
-    resetDisplayOptions: PropTypes.func,
-    resetFontOptions: PropTypes.func,
-    toggleVisraams: PropTypes.func,
-    toggleMahaanKoshTooltip: PropTypes.func,
-    toggleLarivaarOption: PropTypes.func,
-    toggleSehajPaathMode: PropTypes.func,
-    toggleLarivaarAssistOption: PropTypes.func,
-    setFontSize: PropTypes.func,
-    setTranslationFontSize: PropTypes.func,
-    setTransliterationFontSize: PropTypes.func,
-    setLineHeight: PropTypes.func,
-    toggleCenterAlignOption: PropTypes.func,
-    toggleSplitViewOption: PropTypes.func,
-    toggleDarkMode: PropTypes.func,
-    toggleAutoScrollMode: PropTypes.func,
-    toggleParagraphMode: PropTypes.func,
-    toggleReadingMode: PropTypes.func,
-    setVisraamSource: PropTypes.func,
-    setVisraamStyle: PropTypes.func,
-    changeFont: PropTypes.func,
-    toggleAdvancedOptions: PropTypes.func,
-    setLarivaarAssistStrength: PropTypes.func,
-    setSteekLanguages: PropTypes.func,
-    setSgBaaniLength: PropTypes.func,
-    setSplitView: PropTypes.func,
-    setReadingMode: PropTypes.func,
-    setSehajPaathMode: PropTypes.func,
-
-    translationLanguages: PropTypes.array,
-    transliterationLanguages: PropTypes.array,
-    visraams: PropTypes.bool,
-    visraamSource: PropTypes.string,
-    visraamStyle: PropTypes.string,
-    larivaarAssist: PropTypes.bool,
-    larivaar: PropTypes.bool,
-    fontSize: PropTypes.number,
-    larivaarAssistStrength: PropTypes.number,
-    translationFontSize: PropTypes.number,
-    transliterationFontSize: PropTypes.number,
-    lineHeight: PropTypes.number,
-    centerAlignGurbani: PropTypes.bool,
-    splitView: PropTypes.bool,
-    darkMode: PropTypes.bool,
-    autoScrollMode: PropTypes.bool,
-    paragraphMode: PropTypes.bool,
-    readingMode: PropTypes.bool,
-    sehajPaathMode: PropTypes.bool,
-    fontFamily: PropTypes.string,
-    showAdvancedOptions: PropTypes.bool,
-
-    desktopSettings: PropTypes.object,
-    isBaniController: PropTypes.bool,
-    updateSettings: PropTypes.func,
-        sgBaani: PropTypes.string,
-  };
-
   bakeSettings = (settingsObj: any) => {
     let controlsMarkup, options, Icon;
     const isBetaFeature = settingsObj.stage === 'beta';
