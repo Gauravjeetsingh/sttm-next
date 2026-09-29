@@ -11,6 +11,7 @@ import {
   Drawer,
   Badge,
   useIsDesktop,
+  useIsMobile,
   type GurbaniVerse,
 } from '@khalisfoundation/sikhi-ui';
 import GurmukhiSearchInput from './gurmukhi-search-input';
@@ -21,7 +22,6 @@ import { BaniList } from './bani-list';
 import { CeremonyPicker } from './ceremony-picker';
 import { HistoryList, type HistoryEntry, type HistoryType } from './history-list';
 import { PothiFolderList, type PothiListItem } from '@/pages/MyPothi/PothiFolderList';
-import { FolderGrid } from '@/pages/SundarGutka/FolderGrid';
 import ShortcutsList from './shortcuts-list';
 import { AnnouncementComposer } from './announcement-composer';
 import ControllerSearch, { type SearchPayload } from './search';
@@ -56,7 +56,6 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   const [searchData, setSearchData] = React.useState<SearchPayload | null>(null);
   const [shabadData, setShabadData] = React.useState<ShabadData | null>(null);
   const [banisTabIndex, setBanisTabIndex] = React.useState(0);
-  const [banisInnerTabIndex, setBanisInnerTabIndex] = React.useState(0);
   const [mobileTabIndex, setMobileTabIndex] = React.useState(0);
   const [mobileDrawer, setMobileDrawer] = React.useState<
     'banis' | 'ceremonies' | 'pothis' | 'history' | null
@@ -64,8 +63,21 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   const [drawerBaniQuery, setDrawerBaniQuery] = React.useState('');
   const [isAnnouncementMode, setIsAnnouncementMode] = React.useState(false);
   const [activeAnnouncement, setActiveAnnouncement] = React.useState<string | null>(null);
-  const MOBILE_DRAWERS = ['banis', 'ceremonies', 'pothis', 'history'] as const;
+  // Banis drawer on phones: 0 = All Banis, 1 = My Pothis.
+  const [drawerBanisTab, setDrawerBanisTab] = React.useState(0);
   const isTablet = !useIsDesktop();
+  // Phones have no room for a 4th bottom tab, so My Pothis moves into the
+  // Banis drawer as a tab there; tablets keep it in the bottom bar.
+  const isMobile = useIsMobile();
+  const MOBILE_DRAWER_LABELS = {
+    banis: 'Banis',
+    ceremonies: 'Ceremonies',
+    pothis: 'My Pothis',
+    history: 'History',
+  } as const;
+  const MOBILE_DRAWERS = isMobile
+    ? (['banis', 'ceremonies', 'history'] as const)
+    : (['banis', 'ceremonies', 'pothis', 'history'] as const);
 
   const shabadDataRef = React.useRef<ShabadData | null>(null);
   React.useEffect(() => { shabadDataRef.current = shabadData; }, [shabadData]);
@@ -82,7 +94,26 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
   // each handler drop desktop verse-change echoes whose id doesn't match
   // the user's latest pick — without that, a stale echo from before the
   // pick would reload the previous ceremony/bani and clobber the new one.
-  const navTargetRef = React.useRef<{ type: 'shabad' | 'bani' | 'ceremony'; id: number | string } | null>(null);
+  // The guard only holds for NAV_ECHO_WINDOW_MS after the pick: past that,
+  // a desktop message with a different id is the operator changing the
+  // shabad/bani on the desktop, and must be applied.
+  const navTargetRef = React.useRef<{
+    type: 'shabad' | 'bani' | 'ceremony';
+    id: number | string;
+    at: number;
+  } | null>(null);
+  const NAV_ECHO_WINDOW_MS = 2500;
+  const isStaleEcho = (type: 'shabad' | 'bani' | 'ceremony', id: number | string) => {
+    const target = navTargetRef.current;
+    if (!target || Date.now() - target.at >= NAV_ECHO_WINDOW_MS) return false;
+    // Compare as strings — the desktop and web don't agree on number vs
+    // string ids, and a strict mismatch would drop the matching echo.
+    return target.type !== type || String(target.id) !== String(id);
+  };
+  // Home verse of the currently loaded shabad (the verse it was opened on).
+  // The desktop echoes every shabad we open back to us with its own homeId,
+  // which isn't always a BaniDB verseId — keep ours across that echo.
+  const shabadHomeRef = React.useRef<{ shabadId: number; homeId: number } | null>(null);
 
   const [historyItems, setHistoryItems] = React.useState<HistoryEntry[]>([]);
 
@@ -220,16 +251,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     // after the user has picked a different ceremony, the echo carries
     // the previous ceremony's id. Drop it so we don't overwrite the
     // user's pick.
-    const target = navTargetRef.current;
-    if (
-      fromEcho &&
-      target &&
-      (target.type !== 'ceremony' || target.id !== ceremonyID)
-    ) {
+    if (fromEcho && isStaleEcho('ceremony', ceremonyID)) {
       return;
     }
     if (!fromEcho) {
-      navTargetRef.current = { type: 'ceremony', id: ceremonyID };
+      navTargetRef.current = { type: 'ceremony', id: ceremonyID, at: Date.now() };
     }
     setIsAnnouncementMode(false);
     setActiveAnnouncement(null);
@@ -412,15 +438,15 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     fromEcho = false,
   ) => {
     const target = navTargetRef.current;
-    if (
-      fromEcho &&
-      target &&
-      (target.type !== 'shabad' || target.id !== shabadId)
-    ) {
+    console.log('target', target);
+    console.log('homeid', homeId);
+    console.log('shabadid', shabadId);
+    console.log('from echo', fromEcho);
+    if (fromEcho && isStaleEcho('shabad', shabadId)) {
       return;
     }
     if (!fromEcho) {
-      navTargetRef.current = { type: 'shabad', id: shabadId };
+      navTargetRef.current = { type: 'shabad', id: shabadId, at: Date.now() };
     }
     setIsAnnouncementMode(false);
     setActiveAnnouncement(null);
@@ -449,11 +475,23 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
           if (v.shabadId == null) v.shabadId = Number(shabadId);
         }
         const firstVerseId = data.verses?.[0]?.verseId;
+        const verseIds = new Set(data.verses?.map((v) => v.verseId));
+        const inShabad = (id?: number) => (id !== undefined && verseIds.has(id) ? id : undefined);
+        const prevHome = shabadHomeRef.current;
+        const resolvedHomeId =
+          (fromEcho && prevHome?.shabadId === Number(shabadId)
+            ? inShabad(prevHome.homeId)
+            : undefined) ??
+          inShabad(homeId) ??
+          inShabad(highlight) ??
+          firstVerseId;
+        shabadHomeRef.current =
+          resolvedHomeId !== undefined ? { shabadId: Number(shabadId), homeId: resolvedHomeId } : null;
         const processed: ShabadData = {
           ...data,
           type: 'shabad',
           highlight: highlight ?? firstVerseId,
-          homeId: homeId ?? highlight ?? firstVerseId,
+          homeId: resolvedHomeId,
         };
         setShabadData(processed);
         setLoading(false);
@@ -475,16 +513,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     highlight?: number,
     fromEcho = false,
   ) => {
-    const target = navTargetRef.current;
-    if (
-      fromEcho &&
-      target &&
-      (target.type !== 'bani' || target.id !== baniID)
-    ) {
+    if (fromEcho && isStaleEcho('bani', baniID)) {
       return;
     }
     if (!fromEcho) {
-      navTargetRef.current = { type: 'bani', id: baniID };
+      navTargetRef.current = { type: 'bani', id: baniID, at: Date.now() };
     }
     setIsAnnouncementMode(false);
     setActiveAnnouncement(null);
@@ -655,8 +688,10 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     </div>
   );
 
-  const activeVerse =
-    shabadData?.verses?.find((v) => v.verseId === shabadData?.highlight) ??
+  // The verse the shabad was opened on (the searched verse for shabads);
+  // banis and ceremonies fall back to their first verse.
+  const homeVerse =
+    shabadData?.verses?.find((v) => v.verseId === shabadData?.homeId) ??
     shabadData?.verses?.[0];
 
   const goHome = () => {
@@ -682,43 +717,64 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     setShabadData((prev) => (prev ? { ...prev, highlight: homeVerseId } : prev));
   };
 
-  const goToVerseAtOffset = (offset: number) => {
-    if (!shabadData?.verses?.length) return;
-    const verses = shabadData.verses;
-    const currentIdx = Math.max(
-      verses.findIndex((v) => v.verseId === shabadData.highlight),
-      0
-    );
-    const nextIdx = Math.min(Math.max(currentIdx + offset, 0), verses.length - 1);
-    if (nextIdx === currentIdx) return;
-    const verse = verses[nextIdx];
-    socket?.emit('data', {
-      host: 'sttm-web',
-      type: shabadData.type,
-      pin: controllerPin,
-      ceremonyId: shabadData.ceremonyInfo?.ceremonyID ?? null,
-      baniId: shabadData.baniInfo?.baniID ?? null,
-      shabadId: verse.shabadId,
-      verseId: verse.verseId,
-      lineCount: nextIdx + 1,
-    });
-    setShabadData((prev) =>
-      prev ? { ...prev, highlight: verse.verseId } : prev
-    );
-  };
-
-  const goPrev = () => {
-    clickEvent({ action: ACTIONS.CONTROLLER_VERSE_NAV, label: 'prev' });
-    goToVerseAtOffset(-1);
-  };
-  const goNext = () => {
-    clickEvent({ action: ACTIONS.CONTROLLER_VERSE_NAV, label: 'next' });
-    goToVerseAtOffset(1);
-  };
   const goHomeTracked = () => {
     clickEvent({ action: ACTIONS.CONTROLLER_VERSE_NAV, label: 'home' });
     goHome();
   };
+  // The home-verse badge doubles as the "jump to home verse" control.
+  const homeBadgeProps = {
+    role: 'button',
+    tabIndex: 0,
+    'aria-label': 'Home verse',
+    onClick: goHomeTracked,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        goHomeTracked();
+      }
+    },
+  };
+
+  // Tablet/phone: after opening something from the New Shabad tab (search
+  // result or a drawer pick), close the drawer and show Current Shabad.
+  const showCurrentShabad = () => {
+    setMobileDrawer(null);
+    setMobileTabIndex(0);
+  };
+
+  const drawerBaniList = (
+    <>
+      <GurmukhiSearchInput
+        className="controller-mobile-drawer__search-wrap"
+        inputClassName="controller-mobile-drawer__search"
+        placeholder="Search banis..."
+        hideActions
+        shape="rounded-lg"
+        value={drawerBaniQuery}
+        onChange={setDrawerBaniQuery}
+      />
+      <BaniList
+        socket={socket}
+        controllerPin={controllerPin}
+        query={drawerBaniQuery}
+        hideSearch
+        onBaniSelect={(id) => {
+          handleBani(id, undefined);
+          showCurrentShabad();
+        }}
+      />
+    </>
+  );
+  const drawerPothiList = (
+    <PothiFolderList
+      sources={['mypothi']}
+      className="controller-folder-grid"
+      onItemOpen={(item) => {
+        openPothiItem(item);
+        showCurrentShabad();
+      }}
+    />
+  );
 
   return (
     <>
@@ -736,39 +792,6 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
               compactIcon
             />
 
-            <div className="controller-mobile-layout__controls">
-              <PrimaryButton
-                variant="muted"
-                mode="icon"
-                size="sm"
-                shape="circle"
-                aria-label="Previous verse"
-                onClick={goPrev}
-              >
-                <Icon name="skip-back" className="sui-icon--sm" />
-              </PrimaryButton>
-              <PrimaryButton
-                variant="muted"
-                mode="icon"
-                size="sm"
-                shape="circle"
-                aria-label="Home verse"
-                onClick={goHomeTracked}
-              >
-                <Icon name="home" className="sui-icon--sm" />
-              </PrimaryButton>
-              <PrimaryButton
-                variant="muted"
-                mode="icon"
-                size="sm"
-                shape="circle"
-                aria-label="Next verse"
-                onClick={goNext}
-              >
-                <Icon name="skip-forward" className="sui-icon--sm" />
-              </PrimaryButton>
-            </div>
-
             <FatehTabs
               index={mobileTabIndex}
               onChange={setMobileTabIndex}
@@ -784,10 +807,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                     variant="amber"
                     shape="pill"
                     className="controller-content--header__title"
+                    {...homeBadgeProps}
                   >
                     <Icon name="home" className="sui-icon--sm" />
                     <span className="controller-content--header__shabad-title">
-                      {activeVerse?.verse?.unicode || ''}
+                      {homeVerse?.verse?.unicode || ''}
                     </span>
                   </Badge>
                   <div className="controller-mobile-layout__list">
@@ -840,13 +864,16 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
               </FatehTabPanel>
               <FatehTabPanel>
                 <div className="controller-mobile-layout__new-shabad">
-                  <SearchInput onSearch={handleSearch} wrapperVariant="default" density="compact" />
+                  <SearchInput onSearch={handleSearch} wrapperVariant="default" />
                   {searchData && (
                     <ControllerSearch
                       searchData={searchData}
                       socket={socket}
                       controllerPin={controllerPin}
-                      onShabadOpen={handleShabad}
+                      onShabadOpen={(id, verseId) => {
+                        handleShabad(id, verseId);
+                        showCurrentShabad();
+                      }}
                     />
                   )}
                   <FatehTabs
@@ -859,10 +886,12 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                     className="controller-banis-tabs controller-mobile-layout__bottom-tabs"
                   >
                     <FatehTabList variant="pilled">
-                      <FatehTab>Banis</FatehTab>
-                      <FatehTab>Ceremonies</FatehTab>
-                      <FatehTab>My Pothis</FatehTab>
-                      <FatehTab>History</FatehTab>
+                      {/* Built from MOBILE_DRAWERS so tab indexes always line up with
+                          onChange — FatehTabList numbers children by position, and a
+                          conditional `false` child would still take up a slot. */}
+                      {MOBILE_DRAWERS.map((drawer) => (
+                        <FatehTab key={drawer}>{MOBILE_DRAWER_LABELS[drawer]}</FatehTab>
+                      ))}
                     </FatehTabList>
                   </FatehTabs>
                 </div>
@@ -889,77 +918,51 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                 </PrimaryButton>
               }
             >
-              {mobileDrawer === 'banis' && (
-                <>
-                  <GurmukhiSearchInput
-                    className="controller-mobile-drawer__search-wrap"
-                    inputClassName="controller-mobile-drawer__search"
-                    placeholder="Search banis..."
-                    shape="rounded-lg"
-                    value={drawerBaniQuery}
-                    onChange={setDrawerBaniQuery}
-                  />
+              {mobileDrawer === 'banis' &&
+                (isMobile ? (
                   <FatehTabs
-                    index={banisInnerTabIndex}
-                    onChange={setBanisInnerTabIndex}
-                    className="controller-banis-inner-tabs"
+                    index={drawerBanisTab}
+                    onChange={setDrawerBanisTab}
+                    className="controller-mobile-drawer__banis-tabs"
                   >
                     <FatehTabList variant="boxed">
                       <FatehTab>All Banis</FatehTab>
-                      <FatehTab>Folders (Pothis)</FatehTab>
+                      <FatehTab>My Pothis</FatehTab>
                     </FatehTabList>
-                    <FatehTabPanel>
-                      <BaniList
-                        socket={socket}
-                        controllerPin={controllerPin}
-                        query={drawerBaniQuery}
-                        hideSearch
-                        onBaniSelect={(id) => {
-                          handleBani(id, undefined);
-                          setMobileDrawer(null);
-                        }}
-                      />
-                    </FatehTabPanel>
-                    <FatehTabPanel>
-                      <FolderGrid
-                        className="controller-folder-grid"
-                        onBaniClick={(id) => {
-                          handleBani(id, undefined);
-                          setMobileDrawer(null);
-                        }}
-                      />
-                    </FatehTabPanel>
+                    <FatehTabPanel>{drawerBaniList}</FatehTabPanel>
+                    <FatehTabPanel>{drawerPothiList}</FatehTabPanel>
                   </FatehTabs>
-                </>
-              )}
+                ) : (
+                  drawerBaniList
+                ))}
               {mobileDrawer === 'ceremonies' && (
                 <CeremonyPicker
                   socket={socket}
                   controllerPin={controllerPin}
                   onCeremonySelect={(id) => {
                     handleCeremony(id, undefined);
-                    setMobileDrawer(null);
+                    showCurrentShabad();
                   }}
                 />
               )}
-              {mobileDrawer === 'pothis' && (
-                <PothiFolderList
-                  sources={['mypothi']}
-                  className="controller-folder-grid"
-                  onItemOpen={(item) => {
-                    openPothiItem(item);
-                    setMobileDrawer(null);
-                  }}
-                />
-              )}
+              {mobileDrawer === 'pothis' && drawerPothiList}
               {mobileDrawer === 'history' && (
                 <HistoryList
                   items={historyItems}
                   socket={socket}
                   controllerPin={controllerPin}
-                  onShabadOpen={(id) => handleShabad(id)}
-                  onBaniSelect={(id) => handleBani(id, undefined)}
-                  onCeremonySelect={(id) => handleCeremony(id, undefined)}
+                  onShabadOpen={(id) => {
+                    handleShabad(id);
+                    showCurrentShabad();
+                  }}
+                  onBaniSelect={(id) => {
+                    handleBani(id, undefined);
+                    showCurrentShabad();
+                  }}
+                  onCeremonySelect={(id) => {
+                    handleCeremony(id, undefined);
+                    showCurrentShabad();
+                  }}
                   onClose={() => setMobileDrawer(null)}
                 />
               )}
@@ -997,41 +1000,13 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                         variant="amber"
                         shape="pill"
                         className="controller-content--header__title"
+                        {...homeBadgeProps}
                       >
                         <Icon name="home" className="sui-icon--sm" />
                         <span className="controller-content--header__shabad-title">
-                          {activeVerse?.verse?.unicode || ''}
+                          {homeVerse?.verse?.unicode || ''}
                         </span>
                       </Badge>
-                      <div className="controller-content--header__actions">
-                        <PrimaryButton
-                          variant="plain"
-                          mode="icon"
-                          size="xs"
-                          aria-label="Previous verse"
-                          onClick={goPrev}
-                        >
-                          <Icon name="skip-back" className="sui-icon--sm" />
-                        </PrimaryButton>
-                        <PrimaryButton
-                          variant="plain"
-                          mode="icon"
-                          size="xs"
-                          aria-label="Home verse"
-                          onClick={goHomeTracked}
-                        >
-                          <Icon name="home" className="sui-icon--sm" />
-                        </PrimaryButton>
-                        <PrimaryButton
-                          variant="plain"
-                          mode="icon"
-                          size="xs"
-                          aria-label="Next verse"
-                          onClick={goNext}
-                        >
-                          <Icon name="skip-forward" className="sui-icon--sm" />
-                        </PrimaryButton>
-                      </div>
                     </>
                   )}
                 </div>
@@ -1089,7 +1064,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
             <div className="controller-layout__right">
               <div className="controller controller--search">
                 <div className="controller-search__input">
-                  <SearchInput onSearch={handleSearch} density="compact" />
+                  <SearchInput onSearch={handleSearch} />
                 </div>
                 <div className="controller-search__results">
                   {searchData && (
@@ -1112,29 +1087,11 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                     <FatehTab>History</FatehTab>
                   </FatehTabList>
                   <FatehTabPanel>
-                    <FatehTabs
-                      index={banisInnerTabIndex}
-                      onChange={setBanisInnerTabIndex}
-                      className="controller-banis-inner-tabs"
-                    >
-                      <FatehTabList variant="boxed">
-                        <FatehTab>All Banis</FatehTab>
-                        <FatehTab>Folders (Pothis)</FatehTab>
-                      </FatehTabList>
-                      <FatehTabPanel>
-                        <BaniList
-                          socket={socket}
-                          controllerPin={controllerPin}
-                          onBaniSelect={(id) => handleBani(id, undefined)}
-                        />
-                      </FatehTabPanel>
-                      <FatehTabPanel>
-                        <FolderGrid
-                          className="controller-folder-grid"
-                          onBaniClick={(id) => handleBani(id, undefined)}
-                        />
-                      </FatehTabPanel>
-                    </FatehTabs>
+                    <BaniList
+                      socket={socket}
+                      controllerPin={controllerPin}
+                      onBaniSelect={(id) => handleBani(id, undefined)}
+                    />
                   </FatehTabPanel>
                   <FatehTabPanel>
                     <CeremonyPicker

@@ -132,7 +132,7 @@ describe('ControllerPane', () => {
       />
     );
     expect(screen.getByTestId('icon')).toHaveAttribute('data-name', 'cog-four-solid');
-    expect(screen.getByTestId('icon').className).toMatch(/sui-icon--lg/);
+    expect(screen.getByTestId('icon').className).toMatch(/sui-icon--md/);
 
     rerender(
       <ControllerPane

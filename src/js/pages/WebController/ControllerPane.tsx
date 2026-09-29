@@ -59,7 +59,7 @@ const ControllerPane: React.FC<ControllerPaneProps> = ({
           mode="icon"
           aria-label="Open shabad controls"
         >
-          <Icon name="cog-four-solid" className={compactIcon ? 'sui-icon--base' : 'sui-icon--lg'} />
+          <Icon name="cog-four-solid" className={compactIcon ? 'sui-icon--base' : 'sui-icon--md'} />
         </PrimaryButton>
       </Tooltip>
 

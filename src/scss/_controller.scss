@@ -83,7 +83,7 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    @include no-scrollbar;
+    @include hover-scrollbar('.controller--banis' '.controller-mobile-drawer');
   }
 
   &__item {
@@ -202,14 +202,19 @@
   margin-right: 12px;
 }
 
+// Height of the Banis / Ceremonies / History bar under "New Shabad"; the
+// drawer sits flush on top of it.
+$controller-bottom-tabs-height: 60px;
+
 .controller-mobile-drawer.controller-mobile-drawer {
   --controller-header-height: #{$header-height};
-  --controller-bottom-tabs-height: 60px;
-  --controller-footer-height: #{$footer-height};
+  --controller-bottom-tabs-height: #{$controller-bottom-tabs-height};
 
+  // The layout fills the viewport below the header, so the site footer is
+  // below the fold — don't reserve space for it or the page shows through.
   top: calc(var(--controller-header-height) + 12px);
-  bottom: calc(var(--controller-bottom-tabs-height) + var(--controller-footer-height));
-  height: calc(100vh - var(--controller-header-height) - 12px - var(--controller-bottom-tabs-height) - var(--controller-footer-height));
+  bottom: var(--controller-bottom-tabs-height);
+  height: calc(100vh - var(--controller-header-height) - 12px - var(--controller-bottom-tabs-height));
   border-top-left-radius: var(--sui-radii-2xl);
   border-top-right-radius: var(--sui-radii-2xl);
   overflow: hidden;
@@ -227,42 +232,71 @@
     gap: 12px;
   }
 
-  .controller-banis-inner-tabs {
+  // Ceremonies (reuses .bani-list) sits directly in the drawer body.
+  .sui-drawer__body>.bani-list {
     flex: 1 1 auto;
     min-height: 0;
+    height: auto;
+    padding: 0;
+
+    >.bani-list__items {
+      overflow-y: auto;
+      flex: 1 1 0;
+      min-height: 0;
+    }
+  }
+
+  // My Pothis in the drawer (its own drawer on tablets, a Banis tab on
+  // phones): full drawer width instead of the desktop half-panel cap.
+  .controller-folder-grid.my-pothi {
+    max-width: none;
+  }
+
+  .sui-drawer__body>.controller-folder-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    @include hover-scrollbar;
+  }
+
+  // Banis drawer: All Banis / My Pothis tabs filling the drawer body.
+  .controller-mobile-drawer__banis-tabs {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+
+    >.sui-fateh-tabs {
+      flex: 0 0 auto;
+    }
 
     >.sui-fateh-tabs__panel {
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-
-      >.bani-list {
-        flex: 1 1 auto;
-        min-height: 0;
-        height: auto;
-        padding: 0;
-
-        >.bani-list__items {
-          overflow-y: auto;
-          flex: 1 1 0;
-          min-height: 0;
-        }
-      }
+      flex: 1 1 auto;
+      min-height: 0;
+      gap: 12px;
+      padding-top: 12px;
+      overflow: auto;
+      @include hover-scrollbar;
     }
-  }
 
-  .controller-banis-inner-tabs .sui-fateh-tabs--boxed {
-    height: 48px;
+    >.sui-fateh-tabs__panel>.bani-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: auto;
+      padding: 0;
 
-    .sui-fateh-link {
-      height: 48px;
-      border: 1px solid var(--sui-semantic-border-muted) !important;
+      >.bani-list__items {
+        overflow-y: auto;
+        flex: 1 1 0;
+        min-height: 0;
+      }
     }
   }
 }
 
-.controller-banis-tabs,
-.controller-banis-inner-tabs {
+.controller-banis-tabs {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -307,32 +341,22 @@
 .controller-mobile-layout {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 145px);
+  height: calc(100vh - 72px);
   box-sizing: border-box;
 
   &__pane {
     flex: 0 0 auto;
     width: 100%;
     aspect-ratio: 16 / 9;
+    // 16:9 of a wide tablet eats most of the screen; cap it so the
+    // tabs and lists below keep the room.
+    max-height: 40vh;
     display: flex;
     align-items: center;
     justify-content: center;
     border: 0;
     background: var(--sui-semantic-background-page);
     overflow: hidden;
-  }
-
-  &__controls {
-    flex: 0 0 auto;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px;
-    color: var(--sui-semantic-accent-default);
-    background-color: color-mix(in srgb, var(--sui-semantic-accent-default) 10%, transparent);
-    border-bottom: 1px solid var(--sui-semantic-border-muted);
-    border-radius: 0 0 var(--sui-radii-sm) var(--sui-radii-sm);
   }
 
   &__tabs {
@@ -345,9 +369,23 @@
       flex: 0 0 auto;
     }
 
+    // Read as tabs, not plain labels: a divider between the two headings and
+    // a tinted background + accent underline on the selected one.
     >.sui-fateh-tabs--boxed .sui-fateh-link {
       border-left: 0;
       border-right: 0;
+      color: var(--sui-semantic-foreground-muted);
+      transition: background-color var(--sui-transitions-duration-normal) var(--sui-transitions-timing-ease);
+
+      & + .sui-fateh-link {
+        border-left: 1px solid var(--sui-semantic-border-default);
+      }
+
+      &[aria-selected='true'] {
+        color: var(--sui-semantic-accent-default);
+        background: color-mix(in srgb, var(--sui-semantic-accent-default) 8%, transparent);
+        box-shadow: inset 0 -2px 0 var(--sui-semantic-accent-default);
+      }
     }
 
     >.sui-fateh-tabs__panel {
@@ -373,6 +411,17 @@
         .sui-search-bar__input-wrapper {
           border-width: 2px;
           background: #1139790F;
+          padding: 2px;
+        }
+
+        // Lib default is a 48px input + 48px icon buttons inside 4px
+        // padding (~56px tall) — too chunky on a phone; bring it to ~40px.
+        .sui-search-bar__input {
+          height: 36px;
+        }
+
+        .sui-search-bar__input-wrapper .sui-button {
+          height: 36px;
         }
       }
     }
@@ -409,6 +458,13 @@
       margin-left: -12px;
       margin-right: -12px;
       margin-bottom: -12px;
+
+      >.sui-fateh-tabs--pilled {
+        box-sizing: border-box;
+        height: $controller-bottom-tabs-height;
+        align-items: center;
+        justify-content: space-between;
+      }
     }
   }
 
@@ -425,13 +481,16 @@
       align-self: flex-start;
     }
 
-    .shortcut-sidebar-wrap {
+    .shortcut-scroller {
       flex: 0 0 auto;
-      max-width: none;
       margin: 0 -24px;
-      padding: 12px;
       background-color: var(--sui-semantic-background-surface-alt);
       border-top: 1px solid var(--sui-semantic-border-muted);
+    }
+
+    .shortcut-sidebar-wrap {
+      max-width: none;
+      padding: 12px;
       overflow-x: auto;
       @include no-scrollbar;
     }
@@ -453,16 +512,19 @@
 
 .controller-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  // minmax(0, 1fr) so a long search result can't widen its column and
+  // squeeze the shabad pane — plain 1fr has an implicit min of auto.
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 36px;
   align-items: stretch;
-  height: calc(100vh - 145px);
+  height: calc(100vh - 72px);
   padding: 24px;
   box-sizing: border-box;
 
   >.controller {
     grid-column: 1;
     grid-row: 1;
+    min-width: 0;
     min-height: 0;
     height: 100%;
   }
@@ -473,6 +535,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    min-width: 0;
     min-height: 0;
 
     >.controller {
@@ -491,6 +554,7 @@
   overflow: hidden;
 
   &--split {
+    border-radius: var(--sui-radii-lg);
     display: flex;
     flex-direction: column;
     padding: 12px;
@@ -526,6 +590,7 @@
       background: unset;
       box-shadow: unset;
       border-radius: unset;
+      @include hover-scrollbar('.controller--search');
 
       .sui-autocomplete-list__item-text {
         font-size: var(--sui-typography-font-sizes-lg);
@@ -550,8 +615,8 @@
 
     color: var(--sui-semantic-foreground-default);
 
-    .controller-banis-tabs>.sui-fateh-tabs__panel:has(.controller-banis-inner-tabs) {
-      // outer panel hosts the inner tabs and should not scroll itself
+    .controller-banis-tabs>.sui-fateh-tabs__panel:has(> .bani-list) {
+      // the bani list scrolls its own items so the search stays pinned
       overflow: hidden;
     }
   }
@@ -564,6 +629,10 @@
     align-items: center;
     justify-content: center;
     overflow: auto;
+    // Static so the gear anchors to the .controller card corner instead of
+    // this scrolling preview; side padding keeps verse text out from under it.
+    position: static;
+    padding: 0 48px;
 
     @include xl-tall {
       aspect-ratio: 16 / 7;
@@ -574,7 +643,12 @@
     position: absolute;
     top: 12px;
     right: 12px;
+    z-index: 2;
     color: var(--sui-semantic-accent-default);
+
+    .sui-button {
+      border-radius: var(--sui-radii-full);
+    }
   }
 
   &-content {
@@ -604,20 +678,29 @@
         min-width: 0;
         font-weight: var(--sui-typography-font-weights-bold);
         font-size: var(--sui-typography-font-sizes-sm);
+        // The lib Badge is a fixed 24px with line-height: 1, which clips
+        // Gurmukhi ascenders/matras once the title gets overflow: hidden.
+        height: auto;
+        min-height: 24px;
+        padding: 2px 10px;
+        cursor: pointer;
+
+        &:focus-visible {
+          outline: 2px solid var(--sui-semantic-accent-default);
+          outline-offset: 2px;
+        }
+
+        svg {
+          flex: 0 0 auto;
+          aspect-ratio: 1;
+        }
       }
 
       &__shabad-title {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-      }
-
-      &__actions {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        flex: 0 0 auto;
-        color: var(--sui-semantic-foreground-muted);
+        line-height: 1.6;
       }
     }
 
@@ -681,7 +764,7 @@
     height: 100%;
     padding-left: 24px;
     padding-right: 24px;
-    @include no-scrollbar;
+    @include hover-scrollbar;
 
     @include tablet {
       padding-left: 0;
@@ -690,6 +773,18 @@
 
     .sui-mixed-view-baani {
       gap: 12px;
+    }
+
+    .sui-mixed-view-baani-wrapper {
+      padding-left: 8px;
+      cursor: pointer;
+      border-radius: var(--sui-radii-md);
+      transition: background-color var(--sui-transitions-duration-fast) var(--sui-transitions-timing-ease);
+
+      // The lib marks the highlighted verse on the inner line, not the wrapper.
+      &:not(:has(.sui-gurbani-active-verse)):hover {
+        background: color-mix(in srgb, var(--sui-semantic-accent-default) 8%, transparent);
+      }
     }
   }
 }
@@ -766,4 +861,26 @@
 
 .controller-content--header__back-btn {
   color: var(--sui-semantic-accent-default);
+}
+
+// Shortcut strip with overlay arrows that appear only while there is
+// hidden content in that direction (toggled from shortcuts-list.tsx).
+.shortcut-scroller {
+  position: relative;
+
+  &__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    box-shadow: var(--sui-shadows-md);
+
+    &--left {
+      left: 4px;
+    }
+
+    &--right {
+      right: 4px;
+    }
+  }
 }
