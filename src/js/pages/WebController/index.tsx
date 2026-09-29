@@ -774,7 +774,6 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
               desktopSettings={desktopSettings}
               updateSettings={updateSettings}
               shabadControlsProps={props as unknown as Record<string, unknown>}
-              fontSize={1.5}
               className="controller-mobile-layout__pane"
               activeAnnouncement={activeAnnouncement}
               compactIcon
@@ -964,7 +963,6 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                 desktopSettings={desktopSettings}
                 updateSettings={updateSettings}
                 shabadControlsProps={props as unknown as Record<string, unknown>}
-                fontSize={2}
                 className="controller-shabad-pane"
                 activeAnnouncement={activeAnnouncement}
               />
