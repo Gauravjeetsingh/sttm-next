@@ -15,17 +15,16 @@ export const PRESENTER_SETTINGS: PresenterSlideSettings = {
   teekaSource: 'bdb',
 };
 
-/** The desktop's Dark theme, in Gurbani Akhar like its viewer. */
+/**
+ * The site's light / dark theme (sikhi-ui's tokens; the slide's Gurbani takes
+ * the Gurbani verse colour), in Gurbani Akhar like the desktop's viewer.
+ */
 export const PRESENTER_THEME = {
-  background: '#000',
-  color: '#fff',
+  background: 'var(--sui-semantic-background-page)',
+  color: 'var(--sui-semantic-foreground-default)',
   width: '100vw',
   height: '100vh',
   overflow: 'hidden',
-  '--sui-presenter-gurbani-color': '#c9e7ff',
-  '--sui-presenter-translation-color': '#fff',
-  '--sui-presenter-teeka-color': '#fff',
-  '--sui-presenter-transliteration-color': '#fff',
   '--sui-presenter-gurmukhi-font': 'gurmukhi_thick',
   '--sui-presenter-teeka-font': 'gurmukhi_normal',
 } as CSSProperties;
