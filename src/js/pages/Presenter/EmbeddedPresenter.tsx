@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { PresenterSlide } from '@khalisfoundation/sikhi-ui';
-import { PRESENTER_SETTINGS, PRESENTER_THEME } from './presenter-defaults';
+import { PRESENTER_SETTINGS, presenterThemeStyle } from './presenter-defaults';
 import { PRESENTER_READY, isPresenterSlide, type PresenterSlideMessage } from './presenter-message';
 
 /** The slide the embedding page posts (see presenter-message). */
@@ -17,7 +17,7 @@ const EmbeddedPresenter = () => {
   }, []);
 
   return (
-    <div style={PRESENTER_THEME}>
+    <div style={presenterThemeStyle(slide?.theme)}>
       <PresenterSlide
         line={slide?.line}
         announcement={slide?.announcement}
