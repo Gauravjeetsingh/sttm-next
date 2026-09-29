@@ -46,6 +46,9 @@ export interface SocketMessage {
    *  (which is the Realm crossPlatformId) so the web client can match
    *  ceremony/bani rows against its loaded verse list. */
   verseId?: number;
+  /** The verse's 1-based position in the bani / ceremony (see verse-position),
+   *  which the desktop sends because its verse ids don't match ours. */
+  lineCount?: number;
   id?: number | string;
   baniLength?: string;
   mangalPosition?: string;
@@ -64,12 +67,13 @@ interface JoinResponse {
 export interface UseControllerSocketOptions {
   initialNamespace?: string;
   onShabad?: (id: number | string, highlight?: number, homeId?: number) => void;
-  onCeremony?: (id: number | string, highlight?: number) => void;
+  onCeremony?: (id: number | string, highlight?: number, lineCount?: number) => void;
   onBani?: (
     id: number | string,
     highlight?: number,
     baniLength?: string,
-    mangalPosition?: string
+    mangalPosition?: string,
+    lineCount?: number
   ) => void;
   onSettings?: (settings: Record<string, unknown>) => void;
   onHistory?: (message: HistoryWireMessage) => void;
@@ -281,10 +285,10 @@ export function useControllerSocket({
           // Ignore the desktop's own bani/ceremony echo for a short window after
           // we drove nav, so its lagging verse doesn't drag our highlight back.
           if (d.type === 'ceremony' && d.id !== undefined && !echoSuppressed) {
-            h.onCeremony?.(d.id, d.verseId ?? d.highlight);
+            h.onCeremony?.(d.id, d.verseId ?? d.highlight, d.lineCount);
           }
           if (d.type === 'bani' && d.id !== undefined && !echoSuppressed) {
-            h.onBani?.(d.id, d.verseId ?? d.highlight, d.baniLength, d.mangalPosition);
+            h.onBani?.(d.id, d.verseId ?? d.highlight, d.baniLength, d.mangalPosition, d.lineCount);
           }
           if (d.type === 'history' && d.action) {
             h.onHistory?.({

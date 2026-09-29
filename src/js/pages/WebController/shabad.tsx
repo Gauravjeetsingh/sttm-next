@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { GurbaniVerseList, type GurbaniVerse } from '@khalisfoundation/sikhi-ui';
+import { positionOf } from './verse-position';
 
 export interface ControllerVerse extends GurbaniVerse {
   [key: string]: unknown;
@@ -96,7 +97,7 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
         baniId: isItBani ? isItBani.baniID : null,
         shabadId: verse.shabadId,
         verseId,
-        lineCount: lineIndex + 1,
+        lineCount: positionOf(data.verses, lineIndex),
       });
       setActiveVerseId(verseId);
       onActiveVerseChange?.(verseId);
