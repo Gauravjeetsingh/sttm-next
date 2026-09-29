@@ -437,11 +437,6 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
     homeId?: number,
     fromEcho = false,
   ) => {
-    const target = navTargetRef.current;
-    console.log('target', target);
-    console.log('homeid', homeId);
-    console.log('shabadid', shabadId);
-    console.log('from echo', fromEcho);
     if (fromEcho && isStaleEcho('shabad', shabadId)) {
       return;
     }
