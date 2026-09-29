@@ -61,49 +61,31 @@ const getControlList = (
   ]
 }
 
+const FONT_SIZE_TARGETS = [
+  { label: 'Gurbani', target: 'gurbani' },
+  { label: 'Translation', target: 'translation' },
+  { label: 'Teeka', target: 'teeka' },
+  { label: 'Transliteration', target: 'transliteration' },
+];
+
 export const CONTROLLER_SETTINGS = (
   updateSettings: (obj: Record<string, unknown>) => void,
   desktopSettings: any
 ) => {
-  const { gurbani, translation, teeka, transliteration } = desktopSettings.fontSizes;
+  const fontSizes = desktopSettings.fontSizes ?? {};
 
-  return [
-    {
+  // The desktop sends null for a type none of its content slots shows, so
+  // there's nothing on screen to resize.
+  return FONT_SIZE_TARGETS
+    .filter(({ target }) => fontSizes[target] !== null)
+    .map(({ label, target }) => ({
       type: 'icon-toggle',
-      label: 'Gurbani',
+      label,
       controlsList: getControlList({
-        value: gurbani,
-        target: 'gurbani',
+        value: fontSizes[target],
+        target,
         controlAction: updateSettings,
-      })
-    },
-    {
-      type: 'icon-toggle',
-      label: 'Translation',
-      controlsList: getControlList({
-        value: translation,
-        target: 'translation',
-        controlAction: updateSettings,
-      })
-    },
-    {
-      type: 'icon-toggle',
-      label: 'Teeka',
-      controlsList: getControlList({
-        value: teeka,
-        target: 'teeka',
-        controlAction: updateSettings,
-      })
-    },
-    {
-      type: 'icon-toggle',
-      label: 'Transliteration',
-      controlsList: getControlList({
-        value: transliteration,
-        target: 'transliteration',
-        controlAction: updateSettings,
-      })
-    },
-  ];
+      }),
+    }));
 }
 export const CONTROLLER_ADVANCED_SETTINGS = () => [];
