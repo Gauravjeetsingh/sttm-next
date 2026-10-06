@@ -18,13 +18,6 @@ function Harness() {
   latest = useVerseCopyOverride({
     containerRef: ref,
     verses: VERSES,
-    displayPrefs: {
-      translationLanguages: [],
-      transliterationLanguages: [],
-      englishTranslationLanguages: [],
-      hindiTranslationLanguages: [],
-      steekLanguages: [],
-    },
   });
   return (
     <div ref={ref}>

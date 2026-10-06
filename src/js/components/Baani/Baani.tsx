@@ -391,27 +391,11 @@ const Baani: React.FC<BaaniProps> = (props) => {
   );
 
   // Native ⌘C/Ctrl+C inside this Baani + the in-app Copy/Share buttons
-  // both flow through here, emitting the data-built gurbani block (so
-  // gurmukhi is always native unicode regardless of the chosen font).
-  const { expandSelectionToVerses } = useVerseCopyOverride({
+  // both flow through here: exactly the selected text, with gurmukhi as
+  // native unicode regardless of the chosen font.
+  const { getSelectionText } = useVerseCopyOverride({
     containerRef: verseContainerRef,
     verses: filteredGurbani,
-    displayPrefs: useMemo(
-      () => ({
-        translationLanguages: effectiveTranslationLanguages,
-        transliterationLanguages: shownTransliterationLanguages,
-        englishTranslationLanguages: sortedEnglishSources,
-        hindiTranslationLanguages: sortedHindiSources,
-        steekLanguages: orderedSteekLanguages,
-      }),
-      [
-        effectiveTranslationLanguages,
-        shownTransliterationLanguages,
-        sortedEnglishSources,
-        sortedHindiSources,
-        orderedSteekLanguages,
-      ],
-    ),
   });
 
   // The line clicked in deep dive mode opens its deep dive, with its
@@ -508,7 +492,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
             icon: <Icon name="copy" className="sui-icon--sm" />,
             label: 'Copy',
             onClick: (text: string) => {
-              const out = expandSelectionToVerses(text);
+              const out = getSelectionText(text);
               clickEvent({ action: ACTIONS.TEXT_SELECTION_COPY, label: `length:${out.length}` });
               navigator.clipboard.writeText(out).then(() => {
                 import('@/util').then(({ showToast }) => showToast('Copied to clipboard'));
@@ -519,7 +503,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
             icon: <Icon name="share" className="sui-icon--sm" />,
             label: 'Share',
             onClick: (text: string) => {
-              const out = expandSelectionToVerses(text);
+              const out = getSelectionText(text);
               clickEvent({ action: ACTIONS.TEXT_SELECTION_SHARE, label: `length:${out.length}` });
               if (navigator.share) {
                 navigator.share({ text: out }).catch(() => { });
