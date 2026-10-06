@@ -8,18 +8,27 @@ import {
   removeBaaniFromFolder as removeBaaniAction,
 } from '@/features/folders/foldersSlice';
 import type { Folder, FoldersState } from '@/features/folders/foldersSlice';
+import { deleteFolderOnServer } from '@/hooks/folders-sync-control';
+import { useGetUser } from '@/hooks';
+import type { IUser } from '@/types/user';
 
 export function useFolders() {
   const dispatch = useDispatch();
   const folders = useSelector((state: { folders: FoldersState }) => state.folders?.folders ?? []);
+  const { user } = useGetUser<IUser>();
+  const isSignedIn = !!user?.nameID;
 
   const createFolder = useCallback((name: string) => {
     dispatch(addFolderAction(name));
   }, [dispatch]);
 
   const deleteFolder = useCallback((id: string) => {
+    // Logged-out folders are local-only, so no server call.
+    if (isSignedIn) {
+      deleteFolderOnServer('sundar-gutka', id);
+    }
     dispatch(removeFolderAction(id));
-  }, [dispatch]);
+  }, [dispatch, isSignedIn]);
 
   const renameFolder = useCallback((folderId: string, name: string) => {
     dispatch(renameFolderAction({ folderId, name }));

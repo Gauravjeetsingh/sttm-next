@@ -41,8 +41,7 @@ import {
   setFolderPublic as setSgFolderPublic,
 } from '@/features/folders/foldersSlice';
 import type { Folder as SgFolder, FoldersState, FolderSource } from '@/features/folders/foldersSlice';
-import { deleteFolder } from '@/util/folders-api';
-import { skipNextFolderSave } from '@/hooks/folders-sync-control';
+import { deleteFolderOnServer } from '@/hooks/folders-sync-control';
 import { useGetUser } from '@/hooks';
 import { IUser } from '@/types/user';
 
@@ -169,14 +168,9 @@ export const PothiFolderList: React.FC<PothiFolderListProps> = ({
     const id = pendingDeleteId;
     setPendingDeleteId(null);
 
-    // Signed-in: delete just this folder on the server and suppress the
-    // whole-source re-upload the Redux removal would otherwise trigger.
-    // (Logged-out pothis are local-only, so no server call.)
+    // Logged-out pothis are local-only, so no server call.
     if (isSignedIn) {
-      skipNextFolderSave(source);
-      deleteFolder(id).catch((err) => {
-        console.error('Failed to delete folder:', err);
-      });
+      deleteFolderOnServer(source, id);
     }
 
     if (source === 'sundar-gutka') {
