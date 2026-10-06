@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import React from 'react'
 import { PrimaryButton, Icon } from '@khalisfoundation/sikhi-ui';
 import { useMultiView } from '@/hooks';

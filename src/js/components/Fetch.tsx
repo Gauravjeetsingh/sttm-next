@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { TEXTS } from '@/constants';
 
-interface FetchState {
+export interface FetchState {
   loading: boolean;
   res: Response | null;
   // Response body from `transform(res)` (defaults to `res.json()`). Left as `any`

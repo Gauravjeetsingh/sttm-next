@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import Link from 'next/link';
 import { useDispatch } from 'react-redux';
-import { PrimaryButton, Icon, ButtonCard, Badge, cn, PopupMenu, Dialog, useInteractionMode, CloseButton } from '@khalisfoundation/sikhi-ui';
+import { PrimaryButton, Icon, ButtonCard, Badge, cn, PopupMenu, useInteractionMode } from '@khalisfoundation/sikhi-ui';
 import { useFolders } from './use-folders';
 import { useSundarGutka } from './use-sundar-gutka';
 import { sanitizeBaani } from './utils';
 import { ROUTES } from '@/routes';
 import { CreateFolderDialog } from './CreateFolderDialog';
 import { AddBaaniDialog } from './AddBaaniDialog';
+import { RenameFolderDialog } from './RenameFolderDialog';
 import { SG_BAANIS, SG_MULTIPLE_VERSION_BAANIS } from '@/constants';
 import { setSgBaaniLength, setModalOpen } from '@/features/actions';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
@@ -23,35 +24,16 @@ interface FolderSectionProps {
 const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) => {
   const dispatch = useDispatch();
   const interactionMode = useInteractionMode();
-  const { folders, deleteFolder, renameFolder, removeBaani } = useFolders();
+  const { folders, deleteFolder, removeBaani } = useFolders();
   const { baanies } = useSundarGutka();
   const { addBaniToMultiView } = useMultiView();
   const sgBaaniLength = useAppSelector((state) => state.sgBaaniLength);
   const lengthLabel = SG_BAANIS.find(({ length }) => length === sgBaaniLength)?.name;
   const [showPicker, setShowPicker] = useState(false);
-  // Rename flow mirrors the MyPothi convention — small dialog asks for
-  // the new name, dispatches against the SG slice.
   const [isRenameOpen, setIsRenameOpen] = useState(false);
-  const [renameDraft, setRenameDraft] = useState('');
 
   const folder = folders.find((f) => f.id === folderId);
   if (!folder) return null;
-
-  const openRename = () => {
-    setRenameDraft(folder.name);
-    setIsRenameOpen(true);
-  };
-
-  const confirmRename = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = renameDraft.trim();
-    if (!trimmed || trimmed === folder.name) {
-      setIsRenameOpen(false);
-      return;
-    }
-    renameFolder(folder.id, trimmed);
-    setIsRenameOpen(false);
-  };
 
   const folderBaaniIds = new Set(
     (folder.items ?? []).filter((i) => i.type === 'bani').map((i) => i.baaniId),
@@ -106,7 +88,7 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
             {
               key: 'rename',
               label: 'Rename',
-              onClick: openRename,
+              onClick: () => setIsRenameOpen(true),
             },
             {
               key: 'delete',
@@ -224,50 +206,7 @@ const FolderSection: React.FC<FolderSectionProps> = ({ folderId, onBaniClick }) 
 
       <AddBaaniDialog folderId={showPicker ? folderId : null} onClose={() => setShowPicker(false)} />
 
-      <Dialog
-        isOpen={isRenameOpen}
-        onClose={() => setIsRenameOpen(false)}
-        variant="glass"
-        className="favourite-modal"
-        headerLeft={<h3>Rename Folder</h3>}
-        headerRight={<CloseButton label="Close" onClick={() => setIsRenameOpen(false)} />}
-      >
-        <form onSubmit={confirmRename} className="favourite-modal__form">
-          <div className="favourite-modal__field">
-            <label className="favourite-modal__label" htmlFor={`sg-rename-${folder.id}`}>
-              Folder name
-            </label>
-            <input
-              id={`sg-rename-${folder.id}`}
-              type="text"
-              className="favourite-modal__textarea"
-              value={renameDraft}
-              onChange={(e) => setRenameDraft(e.target.value)}
-              placeholder="e.g. Morning Banis"
-              autoFocus
-            />
-          </div>
-          <div className="favourite-modal__actions">
-            <PrimaryButton
-              variant="outline"
-              size="base"
-              type="button"
-              onClick={() => setIsRenameOpen(false)}
-            >
-              Cancel
-            </PrimaryButton>
-            <PrimaryButton
-              variant="default"
-              size="base"
-              type="submit"
-              disabled={!renameDraft.trim()}
-            >
-              <Icon name="check" size={18} />
-              <span>Save</span>
-            </PrimaryButton>
-          </div>
-        </form>
-      </Dialog>
+      <RenameFolderDialog folder={isRenameOpen ? folder : null} onClose={() => setIsRenameOpen(false)} />
     </div>
   );
 };
