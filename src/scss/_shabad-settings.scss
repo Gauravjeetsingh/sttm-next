@@ -370,6 +370,47 @@
     color: var(--sui-semantic-foreground-muted);
   }
 
+  // Holds the "+N" chip and, while hovered or clicked open, the list of the
+  // selections it hides, dropped below the chip over the panel.
+  &__overflow {
+    position: relative;
+  }
+
+  &__overflow-trigger {
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  // The gap above the box is padding, not margin, so the pointer can move
+  // from the chip into the list without leaving the hover area.
+  &__overflow-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1;
+    // Its own width, not the narrow chip's it hangs from.
+    width: max-content;
+    padding-top: 12px;
+  }
+
+  &__overflow-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--sui-semantic-border-default);
+    border-radius: var(--sui-radii-md);
+    background: var(--sui-semantic-background-page);
+    box-shadow: 0 6px 18px var(--sui-semantic-shadow-color);
+
+    .meanings-settings__badge {
+      white-space: nowrap;
+    }
+  }
+
   // How many sources are selected within one language's tab, next to its
   // label (e.g. "Punjabi ①").
   &__tab-count {
