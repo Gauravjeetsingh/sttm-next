@@ -214,6 +214,7 @@ jest.mock('@/constants', () => ({
     ASK_A_QUESTION: 9,
   },
   SOURCES: { all: 'All Sources', G: 'SGGS' },
+  SEARCH_SOURCES: { all: 'All Sources', G: 'SGGS' },
   SOURCES_WITH_ANG: { all: 'All Sources', G: 'SGGS' },
   TYPES: [],
   SOURCE_WRITER_FILTER: {},

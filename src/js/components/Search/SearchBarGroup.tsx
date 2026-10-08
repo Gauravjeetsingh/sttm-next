@@ -2,7 +2,7 @@ import React, { useRef, useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import {
-  SOURCES,
+  SEARCH_SOURCES,
   SEARCH_TYPES,
   TYPES,
   SOURCES_WITH_ANG,
@@ -131,7 +131,7 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
     source: {
       label: 'Source',
       options: Object.entries(
-        type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SOURCES
+        type === SEARCH_TYPES['ANG'] ? SOURCES_WITH_ANG : SEARCH_SOURCES
       ).map(([value, label]) => ({ value, label: label as string })),
       defaultValue: 'all',
     },
