@@ -415,9 +415,13 @@
     box-shadow: var(--sui-shadows-sm);
   }
 
-  // A plain list of the hidden sources' names, in the same text style as the
-  // selected-source pills (sikhi-ui's subtle Badge).
+  // The hidden sources' names, in the same text style as the selected-source
+  // pills (sikhi-ui's subtle Badge), each with a remove × before it and the
+  // same 4px gap the pills use.
   &__overflow-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
     flex-shrink: 0;
     font-size: var(--sui-typography-font-sizes-xs);
     font-weight: var(--sui-typography-font-weights-medium);

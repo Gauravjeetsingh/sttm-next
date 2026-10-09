@@ -84,8 +84,9 @@ describe('Meanings', () => {
       const list = screen.getByRole('list', { name: 'More selected translations' });
       expect(within(list).getByText('Fareedkot Teeka')).toBeInTheDocument();
       expect(within(list).getByText('Spanish')).toBeInTheDocument();
-      // Just the names: removing a source happens on its card.
-      expect(within(list).queryByRole('button')).not.toBeInTheDocument();
+      // Each name has its remove × before it.
+      const remove = within(list).getByRole('button', { name: 'Remove Spanish' });
+      expect(remove.parentElement?.firstElementChild).toBe(remove);
       expect(chip).toHaveAttribute('aria-expanded', 'true');
 
       fireEvent.mouseLeave(chip.parentElement as HTMLElement);

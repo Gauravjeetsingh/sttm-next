@@ -223,8 +223,18 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
                 {showHiddenBadges && (
                   <div className="meanings-settings__overflow-list">
                     <ul className="meanings-settings__overflow-box" aria-label="More selected translations">
-                      {hiddenBadges.map(({ key, label }) => (
-                        <li key={key} className="meanings-settings__overflow-item">{label}</li>
+                      {hiddenBadges.map(({ key, label, onRemove }) => (
+                        <li key={key} className="meanings-settings__overflow-item">
+                          <button
+                            type="button"
+                            className="meanings-settings__badge-close"
+                            aria-label={`Remove ${label}`}
+                            onClick={onRemove}
+                          >
+                            <Icon name="x" size={12} />
+                          </button>
+                          {label}
+                        </li>
                       ))}
                     </ul>
                   </div>
