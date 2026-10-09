@@ -390,12 +390,29 @@ const Baani: React.FC<BaaniProps> = (props) => {
     []
   );
 
-  // Native ⌘C/Ctrl+C inside this Baani + the in-app Copy/Share buttons
-  // both flow through here: exactly the selected text, with gurmukhi as
-  // native unicode regardless of the chosen font.
-  const { getSelectionText } = useVerseCopyOverride({
+  // Native ⌘C/Ctrl+C inside this Baani + the in-app Copy button copy
+  // exactly the selected text, with gurmukhi as native unicode regardless
+  // of the chosen font. Share sends the selected verses in full, with the
+  // translations/transliterations shown.
+  const { getSelectionText, getSelectedVersesText } = useVerseCopyOverride({
     containerRef: verseContainerRef,
     verses: filteredGurbani,
+    displayPrefs: useMemo(
+      () => ({
+        translationLanguages: effectiveTranslationLanguages,
+        transliterationLanguages: shownTransliterationLanguages,
+        englishTranslationLanguages: sortedEnglishSources,
+        hindiTranslationLanguages: sortedHindiSources,
+        steekLanguages: orderedSteekLanguages,
+      }),
+      [
+        effectiveTranslationLanguages,
+        shownTransliterationLanguages,
+        sortedEnglishSources,
+        sortedHindiSources,
+        orderedSteekLanguages,
+      ],
+    ),
   });
 
   // The line clicked in deep dive mode opens its deep dive, with its
@@ -503,7 +520,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
             icon: <Icon name="share" className="sui-icon--sm" />,
             label: 'Share',
             onClick: (text: string) => {
-              const out = getSelectionText(text);
+              const out = getSelectedVersesText(text);
               clickEvent({ action: ACTIONS.TEXT_SELECTION_SHARE, label: `length:${out.length}` });
               if (navigator.share) {
                 navigator.share({ text: out }).catch(() => { });

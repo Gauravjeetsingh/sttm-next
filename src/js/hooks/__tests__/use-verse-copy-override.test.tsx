@@ -7,8 +7,8 @@ import { useVerseCopyOverride } from '../use-verse-copy-override';
 // Two verses in the mixed view's markup, so a selection can be mapped back
 // to them the way findSelectedVerses does.
 const VERSES = [
-  { verseId: 1, shabadId: 10, verse: { unicode: 'ਇਕ' }, translation: { ai: { ss: 'One' } } },
-  { verseId: 2, shabadId: 10, verse: { unicode: 'ਦੋ' }, translation: { ai: { ss: 'Two' } } },
+  { verseId: 1, shabadId: 10, verse: { unicode: 'ਇਕ' }, translation: { es: { sn: 'Uno' } } },
+  { verseId: 2, shabadId: 10, verse: { unicode: 'ਦੋ' }, translation: { es: { sn: 'Dos' } } },
 ];
 
 let latest: ReturnType<typeof useVerseCopyOverride<(typeof VERSES)[number]>> | null = null;
@@ -18,6 +18,13 @@ function Harness() {
   latest = useVerseCopyOverride({
     containerRef: ref,
     verses: VERSES,
+    displayPrefs: {
+      translationLanguages: ['spanish'],
+      transliterationLanguages: [],
+      englishTranslationLanguages: [],
+      hindiTranslationLanguages: [],
+      steekLanguages: [],
+    },
   });
   return (
     <div ref={ref}>
@@ -65,5 +72,21 @@ describe('useVerseCopyOverride.selectedVerses', () => {
     render(<Harness />);
     select(screen.getByTestId('line-2'));
     expect(latest!.selectedVerses()).toEqual([VERSES[1]]);
+  });
+});
+
+describe('useVerseCopyOverride text builders', () => {
+  it('copies only the selected text, but shares the selected verse in full', () => {
+    render(<Harness />);
+    select(screen.getByTestId('line-2'));
+    expect(latest!.getSelectionText('fallback')).toBe('ਦੋ');
+    expect(latest!.getSelectedVersesText('fallback')).toBe('ਦੋ\nDos');
+  });
+
+  it('falls back when nothing is selected', () => {
+    render(<Harness />);
+    select(null);
+    expect(latest!.getSelectionText('fallback')).toBe('fallback');
+    expect(latest!.getSelectedVersesText('fallback')).toBe('fallback');
   });
 });
