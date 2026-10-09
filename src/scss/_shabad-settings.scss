@@ -383,8 +383,8 @@
     cursor: pointer;
   }
 
-  // The gap above the box is padding, not margin, so the pointer can move
-  // from the chip into the list without leaving the hover area.
+  // The small gap above the box is padding, not margin, so the pointer can
+  // move from the chip into the list without leaving the hover area.
   &__overflow-list {
     position: absolute;
     top: 100%;
@@ -392,7 +392,7 @@
     z-index: 1;
     // Its own width, not the narrow chip's it hangs from.
     width: max-content;
-    padding-top: 12px;
+    padding-top: 4px;
   }
 
   &__overflow-box {
@@ -400,15 +400,30 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
+    // Capped so a long list scrolls instead of being clipped by the All
+    // Options dialog's scroll area.
+    max-height: 216px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     padding: 12px;
     border: 1px solid var(--sui-semantic-border-default);
     border-radius: var(--sui-radii-md);
     background: var(--sui-semantic-background-page);
-    box-shadow: 0 6px 18px var(--sui-semantic-shadow-color);
+    margin: 0;
+    list-style: none;
+    box-shadow: var(--sui-shadows-sm);
+  }
 
-    .meanings-settings__badge {
-      white-space: nowrap;
-    }
+  // A plain list of the hidden sources' names, in the same text style as the
+  // selected-source pills (sikhi-ui's subtle Badge).
+  &__overflow-item {
+    flex-shrink: 0;
+    font-size: var(--sui-typography-font-sizes-xs);
+    font-weight: var(--sui-typography-font-weights-medium);
+    line-height: 1;
+    color: var(--sui-semantic-accent-default);
+    white-space: nowrap;
   }
 
   // How many sources are selected within one language's tab, next to its

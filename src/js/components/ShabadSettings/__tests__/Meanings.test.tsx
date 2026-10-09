@@ -81,13 +81,15 @@ describe('Meanings', () => {
       const chip = screen.getByRole('button', { name: '2 more selected' });
 
       fireEvent.mouseEnter(chip.parentElement as HTMLElement);
-      const list = screen.getByRole('group', { name: 'More selected translations' });
+      const list = screen.getByRole('list', { name: 'More selected translations' });
       expect(within(list).getByText('Fareedkot Teeka')).toBeInTheDocument();
       expect(within(list).getByText('Spanish')).toBeInTheDocument();
+      // Just the names: removing a source happens on its card.
+      expect(within(list).queryByRole('button')).not.toBeInTheDocument();
       expect(chip).toHaveAttribute('aria-expanded', 'true');
 
       fireEvent.mouseLeave(chip.parentElement as HTMLElement);
-      expect(screen.queryByRole('group', { name: 'More selected translations' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('list', { name: 'More selected translations' })).not.toBeInTheDocument();
     });
 
     it('keeps the list open after a click until clicked again', () => {
@@ -95,10 +97,10 @@ describe('Meanings', () => {
       const chip = screen.getByRole('button', { name: '2 more selected' });
 
       fireEvent.click(chip);
-      expect(screen.getByRole('group', { name: 'More selected translations' })).toBeInTheDocument();
+      expect(screen.getByRole('list', { name: 'More selected translations' })).toBeInTheDocument();
 
       fireEvent.click(chip);
-      expect(screen.queryByRole('group', { name: 'More selected translations' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('list', { name: 'More selected translations' })).not.toBeInTheDocument();
     });
 
     it('closes a clicked-open list on a click elsewhere', () => {
@@ -106,7 +108,7 @@ describe('Meanings', () => {
       fireEvent.click(screen.getByRole('button', { name: '2 more selected' }));
 
       fireEvent.mouseDown(screen.getByText('Translations'));
-      expect(screen.queryByRole('group', { name: 'More selected translations' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('list', { name: 'More selected translations' })).not.toBeInTheDocument();
     });
   });
 });

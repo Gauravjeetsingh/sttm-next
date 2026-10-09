@@ -222,9 +222,11 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
                 </button>
                 {showHiddenBadges && (
                   <div className="meanings-settings__overflow-list">
-                    <div className="meanings-settings__overflow-box" role="group" aria-label="More selected translations">
-                      {hiddenBadges.map(renderBadge)}
-                    </div>
+                    <ul className="meanings-settings__overflow-box" aria-label="More selected translations">
+                      {hiddenBadges.map(({ key, label }) => (
+                        <li key={key} className="meanings-settings__overflow-item">{label}</li>
+                      ))}
+                    </ul>
                   </div>
                 )}
               </div>
