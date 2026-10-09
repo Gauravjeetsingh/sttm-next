@@ -13,6 +13,7 @@ import {
   SEARCH_TYPES,
   SEARCH_TYPES_NOT_ALLOWED_KEYS,
   SOURCES_WITH_ANG,
+  toSearchSource,
   DEFAULT_SEARCH_WRITER,
   DEFAULT_SEARCH_WRITERS,
   DEFAULT_SEARCH_RAAG,
@@ -121,10 +122,10 @@ export default class SearchForm extends React.PureComponent<
         LOCAL_STORAGE_KEY_FOR_SEARCH_TYPE,
         DEFAULT_SEARCH_TYPE
       ),
-    source:
-      this.props.defaultSource ||
-      localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE) ||
+    source: toSearchSource(
+      this.props.defaultSource || localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE),
       DEFAULT_SEARCH_SOURCE,
+    ),
     writer: String(
       this.props.defaultWriter ||
         localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER) ||
