@@ -103,6 +103,10 @@ export const ACTIONS = {
   EXPLAIN_CONTINUE_READING_CLICKED: 'explain_continue_reading_clicked',
   EXPLAIN_BACK_TO_SHABAD_CLICKED: 'explain_back_to_shabad_clicked',
 
+  // Find a Shabad (/find)
+  FIND_RESULT_CLICKED: 'find_result_clicked',
+  FIND_RESULT_EXPLAIN_CLICKED: 'find_result_explain_clicked',
+
   // Deep dive
   DEEP_DIVE_MODE_TOGGLED: 'deep_dive_mode_toggled',
   DEEP_DIVE_OPENED: 'deep_dive_opened',
