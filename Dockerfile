@@ -5,6 +5,8 @@
 #
 #   NPM_TOKEN                 auth for the private @khalisfoundation packages
 #   NODE_ENV                  development | production
+#   APP_ENV                   `dev` from the dev workflow only (unset in prod);
+#                             read at request time — runner stage only
 #   KHALIS_USER_STORE_API     \
 #   KHALIS_AI_API              | inlined into the bundle at build time by
 #   KHALIS_AI_ORIGIN          /  next.config.js `env` — see note on the runner
@@ -58,13 +60,15 @@ ARG KHALIS_AI_ORIGIN
 ARG AUDIO_TRANSCRIPTION_URL
 ARG AUDIO_TRANSCRIPTION_KEY
 ARG QUOTA_INTERNAL_SECRET
+ARG APP_ENV
 ENV NODE_ENV=$NODE_ENV \
     KHALIS_USER_STORE_API=$KHALIS_USER_STORE_API \
     KHALIS_AI_API=$KHALIS_AI_API \
     KHALIS_AI_ORIGIN=$KHALIS_AI_ORIGIN \
     AUDIO_TRANSCRIPTION_URL=$AUDIO_TRANSCRIPTION_URL \
     AUDIO_TRANSCRIPTION_KEY=$AUDIO_TRANSCRIPTION_KEY \
-    QUOTA_INTERNAL_SECRET=$QUOTA_INTERNAL_SECRET
+    QUOTA_INTERNAL_SECRET=$QUOTA_INTERNAL_SECRET \
+    APP_ENV=$APP_ENV
 ENV PORT=8080
 
 COPY --from=builder /app/package.json ./package.json

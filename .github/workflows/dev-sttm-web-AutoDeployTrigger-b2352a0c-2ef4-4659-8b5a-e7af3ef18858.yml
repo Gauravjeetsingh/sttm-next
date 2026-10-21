@@ -45,6 +45,7 @@ jobs:
           imageToBuild: khalis.azurecr.io/dev-sttm-web:${{ github.sha }}
           buildArguments: |
             NODE_ENV=production
+            APP_ENV=dev
             NPM_TOKEN=${{ secrets.NPM_TOKEN }}
             KHALIS_USER_STORE_API=${{ secrets.KHALIS_USER_STORE_API }}
             KHALIS_AI_API=${{ secrets.KHALIS_AI_API }}
