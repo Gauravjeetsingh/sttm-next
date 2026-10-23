@@ -92,12 +92,14 @@ describe('useKhalisAiConversation — routing plain messages to /find', () => {
     expect(mockRouteMessage).toHaveBeenCalledTimes(1);
   });
 
-  it('does not route a signed-out reader, who cannot use /find', async () => {
+  it('routes a signed-out reader too', async () => {
     window.localStorage.removeItem(TOKEN_KEY);
+    mockRouteMessage.mockResolvedValue({ route: 'find', query: 'tu thakur tum peh ardas' });
     const { result } = renderHook(() => useKhalisAiConversation());
     act(() => result.current.ask('tu thakur tum peh ardas'));
-    await waitFor(() => expect(mockAskTurn).toHaveBeenCalled());
-    expect(mockRouteMessage).not.toHaveBeenCalled();
+    await waitFor(() => expect(result.current.turns[0].status).toBe('answered'));
+    expect(mockRouteMessage).toHaveBeenCalled();
+    expect(mockFindShabads).toHaveBeenCalledWith('tu thakur tum peh ardas', expect.anything());
   });
 
   it('leaves typed commands to their own handlers', async () => {

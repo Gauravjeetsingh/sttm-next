@@ -25,6 +25,10 @@ jest.mock('@/util/khalis-ai-ids', () => ({
   toBanidbShabadId: (id: string) => id,
   toKhalisShabadId: (id: string) => id,
 }));
+jest.mock('@/util/route-api', () => ({
+  // Routing precedes every plain message; these tests are about the answer.
+  routeMessage: async () => ({ route: 'ask' }),
+}));
 
 import { useKhalisAiConversation } from '../use-khalis-ai-turn';
 
@@ -46,15 +50,19 @@ describe('useKhalisAiConversation — thinking trail', () => {
     window.localStorage.clear();
   });
 
-  it('starts a turn with an empty trail', () => {
+  it('starts a turn with an empty trail', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.start('what is peace?'));
+    await act(async () => {
+      result.current.start('what is peace?');
+    });
     expect(result.current.turns[0].thinking).toEqual([]);
   });
 
-  it('builds the trail from the progress stream, closing each step in turn', () => {
+  it('builds the trail from the progress stream, closing each step in turn', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.start('what is peace?'));
+    await act(async () => {
+      result.current.start('what is peace?');
+    });
 
     act(() => {
       emitEvent(
@@ -77,9 +85,11 @@ describe('useKhalisAiConversation — thinking trail', () => {
     expect(trail[1].durationMs).toBeNull();
   });
 
-  it('closes the last step when the answer lands, and keeps the trail after', () => {
+  it('closes the last step when the answer lands, and keeps the trail after', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.start('what is peace?'));
+    await act(async () => {
+      result.current.start('what is peace?');
+    });
     act(() => {
       emitEvent(progress('generating', '2026-09-09T10:00:00.000Z'));
     });
@@ -105,7 +115,7 @@ describe('useKhalisAiConversation — thinking trail', () => {
     expect(turn.thinking[0].durationMs).toBe(2500);
   });
 
-  it('leaves the trail empty for an explain turn, which streams no progress', () => {
+  it('leaves the trail empty for an explain turn, which streams no progress', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
     act(() => result.current.explain(123, []));
     expect(result.current.turns[0].thinking).toEqual([]);

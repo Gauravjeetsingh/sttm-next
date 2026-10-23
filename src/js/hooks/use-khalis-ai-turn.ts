@@ -731,13 +731,10 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     [findInto, runFor],
   );
 
-  // Find needs a signed-in reader, so only they are routed.
+  // Every plain message is routed, signed in or not: find is open to all.
   const send = useCallback(
-    (id: string, question: string) => {
-      if (hasSessionToken()) routeThenRun(id, question);
-      else runFor(id, question);
-    },
-    [routeThenRun, runFor],
+    (id: string, question: string) => routeThenRun(id, question),
+    [routeThenRun],
   );
 
   // A routed find the reader would rather have answered: replace it with a
