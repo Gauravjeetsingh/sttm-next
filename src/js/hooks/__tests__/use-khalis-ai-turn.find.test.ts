@@ -21,7 +21,6 @@ jest.mock('@/util/find-api', () => ({
 import {
   FIND_NO_MATCH_MESSAGE,
   INVALID_FIND_COMMAND,
-  LOGIN_REQUIRED,
   isFindTurn,
   parseFindCommand,
   useKhalisAiConversation,
@@ -41,17 +40,12 @@ describe('useKhalisAiConversation — /find turns', () => {
     window.localStorage.setItem(TOKEN_KEY, 'test-token');
   });
 
-  it('asks a signed-out reader to sign in, without searching', () => {
+  it('searches for a signed-out reader too', async () => {
     window.localStorage.removeItem(TOKEN_KEY);
     const { result } = renderHook(() => useKhalisAiConversation());
     act(() => result.current.ask('/find tu thakur tum peh ardas'));
-    expect(result.current.turns[0]).toMatchObject({
-      question: '/find tu thakur tum peh ardas',
-      status: 'error',
-      code: LOGIN_REQUIRED,
-      message: expect.stringMatching(/sign in to use find/iu),
-    });
-    expect(mockFindShabads).not.toHaveBeenCalled();
+    await waitFor(() => expect(result.current.turns[0].status).toBe('answered'));
+    expect(mockFindShabads).toHaveBeenCalledWith('tu thakur tum peh ardas', expect.anything());
     expect(mockAskTurn).not.toHaveBeenCalled();
   });
 

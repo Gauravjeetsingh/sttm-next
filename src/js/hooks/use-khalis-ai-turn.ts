@@ -364,10 +364,6 @@ export const INVALID_FIND_COMMAND = 'INVALID_FIND_COMMAND';
 export const LOGIN_REQUIRED_MESSAGE =
   'Sign in to use Explain this Shabad. It is only available to signed-in users.';
 
-/** What a signed-out reader is told when they try to find a shabad. */
-export const FIND_LOGIN_REQUIRED_MESSAGE =
-  'Sign in to use Find a Shabad. It is only available to signed-in users.';
-
 /** Shown when a find matched nothing. */
 export const FIND_NO_MATCH_MESSAGE =
   'No shabad matched that description. Try other words you remember, or add the raag, writer or Ang.';
@@ -636,21 +632,10 @@ export function useKhalisAiConversation(): KhalisAiConversation {
   );
 
   // Appends (or, replacing the thread, begins) a find turn and answers it from
-  // the find endpoint. Signed-in readers only, the same as explain.
+  // the find endpoint. Open to every reader: a find is a lookup, not an answer,
+  // so it isn't held back for sign-in the way explain is.
   const runFind = useCallback((question: string, query: string, replace: boolean) => {
     const id = conversationTurnId();
-    if (!hasSessionToken()) {
-      const notice: ConversationTurn = {
-        id,
-        question,
-        ...INITIAL,
-        status: 'error',
-        code: LOGIN_REQUIRED,
-        message: FIND_LOGIN_REQUIRED_MESSAGE,
-      };
-      setTurns((prev) => (replace ? [notice] : [...prev, notice]));
-      return;
-    }
     const turn: ConversationTurn = { id, question, ...INITIAL, status: 'loading' };
     setTurns((prev) => (replace ? [turn] : [...prev, turn]));
 
