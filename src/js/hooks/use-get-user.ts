@@ -16,10 +16,20 @@ export const useGetUser = <D>() => {
     // reading only localStorage would then send an unauthenticated /user call,
     // 401, and (below) wipe the token, so login-driven sync never runs. Prefer
     // localStorage, fall back to the query-param token.
-    queryFn: () =>
-      apiClient(`${process.env.SP_API}/user`, {
+    queryFn: async () => {
+      const user = await apiClient(`${process.env.SP_API}/user`, {
         token: userToken,
-      }),
+      });
+      // apiClient resolves to undefined on any failure: a rejected token
+      // (401), or SSO being down, when /user redirects to the SSO and the
+      // browser blocks that cross-origin redirect. Either way the session
+      // can't be verified, so fail and sign out below.
+      if (!user) throw new Error('Could not verify the session');
+      return user;
+    },
+    // One retry for a network blip, then the reader carries on signed out
+    // rather than with a session nothing can use.
+    retry: 1,
     onError: (e: unknown) => {
       // eslint-disable-next-line no-console
       console.log('Error: ' + (e instanceof Error ? e.message : String(e)));

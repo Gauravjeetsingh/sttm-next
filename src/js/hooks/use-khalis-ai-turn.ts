@@ -6,6 +6,7 @@ import {
   fetchShabadExplanation,
   loadExplainVerses,
   ShabadNotFoundError,
+  toShabadExplanation,
   type ExplainVerseInput,
   type ShabadExplanation,
 } from '@/util/explain-api';
@@ -425,7 +426,12 @@ function loadStoredTurns(): ConversationTurn[] {
         groundedVerseIds: Array.isArray(t.groundedVerseIds) ? t.groundedVerseIds : [],
         relatedShabadIds: Array.isArray(t.relatedShabadIds) ? t.relatedShabadIds : [],
         relatedVerseIds: t.relatedVerseIds ?? {},
-      }));
+        ...(t.explanation ? { explanation: toShabadExplanation(t.explanation) } : {}),
+      }))
+      // An explanation saved under the old schema (summary / verses /
+      // key_takeaways) normalises to nothing the preview can show, so that
+      // turn is dropped rather than restored.
+      .filter((t) => !t.explanation || t.explanation.teaching || t.explanation.passages.length);
   } catch {
     return [];
   }
