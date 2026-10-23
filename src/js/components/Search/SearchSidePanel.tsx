@@ -754,7 +754,7 @@ const FindResults: React.FC<{ turn: ConversationTurn; found: FoundShabad[]; busy
   found,
   busy,
 }) => {
-  const { askFollowUp } = useShabadContext();
+  const { askFollowUp, answerInstead } = useShabadContext();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -790,6 +790,26 @@ const FindResults: React.FC<{ turn: ConversationTurn; found: FoundShabad[]; busy
   );
   return (
     <>
+      {turn.routedToFind && (
+        // The message read as a search, not a question: say so, and let the
+        // reader have it answered instead.
+        <div className="khalis-ai-chat__routed-find">
+          <p>This looks like a search for a Shabad, so here are the matches.</p>
+          <PrimaryButton
+            variant="outline"
+            size="sm"
+            shape="circle"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              clickEvent({ action: ACTIONS.FIND_ANSWER_INSTEAD_CLICKED, label: `turn:${turn.id}` });
+              answerInstead(turn.id);
+            }}
+          >
+            Answer my question instead
+          </PrimaryButton>
+        </div>
+      )}
       <p className="search-side-panel__other-answers">
         {found.length === 1 ? 'The Shabad that matches:' : 'Shabads that match, best first:'}
       </p>

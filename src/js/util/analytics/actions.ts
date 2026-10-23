@@ -106,6 +106,8 @@ export const ACTIONS = {
   // Find a Shabad (/find)
   FIND_RESULT_CLICKED: 'find_result_clicked',
   FIND_RESULT_EXPLAIN_CLICKED: 'find_result_explain_clicked',
+  // A message routed to /find, which the reader asked to have answered instead.
+  FIND_ANSWER_INSTEAD_CLICKED: 'find_answer_instead_clicked',
 
   // Deep dive
   DEEP_DIVE_MODE_TOGGLED: 'deep_dive_mode_toggled',
