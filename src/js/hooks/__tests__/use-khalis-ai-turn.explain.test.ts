@@ -186,3 +186,36 @@ describe('parseExplainCommand', () => {
     expect(parseExplainCommand('What is seva?')).toBeNull();
   });
 });
+
+describe('useKhalisAiConversation — restoring saved /explain turns', () => {
+  const saved = (explanation: unknown) => ({
+    id: 'turn-1',
+    question: '/explain 189',
+    status: 'answered',
+    explanation,
+    selectedShabadId: '189',
+  });
+
+  const restore = (turn: unknown) => {
+    window.localStorage.clear();
+    window.localStorage.setItem(TOKEN_KEY, 'test-token');
+    window.localStorage.setItem('khalis-ai:conversation', JSON.stringify([turn]));
+    window.localStorage.setItem('khalis-ai:conversation-auth', 'in');
+    return renderHook(() => useKhalisAiConversation());
+  };
+
+  it('restores an explanation saved in the current shape', async () => {
+    const { result } = restore(saved(EXPLANATION));
+    await waitFor(() => expect(result.current.hydrated).toBe(true));
+    expect(result.current.turns).toHaveLength(1);
+    expect(result.current.turns[0].explanation?.teaching).toBe(EXPLANATION.teaching);
+  });
+
+  it('drops an explanation saved under the old shape instead of crashing on it', async () => {
+    const { result } = restore(
+      saved({ summary: 'old', verses: [], key_takeaways: [], daily_routine: [] }),
+    );
+    await waitFor(() => expect(result.current.hydrated).toBe(true));
+    expect(result.current.turns).toEqual([]);
+  });
+});
