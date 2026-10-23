@@ -32,7 +32,7 @@ export const ShabadExplainPreview: React.FC<{
   // summary the bubble wants. The schema always carries it, but a garbled
   // response could leave it blank — fall back to the one-line thought so the
   // bubble isn't just a button.
-  const summary = markdownParagraphs(explanation.teaching)[0] || explanation.one_thought;
+  const summary = markdownParagraphs(explanation.teaching ?? '')[0] || explanation.one_thought;
 
   return (
     <div className="shabad-explain-preview">
