@@ -7,6 +7,9 @@
 #   NODE_ENV                  development | production
 #   APP_ENV                   `dev` from the dev workflow only (unset in prod);
 #                             read at request time — runner stage only
+#   BANIDB_API                BaniDB v2 base URL; next.config.js derives every
+#                             BaniDB endpoint from it and inlines them into the
+#                             bundle at build time — builder stage only
 #   KHALIS_USER_STORE_API     \
 #   KHALIS_AI_API              | inlined into the bundle at build time by
 #   KHALIS_AI_ORIGIN          /  next.config.js `env` — see note on the runner
@@ -31,6 +34,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ARG NODE_ENV=production
+ARG BANIDB_API
 ARG KHALIS_USER_STORE_API
 ARG KHALIS_AI_API
 ARG KHALIS_AI_ORIGIN
@@ -39,6 +43,7 @@ ARG AUDIO_TRANSCRIPTION_KEY
 ARG QUOTA_INTERNAL_SECRET
 ARG NEXT_PUBLIC_GA_ID
 ENV NODE_ENV=$NODE_ENV \
+    BANIDB_API=$BANIDB_API \
     KHALIS_USER_STORE_API=$KHALIS_USER_STORE_API \
     KHALIS_AI_API=$KHALIS_AI_API \
     KHALIS_AI_ORIGIN=$KHALIS_AI_ORIGIN \
