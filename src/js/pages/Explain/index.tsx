@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { PrimaryButton, Icon, Skeleton } from '@khalisfoundation/sikhi-ui';
+import { PrimaryButton, Icon, Skeleton, cn } from '@khalisfoundation/sikhi-ui';
 
 import { KhalisAiExplainProgress } from '@/components/KhalisAiExplainProgress';
 import { ShabadExplain } from '@/components/ShabadExplain/ShabadExplain';
+import { ShabadExplainSuggest } from '@/components/ShabadExplain/ShabadExplainSuggest';
 import { ROUTES } from '@/routes';
 import { toShabadURL } from '@/util';
 import { clickEvent, pageView, ACTIONS } from '@/util/analytics';
@@ -47,6 +48,10 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
   const [state, setState] = useState<ExplainState>({ status: 'loading' });
   // Bumped by "Try again" so the effect re-runs the request.
   const [attempt, setAttempt] = useState(0);
+  // "Suggest improvements": the article gives way to an editable copy beside
+  // a form; once a suggestion is sent, the article returns with a thank-you.
+  const [suggesting, setSuggesting] = useState(false);
+  const [suggestionSent, setSuggestionSent] = useState(false);
 
   useEffect(() => {
     pageView(`${ROUTES.EXPLAIN}/${shabadId}`);
@@ -88,6 +93,12 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
     router.push(toShabadURL({ shabad: { shabadId } }));
   };
 
+  const startSuggesting = () => {
+    clickEvent({ action: ACTIONS.EXPLAIN_SUGGEST_CLICKED, label: `shabad:${shabadId}` });
+    setSuggestionSent(false);
+    setSuggesting(true);
+  };
+
   const backButton = (
     <PrimaryButton
       variant="outline"
@@ -114,9 +125,24 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
   }, [firstLine]);
 
   return (
-    <main className="explain-page">
+    <main className={cn('explain-page', suggesting && 'explain-page--suggesting')}>
       <header className="explain-page__header">
-        <div className="explain-page__toolbar">{backButton}</div>
+        <div className="explain-page__toolbar">
+          {backButton}
+          {state.status === 'ready' && !suggesting && (
+            <PrimaryButton
+              variant="outline"
+              size="sm"
+              shape="circle"
+              type="button"
+              className="explain-page__suggest"
+              leftIcon={<Icon name="edit" className="sui-icon--sm" />}
+              onClick={startSuggesting}
+            >
+              Suggest improvements
+            </PrimaryButton>
+          )}
+        </div>
         <p className="explain-page__eyebrow">Khalis AI · Shabad explained</p>
         {firstLine ? (
           <h1 className="explain-page__title explain-page__title--gurmukhi">{firstLine}</h1>
@@ -181,8 +207,25 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
         </div>
       )}
 
-      {state.status === 'ready' && (
+      {state.status === 'ready' && suggesting && (
+        <ShabadExplainSuggest
+          shabadId={shabadId}
+          explanation={state.explanation}
+          onCancel={() => setSuggesting(false)}
+          onSubmitted={() => {
+            setSuggesting(false);
+            setSuggestionSent(true);
+          }}
+        />
+      )}
+
+      {state.status === 'ready' && !suggesting && (
         <>
+          {suggestionSent && (
+            <p className="explain-page__notice" role="status">
+              Thank you — your suggestion has been sent for review.
+            </p>
+          )}
           <ShabadExplain explanation={state.explanation} />
           <footer className="explain-page__footer">{backButton}</footer>
         </>

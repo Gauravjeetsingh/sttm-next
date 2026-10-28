@@ -282,3 +282,48 @@ export async function fetchShabadExplanation(
 
   return toShabadExplanation(await res.json());
 }
+
+/**
+ * A reader's suggested improvement to an explanation: the explanation as
+ * they edited it, beside the one they were shown, with why and on what
+ * authority. Both whole explanations are sent so the change can be reviewed
+ * as a diff.
+ */
+export interface ExplainSuggestion {
+  original: ShabadExplanation;
+  suggested: ShabadExplanation;
+  /** Why the change is needed. Required. */
+  note: string;
+  /** The book, teeka or link the change rests on. Optional. */
+  source: string;
+}
+
+// POST /explain/suggestions on the backend, through the same proxy and on the
+// same session cookie as the explain request itself.
+export async function submitExplainSuggestion(
+  shabadId: number,
+  suggestion: ExplainSuggestion,
+  signal?: AbortSignal,
+): Promise<void> {
+  const res = await fetch(`${BASE}/explain/suggestions`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      shabadId,
+      original: suggestion.original,
+      suggested: suggestion.suggested,
+      note: suggestion.note.trim(),
+      source: suggestion.source.trim(),
+    }),
+    signal,
+  });
+
+  if (!res.ok) {
+    // Same problem+json wording as the explain request.
+    const problem = await res.json().catch(() => null);
+    const message = problem?.detail || problem?.title;
+    throw new Error(
+      message ? `${message} (${res.status})` : `suggestion request failed: ${res.status}`,
+    );
+  }
+}

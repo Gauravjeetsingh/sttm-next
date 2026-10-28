@@ -3,6 +3,7 @@ import {
   fetchShabadExplanation,
   loadExplainVerses,
   ShabadNotFoundError,
+  submitExplainSuggestion,
 } from '../explain-api';
 import { EXPLANATION } from '../test-fixtures/explain';
 
@@ -225,5 +226,40 @@ describe('loadExplainVerses', () => {
   it('does not read any other failure as not found', async () => {
     respond({ ok: false, status: 503, json: async () => ({}) }, null);
     await expect(loadExplainVerses(23)).rejects.not.toBeInstanceOf(ShabadNotFoundError);
+  });
+});
+
+describe('submitExplainSuggestion', () => {
+  const suggestion = {
+    original: EXPLANATION,
+    suggested: { ...EXPLANATION, one_thought: 'A better thought.' },
+    note: '  Why it should change.  ',
+    source: '  Faridkot Teeka ',
+  };
+
+  it('posts both explanations, the note and the source to the proxied endpoint', async () => {
+    (global as any).fetch = jest.fn().mockResolvedValue({ ok: true });
+    await submitExplainSuggestion(189, suggestion);
+    const [url, init] = (global as any).fetch.mock.calls[0];
+    expect(url).toBe('/api/khalis-ai/explain/suggestions');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({
+      shabadId: 189,
+      original: EXPLANATION,
+      suggested: { ...EXPLANATION, one_thought: 'A better thought.' },
+      note: 'Why it should change.',
+      source: 'Faridkot Teeka',
+    });
+  });
+
+  it('surfaces the backend problem+json wording on failure', async () => {
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 422,
+      json: async () => ({ detail: 'The note is too long' }),
+    });
+    await expect(submitExplainSuggestion(189, suggestion)).rejects.toThrow(
+      'The note is too long (422)',
+    );
   });
 });
