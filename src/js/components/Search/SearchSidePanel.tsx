@@ -372,6 +372,81 @@ function scrollToHighlightedVerse(): void {
 }
 
 /**
+ * Opens a shabad in the reading pane, its verse highlighted. The URL gets `id`,
+ * the verse as `highlight` and `type=ask`: BaaniPageLayout resets the panel on
+ * every URL change and keeps it open only for an ask URL, so without `type`
+ * the chat would close under the reader (a shabad page opened from the rail
+ * carries none). On the shabad page the URL is amended in place, keeping the
+ * chat params; from any other page it navigates there.
+ *
+ * `closePanel` is for small screens, where the panel covers the reading pane:
+ * it closes the panel to reveal the shabad, then scrolls to the verse.
+ */
+function useOpenInReadingPane() {
+  const dispatch = useDispatch();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const { shabadData } = useShabadContext();
+  const isPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
+  // When the URL changes the close has to wait for the change to land: the
+  // layout's effect re-opens the panel on the ask URL, and runs after this
+  // component's effects, so the close is queued behind that flush.
+  const closePanelOnParamsRef = useRef<string | null>(null);
+  useEffect(() => {
+    const pending = closePanelOnParamsRef.current;
+    if (pending === null) return;
+    closePanelOnParamsRef.current = null;
+    if (pending !== searchParams.toString()) return;
+    queueMicrotask(() => dispatch(setSearchPanelOpen(false)));
+  }, [searchParams, dispatch]);
+  // The shabad to scroll to once the panel is closed and the pane has loaded
+  // it, in whichever order those land. Baani scrolls to its own highlight, but
+  // behind the open panel the page is scroll-locked, and closing it restores
+  // the old offset — so the scroll is done here, after the close.
+  const scrollOnCloseRef = useRef<string | null>(null);
+  useEffect(() => {
+    const target = scrollOnCloseRef.current;
+    if (target === null || isPanelOpen) return;
+    if (!shabadData?.info || String(getShabadId(shabadData.info)) !== target) return;
+    scrollOnCloseRef.current = null;
+    scrollToHighlightedVerse();
+  }, [isPanelOpen, shabadData]);
+
+  return (
+    shabadId: string | null,
+    verseId: string | null,
+    { closePanel = false }: { closePanel?: boolean } = {},
+  ) => {
+    if (!shabadId) {
+      if (closePanel) dispatch(setSearchPanelOpen(false));
+      scrollToHighlightedVerse();
+      return;
+    }
+    const onShabadPage = pathname === ROUTES.SHABAD;
+    const params = new URLSearchParams(onShabadPage ? searchParams.toString() : '');
+    params.set('type', String(SEARCH_TYPES.ASK_A_QUESTION));
+    params.set('id', shabadId);
+    if (verseId) params.set('highlight', verseId);
+    else params.delete('highlight');
+    const next = params.toString();
+    const sameShabad = onShabadPage && searchParams.get('id') === shabadId;
+    scrollOnCloseRef.current = closePanel ? shabadId : null;
+    if (next !== searchParams.toString()) {
+      if (closePanel) closePanelOnParamsRef.current = next;
+      const url = `${ROUTES.SHABAD}?${next}`;
+      if (onShabadPage) router.replace(url, { scroll: false });
+      else router.push(url);
+    } else if (closePanel) {
+      dispatch(setSearchPanelOpen(false));
+    }
+    // With the panel staying open (the split layout), the same shabad doesn't
+    // remount, so nothing else scrolls it; a different one Baani scrolls itself.
+    if (sameShabad && !closePanel) scrollToHighlightedVerse();
+  };
+}
+
+/**
  * A short run of lines centred on the answer verse — what the small-screen
  * layout shows in place of the scrollable full shabad. Falls back to the top of
  * the shabad when the answer verse isn't among the lines.
@@ -547,53 +622,10 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   const isSmallScreen = useMediaQuery('(max-width: 1024px)');
   // Every expand control opens THIS turn's shabad in the reading pane — not
   // whatever the pane happens to show (the newest turn's, or the page the
-  // panel was opened on). The URL gets `id`, the answer verse as `highlight`
-  // and `type=ask`: BaaniPageLayout resets the panel on every URL change and
-  // keeps it open only for an ask URL, so without `type` the chat would close
-  // under the reader (a shabad page opened from the rail carries none). On
-  // the shabad page the URL is amended in place, keeping the chat params;
-  // from any other page it navigates there. A different shabad remounts the
-  // pane and Baani scrolls to its highlight itself; the same shabad is
-  // scrolled here.
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  // Small screens close the panel to reveal the shabad. When the URL changes
-  // that close has to wait for the change to land: the layout's effect
-  // re-opens the panel on the ask URL, and runs after this component's
-  // effects, so the close is queued behind that flush.
-  const closePanelOnParamsRef = useRef<string | null>(null);
-  useEffect(() => {
-    const pending = closePanelOnParamsRef.current;
-    if (pending === null) return;
-    closePanelOnParamsRef.current = null;
-    if (pending !== searchParams.toString()) return;
-    queueMicrotask(() => dispatch(setSearchPanelOpen(false)));
-  }, [searchParams, dispatch]);
-  const openInReadingPane = ({ closePanel = false } = {}) => {
-    if (!turn.selectedShabadId) {
-      if (closePanel) dispatch(setSearchPanelOpen(false));
-      scrollToHighlightedVerse();
-      return;
-    }
-    const onShabadPage = pathname === ROUTES.SHABAD;
-    const params = new URLSearchParams(onShabadPage ? searchParams.toString() : '');
-    params.set('type', String(SEARCH_TYPES.ASK_A_QUESTION));
-    params.set('id', turn.selectedShabadId);
-    if (groundedVerseId) params.set('highlight', groundedVerseId);
-    else params.delete('highlight');
-    const next = params.toString();
-    const sameShabad = onShabadPage && searchParams.get('id') === turn.selectedShabadId;
-    if (next !== searchParams.toString()) {
-      if (closePanel) closePanelOnParamsRef.current = next;
-      const url = `${ROUTES.SHABAD}?${next}`;
-      if (onShabadPage) router.replace(url, { scroll: false });
-      else router.push(url);
-    } else if (closePanel) {
-      dispatch(setSearchPanelOpen(false));
-    }
-    if (sameShabad) scrollToHighlightedVerse();
-  };
+  // panel was opened on).
+  const openShabad = useOpenInReadingPane();
+  const openInReadingPane = ({ closePanel = false } = {}) =>
+    openShabad(turn.selectedShabadId, groundedVerseId, { closePanel });
   useEffect(() => {
     const column = shabadRef.current;
     const line = groundedRef.current;
@@ -754,21 +786,14 @@ const FindResults: React.FC<{ turn: ConversationTurn; found: FoundShabad[]; busy
   found,
   busy,
 }) => {
-  const { askFollowUp } = useShabadContext();
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const { askFollowUp, answerInstead } = useShabadContext();
+  const openShabad = useOpenInReadingPane();
+  // Small screens: the chat covers the reading pane, so it closes to reveal
+  // the shabad (as the answer card's expand control does).
+  const isSmallScreen = useMediaQuery('(max-width: 1024px)');
   const open = ({ shabadId, verseId }: FoundShabad, rank: number) => {
     clickEvent({ action: ACTIONS.FIND_RESULT_CLICKED, label: `shabad:${shabadId}:rank:${rank}` });
-    const onShabadPage = pathname === ROUTES.SHABAD;
-    const params = new URLSearchParams(onShabadPage ? searchParams.toString() : '');
-    params.set('type', String(SEARCH_TYPES.ASK_A_QUESTION));
-    params.set('id', shabadId);
-    if (verseId) params.set('highlight', verseId);
-    else params.delete('highlight');
-    const url = `${ROUTES.SHABAD}?${params.toString()}`;
-    if (onShabadPage) router.replace(url, { scroll: false });
-    else router.push(url);
+    openShabad(shabadId, verseId, { closePanel: isSmallScreen });
   };
   const explain = (shabadId: string) => (
     <div className="khalis-ai-chat__explain">
@@ -790,6 +815,26 @@ const FindResults: React.FC<{ turn: ConversationTurn; found: FoundShabad[]; busy
   );
   return (
     <>
+      {turn.routedToFind && (
+        // The message read as a search, not a question: say so, and let the
+        // reader have it answered instead.
+        <div className="khalis-ai-chat__routed-find">
+          <p>Khalis AI took this as a search for a Shabad, so it found matching Shabads instead of writing an answer.</p>
+          <PrimaryButton
+            variant="outline"
+            size="sm"
+            shape="circle"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              clickEvent({ action: ACTIONS.FIND_ANSWER_INSTEAD_CLICKED, label: `turn:${turn.id}` });
+              answerInstead(turn.id);
+            }}
+          >
+            Write an answer instead
+          </PrimaryButton>
+        </div>
+      )}
       <p className="search-side-panel__other-answers">
         {found.length === 1 ? 'The Shabad that matches:' : 'Shabads that match, best first:'}
       </p>

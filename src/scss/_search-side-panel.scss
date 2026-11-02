@@ -533,6 +533,23 @@
     padding-bottom: var(--sui-spacing-2);
   }
 
+  // A plain message answered with /find results: the note, then the way back
+  // to an answer.
+  &__routed-find {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sui-spacing-1);
+    padding-bottom: var(--sui-spacing-2);
+
+    p {
+      margin: 0;
+      font-size: var(--sui-typography-font-sizes-sm);
+      line-height: var(--sui-typography-line-heights-base);
+      color: var(--sui-semantic-foreground-default);
+    }
+  }
+
   // The same pill as the composer's command chip, since it asks the same
   // thing of Khalis AI.
   &__explain {

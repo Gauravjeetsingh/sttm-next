@@ -103,6 +103,8 @@ interface ShabadContextValue {
   regenerateForShabad: (turnId: string, banidbShabadId: string) => void;
   /** The reader's vote on a turn's answer, sent to the backend. */
   rateTurn: (turnId: string, feedback: TurnFeedback) => Promise<void>;
+  /** Answer a message that was routed to /find as a question instead. */
+  answerInstead: (turnId: string) => void;
 }
 
 const ShabadContext = createContext<ShabadContextValue>({
@@ -127,6 +129,7 @@ const ShabadContext = createContext<ShabadContextValue>({
   explainShabad: () => {},
   regenerateForShabad: () => {},
   rateTurn: () => Promise.resolve(),
+  answerInstead: () => {},
 });
 
 export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -147,6 +150,7 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     explain: explainShabad,
     regenerate: regenerateForShabad,
     rate: rateTurn,
+    answerInstead,
   } = useKhalisAiConversation();
 
   const translationLanguages = useSelector((state: { translationLanguages: string[] }) => state.translationLanguages);
@@ -241,7 +245,8 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     explainShabad,
     regenerateForShabad,
     rateTurn,
-  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility, isDeepDivePicking, conversation, currentTurn, conversationHydrated, startConversation, askFollowUp, resetConversation, explainShabad, regenerateForShabad, rateTurn]);
+    answerInstead,
+  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility, isDeepDivePicking, conversation, currentTurn, conversationHydrated, startConversation, askFollowUp, resetConversation, explainShabad, regenerateForShabad, rateTurn, answerInstead]);
 
   return (
     <ShabadContext.Provider value={value}>

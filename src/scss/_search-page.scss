@@ -164,6 +164,53 @@
   visibility: hidden;
 }
 
+// The box and the slash-command menu that opens above it (a "/" typed into
+// the composer, see components/Search/KhalisAiCommandMenu.tsx).
+.ask-khalis-ai-field {
+  position: relative;
+}
+
+.khalis-ai-command-menu {
+  position: absolute;
+  bottom: calc(100% + var(--sui-spacing-1));
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: var(--sui-spacing-1);
+  list-style: none;
+  background: var(--sui-semantic-background-surface);
+  border: 1px solid var(--sui-semantic-border-muted);
+  border-radius: var(--sui-radii-lg);
+  box-shadow: var(--sui-shadows-lg);
+
+  &__option {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sui-spacing-3);
+    padding: var(--sui-spacing-2) var(--sui-spacing-3);
+    border-radius: var(--sui-radii-md);
+    cursor: pointer;
+
+    &--active {
+      background: var(--sui-semantic-accent-muted);
+    }
+  }
+
+  &__name {
+    flex-shrink: 0;
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  &__description {
+    min-width: 0;
+    font-size: var(--sui-typography-font-sizes-sm);
+    color: var(--sui-semantic-foreground-muted);
+  }
+}
+
 .search-bar-container {
   display: flex;
   flex-direction: column;
