@@ -525,6 +525,14 @@
     flex-wrap: wrap;
   }
 
+  // One /find result: its card, then the pill that explains it.
+  &__found {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-1);
+    padding-bottom: var(--sui-spacing-2);
+  }
+
   // The same pill as the composer's command chip, since it asks the same
   // thing of Khalis AI.
   &__explain {

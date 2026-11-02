@@ -19,7 +19,13 @@ import type { ShabadListItem as Suggestion } from '@/util/shabad/get-shabad-list
 import SearchForm, { type SearchFormRenderProps } from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
-import { type ConversationTurn, explainCommand, isExplainTurn } from '@/hooks/use-khalis-ai-turn';
+import {
+  type ConversationTurn,
+  explainCommand,
+  isExplainTurn,
+  isFindTurn,
+} from '@/hooks/use-khalis-ai-turn';
+import type { FoundShabad } from '@/util/find-api';
 import { toExplainVerses } from '@/util/explain-api';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
@@ -449,7 +455,15 @@ function useProfSahibSinghTranslation(verseId: string | null): string | null {
  * Clicking re-grounds this turn's answer in it (rather than navigating away):
  * the answer regenerates and the reading pane follows the new selected shabad.
  */
-const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string; preferVerseId?: string }> = ({ shabadId, turnLocalId, preferVerseId }) => {
+const AIShabadCard: React.FC<{
+  shabadId: string;
+  turnLocalId: string;
+  preferVerseId?: string;
+  /** In place of re-grounding the turn in this shabad (a /find result opens it instead). */
+  onOpen?: () => void;
+  /** Shown under the card, only once the card itself has loaded. */
+  footer?: React.ReactNode;
+}> = ({ shabadId, turnLocalId, preferVerseId, onOpen, footer }) => {
   const { regenerateForShabad } = useShabadContext();
   const larivaar = useAppSelector((state) => state.larivaar);
   const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
@@ -460,33 +474,43 @@ const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string; preferVers
   const profSahibSingh = useProfSahibSinghTranslation(verse?.verseId || null);
   if (!verse) return null;
   return (
-    <ShabadCard
-      text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}
-      translations={[{
-        language: 'english',
-        text: profSahibSingh || verse.translation?.en?.bdb || '',
-      }]}
-      source={verse.source?.english || ''}
-      ang={verse.pageNo || ''}
-      writer={verse.writer?.english || ''}
-      onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${shabadId}` }); regenerateForShabad(turnLocalId, shabadId); }}
-      style={{ cursor: 'pointer' }}
-      displayOptions={{
-        // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
-        // which can't display the ASCII-mapped non-Unicode gurmukhi.
-        unicode: true,
-        larivaar,
-        larivaarAssist,
-        // Compact sizes — smaller than the full-size result cards, and
-        // independent of the reading-view font settings.
-        fontSize: AI_RELATED_GURBANI_FONT_SIZE / 16,
-        // Fixed Baloo Paaji (Unicode) font — independent of the setting.
-        fontFamily: CARD_GURBANI_FONT,
-        lineHeight,
-        translationFontSize: AI_RELATED_TRANSLATION_FONT_SIZE / 16,
-        transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,
-      }}
-    />
+    <>
+      <ShabadCard
+        text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}
+        translations={[{
+          language: 'english',
+          text: profSahibSingh || verse.translation?.en?.bdb || '',
+        }]}
+        source={verse.source?.english || ''}
+        ang={verse.pageNo || ''}
+        writer={verse.writer?.english || ''}
+        onClick={() => {
+          if (onOpen) {
+            onOpen();
+            return;
+          }
+          clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${shabadId}` });
+          regenerateForShabad(turnLocalId, shabadId);
+        }}
+        style={{ cursor: 'pointer' }}
+        displayOptions={{
+          // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
+          // which can't display the ASCII-mapped non-Unicode gurmukhi.
+          unicode: true,
+          larivaar,
+          larivaarAssist,
+          // Compact sizes — smaller than the full-size result cards, and
+          // independent of the reading-view font settings.
+          fontSize: AI_RELATED_GURBANI_FONT_SIZE / 16,
+          // Fixed Baloo Paaji (Unicode) font — independent of the setting.
+          fontFamily: CARD_GURBANI_FONT,
+          lineHeight,
+          translationFontSize: AI_RELATED_TRANSLATION_FONT_SIZE / 16,
+          transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,
+        }}
+      />
+      {footer}
+    </>
   );
 };
 
@@ -720,6 +744,72 @@ const AITurnExplain: React.FC<{ turn: ConversationTurn; busy: boolean }> = ({ tu
   );
 };
 
+/**
+ * The answer to a `/find <description>` turn: the Shabads the description
+ * matched, best first, each opening in the reading pane, with a way to explain
+ * it. Rendered from BaniDB by id, so nothing here is written by the model.
+ */
+const FindResults: React.FC<{ turn: ConversationTurn; found: FoundShabad[]; busy: boolean }> = ({
+  turn,
+  found,
+  busy,
+}) => {
+  const { askFollowUp } = useShabadContext();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const open = ({ shabadId, verseId }: FoundShabad, rank: number) => {
+    clickEvent({ action: ACTIONS.FIND_RESULT_CLICKED, label: `shabad:${shabadId}:rank:${rank}` });
+    const onShabadPage = pathname === ROUTES.SHABAD;
+    const params = new URLSearchParams(onShabadPage ? searchParams.toString() : '');
+    params.set('type', String(SEARCH_TYPES.ASK_A_QUESTION));
+    params.set('id', shabadId);
+    if (verseId) params.set('highlight', verseId);
+    else params.delete('highlight');
+    const url = `${ROUTES.SHABAD}?${params.toString()}`;
+    if (onShabadPage) router.replace(url, { scroll: false });
+    else router.push(url);
+  };
+  const explain = (shabadId: string) => (
+    <div className="khalis-ai-chat__explain">
+      <PrimaryButton
+        variant="outline"
+        size="sm"
+        shape="circle"
+        type="button"
+        className="khalis-ai-chat__command"
+        leftIcon={<Icon name="sparkles" className="sui-icon--sm" />}
+        onClick={() => {
+          clickEvent({ action: ACTIONS.FIND_RESULT_EXPLAIN_CLICKED, label: `shabad:${shabadId}` });
+          askFollowUp(explainCommand(shabadId));
+        }}
+      >
+        Explain this Shabad
+      </PrimaryButton>
+    </div>
+  );
+  return (
+    <>
+      <p className="search-side-panel__other-answers">
+        {found.length === 1 ? 'The Shabad that matches:' : 'Shabads that match, best first:'}
+      </p>
+      <div className="khalis-ai-chat__related">
+        {found.map((result, index) => (
+          <div key={result.shabadId} className="khalis-ai-chat__found">
+            <AIShabadCard
+              shabadId={result.shabadId}
+              turnLocalId={turn.id}
+              preferVerseId={result.verseId ?? undefined}
+              onOpen={() => open(result, index + 1)}
+              footer={busy ? null : explain(result.shabadId)}
+            />
+          </div>
+        ))}
+      </div>
+    </>
+  );
+};
+
 const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   // relatedShabadIds already excludes the selected shabad; `?? []` also guards
   // turns persisted before this field existed (same as groundedVerseIds above).
@@ -762,6 +852,8 @@ const AITurn: React.FC<{ turn: ConversationTurn; busy: boolean }> = ({ turn, bus
             instead, and nothing is kept once the explanation lands. */}
         {isExplainTurn(turn) ? (
           turn.status === 'loading' && <KhalisAiExplainProgress />
+        ) : isFindTurn(turn) ? (
+          turn.status === 'loading' && <KhalisAiExplainProgress label="Searching Gurbani…" />
         ) : (
           <KhalisAiThinking steps={turn.thinking} running={turn.status === 'loading'} />
         )}
@@ -779,6 +871,8 @@ const AITurn: React.FC<{ turn: ConversationTurn; busy: boolean }> = ({ turn, bus
             shabadId={turn.selectedShabadId ?? ''}
             explanation={turn.explanation}
           />
+        ) : turn.foundShabads?.length ? (
+          <FindResults turn={turn} found={turn.foundShabads} busy={busy} />
         ) : isTerminalEmpty ? (
           <KhalisAiEmptyTurn turn={turn} />
         ) : (

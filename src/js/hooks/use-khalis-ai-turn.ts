@@ -11,6 +11,7 @@ import {
   type ShabadExplanation,
 } from '@/util/explain-api';
 import { cacheExplanation } from '@/util/explain-cache';
+import { findShabads, type FoundShabad } from '@/util/find-api';
 import {
   appendThinkingStep,
   closeLastThinkingStep,
@@ -80,6 +81,9 @@ export interface KhalisAiTurnState {
   // Set only on a `/explain <shabadId>` turn: the structured explanation from the
   // explain endpoint, rendered in place of the usual grounded answer.
   explanation?: ShabadExplanation | null;
+  // Set only on a `/find <description>` turn: the Shabads the description
+  // matched, best first. The first is also the turn's selectedShabadId.
+  foundShabads?: FoundShabad[] | null;
   // Append-only record of the passes this turn took, built from the progress
   // events' `detail`. Kept after the turn settles so the answer can be read
   // back against how it was reached. Empty for an explain turn, which answers
@@ -330,16 +334,40 @@ export function parseExplainCommand(question: string): ExplainCommand | null {
   return /^\d+$/u.test(arg) ? { shabadId: Number(arg) } : { invalid: true };
 }
 
+/** Whether a turn is a find command. Like an explain turn it is answered by
+ *  its own endpoint, not the chat backend. */
+export const isFindTurn = (turn: Pick<ConversationTurn, 'question'>) =>
+  /^\/find(?:\s|$)/iu.test(turn.question);
+
+// "/find tu thakur tum peh ardas" typed into the composer. Everything after
+// the command is the reader's description of the Shabad.
+const FIND_COMMAND = /^\/find(?:\s+([\s\S]*))?$/iu;
+
+export type FindCommand = { query: string } | { invalid: true };
+
+/** Reads a find command out of a typed question; null when it is not one. */
+export function parseFindCommand(question: string): FindCommand | null {
+  const match = FIND_COMMAND.exec(question.trim());
+  if (!match) return null;
+  const query = match[1]?.trim() ?? '';
+  return query ? { query } : { invalid: true };
+}
+
 // Client-side reasons an explain command ends without an explanation. Not
 // backend codes: the copy is composed here (it names the id) and shown as-is
 // by util/ai-turn-notice.
 export const SHABAD_NOT_FOUND = 'SHABAD_NOT_FOUND';
 export const INVALID_EXPLAIN_COMMAND = 'INVALID_EXPLAIN_COMMAND';
 export const LOGIN_REQUIRED = 'LOGIN_REQUIRED';
+export const INVALID_FIND_COMMAND = 'INVALID_FIND_COMMAND';
 
 /** What a signed-out reader is told when they try to explain a shabad. */
 export const LOGIN_REQUIRED_MESSAGE =
   'Sign in to use Explain this Shabad. It is only available to signed-in users.';
+
+/** Shown when a find matched nothing. */
+export const FIND_NO_MATCH_MESSAGE =
+  'No shabad matched that description. Try other words you remember, or add the raag, writer or Ang.';
 
 export interface KhalisAiConversation {
   turns: ConversationTurn[];
@@ -609,6 +637,75 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     [],
   );
 
+  // Appends (or, replacing the thread, begins) a find turn and answers it from
+  // the find endpoint. Open to every reader: a find is a lookup, not an answer,
+  // so it isn't held back for sign-in the way explain is.
+  const runFind = useCallback((question: string, query: string, replace: boolean) => {
+    const id = conversationTurnId();
+    const turn: ConversationTurn = { id, question, ...INITIAL, status: 'loading' };
+    setTurns((prev) => (replace ? [turn] : [...prev, turn]));
+
+    const controller = new AbortController();
+    controllersRef.current.set(id, controller);
+
+    findShabads(query, controller.signal)
+      .then((found) => {
+        setTurns((prev) =>
+          prev.map((t) =>
+            t.id !== id
+              ? t
+              : found.length === 0
+                ? { ...t, status: 'no_match', message: FIND_NO_MATCH_MESSAGE, foundShabads: [] }
+                : // The best match becomes the turn's shabad, so the reading
+                  // pane opens it the way an answered question does.
+                  {
+                    ...t,
+                    status: 'answered',
+                    foundShabads: found,
+                    selectedShabadId: found[0].shabadId,
+                    groundedVerseId: found[0].verseId ? Number(found[0].verseId) : null,
+                    groundedVerseIds: found[0].verseId ? [Number(found[0].verseId)] : [],
+                  },
+          ),
+        );
+      })
+      .catch((error: Error) => {
+        if (error?.name === 'AbortError') return;
+        setTurns((prev) =>
+          prev.map((t) =>
+            t.id === id ? { ...t, status: 'error', code: null, message: error?.message ?? null } : t,
+          ),
+        );
+      })
+      .finally(() => {
+        controllersRef.current.delete(id);
+      });
+  }, []);
+
+  // A typed find command, routed away from the chat backend. Returns false
+  // when the question is not one, so the caller sends it on.
+  const handleFindCommand = useCallback(
+    (question: string, replace: boolean): boolean => {
+      const command = parseFindCommand(question);
+      if (!command) return false;
+      if ('invalid' in command) {
+        const turn: ConversationTurn = {
+          id: conversationTurnId(),
+          question,
+          ...INITIAL,
+          status: 'error',
+          code: INVALID_FIND_COMMAND,
+          message: 'Type /find followed by what you remember of the shabad — for example, /find tu thakur tum peh ardas.',
+        };
+        setTurns((prev) => (replace ? [turn] : [...prev, turn]));
+        return true;
+      }
+      runFind(question, command.query, replace);
+      return true;
+    },
+    [runFind],
+  );
+
   // A typed explain command, routed away from the chat backend. Returns false
   // when the question is not one, so the caller sends it as a question.
   const handleExplainCommand = useCallback(
@@ -638,6 +735,7 @@ export function useKhalisAiConversation(): KhalisAiConversation {
       const q = question.trim();
       if (!q) return;
       if (handleExplainCommand(q, false)) return;
+      if (handleFindCommand(q, false)) return;
       const id = conversationTurnId();
       // The daily question limit is enforced server-side (see khalis-ai-quota);
       // the client just sends the turn and renders the 'rate_limited' notice if
@@ -645,7 +743,7 @@ export function useKhalisAiConversation(): KhalisAiConversation {
       setTurns((prev) => [...prev, { id, question: q, ...INITIAL, status: 'loading' }]);
       runFor(id, q);
     },
-    [handleExplainCommand, runFor],
+    [handleExplainCommand, handleFindCommand, runFor],
   );
 
   const start = useCallback(
@@ -658,11 +756,12 @@ export function useKhalisAiConversation(): KhalisAiConversation {
         return;
       }
       if (handleExplainCommand(q, true)) return;
+      if (handleFindCommand(q, true)) return;
       const id = conversationTurnId();
       setTurns([{ id, question: q, ...INITIAL, status: 'loading' }]);
       runFor(id, q);
     },
-    [abortAll, handleExplainCommand, runFor],
+    [abortAll, handleExplainCommand, handleFindCommand, runFor],
   );
 
   const reset = useCallback(() => {
