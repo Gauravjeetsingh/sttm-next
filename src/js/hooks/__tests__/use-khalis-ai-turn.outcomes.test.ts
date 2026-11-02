@@ -25,6 +25,10 @@ jest.mock('@/util/khalis-ai-ids', () => ({
   toBanidbShabadId: (id: string) => id,
   toKhalisShabadId: (id: string) => id,
 }));
+jest.mock('@/util/route-api', () => ({
+  // Routing precedes every plain message; these tests are about the answer.
+  routeMessage: async () => ({ route: 'ask' }),
+}));
 
 import { useKhalisAiConversation } from '../use-khalis-ai-turn';
 
@@ -54,9 +58,11 @@ describe('useKhalisAiConversation — refusal, error and support outcomes', () =
     window.localStorage.clear();
   });
 
-  it('keeps the refusal code and message so the UI can say why', () => {
+  it('keeps the refusal code and message so the UI can say why', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.start('what is the weather?'));
+    await act(async () => {
+      result.current.start('what is the weather?');
+    });
     act(() => {
       emitEvent(
         event('terminal', {
@@ -75,9 +81,11 @@ describe('useKhalisAiConversation — refusal, error and support outcomes', () =
     });
   });
 
-  it('keeps the error code and whether it is retryable', () => {
+  it('keeps the error code and whether it is retryable', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.start('what is peace?'));
+    await act(async () => {
+      result.current.start('what is peace?');
+    });
     act(() => {
       emitEvent(
         event('terminal', {
@@ -95,9 +103,11 @@ describe('useKhalisAiConversation — refusal, error and support outcomes', () =
     });
   });
 
-  it('attaches crisis support to the turn and keeps it once the answer lands', () => {
+  it('attaches crisis support to the turn and keeps it once the answer lands', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.start('I feel hopeless'));
+    await act(async () => {
+      result.current.start('I feel hopeless');
+    });
     act(() => {
       emitEvent(event('support_resources', { ...support, turnId: 't1', turnVersion: 1 }));
     });

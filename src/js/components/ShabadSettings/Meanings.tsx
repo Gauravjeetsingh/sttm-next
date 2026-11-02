@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Checkbox, Toggle, Badge, Icon, FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ButtonCard } from '@khalisfoundation/sikhi-ui';
 
@@ -27,8 +27,8 @@ interface MeaningsProps {
   className?: string;
 }
 
-// Display order for the translation language blocks (Hindi before Spanish).
-const TRANSLATION_ORDER = ['punjabi', 'english', 'hindi', 'spanish'];
+// Display order for the translation language tabs and the selected badges.
+const TRANSLATION_ORDER = ['english', 'punjabi', 'hindi', 'spanish'];
 
 const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const sourceLabel = (key: string, lang?: string) => {
@@ -95,6 +95,23 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
   const transliterationLanguages = useSelector((state: { transliterationLanguages: string[] }) => state.transliterationLanguages);
   const mahaanKoshTooltip = useSelector((state: { mahaanKoshTooltip: boolean }) => state.mahaanKoshTooltip);
 
+  // The "+N" chip lists the sources it hides while hovered, or until clicked
+  // again (or outside) once clicked. It's a plain absolutely-positioned list
+  // rather than a Tooltip: this panel is itself a Tooltip, and a nested
+  // portal would count a click inside it as a click outside the panel.
+  const [overflowHovered, setOverflowHovered] = useState(false);
+  const [overflowPinned, setOverflowPinned] = useState(false);
+  const overflowRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!overflowPinned) return;
+    const onMouseDown = (e: MouseEvent) => {
+      if (!overflowRef.current?.contains(e.target as Node)) setOverflowPinned(false);
+    };
+    window.addEventListener('mousedown', onMouseDown);
+    return () => window.removeEventListener('mousedown', onMouseDown);
+  }, [overflowPinned]);
+
   // English sources are filtered to those actually available for this shabad.
   const availableEnglish = ENGLISH_TRANSLATION_LANGUAGES.filter((source) =>
     hasTranslationSource(gurbani, source),
@@ -135,7 +152,7 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
   // shown as removable badges — capped at MAX_VISIBLE_BADGES (see below) so
   // the row doesn't keep widening as more sources get enabled.
   const selectedTranslations: { key: string; label: string; onRemove: () => void }[] = [];
-  translationLanguages.forEach((lang) => {
+  TRANSLATION_ORDER.filter((lang) => translationLanguages.includes(lang)).forEach((lang) => {
     const child = translationChildren[lang];
     if (child) {
       child.checked.forEach((source) => {
@@ -154,7 +171,22 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
     }
   });
   const visibleBadges = selectedTranslations.slice(0, MAX_VISIBLE_BADGES);
-  const overflowBadgeCount = selectedTranslations.length - visibleBadges.length;
+  const hiddenBadges = selectedTranslations.slice(MAX_VISIBLE_BADGES);
+  const showHiddenBadges = hiddenBadges.length > 0 && (overflowHovered || overflowPinned);
+
+  const renderBadge = ({ key, label, onRemove }: (typeof selectedTranslations)[number]) => (
+    <Badge key={key} variant="subtle" className="meanings-settings__badge">
+      <span className="meanings-settings__badge-label">{label}</span>
+      <button
+        type="button"
+        className="meanings-settings__badge-close"
+        aria-label={`Remove ${label}`}
+        onClick={onRemove}
+      >
+        <Icon name="x" size={12} />
+      </button>
+    </Badge>
+  );
 
   // Hide a language with no available sources (e.g. English when the shabad
   // has none) rather than rendering an empty tab.
@@ -169,23 +201,45 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
         <h4 className="meanings-settings__heading">Translations</h4>
         {selectedTranslations.length > 0 && (
           <div className="meanings-settings__badges">
-            {visibleBadges.map(({ key, label, onRemove }) => (
-              <Badge key={key} variant="subtle" className="meanings-settings__badge">
-                <span className="meanings-settings__badge-label">{label}</span>
+            {visibleBadges.map(renderBadge)}
+            {hiddenBadges.length > 0 && (
+              <div
+                ref={overflowRef}
+                className="meanings-settings__overflow"
+                onMouseEnter={() => setOverflowHovered(true)}
+                onMouseLeave={() => setOverflowHovered(false)}
+              >
                 <button
                   type="button"
-                  className="meanings-settings__badge-close"
-                  aria-label={`Remove ${label}`}
-                  onClick={onRemove}
+                  className="meanings-settings__overflow-trigger"
+                  aria-expanded={showHiddenBadges}
+                  aria-label={`${hiddenBadges.length} more selected`}
+                  onClick={() => setOverflowPinned((pinned) => !pinned)}
                 >
-                  <Icon name="x" size={12} />
+                  <Badge variant="subtle" className="meanings-settings__badge meanings-settings__badge--overflow">
+                    +{hiddenBadges.length}
+                  </Badge>
                 </button>
-              </Badge>
-            ))}
-            {overflowBadgeCount > 0 && (
-              <Badge variant="subtle" className="meanings-settings__badge meanings-settings__badge--overflow">
-                +{overflowBadgeCount}
-              </Badge>
+                {showHiddenBadges && (
+                  <div className="meanings-settings__overflow-list">
+                    <ul className="meanings-settings__overflow-box" aria-label="More selected translations">
+                      {hiddenBadges.map(({ key, label, onRemove }) => (
+                        <li key={key} className="meanings-settings__overflow-item">
+                          <button
+                            type="button"
+                            className="meanings-settings__badge-close"
+                            aria-label={`Remove ${label}`}
+                            onClick={onRemove}
+                          >
+                            <Icon name="x" size={12} />
+                          </button>
+                          {label}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         )}

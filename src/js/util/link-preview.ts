@@ -15,7 +15,6 @@ const SITE = 'https://www.sikhitothemax.org';
 // The STTM banner/logo shown as the preview image on every card.
 const DEFAULT_OG_IMAGE = '/assets/images/sttm_banner.png';
 const API_URL = process.env.API_URL;
-const API_BASE = API_URL || 'https://api.banidb.com/v2/';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -262,7 +261,7 @@ export async function hukamnamaMetadata(sp: SearchParams): Promise<Metadata> {
     const safeDate = /^(today|\d{4}\/\d{1,2}\/\d{1,2})$/.test(date)
       ? date
       : 'today';
-    const base = API_BASE.replace(/\/$/, '');
+    const base = (API_URL ?? '').replace(/\/$/, '');
     const data = await fetchJson(`${base}/hukamnamas/${safeDate}`);
     if (!data) return {};
     return card(versesFromResponse(data), {

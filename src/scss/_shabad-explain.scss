@@ -6,6 +6,9 @@
 //                             "Continue reading".
 //   .explain-page / .shabad-explain — the /explain/<shabadId> article: header,
 //                             table of contents, then every section in full.
+//   .explain-suggest / .shabad-explain-editor — that page's "Suggest
+//                             improvements": the article editable, beside a
+//                             form.
 
 // ---------------------------------------------------------------------------
 // Chat preview
@@ -52,6 +55,11 @@
   font-family: var(--sui-typography-fonts-primary);
   color: var(--sui-semantic-foreground-default);
 
+  // Suggesting needs room for the form beside the reading column.
+  &--suggesting {
+    max-width: 1200px;
+  }
+
   &__header {
     display: flex;
     flex-direction: column;
@@ -63,12 +71,28 @@
 
   &__toolbar {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--sui-spacing-2);
     margin-bottom: var(--sui-spacing-2);
   }
 
-  &__back {
+  &__back,
+  &__suggest {
     border-radius: var(--sui-radii-full);
     white-space: nowrap;
+  }
+
+  // The thank-you after a suggestion is sent, above the article.
+  &__notice {
+    margin: 0 0 var(--sui-spacing-4);
+    padding: var(--sui-spacing-3) var(--sui-spacing-4);
+    border: 1px solid var(--sui-semantic-accent-muted);
+    border-radius: var(--sui-radii-lg);
+    background: var(--sui-semantic-background-surface);
+    font-size: var(--sui-typography-font-sizes-base);
+    line-height: var(--sui-typography-line-heights-base);
+    color: var(--sui-semantic-foreground-default);
   }
 
   &__eyebrow {
@@ -490,5 +514,184 @@
     color: var(--sui-semantic-foreground-default);
     background: var(--sui-semantic-background-surface);
     border-radius: 0 var(--sui-radii-lg) var(--sui-radii-lg) 0;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Suggest improvements
+// ---------------------------------------------------------------------------
+// The editable article, then the form: stacked on a narrow screen, side by
+// side from tablet width up with the form kept in view as the article
+// scrolls.
+.explain-suggest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sui-spacing-6);
+
+  @include tablet-up {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+    align-items: start;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-4);
+    min-width: 0;
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-sm);
+    color: var(--sui-semantic-foreground-muted);
+
+    // In the form, above the first question: "this is the one you sent".
+    &--earlier {
+      margin-bottom: var(--sui-spacing-2);
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-2);
+    padding: var(--sui-spacing-4);
+    border: 1px solid var(--sui-semantic-border-muted);
+    border-radius: var(--sui-radii-xl);
+    background: var(--sui-semantic-background-surface);
+
+    @include tablet-up {
+      position: sticky;
+      top: var(--sui-spacing-8);
+    }
+  }
+
+  &__form-title {
+    margin: 0 0 var(--sui-spacing-2);
+    font-size: var(--sui-typography-font-sizes-lg);
+    line-height: var(--sui-typography-line-heights-lg);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-accent-default);
+  }
+
+  &__label {
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-sm);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    color: var(--sui-semantic-foreground-default);
+  }
+
+  &__optional {
+    font-weight: var(--sui-typography-font-weights-normal);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  // Same field as the chat's feedback note (.khalis-ai-feedback__comment).
+  &__input {
+    width: 100%;
+    margin-bottom: var(--sui-spacing-2);
+    padding: var(--sui-spacing-2);
+    border: 1px solid var(--sui-semantic-border-default);
+    border-radius: var(--sui-radii-md);
+    background-color: var(--sui-semantic-background-page);
+    font: inherit;
+    font-size: var(--sui-typography-font-sizes-base);
+    color: var(--sui-semantic-foreground-default);
+
+    &:focus-visible {
+      outline: 2px solid var(--sui-semantic-accent-default);
+      outline-offset: 1px;
+    }
+
+    &--note {
+      resize: vertical;
+    }
+  }
+
+  &__error {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: var(--sui-typography-line-heights-sm);
+    color: var(--sui-semantic-feedback-danger-default);
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--sui-spacing-2);
+    margin-top: var(--sui-spacing-2);
+  }
+}
+
+// The article's sections, each prose field a textarea that reads like the
+// text it replaces until it is focused.
+.shabad-explain-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sui-spacing-6);
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-3);
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-3);
+  }
+
+  &__item,
+  &__term {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sui-spacing-1);
+  }
+
+  &__field {
+    display: block;
+    width: 100%;
+    padding: var(--sui-spacing-1) var(--sui-spacing-2);
+    border: 1px dashed var(--sui-semantic-border-default);
+    border-radius: var(--sui-radii-md);
+    background: transparent;
+    font: inherit;
+    font-size: var(--sui-typography-font-sizes-base);
+    line-height: var(--sui-typography-line-heights-base);
+    color: var(--sui-semantic-foreground-default);
+    // Grown to fit by the component, so no handle or inner scroll.
+    resize: none;
+    overflow: hidden;
+
+    &:hover {
+      border-color: var(--sui-semantic-accent-muted);
+    }
+
+    &:focus-visible {
+      border-style: solid;
+      border-color: var(--sui-semantic-accent-default);
+      outline: none;
+      background: var(--sui-semantic-background-surface);
+    }
+
+    &--heading {
+      font-weight: var(--sui-typography-font-weights-semibold);
+    }
+
+    // An edited field, out of focus: its changes marked with the review
+    // page's .new-word / .deleted-word (_shabad-review.scss). Wraps and
+    // keeps paragraph breaks as the textarea did.
+    &--diff {
+      min-height: calc(var(--sui-typography-line-heights-base) + 2 * var(--sui-spacing-1));
+      border-style: solid;
+      border-color: var(--sui-semantic-accent-muted);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      cursor: text;
+    }
   }
 }

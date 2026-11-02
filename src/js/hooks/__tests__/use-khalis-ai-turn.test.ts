@@ -15,6 +15,10 @@ jest.mock('@/util/khalis-ai-ids', () => ({
   toBanidbShabadId: (id: string) => id,
   toKhalisShabadId: (id: string) => id,
 }));
+jest.mock('@/util/route-api', () => ({
+  // Routing precedes every plain message; these tests are about the answer.
+  routeMessage: async () => ({ route: 'ask' }),
+}));
 
 import { useKhalisAiConversation } from '../use-khalis-ai-turn';
 
@@ -28,9 +32,9 @@ describe('useKhalisAiConversation — dispatch', () => {
     window.localStorage.clear();
   });
 
-  it('start() dispatches the turn to the new AI', () => {
+  it('start() dispatches the turn to the new AI', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => {
+    await act(async () => {
       result.current.start('what is peace?');
     });
     expect(result.current.turns[0]).toMatchObject({
@@ -40,12 +44,12 @@ describe('useKhalisAiConversation — dispatch', () => {
     expect(mockAskTurn).toHaveBeenCalledTimes(1);
   });
 
-  it('ask() dispatches every follow-up (no client-side gate)', () => {
+  it('ask() dispatches every follow-up (no client-side gate)', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => {
+    await act(async () => {
       result.current.ask('what is peace?');
     });
-    act(() => {
+    await act(async () => {
       result.current.ask('and what about suffering?');
     });
     expect(result.current.turns).toHaveLength(2);
@@ -53,9 +57,9 @@ describe('useKhalisAiConversation — dispatch', () => {
     expect(mockAskTurn).toHaveBeenCalledTimes(2);
   });
 
-  it('reset() clears the thread and drops the session', () => {
+  it('reset() clears the thread and drops the session', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => {
+    await act(async () => {
       result.current.start('what is peace?');
     });
     act(() => {
@@ -65,12 +69,12 @@ describe('useKhalisAiConversation — dispatch', () => {
     expect(mockResetKhalisAiSession).toHaveBeenCalled();
   });
 
-  it('start() replaces the thread with the newest question', () => {
+  it('start() replaces the thread with the newest question', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => {
+    await act(async () => {
       result.current.start('first question');
     });
-    act(() => {
+    await act(async () => {
       result.current.start('second question');
     });
     expect(result.current.turns).toHaveLength(1);
@@ -96,7 +100,7 @@ describe('useKhalisAiConversation — clears the thread on login/logout', () => 
     window.localStorage.clear();
   });
 
-  it('restores the thread when the login state is unchanged (stamp matches)', () => {
+  it('restores the thread when the login state is unchanged (stamp matches)', async () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(storedThread));
     window.localStorage.setItem(AUTH_KEY, 'out'); // saved logged-out; no token now → 'out'
     const { result } = renderHook(() => useKhalisAiConversation());
@@ -104,7 +108,7 @@ describe('useKhalisAiConversation — clears the thread on login/logout', () => 
     expect(mockResetKhalisAiSession).not.toHaveBeenCalled();
   });
 
-  it('clears the thread + resets the session when the user has since logged IN', () => {
+  it('clears the thread + resets the session when the user has since logged IN', async () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(storedThread));
     window.localStorage.setItem(AUTH_KEY, 'out'); // anonymous thread
     window.localStorage.setItem(TOKEN_KEY, 'tok'); // now logged in → 'in'
@@ -115,7 +119,7 @@ describe('useKhalisAiConversation — clears the thread on login/logout', () => 
     expect(window.localStorage.getItem(AUTH_KEY)).toBe('in');
   });
 
-  it('clears the thread when the user has since logged OUT', () => {
+  it('clears the thread when the user has since logged OUT', async () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(storedThread));
     window.localStorage.setItem(AUTH_KEY, 'in'); // logged-in thread; no token now → 'out'
     const { result } = renderHook(() => useKhalisAiConversation());
@@ -123,7 +127,7 @@ describe('useKhalisAiConversation — clears the thread on login/logout', () => 
     expect(mockResetKhalisAiSession).toHaveBeenCalled();
   });
 
-  it('grandfathers a thread saved before the stamp existed (no clear, re-stamps)', () => {
+  it('grandfathers a thread saved before the stamp existed (no clear, re-stamps)', async () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(storedThread));
     // no AUTH_KEY set
     const { result } = renderHook(() => useKhalisAiConversation());

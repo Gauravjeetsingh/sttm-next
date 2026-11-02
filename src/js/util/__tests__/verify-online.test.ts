@@ -2,9 +2,15 @@ import { verifyOnline } from '../verify-online';
 
 describe('verifyOnline', () => {
   const realFetch = global.fetch;
+  const realApiUrl = process.env.API_URL;
+
+  beforeEach(() => {
+    process.env.API_URL = 'https://api/';
+  });
 
   afterEach(() => {
     global.fetch = realFetch;
+    process.env.API_URL = realApiUrl;
   });
 
   it('returns true on an ok (2xx) response', async () => {
@@ -27,7 +33,7 @@ describe('verifyOnline', () => {
     global.fetch = fetchMock;
     await verifyOnline();
     const [url, init] = fetchMock.mock.calls[0];
-    expect(String(url)).toContain('/health');
+    expect(String(url)).toMatch(/^https:\/\/api\/health\?/);
     expect(init).toMatchObject({ method: 'GET', cache: 'no-store' });
   });
 });

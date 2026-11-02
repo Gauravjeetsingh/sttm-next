@@ -30,8 +30,13 @@ const ERROR_UNREACHABLE = 'Khalis AI could not be reached. Check your connection
 
 // Codes the client itself sets on an error turn, with the reader's message
 // already in `message` (see SHABAD_NOT_FOUND / INVALID_EXPLAIN_COMMAND /
-// LOGIN_REQUIRED in hooks/use-khalis-ai-turn).
-const CLIENT_CODES = new Set(['SHABAD_NOT_FOUND', 'INVALID_EXPLAIN_COMMAND', 'LOGIN_REQUIRED']);
+// INVALID_FIND_COMMAND / LOGIN_REQUIRED in hooks/use-khalis-ai-turn).
+const CLIENT_CODES = new Set([
+  'SHABAD_NOT_FOUND',
+  'INVALID_EXPLAIN_COMMAND',
+  'INVALID_FIND_COMMAND',
+  'LOGIN_REQUIRED',
+]);
 
 // The slice of a turn's state this reads (see KhalisAiTurnState).
 interface EmptyTurn {

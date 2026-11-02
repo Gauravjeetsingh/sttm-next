@@ -25,6 +25,10 @@ jest.mock('@/util/khalis-ai-ids', () => ({
   toBanidbShabadId: (id: string) => id,
   toKhalisShabadId: (id: string) => id,
 }));
+jest.mock('@/util/route-api', () => ({
+  // Routing precedes every plain message; these tests are about the answer.
+  routeMessage: async () => ({ route: 'ask' }),
+}));
 
 import { useKhalisAiConversation } from '../use-khalis-ai-turn';
 
@@ -52,9 +56,11 @@ describe('useKhalisAiConversation — answer feedback', () => {
     window.localStorage.clear();
   });
 
-  it('keeps the audit trace from the answer, unrated', () => {
+  it('keeps the audit trace from the answer, unrated', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.start('what is naam?'));
+    await act(async () => {
+      result.current.start('what is naam?');
+    });
     expect(result.current.turns[0].auditTraceId).toBeNull();
     act(() => emitEvent(answered()));
     expect(result.current.turns[0]).toMatchObject({ auditTraceId: TRACE, feedback: null });
@@ -62,7 +68,9 @@ describe('useKhalisAiConversation — answer feedback', () => {
 
   it('sends a vote against the trace and keeps it with the turn', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.start('what is naam?'));
+    await act(async () => {
+      result.current.start('what is naam?');
+    });
     act(() => emitEvent(answered()));
     await act(() => result.current.rate(result.current.turns[0].id, { rating: 'up' }));
     expect(mockSendTurnFeedback).toHaveBeenCalledWith(TRACE, { rating: 'up' });
@@ -76,7 +84,9 @@ describe('useKhalisAiConversation — answer feedback', () => {
   it('leaves the turn unrated when the backend refuses the vote', async () => {
     mockSendTurnFeedback.mockRejectedValue(new Error('429'));
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.start('what is naam?'));
+    await act(async () => {
+      result.current.start('what is naam?');
+    });
     act(() => emitEvent(answered()));
     await expect(
       act(() => result.current.rate(result.current.turns[0].id, { rating: 'down' })),
@@ -86,7 +96,9 @@ describe('useKhalisAiConversation — answer feedback', () => {
 
   it('sends nothing for a turn with no trace to address', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.start('what is naam?'));
+    await act(async () => {
+      result.current.start('what is naam?');
+    });
     await act(() => result.current.rate(result.current.turns[0].id, { rating: 'up' }));
     expect(mockSendTurnFeedback).not.toHaveBeenCalled();
   });

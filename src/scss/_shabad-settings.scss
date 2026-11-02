@@ -370,6 +370,66 @@
     color: var(--sui-semantic-foreground-muted);
   }
 
+  // Holds the "+N" chip and, while hovered or clicked open, the list of the
+  // selections it hides, dropped below the chip over the panel.
+  &__overflow {
+    position: relative;
+  }
+
+  &__overflow-trigger {
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  // The small gap above the box is padding, not margin, so the pointer can
+  // move from the chip into the list without leaving the hover area.
+  &__overflow-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1;
+    // Its own width, not the narrow chip's it hangs from.
+    width: max-content;
+    padding-top: 4px;
+  }
+
+  &__overflow-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    // Capped so a long list scrolls instead of being clipped by the All
+    // Options dialog's scroll area.
+    max-height: 216px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 12px;
+    border: 1px solid var(--sui-semantic-border-default);
+    border-radius: var(--sui-radii-md);
+    background: var(--sui-semantic-background-page);
+    margin: 0;
+    list-style: none;
+    box-shadow: var(--sui-shadows-sm);
+  }
+
+  // The hidden sources' names, in the same text style as the selected-source
+  // pills (sikhi-ui's subtle Badge), each with a remove × before it and the
+  // same 4px gap the pills use.
+  &__overflow-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    font-size: var(--sui-typography-font-sizes-xs);
+    font-weight: var(--sui-typography-font-weights-medium);
+    line-height: 1;
+    color: var(--sui-semantic-accent-default);
+    white-space: nowrap;
+  }
+
   // How many sources are selected within one language's tab, next to its
   // label (e.g. "Punjabi ①").
   &__tab-count {

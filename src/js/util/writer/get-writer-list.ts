@@ -1,5 +1,5 @@
 export const getWriterList = () => {
-  const url = process.env.WRITERS_API_URL || 'https://api.banidb.com/v2/writers/';
+  const url = `${process.env.WRITERS_API_URL}`;
 
   return new Promise((resolve, reject) => {
     const json = fetch(url).then((response) => response.json());

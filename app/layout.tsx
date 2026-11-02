@@ -7,6 +7,9 @@ import { INITIAL_THEME_SCRIPT } from '../common/constants';
 import '@khalisfoundation/sikhi-ui/styles.css';
 import '../src/scss/style.scss';
 
+// Origin of the BaniDB API (from BANIDB_API via next.config.js), for preconnect.
+const BANIDB_ORIGIN = new URL(process.env.API_URL as string).origin;
+
 export const metadata: Metadata = {
   // Resolves relative image/URL fields (e.g. the OG image below, and per-page
   // metadata) to absolute URLs — link-preview crawlers require absolute image
@@ -58,8 +61,8 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: INITIAL_THEME_SCRIPT }} />
-        <link rel="preconnect" href="//api.banidb.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="//api.banidb.com" />
+        <link rel="preconnect" href={BANIDB_ORIGIN} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={BANIDB_ORIGIN} />
         {/* <link
           href="/assets/css/vendor/foundation.min.css?v=6.2.4"
           rel="stylesheet"

@@ -1,12 +1,14 @@
-// Pure helpers for the "copy gurbani with full context" flow.
+// Pure helpers for copying gurbani.
 //
-// Two responsibilities live here:
 //   1) `buildVerseBlock` — turn a single source verse + the user's
 //      display prefs into a copy block, always emitting gurmukhi as
 //      native unicode (no font-coupled DOM scraping).
-//   2) `findSelectedVerses` — given the live selection range and the
+//   2) `getSelectedText` — the text the user selected, as it reads on
+//      screen, with gurmukhi drawn in the legacy gurbani font converted
+//      to unicode.
+//   3) `findSelectedVerses` — given the live selection range and the
 //      DOM root that Baani renders into, return the source-data verses
-//      whose blocks the user's selection touches. Handles MixedView /
+//      whose blocks the user's selection covers. Handles MixedView /
 //      paragraph mode (one or more verses per `.sui-mixed-view-baani-
 //      wrapper`) and reading mode (one verse per direct child of the
 //      top-level `.sui-mixed-view-baani-paragraph`).
@@ -14,6 +16,7 @@
 // No React, no DOM event registration — those live in the hook layer
 // (`useVerseCopyOverride`).
 
+import { unicode } from 'anvaad-js';
 import {
   transliterationMap,
   translationMap,
@@ -99,6 +102,75 @@ export function buildVerseBlock(verse: GurbaniVerse, opts: VerseBlockOptions): s
 
 const isLine = (element: Element) => element.classList.contains('sui-gurbani-line');
 
+// The part of a text node's text that `range` covers ('' when none).
+function coveredText(range: Range, node: Text): string {
+  try {
+    if (range.comparePoint(node, node.length) < 0) return '';
+    if (range.comparePoint(node, 0) > 0) return '';
+  } catch {
+    // comparePoint throws for a node in another document — not ours.
+    return '';
+  }
+  const start = node === range.startContainer ? range.startOffset : 0;
+  const end = node === range.endContainer ? range.endOffset : node.length;
+  return node.data.slice(start, end);
+}
+
+const textNodesIn = (element: Node): Text[] => {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+  return nodes;
+};
+
+// Whether the selection covers any visible text of `element` — not just a
+// boundary at its edge (a whole-line selection ends at the start of the next
+// line, which mustn't count as selecting it).
+const coversText = (range: Range, element: Element) =>
+  textNodesIn(element).some((node) => coveredText(range, node).trim() !== '');
+
+// Gurmukhi drawn in the legacy gurbani font is ASCII on the page ("siq nwmu").
+const GURBANI_FONT = '.sui-gurbani-font';
+const HAS_UNICODE_GURMUKHI = /[\u0A00-\u0A7F]/;
+// One copied line per on-screen line; a blank line between verses.
+const LINE = '.sui-gurbani-line, blockquote, p, li';
+const VERSE = '.sui-mixed-view-baani-wrapper';
+
+// The selected text inside `root`, one on-screen line per line, with the
+// gurbani font's ASCII converted to unicode gurmukhi. Only what's selected is
+// copied: selecting the gurmukhi doesn't bring its translations along.
+export function getSelectedText(root: HTMLElement, range: Range): string {
+  const lines: { verse: Element | null; text: string }[] = [];
+  let current: { key: Element | null; gurbaniFont: boolean; text: string } | null = null;
+  const finish = () => {
+    if (!current) return;
+    let text = current.text.replace(/\s+/g, ' ').trim();
+    if (current.gurbaniFont && !HAS_UNICODE_GURMUKHI.test(text)) text = unicode(text);
+    if (text) lines.push({ verse: current.key?.closest(VERSE) ?? null, text });
+    current = null;
+  };
+
+  for (const node of textNodesIn(root)) {
+    const text = coveredText(range, node);
+    if (!text.trim()) continue;
+    const parent = node.parentElement;
+    const key = parent?.closest(LINE) ?? parent;
+    const gurbaniFont = !!parent?.closest(GURBANI_FONT);
+    if (!current || current.key !== key || current.gurbaniFont !== gurbaniFont) {
+      finish();
+      current = { key, gurbaniFont, text: '' };
+    }
+    current.text += text;
+  }
+  finish();
+
+  return lines
+    .map((line, i) =>
+      i > 0 && line.verse && line.verse !== lines[i - 1].verse ? `\n${line.text}` : line.text,
+    )
+    .join('\n');
+}
+
 // How many verses a mixed-view wrapper holds: one per `.sui-gurbani-line`
 // in its own gurmukhi paragraph (several in paragraph mode), at least one.
 function wrapperLineCount(wrapper: HTMLElement): number {
@@ -144,7 +216,7 @@ export function findClickedVerse<T>(
 }
 
 // Walks the live selection inside `root` and returns the source-data
-// verses the user's selection touches, in stored order. Caller is
+// verses the user's selection covers, in stored order. Caller is
 // responsible for feeding the matched verses into `buildVerseBlock`.
 export function findSelectedVerses<T>(
   root: HTMLElement,
@@ -171,7 +243,7 @@ export function findSelectedVerses<T>(
     let offset = 0;
     for (const wrapper of Array.from(wrappers)) {
       const lineCount = wrapperLineCount(wrapper);
-      if (safeIntersects(wrapper)) {
+      if (safeIntersects(wrapper) && coversText(range, wrapper)) {
         for (let i = 0; i < lineCount; i++) {
           const verse = verses[offset + i];
           if (verse) matched.push(verse);
@@ -192,7 +264,7 @@ export function findSelectedVerses<T>(
   if (!paragraph) return matched;
   const lines = Array.from(paragraph.children) as HTMLElement[];
   for (let i = 0; i < lines.length; i++) {
-    if (safeIntersects(lines[i])) {
+    if (safeIntersects(lines[i]) && coversText(range, lines[i])) {
       const verse = verses[i];
       if (verse) matched.push(verse);
     }

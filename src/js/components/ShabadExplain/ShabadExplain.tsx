@@ -19,7 +19,7 @@ const SECTION_IDS = {
 
 const passageId = (index: number) => `passage-${index + 1}`;
 
-const SECTION_TITLES = {
+export const SECTION_TITLES = {
   teaching: 'The teaching',
   progression: 'How the shabad unfolds',
   passages: 'Passage by passage',
@@ -31,7 +31,7 @@ const SECTION_TITLES = {
 
 // How each kind of practice is labelled — the endpoint's kinds are already
 // the reader's words, just capitalised here.
-const PRACTICE_LABELS: Record<ExplainPracticeKind, string> = {
+export const PRACTICE_LABELS: Record<ExplainPracticeKind, string> = {
   notice: 'Notice',
   remember: 'Remember',
   practice: 'Practice',
