@@ -103,6 +103,8 @@ export const ACTIONS = {
   EXPLAIN_SHABAD_CLICKED: 'explain_shabad_clicked',
   EXPLAIN_CONTINUE_READING_CLICKED: 'explain_continue_reading_clicked',
   EXPLAIN_BACK_TO_SHABAD_CLICKED: 'explain_back_to_shabad_clicked',
+  EXPLAIN_SUGGEST_CLICKED: 'explain_suggest_clicked',
+  EXPLAIN_SUGGESTION_SUBMITTED: 'explain_suggestion_submitted',
 
   // Find a Shabad (/find)
   FIND_RESULT_CLICKED: 'find_result_clicked',
