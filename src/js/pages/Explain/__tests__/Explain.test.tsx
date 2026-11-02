@@ -27,12 +27,14 @@ jest.mock('@/util/analytics', () => ({
 const mockFetchExplanation = jest.fn();
 const mockLoadExplainVerses = jest.fn();
 const mockSubmitSuggestion = jest.fn();
+const mockFetchSuggestion = jest.fn();
 jest.mock('@/util/explain-api', () => ({
   // The cache normalises through the real shaper; only the requests are mocked.
   toShabadExplanation: jest.requireActual('@/util/explain-api').toShabadExplanation,
   fetchShabadExplanation: (...args: unknown[]) => mockFetchExplanation(...args),
   loadExplainVerses: (...args: unknown[]) => mockLoadExplainVerses(...args),
   submitExplainSuggestion: (...args: unknown[]) => mockSubmitSuggestion(...args),
+  fetchExplainSuggestion: (...args: unknown[]) => mockFetchSuggestion(...args),
   ShabadNotFoundError: class ShabadNotFoundError extends Error {},
 }));
 
@@ -43,6 +45,7 @@ import { EXPLANATION } from '@/util/test-fixtures/explain';
 
 const VERSES = [{ gurmukhi: 'ਸਤਿਗੁਰ', puu_ss: 'ਅਰਥ', translation: 'English' }];
 const TOKEN_KEY = '__khalis_auth_token__';
+const NOTE = 'What did this explanation miss, or get wrong?';
 
 describe('Explain page', () => {
   beforeEach(() => {
@@ -53,6 +56,7 @@ describe('Explain page', () => {
     mockFetchExplanation.mockReset().mockResolvedValue(EXPLANATION);
     mockLoadExplainVerses.mockReset().mockResolvedValue(VERSES);
     mockSubmitSuggestion.mockReset().mockResolvedValue(undefined);
+    mockFetchSuggestion.mockReset().mockResolvedValue(null);
   });
 
   it('asks a signed-out reader to sign in, even with a cached explanation', async () => {
@@ -127,6 +131,8 @@ describe('Explain page', () => {
       render(<Explain shabadId={189} />);
       await screen.findByText('What this line means.');
       fireEvent.click(screen.getByRole('button', { name: 'Suggest improvements' }));
+      // Once it has looked for an earlier suggestion.
+      await screen.findByRole('button', { name: 'Submit' });
     };
 
     it('turns the article into editable fields beside the suggestion form', async () => {
@@ -136,7 +142,7 @@ describe('Explain page', () => {
       );
       // Gurbani is shown but not editable.
       expect(screen.getByText('ਸਤਿਗੁਰ ਦੂਜੀ').tagName).toBe('P');
-      expect(screen.getByRole('textbox', { name: 'What should change, and why?' })).toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: 'What did this explanation miss, or get wrong?' })).toBeInTheDocument();
       expect(screen.getByRole('textbox', { name: /Reference source/u })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Suggest improvements' })).not.toBeInTheDocument();
     });
@@ -197,7 +203,7 @@ describe('Explain page', () => {
     it('needs a note before it can be submitted', async () => {
       await open();
       expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled();
-      fireEvent.change(screen.getByRole('textbox', { name: 'What should change, and why?' }), {
+      fireEvent.change(screen.getByRole('textbox', { name: 'What did this explanation miss, or get wrong?' }), {
         target: { value: '   ' },
       });
       expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled();
@@ -208,7 +214,7 @@ describe('Explain page', () => {
       fireEvent.change(screen.getByRole('textbox', { name: 'Passage 1 explanation' }), {
         target: { value: 'A truer reading.' },
       });
-      fireEvent.change(screen.getByRole('textbox', { name: 'What should change, and why?' }), {
+      fireEvent.change(screen.getByRole('textbox', { name: 'What did this explanation miss, or get wrong?' }), {
         target: { value: 'The teeka reads it otherwise.' },
       });
       fireEvent.change(screen.getByRole('textbox', { name: /Reference source/u }), {
@@ -237,12 +243,12 @@ describe('Explain page', () => {
     it('keeps the draft and says so when sending fails', async () => {
       mockSubmitSuggestion.mockRejectedValueOnce(new Error('boom'));
       await open();
-      fireEvent.change(screen.getByRole('textbox', { name: 'What should change, and why?' }), {
+      fireEvent.change(screen.getByRole('textbox', { name: 'What did this explanation miss, or get wrong?' }), {
         target: { value: 'A note.' },
       });
       fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
       expect(await screen.findByRole('alert')).toHaveTextContent("couldn't be sent");
-      expect(screen.getByRole('textbox', { name: 'What should change, and why?' })).toHaveValue(
+      expect(screen.getByRole('textbox', { name: 'What did this explanation miss, or get wrong?' })).toHaveValue(
         'A note.',
       );
     });
@@ -250,14 +256,14 @@ describe('Explain page', () => {
     it('cancels straight away when nothing was changed, and asks first when it was', async () => {
       const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false);
       await open();
-      fireEvent.change(screen.getByRole('textbox', { name: 'What should change, and why?' }), {
+      fireEvent.change(screen.getByRole('textbox', { name: 'What did this explanation miss, or get wrong?' }), {
         target: { value: 'A note.' },
       });
       fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
       expect(confirm).toHaveBeenCalled();
       expect(screen.getByRole('button', { name: 'Submit' })).toBeInTheDocument();
 
-      fireEvent.change(screen.getByRole('textbox', { name: 'What should change, and why?' }), {
+      fireEvent.change(screen.getByRole('textbox', { name: 'What did this explanation miss, or get wrong?' }), {
         target: { value: '' },
       });
       confirm.mockClear();
@@ -265,6 +271,78 @@ describe('Explain page', () => {
       expect(confirm).not.toHaveBeenCalled();
       expect(screen.getByRole('button', { name: 'Suggest improvements' })).toBeInTheDocument();
       confirm.mockRestore();
+    });
+
+    describe('with a suggestion sent earlier', () => {
+      const suggested = {
+        ...EXPLANATION,
+        passages: [
+          { ...EXPLANATION.passages[0], explanation: 'A truer reading.' },
+          EXPLANATION.passages[1],
+        ],
+      };
+
+      it('opens with it as it was left', async () => {
+        mockFetchSuggestion.mockResolvedValue({
+          original: EXPLANATION,
+          suggested,
+          note: 'The teeka reads it otherwise.',
+          source: 'Faridkot Teeka',
+        });
+        await open();
+        expect(mockFetchSuggestion).toHaveBeenCalledWith(189, expect.anything());
+        // The edit shows as a diff against the served text.
+        const diff = screen.getByRole('button', { name: 'Edit Passage 1 explanation' });
+        expect(diff.querySelectorAll('.new-word').length).toBeGreaterThan(0);
+        expect(screen.getByRole('textbox', { name: NOTE })).toHaveValue(
+          'The teeka reads it otherwise.',
+        );
+        expect(screen.getByRole('textbox', { name: /Reference source/u })).toHaveValue(
+          'Faridkot Teeka',
+        );
+        expect(screen.getByText(/the suggestion you sent earlier/u)).toBeInTheDocument();
+      });
+
+      it('keeps only the note and source when the explanation has changed since', async () => {
+        mockFetchSuggestion.mockResolvedValue({
+          original: { ...EXPLANATION, one_thought: 'An older thought.' },
+          suggested,
+          note: 'The teeka reads it otherwise.',
+          source: '',
+        });
+        await open();
+        expect(screen.getByRole('textbox', { name: 'Passage 1 explanation' })).toHaveValue(
+          'What this line means.',
+        );
+        expect(screen.getByRole('textbox', { name: NOTE })).toHaveValue(
+          'The teeka reads it otherwise.',
+        );
+        expect(screen.getByText(/the explanation has changed since/u)).toBeInTheDocument();
+      });
+
+      it('cancels without asking when it was left untouched', async () => {
+        const confirm = jest.spyOn(window, 'confirm').mockReturnValue(false);
+        mockFetchSuggestion.mockResolvedValue({
+          original: EXPLANATION,
+          suggested,
+          note: 'A note.',
+          source: '',
+        });
+        await open();
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(confirm).not.toHaveBeenCalled();
+        expect(screen.getByRole('button', { name: 'Suggest improvements' })).toBeInTheDocument();
+        confirm.mockRestore();
+      });
+    });
+
+    it('opens a blank form when the earlier suggestion cannot be loaded', async () => {
+      mockFetchSuggestion.mockRejectedValue(new Error('down'));
+      await open();
+      expect(screen.getByRole('textbox', { name: NOTE })).toHaveValue('');
+      expect(screen.getByRole('textbox', { name: 'Passage 1 explanation' })).toHaveValue(
+        'What this line means.',
+      );
     });
   });
 });

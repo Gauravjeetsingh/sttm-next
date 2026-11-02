@@ -545,6 +545,11 @@
     font-size: var(--sui-typography-font-sizes-sm);
     line-height: var(--sui-typography-line-heights-sm);
     color: var(--sui-semantic-foreground-muted);
+
+    // In the form, above the first question: "this is the one you sent".
+    &--earlier {
+      margin-bottom: var(--sui-spacing-2);
+    }
   }
 
   &__form {

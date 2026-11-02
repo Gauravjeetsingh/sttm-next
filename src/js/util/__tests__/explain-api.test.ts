@@ -4,6 +4,7 @@ import {
   loadExplainVerses,
   ShabadNotFoundError,
   submitExplainSuggestion,
+  fetchExplainSuggestion,
 } from '../explain-api';
 import { EXPLANATION } from '../test-fixtures/explain';
 
@@ -237,12 +238,16 @@ describe('submitExplainSuggestion', () => {
     source: '  Faridkot Teeka ',
   };
 
-  it('posts both explanations, the note and the source to the proxied endpoint', async () => {
+  beforeEach(() => window.localStorage.setItem('__khalis_auth_token__', 'test-token'));
+  afterEach(() => window.localStorage.clear());
+
+  it('posts both explanations, the note and the source with the reader\'s token', async () => {
     (global as any).fetch = jest.fn().mockResolvedValue({ ok: true });
     await submitExplainSuggestion(189, suggestion);
     const [url, init] = (global as any).fetch.mock.calls[0];
-    expect(url).toBe('/api/khalis-ai/explain/suggestions');
+    expect(url).toBe('/api/explain-suggestions');
     expect(init.method).toBe('POST');
+    expect(init.headers.authorization).toBe('Bearer test-token');
     expect(JSON.parse(init.body)).toEqual({
       shabadId: 189,
       original: EXPLANATION,
@@ -252,14 +257,64 @@ describe('submitExplainSuggestion', () => {
     });
   });
 
-  it('surfaces the backend problem+json wording on failure', async () => {
+  it('surfaces the Sodh error message on failure', async () => {
     (global as any).fetch = jest.fn().mockResolvedValue({
       ok: false,
-      status: 422,
-      json: async () => ({ detail: 'The note is too long' }),
+      status: 400,
+      json: async () => ({ status: 'error', message: 'The note is too long' }),
     });
     await expect(submitExplainSuggestion(189, suggestion)).rejects.toThrow(
-      'The note is too long (422)',
+      'The note is too long (400)',
     );
+  });
+});
+
+describe('fetchExplainSuggestion', () => {
+  beforeEach(() => window.localStorage.setItem('__khalis_auth_token__', 'test-token'));
+  afterEach(() => window.localStorage.clear());
+
+  const respond = (body: unknown, ok = true, status = 200) => {
+    (global as any).fetch = jest.fn().mockResolvedValue({ ok, status, json: async () => body });
+  };
+
+  it("asks for the reader's suggestion for the shabad with their token", async () => {
+    respond({ status: 'success', suggestion: null });
+    await fetchExplainSuggestion(189);
+    const [url, init] = (global as any).fetch.mock.calls[0];
+    expect(url).toBe('/api/explain-suggestions/189');
+    expect(init.headers.authorization).toBe('Bearer test-token');
+  });
+
+  it('returns the saved suggestion, shaped like a served explanation', async () => {
+    const suggested = { ...EXPLANATION, one_thought: 'A better thought.' };
+    respond({
+      status: 'success',
+      suggestion: {
+        id: 42,
+        shabadId: 189,
+        original: EXPLANATION,
+        suggested,
+        note: 'Why.',
+        source: null,
+        createdAt: '2026-11-02T18:04:00Z',
+        updatedAt: '2026-11-02T18:04:00Z',
+      },
+    });
+    await expect(fetchExplainSuggestion(189)).resolves.toEqual({
+      original: EXPLANATION,
+      suggested,
+      note: 'Why.',
+      source: '',
+    });
+  });
+
+  it('returns null when the reader has none', async () => {
+    respond({ status: 'success', suggestion: null });
+    await expect(fetchExplainSuggestion(189)).resolves.toBeNull();
+  });
+
+  it('surfaces the Sodh error message on failure', async () => {
+    respond({ status: 'error', message: 'Please sign in' }, false, 401);
+    await expect(fetchExplainSuggestion(189)).rejects.toThrow('Please sign in (401)');
   });
 });
