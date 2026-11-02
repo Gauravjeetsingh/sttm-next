@@ -41,6 +41,7 @@ export const ACTIONS = {
   // Ask Khalis AI
   ASK_TAB_SELECTED: 'ask_tab_selected',
   ASK_SUBMITTED: 'ask_submitted',
+  ASK_COMMAND_SELECTED: 'ask_command_selected',
   ASK_VOICE_INPUT_STARTED: 'ask_voice_input_started',
   ASK_VOICE_INPUT_SUCCEEDED: 'ask_voice_input_succeeded',
   ASK_VOICE_INPUT_FAILED: 'ask_voice_input_failed',
