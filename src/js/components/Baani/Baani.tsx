@@ -52,6 +52,7 @@ const MahankoshTooltipManager = forwardRef<MahankoshTooltipHandle, { onOpenChang
 MahankoshTooltipManager.displayName = 'MahankoshTooltipManager';
 
 import {
+  AKHAR_FALLBACK_FONTS,
   PUNJABI_LANGUAGE,
   STEEK_LANGUAGES,
   SG_BAANIS_LENGTH_TO_EXISTS_MAP,
@@ -451,7 +452,12 @@ const Baani: React.FC<BaaniProps> = (props) => {
           the source. */}
       <div
         ref={verseContainerRef}
-        style={{ display: 'contents' }}
+        style={{
+          display: 'contents',
+          ...(fontFamily
+            ? { '--sui-akhar-fallback-font': AKHAR_FALLBACK_FONTS[fontFamily] ?? fontFamily }
+            : {}),
+        } as React.CSSProperties}
         className={
           [
             hasMultipleEnglishSources && 'multi-english-sources',

@@ -5,7 +5,7 @@ import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { ROUTES } from '@/routes';
-import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon, cn } from '@khalisfoundation/sikhi-ui';
+import { ShabadCard, UnicodeText, useScrollLock, useMediaQuery, PrimaryButton, Icon, cn } from '@khalisfoundation/sikhi-ui';
 import { setSearchTabIndex, setKhalisAiLayout } from '@/features/search/searchSlice';
 import { setSearchPanelOpen } from '@/features/actions';
 import { SEARCH_TYPES } from '@/constants';
@@ -667,7 +667,7 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
                   isGrounded(line.verseId) && 'ai-answer-card__line--grounded',
                 )}
               >
-                {line.unicode}
+                <UnicodeText>{line.unicode}</UnicodeText>
               </p>
             ))}
           </div>
@@ -715,7 +715,7 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
                     isGrounded(line.verseId) && 'ai-answer-card__line--grounded',
                   )}
                 >
-                  {line.unicode}
+                  <UnicodeText>{line.unicode}</UnicodeText>
                 </p>
               ))}
             </div>

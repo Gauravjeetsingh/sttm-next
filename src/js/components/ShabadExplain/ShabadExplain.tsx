@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { UnicodeText } from '@khalisfoundation/sikhi-ui';
 
 import type { ExplainPracticeKind, ShabadExplanation } from '@/util/explain-api';
 import { inlineMarkdown, markdownParagraphs } from '@/util/inline-markdown';
@@ -168,7 +169,7 @@ export const ShabadExplain: React.FC<{ explanation: ShabadExplanation }> = ({ ex
             <div key={passageId(index)} id={passageId(index)} className="shabad-explain__verse">
               {passage.gurmukhi.map((line, lineIndex) => (
                 <p key={`${line}-${lineIndex}`} className="shabad-explain__verse-gurmukhi">
-                  {line}
+                  <UnicodeText>{line}</UnicodeText>
                 </p>
               ))}
               <Paragraphs

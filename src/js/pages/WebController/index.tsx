@@ -11,6 +11,7 @@ import {
   Drawer,
   Badge,
   useIsDesktop,
+  UnicodeText,
   type GurbaniVerse,
 } from '@khalisfoundation/sikhi-ui';
 import GurmukhiSearchInput from './gurmukhi-search-input';
@@ -756,7 +757,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                   >
                     <Icon name="home" className="sui-icon--sm" />
                     <span className="controller-content--header__shabad-title">
-                      {activeVerse?.verse?.unicode || ''}
+                      <UnicodeText>{activeVerse?.verse?.unicode || ''}</UnicodeText>
                     </span>
                   </Badge>
                   <div className="controller-mobile-layout__list">
@@ -967,7 +968,7 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
                       >
                         <Icon name="home" className="sui-icon--sm" />
                         <span className="controller-content--header__shabad-title">
-                          {activeVerse?.verse?.unicode || ''}
+                          <UnicodeText>{activeVerse?.verse?.unicode || ''}</UnicodeText>
                         </span>
                       </Badge>
                       <div className="controller-content--header__actions">

@@ -5,6 +5,7 @@ import '@testing-library/jest-dom';
 const mockPush = jest.fn();
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@khalisfoundation/sikhi-ui', () => ({
+  UnicodeText: ({ children }: any) => <>{children}</>,
   PrimaryButton: ({ children, onClick, type, disabled }: any) => (
     <button type={type} onClick={onClick} disabled={disabled}>
       {children}

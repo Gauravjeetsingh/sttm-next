@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { PrimaryButton, Icon, Skeleton, cn } from '@khalisfoundation/sikhi-ui';
+import { PrimaryButton, Icon, Skeleton, UnicodeText, cn } from '@khalisfoundation/sikhi-ui';
 
 import { KhalisAiExplainProgress } from '@/components/KhalisAiExplainProgress';
 import { ShabadExplain } from '@/components/ShabadExplain/ShabadExplain';
@@ -145,7 +145,9 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
         </div>
         <p className="explain-page__eyebrow">Khalis AI · Shabad explained</p>
         {firstLine ? (
-          <h1 className="explain-page__title explain-page__title--gurmukhi">{firstLine}</h1>
+          <h1 className="explain-page__title explain-page__title--gurmukhi">
+            <UnicodeText>{firstLine}</UnicodeText>
+          </h1>
         ) : (
           <h1 className="explain-page__title">Shabad explained</h1>
         )}

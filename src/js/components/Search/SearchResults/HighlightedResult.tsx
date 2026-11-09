@@ -1,5 +1,5 @@
 import React, { type ReactNode, type HTMLAttributes } from 'react';
-import { getVisraamClass, type VisraamMap } from '@khalisfoundation/sikhi-ui';
+import { getVisraamClass, UnicodeWord, type VisraamMap } from '@khalisfoundation/sikhi-ui';
 import { MahankoshTooltipContent } from '@/components/MahankoshTooltip';
 
 interface Props {
@@ -72,7 +72,9 @@ const HighlightedSearchResult = (props: Props) => {
         className={akharClass}
         style={props.isShowMahankoshTooltip ? { cursor: 'pointer' } : undefined}
       >
-        {` ${word} `}
+        {' '}
+        <UnicodeWord>{word}</UnicodeWord>
+        {' '}
       </span>
     );
   });

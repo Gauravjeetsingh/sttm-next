@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { cn } from '@khalisfoundation/sikhi-ui';
+import { cn, UnicodeText } from '@khalisfoundation/sikhi-ui';
 
 import { diffWords } from '@/components/DiffInput/utils/diffWords';
 import type { ShabadExplanation } from '@/util/explain-api';
@@ -176,7 +176,7 @@ export const ShabadExplainEditor: React.FC<ShabadExplainEditorProps> = ({
               <div key={index} className="shabad-explain__verse">
                 {passage.gurmukhi.map((line, lineIndex) => (
                   <p key={`${line}-${lineIndex}`} className="shabad-explain__verse-gurmukhi">
-                    {line}
+                    <UnicodeText>{line}</UnicodeText>
                   </p>
                 ))}
                 <EditableText

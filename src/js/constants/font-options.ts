@@ -13,3 +13,12 @@ export const FONT_OPTIONS: FontOptionsTypes = {
   prabhki: 'Prabhki',
   unicode_font: 'Unicode',
 };
+
+// Fonts with no Gurbani Akhar letters, and the Akhar font they show a word in
+// when the word can't be drawn in Unicode (sikhi-ui's UnicodeWord).
+export const AKHAR_FALLBACK_FONTS: FontOptionsTypes = {
+  'Baloo Paaji 2': 'gurmukhi_normal',
+  notosans: 'gurmukhi_normal',
+  notosans_bold: 'gurmukhi_heavy',
+  unicode_font: 'gurmukhi_normal',
+};

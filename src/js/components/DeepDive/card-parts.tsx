@@ -3,6 +3,7 @@
 // The pieces a related Shabad's card and its expanded reader share.
 
 import React from 'react';
+import { UnicodeText } from '@khalisfoundation/sikhi-ui';
 
 import type {
   DeepDiveRelatedShabad,
@@ -34,7 +35,7 @@ export const VerseLines: React.FC<{
     <div className="deep-dive-graph__verse">
       {line && (
         <p className="deep-dive-graph__gurmukhi" lang="pa">
-          {line}
+          <UnicodeText>{line}</UnicodeText>
         </p>
       )}
       {verse.text ? (

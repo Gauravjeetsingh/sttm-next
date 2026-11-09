@@ -66,6 +66,7 @@ jest.mock('@khalisfoundation/sikhi-ui', () => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires -- jest.mock factories are hoisted and may not reference out-of-scope imports; require is required here.
   const React = require('react');
   return {
+    UnicodeText: ({ children }: any) => <>{children}</>,
     PrimaryButton: ({ children, onClick, 'aria-label': ariaLabel, ...rest }: any) => (
       <button data-testid="primary-btn" aria-label={ariaLabel} onClick={onClick} {...rest}>
         {children}
