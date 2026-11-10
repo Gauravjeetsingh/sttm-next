@@ -18,27 +18,9 @@ import { SG_BAANIS_LENGTH_TO_EXISTS_MAP, MAX_PRESENT_VERSES_PER_PAGE } from '@/c
 import {
   scrollPageToVerse,
   scrollStageToVerse,
-  topVerseIndex,
-  type ReadingPlace,
+  stageTopVerseIndex,
+  takePageReadingPlace,
 } from './reading-position';
-
-// Keys that scroll the stage. Fullscreen opens over a page whose scrolling is
-// locked, so they only work while focus is inside the stage.
-const SCROLL_KEYS = new Set([' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
-// Where those keys already mean something else: typing, sliders, menus and
-// the popups' own contents.
-const KEYS_IN_USE_SELECTOR =
-  'input, textarea, select, [contenteditable="true"], [role="slider"], [role="listbox"], [role="menu"], [role="dialog"], [role="tooltip"]';
-
-// Whether a scroll key should go to the stage rather than where focus is: when
-// focus has dropped back to the page, or sits on one of fullscreen's buttons
-// (after a popup closes) — except Space, which presses a focused button.
-const shouldScrollStage = (key: string, stage: HTMLElement) => {
-  const focused = document.activeElement;
-  if (!SCROLL_KEYS.has(key) || !focused || stage.contains(focused)) return false;
-  if (focused === document.body) return true;
-  return key !== ' ' && !focused.closest(KEYS_IN_USE_SELECTOR);
-};
 
 // How long the top bar / verse counter stay visible after the last mouse
 // move or key press, before fading out.
@@ -95,12 +77,7 @@ function useControlsVisible(active: boolean): boolean {
 // BaaniPageLayout whenever `fullScreenMode` is on — entering fullscreen (via
 // the Actions "Present" button or the floating maximize button) shows the
 // shabad currently open.
-interface PresentProps {
-  /** Where the reader was on the page (usePageReadingPlace); fullscreen opens there. */
-  pagePlace?: React.RefObject<ReadingPlace>;
-}
-
-export const Present: React.FC<PresentProps> = ({ pagePlace }) => {
+export const Present: React.FC = () => {
   const dispatch = useDispatch();
   const pathname = usePathname() ?? '';
   const searchParams = useSearchParams();
@@ -145,17 +122,24 @@ export const Present: React.FC<PresentProps> = ({ pagePlace }) => {
   const pageSize = versesPerPage > 0 && versesPerPage < total ? versesPerPage : 0;
   const pageCount = pageSize > 0 ? Math.ceil(total / pageSize) : 1;
 
-  const [page, setPage] = useState(0);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  // Opens where the reader was on the page: on the page holding that verse
+  // when the shabad is paged, otherwise scrolled to it (below).
+  const [entryVerse] = useState(() => takePageReadingPlace(total));
+  const [page, setPage] = useState(() =>
+    pageSize > 0 && entryVerse > 0 ? Math.floor(entryVerse / pageSize) : 0,
+  );
   // Back to the top of the shabad whenever the shabad itself changes (the
   // footer arrows and the arrow keys both move between shabads) or the page
   // size does — the old page index means nothing against a new set of pages.
-  // Not on opening, which starts at the reader's place instead (below).
   const pagingKey = `${shabadId}:${pageSize}`;
-  const openedPagingKey = useRef<string | null>(null);
+  const lastPagingKey = useRef(pagingKey);
   useEffect(() => {
-    if (openedPagingKey.current === pagingKey) return;
-    openedPagingKey.current = null;
+    if (lastPagingKey.current === pagingKey) return;
+    lastPagingKey.current = pagingKey;
     setPage(0);
+    stageRef.current?.scrollTo(0, 0);
   }, [pagingKey]);
 
   // Clamped rather than trusted: the verse count can shrink under a page that
@@ -204,6 +188,12 @@ export const Present: React.FC<PresentProps> = ({ pagePlace }) => {
 
   const controlsVisible = useControlsVisible(total > 0);
   const [openPopup, setOpenPopup] = useState<'meanings' | 'display' | 'presenter' | null>(null);
+  // A closing popup hands focus back to its button; give it to the stage, so
+  // the keyboard keeps scrolling.
+  const onPopupChange = (popup: typeof openPopup) => {
+    setOpenPopup(popup);
+    if (!popup) stageRef.current?.focus({ preventScroll: true });
+  };
 
   // The overlay is fixed over the page, but the page underneath keeps its own
   // height — so the body's scrollbar would still show beside the stage's,
@@ -219,66 +209,29 @@ export const Present: React.FC<PresentProps> = ({ pagePlace }) => {
     return () => document.body.classList.remove('present-open');
   }, [isOpen]);
 
-  const stageRef = useRef<HTMLDivElement>(null);
-  const isMultiView = !!shabadData?.isMultiView && !!shabadData.multiViewShabads?.length;
+  // Which verse the stage starts at, for working out the reader's verse on close.
+  const stageVerses = useRef({ first: 0, total });
+  stageVerses.current = { first: pageSize > 0 ? currentPage * pageSize : 0, total };
 
-  // Opens at the verse the reader had reached on the page — on its page, when
-  // the shabad is paged — and takes keyboard focus, so Page Up/Down and the
-  // arrow keys scroll the stage straight away rather than the locked page
-  // beneath. Multi View is a stack of shabads with no single place to keep.
-  const hasOpened = useRef(false);
+  // On opening: take keyboard focus, so Page Up/Down and the arrow keys scroll
+  // the stage rather than the locked page beneath; and scroll to the reader's
+  // verse. On closing: leave the page at the verse now at the top of the stage,
+  // once the window is back to its normal size.
   useLayoutEffect(() => {
     const stage = stageRef.current;
-    if (!isOpen || !stage || hasOpened.current) return;
-    hasOpened.current = true;
-    openedPagingKey.current = pagingKey;
+    if (!stage) return undefined;
     stage.focus({ preventScroll: true });
-    if (isMultiView || !pagePlace?.current) return;
-    // Only when the page was showing these same verses.
-    const { index, count } = pagePlace.current;
-    if (index < 0 || count !== total) return;
-    if (pageSize > 0) setPage(Math.floor(index / pageSize));
-    else scrollStageToVerse(stage, index);
-  }, [isOpen, isMultiView, total, pageSize, pagingKey, pagePlace]);
-
-  // Focus leaves the stage when a popup or the settings panel closes; the next
-  // scroll key brings it back before the browser scrolls.
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const stage = stageRef.current;
-      if (stage && shouldScrollStage(e.key, stage)) stage.focus({ preventScroll: true });
+    if (pageSize === 0 && entryVerse > 0) scrollStageToVerse(stage, entryVerse);
+    return () => {
+      const index = stageTopVerseIndex(stage);
+      if (index < 0) return;
+      const { first, total: count } = stageVerses.current;
+      const scroll = () => scrollPageToVerse(first + index, count);
+      if (document.fullscreenElement) document.addEventListener('fullscreenchange', scroll, { once: true });
+      else requestAnimationFrame(scroll);
     };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, []);
-
-  // The verse at the top of the stage, kept current as the reader scrolls and
-  // pages, so closing fullscreen can leave the page at the same verse.
-  const exitPlace = useRef<ReadingPlace>({ index: -1, count: total });
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!isOpen || !stage || isMultiView) return undefined;
-    const track = () => {
-      const index = topVerseIndex(stage, stage.getBoundingClientRect().top);
-      exitPlace.current = {
-        index: index < 0 ? -1 : (pageSize > 0 ? currentPage * pageSize : 0) + index,
-        count: total,
-      };
-    };
-    track();
-    stage.addEventListener('scroll', track, { passive: true });
-    return () => stage.removeEventListener('scroll', track);
-  }, [isOpen, isMultiView, currentPage, pageSize, total]);
-
-  // On close, whichever way it happens (exit button, Esc, the shortcut), once
-  // the page is back in view.
-  useEffect(
-    () => () => {
-      const place = exitPlace.current;
-      requestAnimationFrame(() => scrollPageToVerse(place));
-    },
-    [],
-  );
+    // Once, when the stage first appears; it stays mounted until fullscreen closes.
+  }, [isOpen]);
 
   // Mirrors the Actions "Present" button's enter path (see
   // ShabadSettings/Actions.tsx) in reverse: drop the redux flag and exit the
@@ -294,7 +247,7 @@ export const Present: React.FC<PresentProps> = ({ pagePlace }) => {
   // divider + verses) instead of one undifferentiated run of verses — which
   // otherwise reads as a single shabad. Bypasses the single-shabad pagination.
   const multiViewShabads = shabadData.multiViewShabads;
-  const isMultiViewMode = isMultiView;
+  const isMultiViewMode = !!shabadData.isMultiView && !!multiViewShabads?.length;
 
   // Shared Baani props for the single-shabad slide and each Multi View group.
   const baniProps = {
@@ -345,7 +298,7 @@ export const Present: React.FC<PresentProps> = ({ pagePlace }) => {
             showClose
             showArrow={false}
             maxWidth={720}
-            onOpenChange={(o) => setOpenPopup(o ? 'meanings' : null)}
+            onOpenChange={(o) => onPopupChange(o ? 'meanings' : null)}
             content={
               <div className="shabad-settings__popup">
                 <Meanings />
@@ -369,7 +322,7 @@ export const Present: React.FC<PresentProps> = ({ pagePlace }) => {
             showClose
             showArrow={false}
             maxWidth={560}
-            onOpenChange={(o) => setOpenPopup(o ? 'display' : null)}
+            onOpenChange={(o) => onPopupChange(o ? 'display' : null)}
             content={
               <div className="shabad-settings__popup">
                 <Display />
@@ -396,7 +349,7 @@ export const Present: React.FC<PresentProps> = ({ pagePlace }) => {
             showClose
             showArrow={false}
             maxWidth={360}
-            onOpenChange={(o) => setOpenPopup(o ? 'presenter' : null)}
+            onOpenChange={(o) => onPopupChange(o ? 'presenter' : null)}
             content={
               <div className="shabad-settings__popup">
                 <PresenterView />
