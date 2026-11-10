@@ -13,6 +13,7 @@ import ShabadMeta from '@/components/ShabadMeta';
 import ReviewTranslationsBanner from '@/components/ReviewTranslationsBanner';
 import SettingsPanel from '@/components/SettingsPanel';
 import { Present } from '@/components/Present';
+import { usePageReadingPlace } from '@/components/Present/reading-position';
 import ProgressBar from '@/components/ProgressBar';
 import AutoScrollControl from '@/components/AutoScrollControl';
 import { ShabadProvider, useImmersiveReading } from '@/hooks';
@@ -76,6 +77,8 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
   const immersiveReading = useAppSelector((state) => state.immersiveReading);
   const fullScreenMode = useAppSelector((state) => state.fullScreenMode);
+  // Where the reader is on the page, so fullscreen can open at the same verse.
+  const pageReadingPlace = usePageReadingPlace(!fullScreenMode);
   // Multi View: the rail icon only appears once shabads/banis have been added,
   // and marks itself active while the Multi View panel is open.
   const showMultiViewPanel = useSelector(
@@ -338,7 +341,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
             <AutoScrollControl />
           </div>
         )}
-        {fullScreenMode && <Present />}
+        {fullScreenMode && <Present pagePlace={pageReadingPlace} />}
         <SettingsPanel />
         <ProgressBar />
       </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@/features/store/hooks';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -15,6 +15,30 @@ import { toggleSettingsPanel, setFullScreenMode } from '@/features/actions';
 import { toggleFullScreenMode } from '@/util';
 import { ROUTES } from '@/routes';
 import { SG_BAANIS_LENGTH_TO_EXISTS_MAP, MAX_PRESENT_VERSES_PER_PAGE } from '@/constants';
+import {
+  scrollPageToVerse,
+  scrollStageToVerse,
+  topVerseIndex,
+  type ReadingPlace,
+} from './reading-position';
+
+// Keys that scroll the stage. Fullscreen opens over a page whose scrolling is
+// locked, so they only work while focus is inside the stage.
+const SCROLL_KEYS = new Set([' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
+// Where those keys already mean something else: typing, sliders, menus and
+// the popups' own contents.
+const KEYS_IN_USE_SELECTOR =
+  'input, textarea, select, [contenteditable="true"], [role="slider"], [role="listbox"], [role="menu"], [role="dialog"], [role="tooltip"]';
+
+// Whether a scroll key should go to the stage rather than where focus is: when
+// focus has dropped back to the page, or sits on one of fullscreen's buttons
+// (after a popup closes) — except Space, which presses a focused button.
+const shouldScrollStage = (key: string, stage: HTMLElement) => {
+  const focused = document.activeElement;
+  if (!SCROLL_KEYS.has(key) || !focused || stage.contains(focused)) return false;
+  if (focused === document.body) return true;
+  return key !== ' ' && !focused.closest(KEYS_IN_USE_SELECTOR);
+};
 
 // How long the top bar / verse counter stay visible after the last mouse
 // move or key press, before fading out.
@@ -71,7 +95,12 @@ function useControlsVisible(active: boolean): boolean {
 // BaaniPageLayout whenever `fullScreenMode` is on — entering fullscreen (via
 // the Actions "Present" button or the floating maximize button) shows the
 // shabad currently open.
-export const Present: React.FC = () => {
+interface PresentProps {
+  /** Where the reader was on the page (usePageReadingPlace); fullscreen opens there. */
+  pagePlace?: React.RefObject<ReadingPlace>;
+}
+
+export const Present: React.FC<PresentProps> = ({ pagePlace }) => {
   const dispatch = useDispatch();
   const pathname = usePathname() ?? '';
   const searchParams = useSearchParams();
@@ -120,9 +149,14 @@ export const Present: React.FC = () => {
   // Back to the top of the shabad whenever the shabad itself changes (the
   // footer arrows and the arrow keys both move between shabads) or the page
   // size does — the old page index means nothing against a new set of pages.
+  // Not on opening, which starts at the reader's place instead (below).
+  const pagingKey = `${shabadId}:${pageSize}`;
+  const openedPagingKey = useRef<string | null>(null);
   useEffect(() => {
+    if (openedPagingKey.current === pagingKey) return;
+    openedPagingKey.current = null;
     setPage(0);
-  }, [shabadId, pageSize]);
+  }, [pagingKey]);
 
   // Clamped rather than trusted: the verse count can shrink under a page that
   // is already open (the Sundar Gutka bani length filters verses out without
@@ -185,6 +219,67 @@ export const Present: React.FC = () => {
     return () => document.body.classList.remove('present-open');
   }, [isOpen]);
 
+  const stageRef = useRef<HTMLDivElement>(null);
+  const isMultiView = !!shabadData?.isMultiView && !!shabadData.multiViewShabads?.length;
+
+  // Opens at the verse the reader had reached on the page — on its page, when
+  // the shabad is paged — and takes keyboard focus, so Page Up/Down and the
+  // arrow keys scroll the stage straight away rather than the locked page
+  // beneath. Multi View is a stack of shabads with no single place to keep.
+  const hasOpened = useRef(false);
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    if (!isOpen || !stage || hasOpened.current) return;
+    hasOpened.current = true;
+    openedPagingKey.current = pagingKey;
+    stage.focus({ preventScroll: true });
+    if (isMultiView || !pagePlace?.current) return;
+    // Only when the page was showing these same verses.
+    const { index, count } = pagePlace.current;
+    if (index < 0 || count !== total) return;
+    if (pageSize > 0) setPage(Math.floor(index / pageSize));
+    else scrollStageToVerse(stage, index);
+  }, [isOpen, isMultiView, total, pageSize, pagingKey, pagePlace]);
+
+  // Focus leaves the stage when a popup or the settings panel closes; the next
+  // scroll key brings it back before the browser scrolls.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const stage = stageRef.current;
+      if (stage && shouldScrollStage(e.key, stage)) stage.focus({ preventScroll: true });
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, []);
+
+  // The verse at the top of the stage, kept current as the reader scrolls and
+  // pages, so closing fullscreen can leave the page at the same verse.
+  const exitPlace = useRef<ReadingPlace>({ index: -1, count: total });
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!isOpen || !stage || isMultiView) return undefined;
+    const track = () => {
+      const index = topVerseIndex(stage, stage.getBoundingClientRect().top);
+      exitPlace.current = {
+        index: index < 0 ? -1 : (pageSize > 0 ? currentPage * pageSize : 0) + index,
+        count: total,
+      };
+    };
+    track();
+    stage.addEventListener('scroll', track, { passive: true });
+    return () => stage.removeEventListener('scroll', track);
+  }, [isOpen, isMultiView, currentPage, pageSize, total]);
+
+  // On close, whichever way it happens (exit button, Esc, the shortcut), once
+  // the page is back in view.
+  useEffect(
+    () => () => {
+      const place = exitPlace.current;
+      requestAnimationFrame(() => scrollPageToVerse(place));
+    },
+    [],
+  );
+
   // Mirrors the Actions "Present" button's enter path (see
   // ShabadSettings/Actions.tsx) in reverse: drop the redux flag and exit the
   // native Fullscreen API / body class together.
@@ -199,7 +294,7 @@ export const Present: React.FC = () => {
   // divider + verses) instead of one undifferentiated run of verses — which
   // otherwise reads as a single shabad. Bypasses the single-shabad pagination.
   const multiViewShabads = shabadData.multiViewShabads;
-  const isMultiViewMode = !!shabadData.isMultiView && !!multiViewShabads?.length;
+  const isMultiViewMode = isMultiView;
 
   // Shared Baani props for the single-shabad slide and each Multi View group.
   const baniProps = {
@@ -348,6 +443,8 @@ export const Present: React.FC = () => {
       </PrimaryButton>
 
       <div
+        ref={stageRef}
+        tabIndex={-1}
         className={cn(
           'present-overlay__stage',
           isMultiViewMode && 'present-overlay__stage--multiview',
