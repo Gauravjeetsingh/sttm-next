@@ -1058,7 +1058,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                     onSubmit={askFollowUp}
                     // Footnote under the input, where a standing note belongs —
                     // above it, it sat between the command chip and the box.
-                    footnote="Khalis AI doesn't generate Gurbani — answers are rephrased from published Shabad translations."
+                    footnote="Khalis AI can make mistakes. It doesn't generate Gurbani — answers are rephrased from published Shabad translations."
 
                     // Disable the composer and block sending while a turn is
                     // streaming, so a follow-up can't abort the in-flight answer.

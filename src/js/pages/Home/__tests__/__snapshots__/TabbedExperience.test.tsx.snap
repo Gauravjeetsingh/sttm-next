@@ -86,6 +86,11 @@ exports[`Home — snapshots snapshot: Ask Khalis AI tab active 1`] = `
               </button>
             </div>
           </div>
+          <p
+            class="khalis-ai-composer-footnote"
+          >
+            Khalis AI can make mistakes. Please check answers against Gurbani and its translations.
+          </p>
         </div>
       </div>
     </form>
@@ -217,6 +222,11 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with filters selected 1`] = 
               </button>
             </div>
           </div>
+          <p
+            class="khalis-ai-composer-footnote"
+          >
+            Khalis AI can make mistakes. Please check answers against Gurbani and its translations.
+          </p>
         </div>
       </div>
     </form>
@@ -348,6 +358,11 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with voice error state 1`] =
               </button>
             </div>
           </div>
+          <p
+            class="khalis-ai-composer-footnote"
+          >
+            Khalis AI can make mistakes. Please check answers against Gurbani and its translations.
+          </p>
         </div>
       </div>
     </form>
@@ -591,6 +606,11 @@ exports[`Home — snapshots snapshot: long question text layout 1`] = `
               </button>
             </div>
           </div>
+          <p
+            class="khalis-ai-composer-footnote"
+          >
+            Khalis AI can make mistakes. Please check answers against Gurbani and its translations.
+          </p>
         </div>
       </div>
     </form>
