@@ -16,10 +16,9 @@ import { toggleFullScreenMode } from '@/util';
 import { ROUTES } from '@/routes';
 import { SG_BAANIS_LENGTH_TO_EXISTS_MAP, MAX_PRESENT_VERSES_PER_PAGE } from '@/constants';
 import {
-  scrollPageToVerse,
-  scrollStageToVerse,
-  stageTopVerseIndex,
-  takePageReadingPlace,
+  scrollPageToReadingPlace,
+  scrollStageToPageReadingPlace,
+  stageReadingPlace,
 } from './reading-position';
 
 // How long the top bar / verse counter stay visible after the last mouse
@@ -122,25 +121,13 @@ export const Present: React.FC = () => {
   const pageSize = versesPerPage > 0 && versesPerPage < total ? versesPerPage : 0;
   const pageCount = pageSize > 0 ? Math.ceil(total / pageSize) : 1;
 
-  const stageRef = useRef<HTMLDivElement>(null);
-
-  // Opens where the reader was on the page: on the page holding that verse
-  // when the shabad is paged, otherwise scrolled to it (below).
-  const [entryVerse] = useState(() => takePageReadingPlace(total));
-  const [page, setPage] = useState(() =>
-    pageSize > 0 && entryVerse > 0 ? Math.floor(entryVerse / pageSize) : 0,
-  );
+  const [page, setPage] = useState(0);
   // Back to the top of the shabad whenever the shabad itself changes (the
   // footer arrows and the arrow keys both move between shabads) or the page
   // size does — the old page index means nothing against a new set of pages.
-  const pagingKey = `${shabadId}:${pageSize}`;
-  const lastPagingKey = useRef(pagingKey);
   useEffect(() => {
-    if (lastPagingKey.current === pagingKey) return;
-    lastPagingKey.current = pagingKey;
     setPage(0);
-    stageRef.current?.scrollTo(0, 0);
-  }, [pagingKey]);
+  }, [shabadId, pageSize]);
 
   // Clamped rather than trusted: the verse count can shrink under a page that
   // is already open (the Sundar Gutka bani length filters verses out without
@@ -188,12 +175,6 @@ export const Present: React.FC = () => {
 
   const controlsVisible = useControlsVisible(total > 0);
   const [openPopup, setOpenPopup] = useState<'meanings' | 'display' | 'presenter' | null>(null);
-  // A closing popup hands focus back to its button; give it to the stage, so
-  // the keyboard keeps scrolling.
-  const onPopupChange = (popup: typeof openPopup) => {
-    setOpenPopup(popup);
-    if (!popup) stageRef.current?.focus({ preventScroll: true });
-  };
 
   // The overlay is fixed over the page, but the page underneath keeps its own
   // height — so the body's scrollbar would still show beside the stage's,
@@ -209,28 +190,22 @@ export const Present: React.FC = () => {
     return () => document.body.classList.remove('present-open');
   }, [isOpen]);
 
-  // Which verse the stage starts at, for working out the reader's verse on close.
-  const stageVerses = useRef({ first: 0, total });
-  stageVerses.current = { first: pageSize > 0 ? currentPage * pageSize : 0, total };
-
   // On opening: take keyboard focus, so Page Up/Down and the arrow keys scroll
-  // the stage rather than the locked page beneath; and scroll to the reader's
-  // verse. On closing: leave the page at the verse now at the top of the stage,
-  // once the window is back to its normal size.
+  // the stage rather than the locked page beneath, and scroll to the verse the
+  // reader was at on the page. On closing: leave the page at the verse now at
+  // the top of the stage, once the window is back to its normal size.
+  const stageRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return undefined;
     stage.focus({ preventScroll: true });
-    if (pageSize === 0 && entryVerse > 0) scrollStageToVerse(stage, entryVerse);
+    scrollStageToPageReadingPlace(stage);
     return () => {
-      const index = stageTopVerseIndex(stage);
-      if (index < 0) return;
-      const { first, total: count } = stageVerses.current;
-      const scroll = () => scrollPageToVerse(first + index, count);
+      const place = stageReadingPlace(stage);
+      const scroll = () => scrollPageToReadingPlace(place);
       if (document.fullscreenElement) document.addEventListener('fullscreenchange', scroll, { once: true });
       else requestAnimationFrame(scroll);
     };
-    // Once, when the stage first appears; it stays mounted until fullscreen closes.
   }, [isOpen]);
 
   // Mirrors the Actions "Present" button's enter path (see
@@ -298,7 +273,7 @@ export const Present: React.FC = () => {
             showClose
             showArrow={false}
             maxWidth={720}
-            onOpenChange={(o) => onPopupChange(o ? 'meanings' : null)}
+            onOpenChange={(o) => setOpenPopup(o ? 'meanings' : null)}
             content={
               <div className="shabad-settings__popup">
                 <Meanings />
@@ -322,7 +297,7 @@ export const Present: React.FC = () => {
             showClose
             showArrow={false}
             maxWidth={560}
-            onOpenChange={(o) => onPopupChange(o ? 'display' : null)}
+            onOpenChange={(o) => setOpenPopup(o ? 'display' : null)}
             content={
               <div className="shabad-settings__popup">
                 <Display />
@@ -349,7 +324,7 @@ export const Present: React.FC = () => {
             showClose
             showArrow={false}
             maxWidth={360}
-            onOpenChange={(o) => onPopupChange(o ? 'presenter' : null)}
+            onOpenChange={(o) => setOpenPopup(o ? 'presenter' : null)}
             content={
               <div className="shabad-settings__popup">
                 <PresenterView />

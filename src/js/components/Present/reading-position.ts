@@ -1,7 +1,9 @@
 // Keeps the reader's place across fullscreen (Present) and the page beneath
 // it. Verses carry no id in the DOM, so a verse is found by its Gurmukhi line:
 // one per verse, in the same order on the page and in fullscreen. Related
-// shabad cards draw Gurbani lines too, so they're left out.
+// shabad cards draw Gurbani lines too, so they're left out. A place only
+// carries over when both show the same number of verses, so not when
+// fullscreen shows a page of verses at a time.
 const VERSE_LINE_SELECTOR = '.sui-gurbani-display:not(.related-shabads *)';
 const PAGE_CONTENT_SELECTOR = '.shabad-content-viewer';
 // Bars that stay over the top of the page: the floating settings bar on
@@ -17,19 +19,35 @@ interface ReadingPlace {
   count: number;
 }
 
-const verseLines = (container: ParentNode) =>
-  Array.from(container.querySelectorAll<HTMLElement>(VERSE_LINE_SELECTOR));
+const verseLines = (container: ParentNode | null) =>
+  container ? Array.from(container.querySelectorAll<HTMLElement>(VERSE_LINE_SELECTOR)) : [];
 
-const topVerseIndex = (container: ParentNode, top: number) =>
-  verseLines(container).findIndex((line) => line.getBoundingClientRect().bottom > top);
+const pageLines = () => verseLines(document.querySelector(PAGE_CONTENT_SELECTOR));
 
-const pageTopInset = () =>
-  Array.from(document.querySelectorAll(PAGE_TOP_BARS_SELECTOR)).reduce((inset, bar) => {
-    const { top, bottom, height } = bar.getBoundingClientRect();
-    return height > 0 && top < window.innerHeight / 4 ? Math.max(inset, bottom) : inset;
+const pageTop = () =>
+  Array.from(document.querySelectorAll(PAGE_TOP_BARS_SELECTOR)).reduce((top, bar) => {
+    const { top: barTop, bottom, height } = bar.getBoundingClientRect();
+    return height > 0 && barTop < window.innerHeight / 4 ? Math.max(top, bottom) : top;
   }, 0);
 
-const pageContent = () => document.querySelector(PAGE_CONTENT_SELECTOR);
+const stageTop = (stage: HTMLElement) => stage.getBoundingClientRect().top;
+
+// The first verse not hidden above `top`.
+const placeAt = (lines: HTMLElement[], top: number): ReadingPlace => ({
+  index: lines.findIndex((line) => line.getBoundingClientRect().bottom > top),
+  count: lines.length,
+});
+
+// Scrolls `scroller` to put the verse at `place` at `top`.
+const scrollToPlace = (
+  scroller: Window | HTMLElement,
+  lines: HTMLElement[],
+  top: number,
+  place: ReadingPlace | null,
+) => {
+  const line = place?.count === lines.length ? lines[place.index] : undefined;
+  if (line) scroller.scrollBy(0, line.getBoundingClientRect().top - top - VERSE_TOP_GAP);
+};
 
 let pagePlace: ReadingPlace | null = null;
 
@@ -39,34 +57,18 @@ let pagePlace: ReadingPlace | null = null;
  * every verse up the page.
  */
 export const rememberPageReadingPlace = () => {
-  const content = pageContent();
-  pagePlace = content
-    ? { index: topVerseIndex(content, pageTopInset()), count: verseLines(content).length }
-    : null;
+  pagePlace = placeAt(pageLines(), pageTop());
 };
 
-/** The verse noted on entering fullscreen, if the page showed `count` verses. */
-export const takePageReadingPlace = (count: number): number => {
-  const place = pagePlace;
+/** Scrolls fullscreen's stage to the verse noted on entering. */
+export const scrollStageToPageReadingPlace = (stage: HTMLElement) => {
+  scrollToPlace(stage, verseLines(stage), stageTop(stage), pagePlace);
   pagePlace = null;
-  return place && place.count === count ? place.index : -1;
 };
 
-/** The verse at the top of fullscreen's stage, or -1 if none. */
-export const stageTopVerseIndex = (stage: HTMLElement) =>
-  topVerseIndex(stage, stage.getBoundingClientRect().top);
+/** The verse at the top of fullscreen's stage. */
+export const stageReadingPlace = (stage: HTMLElement) => placeAt(verseLines(stage), stageTop(stage));
 
-/** Scrolls `stage` so its verse `index` sits at the top. */
-export const scrollStageToVerse = (stage: HTMLElement, index: number) => {
-  const line = verseLines(stage)[index];
-  if (!line) return;
-  stage.scrollTop += line.getBoundingClientRect().top - stage.getBoundingClientRect().top - VERSE_TOP_GAP;
-};
-
-/** Scrolls the page so verse `index` sits at the top, if the page shows `count` verses. */
-export const scrollPageToVerse = (index: number, count: number) => {
-  const content = pageContent();
-  const lines = content ? verseLines(content) : [];
-  if (index < 0 || lines.length !== count) return;
-  window.scrollTo({ top: window.scrollY + lines[index].getBoundingClientRect().top - pageTopInset() - VERSE_TOP_GAP });
-};
+/** Scrolls the page to `place`. */
+export const scrollPageToReadingPlace = (place: ReadingPlace) =>
+  scrollToPlace(window, pageLines(), pageTop(), place);
