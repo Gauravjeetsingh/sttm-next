@@ -109,7 +109,9 @@ const Meta: React.FC<MetaProps> = ({
     baniTitle && showBaaniLengthSelector ? (
       <BaaniLengthSelect className="meta-audio__baani-length" />
     ) : null;
-  const mobileActions = isMobile ? <ShabadActions mode="menu" /> : null;
+  const mobileActions = isMobile ? (
+    <ShabadActions mode="menu" className="metadata__actions-menu" />
+  ) : null;
   const metaActions =
     baaniLengthSelect || mobileActions ? (
       <>
