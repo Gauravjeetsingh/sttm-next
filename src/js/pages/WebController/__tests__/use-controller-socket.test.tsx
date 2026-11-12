@@ -143,6 +143,51 @@ describe('useControllerSocket', () => {
     });
     expect(result.current.pinError).toBe(true);
     expect(result.current.connected).toBe(false);
+    expect(fakeSocket.disconnect).toHaveBeenCalled();
+  });
+
+  it("stays connected when the desktop refuses someone else's PIN", async () => {
+    (global as any).fetch = jest
+      .fn()
+      .mockResolvedValue({ json: () => Promise.resolve({ data: { namespaceString: 'abc-123' } }) });
+
+    const { result } = mountHook();
+    await act(async () => {
+      result.current.connect('ABC-123', '4321');
+    });
+    await waitFor(() => expect((window as any).io).toHaveBeenCalled());
+    act(() => {
+      fakeSocket.fire('data', { type: 'response-control', success: true, settings: {} });
+    });
+    // The whole session hears the answer to another controller's wrong PIN.
+    act(() => {
+      fakeSocket.fire('data', { type: 'response-control', success: false });
+    });
+
+    expect(result.current.connected).toBe(true);
+    expect(result.current.pinError).toBe(false);
+    expect(fakeSocket.disconnect).not.toHaveBeenCalled();
+  });
+
+  it("is not let in by the answer to someone else's PIN after being refused", async () => {
+    (global as any).fetch = jest
+      .fn()
+      .mockResolvedValue({ json: () => Promise.resolve({ data: { namespaceString: 'abc-123' } }) });
+
+    const { result } = mountHook();
+    await act(async () => {
+      result.current.connect('ABC-123', '0000');
+    });
+    await waitFor(() => expect((window as any).io).toHaveBeenCalled());
+    act(() => {
+      fakeSocket.fire('data', { type: 'response-control', success: false });
+    });
+    act(() => {
+      fakeSocket.fire('data', { type: 'response-control', success: true, settings: {} });
+    });
+
+    expect(result.current.connected).toBe(false);
+    expect(result.current.pinError).toBe(true);
   });
 
   it('emits the request-control handshake on connect', async () => {
