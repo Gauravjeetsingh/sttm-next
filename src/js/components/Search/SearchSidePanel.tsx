@@ -787,12 +787,15 @@ const FindResults: React.FC<{ turn: ConversationTurn; found: FoundShabad[]; busy
   busy,
 }) => {
   const { askFollowUp, answerInstead } = useShabadContext();
+  const dispatch = useDispatch();
   const openShabad = useOpenInReadingPane();
   // Small screens: the chat covers the reading pane, so it closes to reveal
-  // the shabad (as the answer card's expand control does).
+  // the shabad. Desktop: the full-width chat hides the reading pane, so it
+  // moves to the split layout (both as the answer card's expand control does).
   const isSmallScreen = useMediaQuery('(max-width: 1024px)');
   const open = ({ shabadId, verseId }: FoundShabad, rank: number) => {
     clickEvent({ action: ACTIONS.FIND_RESULT_CLICKED, label: `shabad:${shabadId}:rank:${rank}` });
+    if (!isSmallScreen) dispatch(setKhalisAiLayout('split'));
     openShabad(shabadId, verseId, { closePanel: isSmallScreen });
   };
   const explain = (shabadId: string) => (
