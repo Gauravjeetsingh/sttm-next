@@ -106,6 +106,8 @@ export const TEXTS = {
     'sant singh khalsa': 'Dr. Sant Singh Khalsa',
     'sant singh': 'Bhai Sant Singh',
     fareedkot: 'Fareedkot Teeka',
+    'bhai veer singh': 'Bhai Veer Singh',
+    'bhai veer singh pad arth': 'Bhai Veer Singh - Word Meanings',
   },
   SHABAD_REVIEW: {
     NEW_SUBMISSION: 'You are invited to review the new english translations by Khalis Foundation.',

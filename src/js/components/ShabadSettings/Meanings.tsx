@@ -52,7 +52,8 @@ const MAX_VISIBLE_BADGES = 2;
 const CARD_LABEL_OVERRIDES: Record<string, { label: string; tagline: string }> = {
   'prof sahib singh': { label: 'Pad Arth', tagline: 'by Prof Sahib Singh' },
   'sahib singh english': { label: 'Prof Sahib Singh', tagline: 'Full version' },
-  'prof sahib singh short': { label: 'Prof Sahib Singh', tagline: 'Shorter version' }
+  'prof sahib singh short': { label: 'Prof Sahib Singh', tagline: 'Shorter version' },
+  'bhai veer singh pad arth': { label: 'Bhai Veer Singh', tagline: 'Word Meanings' },
 };
 const cardSourceLabel = (key: string): { label: string; tagline?: string } =>
   CARD_LABEL_OVERRIDES[key] ?? { label: (TEXTS.TRANSLATION_SOURCES as Record<string, string>)[key] ?? key };
@@ -73,6 +74,8 @@ const CARD_INITIALS: Record<string, string> = {
   'manmohan singh': 'MS',
   'sant singh khalsa': 'SK',
   'sant singh': 'SS',
+  'bhai veer singh': 'BVS',
+  'bhai veer singh pad arth': 'BVSP',
 };
 const cardInitials = (key: string) => CARD_INITIALS[key] ?? key.slice(0, 2).toUpperCase();
 

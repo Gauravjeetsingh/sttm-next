@@ -69,6 +69,9 @@ export const steekMap: ITransProps = {
   'BaniDB': shabad => asShabad(shabad).translation.pu.bdb,
   'manmohan singh': shabad => asShabad(shabad).translation.pu.ms,
   'prof sahib singh': shabad => asShabad(shabad).translation.pu.pss,
+  // Only the Bhai Gurdas Vaaran carry these.
+  'bhai veer singh': shabad => asShabad(shabad).translation.pu.bvs ?? '',
+  'bhai veer singh pad arth': shabad => asShabad(shabad).translation.pu.bvs_p ?? '',
 };
 
 export const getRaag = (shabad: GurbaniVerse) => {
@@ -116,6 +119,8 @@ const SOURCE_FIELDS: Record<string, Record<string, [Lang, string]>> = {
     fareedkot: ['pu', 'ft'],
     'manmohan singh': ['pu', 'ms'],
     'prof sahib singh': ['pu', 'pss'],
+    'bhai veer singh': ['pu', 'bvs'],
+    'bhai veer singh pad arth': ['pu', 'bvs_p'],
   },
   hindi: {
     'sahib singh': ['hi', 'ss'],
