@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Checkbox, Toggle, Badge, Icon, FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ButtonCard } from '@khalisfoundation/sikhi-ui';
 
 import { useShabadContext } from '@/hooks';
+import type { AiSources } from '@/hooks/use-shabad-context';
 import {
   setTranslationLanguages,
   setSteekLanguages,
@@ -14,7 +15,7 @@ import {
   toggleMahaanKoshTooltip,
 } from '@/features/actions';
 import { selectItemInArray } from '@/util';
-import { hasTranslationSource } from '@/util/api/shabad';
+import { hasTranslationSource, getAiSourceField } from '@/util/api/shabad';
 import {
   TRANSLITERATION_LANGUAGES,
   STEEK_LANGUAGES,
@@ -75,6 +76,12 @@ const CARD_INITIALS: Record<string, string> = {
 };
 const cardInitials = (key: string) => CARD_INITIALS[key] ?? key.slice(0, 2).toUpperCase();
 
+// Quiet italic note above a source card's label when the open shabad has no
+// text for that source.
+const UnavailableNote = () => (
+  <span className="meanings-settings__source-card-unavailable">Not available</span>
+);
+
 interface ChildGroup {
   options: string[];
   checked: string[];
@@ -112,16 +119,25 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
     return () => window.removeEventListener('mousedown', onMouseDown);
   }, [overflowPinned]);
 
-  // English sources are filtered to those actually available for this shabad.
-  const availableEnglish = ENGLISH_TRANSLATION_LANGUAGES.filter((source) =>
-    hasTranslationSource(gurbani, source),
-  );
-
   // Per-language translation sources, keyed by the parent language value.
+  // Every source is always listed; one this shabad has no text for renders
+  // as a disabled "Not available" card (see isAvailable) rather than hidden,
+  // so each language tab keeps the same set of cards from shabad to shabad.
   const translationChildren: Record<string, ChildGroup> = {
     punjabi: { options: STEEK_LANGUAGES, checked: steekLanguages, setter: setSteekLanguages },
-    english: { options: availableEnglish, checked: englishTranslationLanguages, setter: setEnglishTranslationLanguages },
+    english: { options: ENGLISH_TRANSLATION_LANGUAGES, checked: englishTranslationLanguages, setter: setEnglishTranslationLanguages },
     hindi: { options: HINDI_TRANSLATION_LANGUAGES, checked: hindiTranslationLanguages, setter: setHindiTranslationLanguages },
+  };
+
+  // Whether the current shabad has any text for a source (or, with no
+  // source, for a single-source language like Spanish). The Prof Sahib Singh
+  // AI sources come from a separate fetch, so they're checked against what
+  // that returned — and count as available until it has (or where the view
+  // doesn't make it), rather than being marked unavailable by mistake.
+  const isAvailable = (lang: string, source?: string) => {
+    const aiField = getAiSourceField(lang, source);
+    if (aiField) return shabadData?.aiSources?.[aiField as keyof AiSources] ?? true;
+    return hasTranslationSource(gurbani, lang, source);
   };
 
   // No parent language checkbox anymore — toggling a source keeps the parent
@@ -141,11 +157,14 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
   const toggleLanguage = (lang: string) =>
     dispatch(setTranslationLanguages(selectItemInArray(lang, translationLanguages) as string[]));
 
-  // How many sources are selected for one language's tab — the child's
-  // checked sources, or 1/0 for a sourceless language (Spanish).
+  // How many sources are showing for one language's tab — the child's
+  // checked sources that this shabad has, or 1/0 for a sourceless language
+  // (Spanish). Unavailable selections aren't counted: their cards render
+  // unselected, and the count should match what the tab shows.
   const tabSourceCount = (lang: string) => {
     const child = translationChildren[lang];
-    return child ? child.checked.length : translationLanguages.includes(lang) ? 1 : 0;
+    if (child) return child.checked.filter((source) => isAvailable(lang, source)).length;
+    return translationLanguages.includes(lang) && isAvailable(lang) ? 1 : 0;
   };
 
   // Flat list of currently-selected translation items across every language,
@@ -187,13 +206,6 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
       </button>
     </Badge>
   );
-
-  // Hide a language with no available sources (e.g. English when the shabad
-  // has none) rather than rendering an empty tab.
-  const visibleLanguages = TRANSLATION_ORDER.filter((lang) => {
-    const child = translationChildren[lang];
-    return !(child && child.options.length === 0);
-  });
 
   return (
     <div className={['meanings-settings', className].filter(Boolean).join(' ')}>
@@ -245,7 +257,7 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
         )}
         <FatehTabs className="meanings-settings__lang-tabs">
           <FatehTabList variant="underline">
-            {visibleLanguages.map((lang) => {
+            {TRANSLATION_ORDER.map((lang) => {
               const count = tabSourceCount(lang);
               return (
                 <FatehTab key={lang}>
@@ -255,19 +267,24 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
               );
             })}
           </FatehTabList>
-          {visibleLanguages.map((lang) => {
+          {TRANSLATION_ORDER.map((lang) => {
             const child = translationChildren[lang];
             return (
               <FatehTabPanel key={lang}>
                 <div className="meanings-settings__source-cards">
                   {child ? (
                     child.options.map((source) => {
-                      const checked = child.checked.includes(source);
+                      const available = isAvailable(lang, source);
+                      // A stored selection the shabad can't show stays in
+                      // Redux (so it comes back on the next shabad that has
+                      // it) but the card reads as unselected.
+                      const checked = available && child.checked.includes(source);
                       const { label, tagline } = cardSourceLabel(source);
                       return (
                         <ButtonCard
                           key={source}
                           type="button"
+                          disabled={!available}
                           aria-pressed={checked}
                           // Lets _translation-sources.scss tint the initials
                           // chip with the same colour that marks this source's
@@ -278,6 +295,7 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
                           className={[
                             'meanings-settings__source-card',
                             checked && 'meanings-settings__source-card--selected',
+                            !available && 'meanings-settings__source-card--unavailable',
                           ].filter(Boolean).join(' ')}
                           onClick={() => toggleTranslationSource(lang, child, source)}
                         >
@@ -285,28 +303,36 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
                           <span className="meanings-settings__source-card-status" aria-hidden="true">
                             {checked && <Icon name="check" size={10} stroke="3" />}
                           </span>
+                          {!available && <UnavailableNote />}
                           <span className="meanings-settings__source-card-label">{label}</span>
                           {tagline && <span className="meanings-settings__source-card-tagline">{tagline}</span>}
                         </ButtonCard>
                       );
                     })
-                  ) : (
-                    <ButtonCard
-                      type="button"
-                      aria-pressed={translationLanguages.includes(lang)}
-                      className={[
-                        'meanings-settings__source-card',
-                        translationLanguages.includes(lang) && 'meanings-settings__source-card--selected',
-                      ].filter(Boolean).join(' ')}
-                      onClick={() => toggleLanguage(lang)}
-                    >
-                      <span className="meanings-settings__source-card-initials">SP</span>
-                      <span className="meanings-settings__source-card-status" aria-hidden="true">
-                        {translationLanguages.includes(lang) && <Icon name="check" size={10} stroke="3" />}
-                      </span>
-                      <span className="meanings-settings__source-card-label">Spanish</span>
-                    </ButtonCard>
-                  )}
+                  ) : (() => {
+                    const available = isAvailable(lang);
+                    const checked = available && translationLanguages.includes(lang);
+                    return (
+                      <ButtonCard
+                        type="button"
+                        disabled={!available}
+                        aria-pressed={checked}
+                        className={[
+                          'meanings-settings__source-card',
+                          checked && 'meanings-settings__source-card--selected',
+                          !available && 'meanings-settings__source-card--unavailable',
+                        ].filter(Boolean).join(' ')}
+                        onClick={() => toggleLanguage(lang)}
+                      >
+                        <span className="meanings-settings__source-card-initials">SP</span>
+                        <span className="meanings-settings__source-card-status" aria-hidden="true">
+                          {checked && <Icon name="check" size={10} stroke="3" />}
+                        </span>
+                        {!available && <UnavailableNote />}
+                        <span className="meanings-settings__source-card-label">Spanish</span>
+                      </ButtonCard>
+                    );
+                  })()}
                 </div>
               </FatehTabPanel>
             );
