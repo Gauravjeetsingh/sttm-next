@@ -207,25 +207,6 @@ $punjabi-source-paragraphs: ();
   }
 }
 
-// Bhai Veer Singh's steeks (teeka and word meanings) always end in his name
-// in full, even when his is the only Punjabi source on; with several on, the
-// name replaces his "— BVS" initials. The doubled classes outrank the
-// `.multi-punjabi-sources` label above.
-:is(.sui-mixed-view-baani, .sui-split-view-baani)
-  .sui-gurbani-steek.sui-gurbani-steek[class*='bhai veer singh']
-  > div:not(:empty),
-.sui-reading-mode-baani-steek.sui-reading-mode-baani-steek:has(
-    > .sui-gurbani-reading-steek[class*='bhai veer singh']
-  ) {
-  @include source-label;
-
-  &::after {
-    content: '— Bhai Veer Singh';
-    text-transform: none;
-    letter-spacing: normal;
-  }
-}
-
 // Meanings settings: a selected source card's initials chip takes the
 // source's tint, so the sources chosen read apart from one another in the
 // picker. Scoped to the English tab — Punjabi steek shares some source keys.
