@@ -14,7 +14,6 @@ import { clickEvent, pageView, ACTIONS } from '@/util/analytics';
 import { hasSessionToken, loginWithSso } from '@/util/auth';
 import {
   fetchShabadExplanation,
-  loadExplainVerses,
   ShabadNotFoundError,
   type ShabadExplanation,
 } from '@/util/explain-api';
@@ -72,8 +71,7 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
 
     setState({ status: 'loading' });
     const controller = new AbortController();
-    loadExplainVerses(shabadId, controller.signal)
-      .then((verses) => fetchShabadExplanation(shabadId, verses, controller.signal))
+    fetchShabadExplanation(shabadId, controller.signal)
       .then((explanation) => {
         cacheExplanation(shabadId, explanation);
         setState({ status: 'ready', explanation });

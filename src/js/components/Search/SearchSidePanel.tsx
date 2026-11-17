@@ -26,7 +26,6 @@ import {
   isFindTurn,
 } from '@/hooks/use-khalis-ai-turn';
 import type { FoundShabad } from '@/util/find-api';
-import { toExplainVerses } from '@/util/explain-api';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
   DEFAULT_SEARCH_SOURCE,
@@ -740,20 +739,13 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
 
 /**
  * Under an answer: a way into the whole Shabad it was drawn from, as an
- * explain turn (`/explain <shabadId>`) appended to the thread. The reading
- * pane's own verses are used when the Shabad is the one open beside the chat
- * (nothing refetched); otherwise the command fetches them by id. Hidden while
+ * explain turn (`/explain <shabadId>`) appended to the thread. Hidden while
  * a turn is generating, as the composer is.
  */
 const AITurnExplain: React.FC<{ turn: ConversationTurn; busy: boolean }> = ({ turn, busy }) => {
-  const { shabadData, explainShabad, askFollowUp } = useShabadContext();
+  const { explainShabad } = useShabadContext();
   const shabadId = Number(turn.selectedShabadId);
   if (busy || !turn.answer || !Number.isSafeInteger(shabadId) || shabadId <= 0) return null;
-
-  const onPage =
-    shabadData?.info && String(getShabadId(shabadData.info)) === String(shabadId)
-      ? toExplainVerses(shabadData.gurbani ?? [])
-      : [];
 
   return (
     <div className="khalis-ai-chat__explain">
@@ -766,8 +758,7 @@ const AITurnExplain: React.FC<{ turn: ConversationTurn; busy: boolean }> = ({ tu
         leftIcon={<Icon name="sparkles" className="sui-icon--sm" />}
         onClick={() => {
           clickEvent({ action: ACTIONS.EXPLAIN_SHABAD_CLICKED, label: `answer:${shabadId}` });
-          if (onPage.length) explainShabad(shabadId, onPage);
-          else askFollowUp(explainCommand(shabadId));
+          explainShabad(shabadId);
         }}
       >
         Go deeper into this Shabad

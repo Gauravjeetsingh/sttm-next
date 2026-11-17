@@ -25,14 +25,12 @@ jest.mock('@/util/analytics', () => ({
 }));
 
 const mockFetchExplanation = jest.fn();
-const mockLoadExplainVerses = jest.fn();
 const mockSubmitSuggestion = jest.fn();
 const mockFetchSuggestion = jest.fn();
 jest.mock('@/util/explain-api', () => ({
   // The cache normalises through the real shaper; only the requests are mocked.
   toShabadExplanation: jest.requireActual('@/util/explain-api').toShabadExplanation,
   fetchShabadExplanation: (...args: unknown[]) => mockFetchExplanation(...args),
-  loadExplainVerses: (...args: unknown[]) => mockLoadExplainVerses(...args),
   submitExplainSuggestion: (...args: unknown[]) => mockSubmitSuggestion(...args),
   fetchExplainSuggestion: (...args: unknown[]) => mockFetchSuggestion(...args),
   ShabadNotFoundError: class ShabadNotFoundError extends Error {},
@@ -43,7 +41,6 @@ import { cacheExplanation, readCachedExplanation } from '@/util/explain-cache';
 import Explain from '../index';
 import { EXPLANATION } from '@/util/test-fixtures/explain';
 
-const VERSES = [{ gurmukhi: 'ਸਤਿਗੁਰ', puu_ss: 'ਅਰਥ', translation: 'English' }];
 const TOKEN_KEY = '__khalis_auth_token__';
 const NOTE = 'What did this explanation miss, or get wrong?';
 
@@ -54,7 +51,6 @@ describe('Explain page', () => {
     window.localStorage.setItem(TOKEN_KEY, 'test-token');
     mockPush.mockClear();
     mockFetchExplanation.mockReset().mockResolvedValue(EXPLANATION);
-    mockLoadExplainVerses.mockReset().mockResolvedValue(VERSES);
     mockSubmitSuggestion.mockReset().mockResolvedValue(undefined);
     mockFetchSuggestion.mockReset().mockResolvedValue(null);
   });
@@ -66,7 +62,6 @@ describe('Explain page', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/sign in/iu);
     expect(screen.getByRole('button', { name: 'Sign in to continue' })).toBeInTheDocument();
     expect(screen.queryByText('What this line means.')).not.toBeInTheDocument();
-    expect(mockLoadExplainVerses).not.toHaveBeenCalled();
     expect(mockFetchExplanation).not.toHaveBeenCalled();
   });
 
@@ -75,7 +70,6 @@ describe('Explain page', () => {
     render(<Explain shabadId={189} />);
     expect(await screen.findByText('What this line means.')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Contents' })).toBeInTheDocument();
-    expect(mockLoadExplainVerses).not.toHaveBeenCalled();
     expect(mockFetchExplanation).not.toHaveBeenCalled();
   });
 
@@ -94,18 +88,16 @@ describe('Explain page', () => {
     render(<Explain shabadId={189} />);
     expect(screen.getByRole('status')).toHaveTextContent('Reading the Shabad alongside the teeka…');
     expect(await screen.findByText('What this line means.')).toBeInTheDocument();
-    expect(mockLoadExplainVerses).toHaveBeenCalledWith(189, expect.anything());
-    expect(mockFetchExplanation).toHaveBeenCalledWith(189, VERSES, expect.anything());
+    expect(mockFetchExplanation).toHaveBeenCalledWith(189, expect.anything());
     expect(readCachedExplanation(189)).toEqual(EXPLANATION);
   });
 
   it('says so when the shabad does not exist', async () => {
-    mockLoadExplainVerses.mockRejectedValue(new ShabadNotFoundError(999));
+    mockFetchExplanation.mockRejectedValue(new ShabadNotFoundError(999));
     render(<Explain shabadId={999} />);
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('This Shabad was not found');
     expect(alert).not.toHaveTextContent('999');
-    expect(mockFetchExplanation).not.toHaveBeenCalled();
   });
 
   it('offers a retry when the explanation fails', async () => {

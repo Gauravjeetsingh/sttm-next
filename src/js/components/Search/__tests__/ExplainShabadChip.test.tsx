@@ -68,12 +68,10 @@ describe('ExplainShabadChip', () => {
     expect(screen.queryByText('Explain this Shabad')).not.toBeInTheDocument();
   });
 
-  it('posts the explain turn with the verses already on the page', () => {
+  it('posts the explain turn with just the shabad id', () => {
     render(<ExplainShabadChip />);
     fireEvent.click(screen.getByText('Explain this Shabad'));
-    expect(mockExplainShabad).toHaveBeenCalledWith(189, [
-      { gurmukhi: 'ਸਤਿਗੁਰ', puu_ss: 'ਅਰਥ', translation: 'Full English' },
-    ]);
+    expect(mockExplainShabad).toHaveBeenCalledWith(189);
   });
 
   it('hides before the shabad has loaded', () => {
@@ -84,15 +82,6 @@ describe('ExplainShabadChip', () => {
 
   it('hides on Sundar Gutka, where the id is a baniID rather than a shabad', () => {
     mockPathname = '/sundar-gutka/rehras-sahib';
-    render(<ExplainShabadChip />);
-    expect(screen.queryByText('Explain this Shabad')).not.toBeInTheDocument();
-  });
-
-  it('hides when no verse carries a meaning to explain from', () => {
-    mockShabadData = {
-      info: { shabadId: 189 },
-      gurbani: [{ verseId: 7, verse: { unicode: 'ਸਤਿਗੁਰ' }, translation: {} }],
-    };
     render(<ExplainShabadChip />);
     expect(screen.queryByText('Explain this Shabad')).not.toBeInTheDocument();
   });
