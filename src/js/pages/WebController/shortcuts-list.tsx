@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   PrimaryButton,
@@ -69,6 +69,46 @@ const SHORTCUTS = [
   { id: 'anand-slide', label: 'Anand Sahib (6 Pauris)' },
 ];
 
+// Pixels to move per arrow click in the shortcut strip.
+const SHORTCUT_SCROLL_STEP = 200;
+
+/** Tracks whether a horizontal scroller has hidden content on either side. */
+const useHorizontalOverflow = () => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const update = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    // 1px tolerance for sub-pixel scroll positions at fractional zoom levels.
+    setCanScrollLeft(el.scrollLeft > 1);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  }, []);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    // Re-check when the strip resizes or shortcuts are added/removed.
+    // Guarded because jsdom (tests) has no ResizeObserver.
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    observer?.observe(el);
+    if (el.firstElementChild) observer?.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener('scroll', update);
+      observer?.disconnect();
+    };
+  }, [update]);
+
+  const scrollBy = (direction: -1 | 1) => {
+    scrollRef.current?.scrollBy({ left: direction * SHORTCUT_SCROLL_STEP, behavior: 'smooth' });
+  };
+
+  return { scrollRef, canScrollLeft, canScrollRight, scrollBy };
+};
+
 const ShortcutsList: React.FC<ShortcutsListProps> = ({
   socket,
   controllerPin,
@@ -84,6 +124,7 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
   const [tabIndex, setTabIndex] = useState(0);
   const [isGuruOpen, setIsGuruOpen] = useState(false);
   const [guruLangTab, setGuruLangTab] = useState(0); // 0 = English, 1 = Gurmukhi
+  const { scrollRef, canScrollLeft, canScrollRight, scrollBy } = useHorizontalOverflow();
   const dispatch = useDispatch();
   const customShabads = useSelector(
     (state: { controllerShortcuts?: ControllerShortcutsState }) =>
@@ -202,141 +243,169 @@ const ShortcutsList: React.FC<ShortcutsListProps> = ({
 
   return (
     <>
-      <div className="shortcut-sidebar-wrap">
-        <div className="shortcut-sidebar">
-          {SHORTCUTS.map((s) => (
+      <div className="shortcut-scroller">
+        {canScrollLeft && (
+          <PrimaryButton
+            variant="muted"
+            mode="icon"
+            size="xs"
+            shape="circle"
+            className="shortcut-scroller__arrow shortcut-scroller__arrow--left"
+            aria-label="Scroll shortcuts left"
+            onClick={() => scrollBy(-1)}
+          >
+            <Icon name="chevron-left" className="sui-icon--sm" />
+          </PrimaryButton>
+        )}
+        <div className="shortcut-sidebar-wrap" ref={scrollRef}>
+          <div className="shortcut-sidebar">
+            {SHORTCUTS.map((s) => (
+              <PrimaryButton
+                key={s.id}
+                id={s.id}
+                variant="muted"
+                size="sm"
+                shape={compact ? 'circle' : undefined}
+                className={`shortcut-slide${s.gurbaniFont ? ' gurbani-font' : ''}`}
+                onClick={handleClick(s.id)}
+              >
+                {s.label}
+              </PrimaryButton>
+            ))}
+            {customShabads.map((data) => (
+              <Adorner
+                key={`custom-shabad-${data.shabadId}`}
+                revealOn={adornerReveal}
+                topRight={
+                  <PrimaryButton
+                    variant="plain"
+                    mode="icon"
+                    size="xs"
+                    shape="circle"
+                    aria-label={`Remove ${data.title}`}
+                    onClick={() => {
+                      clickEvent({
+                        action: ACTIONS.CONTROLLER_CUSTOM_SHABAD_REMOVED,
+                        label: String(data.shabadId),
+                      });
+                      dispatch(removeControllerCustomShabad(data.shabadId));
+                    }}
+                  >
+                    <Icon
+                      name="x-circle-solid"
+                      className="sui-icon--base"
+                      fill="var(--sui-semantic-accent-default)"
+                    />
+                  </PrimaryButton>
+                }
+              >
+                <PrimaryButton
+                  variant="muted"
+                  size="sm"
+                  shape={compact ? 'circle' : undefined}
+                  className="shortcut-slide"
+                  onClick={() => projectShabad(data)}
+                >
+                  {data.title}
+                </PrimaryButton>
+              </Adorner>
+            ))}
+            {customBaanis.map((data) => (
+              <Adorner
+                key={`custom-baani-${data.baaniId}`}
+                revealOn={adornerReveal}
+                topRight={
+                  <PrimaryButton
+                    variant="plain"
+                    mode="icon"
+                    size="xs"
+                    shape="circle"
+                    aria-label={`Remove ${data.title}`}
+                    onClick={() => {
+                      clickEvent({
+                        action: ACTIONS.CONTROLLER_CUSTOM_BAANI_REMOVED,
+                        label: String(data.baaniId),
+                      });
+                      dispatch(removeControllerCustomBaani(data.baaniId));
+                    }}
+                  >
+                    <Icon
+                      name="x-circle-solid"
+                      className="sui-icon--base"
+                      fill="var(--sui-semantic-accent-default)"
+                    />
+                  </PrimaryButton>
+                }
+              >
+                <PrimaryButton
+                  variant="muted"
+                  size="sm"
+                  shape={compact ? 'circle' : undefined}
+                  className="shortcut-slide"
+                  onClick={() => projectBani(data)}
+                >
+                  {data.title}
+                </PrimaryButton>
+              </Adorner>
+            ))}
             <PrimaryButton
-              key={s.id}
-              id={s.id}
+              id="announcement-shortcut"
               variant="muted"
               size="sm"
               shape={compact ? 'circle' : undefined}
-              className={`shortcut-slide${s.gurbaniFont ? ' gurbani-font' : ''}`}
-              onClick={handleClick(s.id)}
+              className={`shortcut-slide${isAnnouncementMode ? ' active-slide' : ''}`}
+              onClick={() => {
+                clickEvent({
+                  action: ACTIONS.CONTROLLER_ANNOUNCEMENT_TOGGLED,
+                  label: isAnnouncementMode ? 'off' : 'on',
+                });
+                onAnnouncementToggle?.();
+              }}
             >
-              {s.label}
+              Announcement
             </PrimaryButton>
-          ))}
-          {customShabads.map((data) => (
-            <Adorner
-              key={`custom-shabad-${data.shabadId}`}
-              revealOn={adornerReveal}
-              topRight={
-                <PrimaryButton
-                  variant="plain"
-                  mode="icon"
-                  size="xs"
-                  shape="circle"
-                  aria-label={`Remove ${data.title}`}
-                  onClick={() => {
-                    clickEvent({
-                      action: ACTIONS.CONTROLLER_CUSTOM_SHABAD_REMOVED,
-                      label: String(data.shabadId),
-                    });
-                    dispatch(removeControllerCustomShabad(data.shabadId));
-                  }}
-                >
-                  <Icon
-                    name="x-circle-solid"
-                    className="sui-icon--base"
-                    fill="var(--sui-semantic-accent-default)"
-                  />
-                </PrimaryButton>
-              }
+            <PrimaryButton
+              id="guru-names-shortcut"
+              variant="muted"
+              size="sm"
+              shape={compact ? 'circle' : undefined}
+              className="shortcut-slide"
+              onClick={() => {
+                clickEvent({ action: ACTIONS.CONTROLLER_GURU_NAMES_OPENED, label: '' });
+                setIsGuruOpen(true);
+              }}
             >
-              <PrimaryButton
-                variant="muted"
-                size="sm"
-                shape={compact ? 'circle' : undefined}
-                className="shortcut-slide"
-                onClick={() => projectShabad(data)}
-              >
-                {data.title}
-              </PrimaryButton>
-            </Adorner>
-          ))}
-          {customBaanis.map((data) => (
-            <Adorner
-              key={`custom-baani-${data.baaniId}`}
-              revealOn={adornerReveal}
-              topRight={
-                <PrimaryButton
-                  variant="plain"
-                  mode="icon"
-                  size="xs"
-                  shape="circle"
-                  aria-label={`Remove ${data.title}`}
-                  onClick={() => {
-                    clickEvent({
-                      action: ACTIONS.CONTROLLER_CUSTOM_BAANI_REMOVED,
-                      label: String(data.baaniId),
-                    });
-                    dispatch(removeControllerCustomBaani(data.baaniId));
-                  }}
-                >
-                  <Icon
-                    name="x-circle-solid"
-                    className="sui-icon--base"
-                    fill="var(--sui-semantic-accent-default)"
-                  />
-                </PrimaryButton>
-              }
+              Guru Names
+            </PrimaryButton>
+            <PrimaryButton
+              id="add-new-shortcut"
+              variant="amber"
+              size="sm"
+              shape={compact ? 'circle' : undefined}
+              className="shortcut-slide"
+              leftIcon={<Icon name="plus" className="sui-icon--sm" />}
+              onClick={() => {
+                clickEvent({ action: ACTIONS.CONTROLLER_ADD_SHORTCUT_OPENED, label: '' });
+                setIsAddOpen(true);
+              }}
             >
-              <PrimaryButton
-                variant="muted"
-                size="sm"
-                shape={compact ? 'circle' : undefined}
-                className="shortcut-slide"
-                onClick={() => projectBani(data)}
-              >
-                {data.title}
-              </PrimaryButton>
-            </Adorner>
-          ))}
-          <PrimaryButton
-            id="announcement-shortcut"
-            variant="muted"
-            size="sm"
-            shape={compact ? 'circle' : undefined}
-            className={`shortcut-slide${isAnnouncementMode ? ' active-slide' : ''}`}
-            onClick={() => {
-              clickEvent({
-                action: ACTIONS.CONTROLLER_ANNOUNCEMENT_TOGGLED,
-                label: isAnnouncementMode ? 'off' : 'on',
-              });
-              onAnnouncementToggle?.();
-            }}
-          >
-            Announcement
-          </PrimaryButton>
-          <PrimaryButton
-            id="guru-names-shortcut"
-            variant="muted"
-            size="sm"
-            shape={compact ? 'circle' : undefined}
-            className="shortcut-slide"
-            onClick={() => {
-              clickEvent({ action: ACTIONS.CONTROLLER_GURU_NAMES_OPENED, label: '' });
-              setIsGuruOpen(true);
-            }}
-          >
-            Guru Names
-          </PrimaryButton>
-          <PrimaryButton
-            id="add-new-shortcut"
-            variant="amber"
-            size="sm"
-            shape={compact ? 'circle' : undefined}
-            className="shortcut-slide"
-            leftIcon={<Icon name="plus" className="sui-icon--sm" />}
-            onClick={() => {
-              clickEvent({ action: ACTIONS.CONTROLLER_ADD_SHORTCUT_OPENED, label: '' });
-              setIsAddOpen(true);
-            }}
-          >
-            Add new
-          </PrimaryButton>
+              Add new
+            </PrimaryButton>
+          </div>
         </div>
+        {canScrollRight && (
+          <PrimaryButton
+            variant="muted"
+            mode="icon"
+            size="xs"
+            shape="circle"
+            className="shortcut-scroller__arrow shortcut-scroller__arrow--right"
+            aria-label="Scroll shortcuts right"
+            onClick={() => scrollBy(1)}
+          >
+            <Icon name="chevron-right" className="sui-icon--sm" />
+          </PrimaryButton>
+        )}
       </div>
 
       <Dialog

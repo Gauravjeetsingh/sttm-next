@@ -46,6 +46,9 @@ export interface SocketMessage {
    *  (which is the Realm crossPlatformId) so the web client can match
    *  ceremony/bani rows against its loaded verse list. */
   verseId?: number;
+  /** The verse's 1-based position in the bani / ceremony (see verse-position),
+   *  which the desktop sends because its verse ids don't match ours. */
+  lineCount?: number;
   id?: number | string;
   baniLength?: string;
   mangalPosition?: string;
@@ -64,12 +67,13 @@ interface JoinResponse {
 export interface UseControllerSocketOptions {
   initialNamespace?: string;
   onShabad?: (id: number | string, highlight?: number, homeId?: number) => void;
-  onCeremony?: (id: number | string, highlight?: number) => void;
+  onCeremony?: (id: number | string, highlight?: number, lineCount?: number) => void;
   onBani?: (
     id: number | string,
     highlight?: number,
     baniLength?: string,
-    mangalPosition?: string
+    mangalPosition?: string,
+    lineCount?: number
   ) => void;
   onSettings?: (settings: Record<string, unknown>) => void;
   onHistory?: (message: HistoryWireMessage) => void;
@@ -116,6 +120,16 @@ export function useControllerSocket({
   const connectedRef = useRef(false);
   const handlersRef = useRef({ onShabad, onCeremony, onBani, onSettings, onHistory, onDisconnect });
 
+  // The desktop echoes every applied change back to us. For bani/ceremony that
+  // echo carries a lagging verse (its Realm-local crossPlatformId, resolved one
+  // render behind), and applying it drags our highlight to the *previous* verse
+  // — the "shows the previous bani verse" bug. When WE drove the change the web
+  // already holds the right verse from the user's click, so ignore the desktop's
+  // bani/ceremony echo for a short window after we emit — the same idea as the
+  // `host === 'sttm-web'` self-echo skip, but for the desktop's round-trip.
+  const lastWebNavAtRef = useRef(0);
+  const ECHO_SUPPRESS_MS = 2500;
+
   const isPaused = useSelector(
     (state: { controller?: { isPaused?: boolean } }) => Boolean(state.controller?.isPaused)
   );
@@ -124,7 +138,15 @@ export function useControllerSocket({
 
   const wrapSocket = (raw: ControllerSocket): ControllerSocket => ({
     emit: (event, payload) => {
-      if (isPausedRef.current) return;
+      if (isPausedRef.current) {
+        return;
+      }
+      const pType = (payload as { type?: string } | undefined)?.type;
+      if (pType === 'bani' || pType === 'ceremony') {
+        // Remember we just drove a bani/ceremony change, so the desktop's echo
+        // of it (arriving shortly) can be ignored instead of lagging our verse.
+        lastWebNavAtRef.current = Date.now();
+      }
       raw.emit(event, payload);
     },
     on: (event, cb) => raw.on(event, cb),
@@ -183,8 +205,9 @@ export function useControllerSocket({
   }, [disconnectRequested, dispatch]);
 
   const connect = (code: string, pin: string) => {
+    const joinUrl = `${process.env.SYNC_API_URL}sync/join/${code}`;
     setLoading(true);
-    fetch(`${process.env.SYNC_API_URL}sync/join/${code}`)
+    fetch(joinUrl)
       .then((r) => r.json())
       .then(({ data, error: err }: JoinResponse) => {
         if (err || data === undefined) {
@@ -199,7 +222,9 @@ export function useControllerSocket({
 
         const ns = data.namespaceString;
         const ioFactory = (window as unknown as SocketWindow).io;
-        if (!ns || typeof ioFactory !== 'function') return;
+        if (!ns || typeof ioFactory !== 'function') {
+          return;
+        }
 
         const newSocket = ioFactory(`${process.env.SYNC_API_URL}${ns}`);
         rawSocketRef.current = newSocket;
@@ -244,17 +269,27 @@ export function useControllerSocket({
             return;
           }
 
-          if (d.verseChange || d.host === 'sttm-web') return;
+          if (d.verseChange || d.host === 'sttm-web') {
+            return;
+          }
 
           const h = handlersRef.current;
-          if (d.type === 'shabad' && d.id !== undefined) h.onShabad?.(d.id, d.highlight, d.homeId);
+          if (d.type === 'shabad' && d.id !== undefined) {
+            h.onShabad?.(d.id, d.highlight, d.homeId);
+          }
           // Prefer `verseId` (BaniDB-global) over `highlight` (which the
           // desktop emits as its Realm-local crossPlatformId — that field
           // never matches anything on web).
-          if (d.type === 'ceremony' && d.id !== undefined)
-            h.onCeremony?.(d.id, d.verseId ?? d.highlight);
-          if (d.type === 'bani' && d.id !== undefined)
-            h.onBani?.(d.id, d.verseId ?? d.highlight, d.baniLength, d.mangalPosition);
+          const sinceWebNav = Date.now() - lastWebNavAtRef.current;
+          const echoSuppressed = sinceWebNav < ECHO_SUPPRESS_MS;
+          // Ignore the desktop's own bani/ceremony echo for a short window after
+          // we drove nav, so its lagging verse doesn't drag our highlight back.
+          if (d.type === 'ceremony' && d.id !== undefined && !echoSuppressed) {
+            h.onCeremony?.(d.id, d.verseId ?? d.highlight, d.lineCount);
+          }
+          if (d.type === 'bani' && d.id !== undefined && !echoSuppressed) {
+            h.onBani?.(d.id, d.verseId ?? d.highlight, d.baniLength, d.mangalPosition, d.lineCount);
+          }
           if (d.type === 'history' && d.action) {
             h.onHistory?.({
               action: d.action,
@@ -288,6 +323,8 @@ export function useControllerSocket({
         });
       })
       .catch((err: unknown) => {
+        // eslint-disable-next-line no-console
+        console.error('Controller connect network error:', err);
         errorEvent({ action: ACTIONS.CONTROLLER_CONNECT_FAILED, label: 'network' });
         setError(err);
         setPinError(false);

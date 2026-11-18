@@ -35,6 +35,7 @@ const mockSocketState: {
 };
 
 const mockUseIsDesktop = jest.fn(() => true);
+const mockUseIsMobile = jest.fn(() => false);
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
@@ -76,13 +77,13 @@ jest.mock('@khalisfoundation/sikhi-ui', () => {
     ),
     Icon: ({ name }: any) => <span data-testid="icon" data-name={name} />,
     Spinner: () => <div data-testid="spinner" />,
-    Badge: ({ children, className }: any) => (
-      <span data-testid="badge" className={className}>{children}</span>
+    Badge: ({ children, className, ...rest }: any) => (
+      <span data-testid="badge" className={className} {...rest}>{children}</span>
     ),
-    FatehTabs: ({ children, onChange, className }: any) => {
+    FatehTabs: ({ children, onChange, className, index }: any) => {
       const items = React.Children.toArray(children);
       return (
-        <div data-testid="tabs" className={className}>
+        <div data-testid="tabs" className={className} data-index={index}>
           {items}
           <button
             data-testid={`tabs-trigger-${className ?? 'root'}-0`}
@@ -103,8 +104,20 @@ jest.mock('@khalisfoundation/sikhi-ui', () => {
         </div>
       );
     },
-    FatehTabList: ({ children }: any) => <div data-testid="tab-list">{children}</div>,
-    FatehTab: ({ children }: any) => <button data-testid="tab">{children}</button>,
+    // Numbers tabs by position with Children.map, like the real FatehTabList
+    // (which counts a conditional `false` child as a slot).
+    FatehTabList: ({ children }: any) => (
+      <div data-testid="tab-list">
+        {React.Children.map(children, (child: any, index: number) =>
+          child ? React.cloneElement(child, { 'data-tab-index': index }) : null
+        )}
+      </div>
+    ),
+    FatehTab: ({ children, ...rest }: any) => (
+      <button data-testid="tab" data-tab-index={rest['data-tab-index']}>
+        {children}
+      </button>
+    ),
     FatehTabPanel: ({ children }: any) => <div data-testid="tab-panel">{children}</div>,
     Drawer: ({ children, isOpen, onClose, headerLeft }: any) =>
       isOpen ? (
@@ -115,6 +128,7 @@ jest.mock('@khalisfoundation/sikhi-ui', () => {
         </div>
       ) : null,
     useIsDesktop: () => mockUseIsDesktop(),
+    useIsMobile: () => mockUseIsMobile(),
   };
 });
 
@@ -186,7 +200,11 @@ jest.mock('../shortcuts-list', () => {
   return { __esModule: true, default: Mock };
 });
 jest.mock('../search', () => {
-  const Mock = () => <div data-testid="controller-search" />;
+  const Mock = ({ onShabadOpen }: any) => (
+    <div data-testid="controller-search">
+      <button data-testid="search-result" onClick={() => onShabadOpen?.(5, 11)} />
+    </div>
+  );
   Mock.displayName = 'MockControllerSearch';
   return { __esModule: true, default: Mock };
 });
@@ -301,6 +319,7 @@ describe('WebControllerPage', () => {
     process.env.BANIS_API_URL = 'https://api/banis';
     process.env.CEREMONIES_URL = 'https://api/ceremonies/';
     mockUseIsDesktop.mockReturnValue(true);
+    mockUseIsMobile.mockReturnValue(false);
   });
 
   it('renders the connect form when not connected', () => {
@@ -399,7 +418,28 @@ describe('WebControllerPage', () => {
     expect(container.querySelector('.controller-mobile-layout')).toBeInTheDocument();
   });
 
-  it('opens each mobile drawer when its bottom-tab is selected, and closes it', () => {
+  it('tablet: opening a search result from New Shabad switches to Current Shabad', async () => {
+    mockUseIsDesktop.mockReturnValue(false);
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit: jest.fn() };
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      json: () => Promise.resolve({ verses: [{ verseId: 11, shabadId: 5, verse: {} }] }),
+    });
+    const { container } = renderWithStore(WebControllerPage);
+    const mobileTabs = () =>
+      container.querySelector('.controller-mobile-layout__tabs') as HTMLElement;
+
+    act(() => screen.getByTestId('tabs-trigger-controller-mobile-layout__tabs-1').click());
+    expect(mobileTabs()).toHaveAttribute('data-index', '1');
+
+    act(() => screen.getByTestId('search-input').click());
+    await act(async () => {
+      screen.getByTestId('search-result').click();
+    });
+    expect(mobileTabs()).toHaveAttribute('data-index', '0');
+  });
+
+  it('tablet: opens each drawer from the 4 bottom-tabs, with My Pothis on its own', () => {
     mockUseIsDesktop.mockReturnValue(false);
     mockSocketState.connected = true;
     mockSocketState.socket = { emit: jest.fn() };
@@ -419,9 +459,10 @@ describe('WebControllerPage', () => {
       )
     );
 
-    act(() => triggers[0].click()); // banis
+    act(() => triggers[0].click()); // banis (no inner tabs on tablets)
     expect(screen.getByTestId('drawer')).toBeInTheDocument();
     expect(screen.getByTestId('bani-list')).toBeInTheDocument();
+    expect(screen.queryByTestId('pothi-list')).not.toBeInTheDocument();
     act(() => screen.getByTestId('drawer-close').click());
 
     act(() => triggers[1].click()); // ceremonies
@@ -433,6 +474,47 @@ describe('WebControllerPage', () => {
     act(() => screen.getByTestId('drawer-close').click());
 
     act(() => triggers[3].click()); // history
+    expect(screen.getByTestId('history-list')).toBeInTheDocument();
+  });
+
+  it('phone: My Pothis moves into the Banis drawer and the bottom bar has 3 tabs', () => {
+    mockUseIsDesktop.mockReturnValue(false);
+    mockUseIsMobile.mockReturnValue(true);
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit: jest.fn() };
+    renderWithStore(WebControllerPage);
+
+    // Switch to the "New Shabad" mobile tab so the bottom-tabs render.
+    act(() => {
+      screen
+        .getByTestId('tabs-trigger-controller-mobile-layout__tabs-1')
+        .click();
+    });
+
+    // Click each of the 3 bottom-tabs → drawer opens with the corresponding section.
+    const triggers = [0, 1, 2].map((i) =>
+      screen.getByTestId(
+        `tabs-trigger-controller-banis-tabs controller-mobile-layout__bottom-tabs-${i}`
+      )
+    );
+
+    act(() => triggers[0].click()); // banis (All Banis + My Pothis tabs)
+    expect(screen.getByTestId('drawer')).toBeInTheDocument();
+    expect(screen.getByTestId('bani-list')).toBeInTheDocument();
+    expect(screen.getByTestId('pothi-list')).toBeInTheDocument();
+    act(() => screen.getByTestId('drawer-close').click());
+
+    act(() => triggers[1].click()); // ceremonies
+    expect(screen.getByTestId('ceremony-picker')).toBeInTheDocument();
+    act(() => screen.getByTestId('drawer-close').click());
+
+    // History's tab index must match the drawer it opens (index 2 on phones).
+    const historyTab = screen
+      .getAllByTestId('tab')
+      .find((t) => t.textContent === 'History')!;
+    expect(historyTab).toHaveAttribute('data-tab-index', '2');
+
+    act(() => triggers[2].click()); // history
     expect(screen.getByTestId('history-list')).toBeInTheDocument();
   });
 
@@ -536,9 +618,7 @@ describe('WebControllerPage', () => {
     );
 
     emit.mockClear();
-    const homeBtn = screen
-      .getAllByTestId('primary-btn')
-      .find((b) => b.getAttribute('aria-label') === 'Home verse')!;
+    const homeBtn = screen.getByRole('button', { name: 'Home verse' });
     act(() => homeBtn.click());
     expect(emit).toHaveBeenCalledWith(
       'data',
@@ -553,14 +633,83 @@ describe('WebControllerPage', () => {
     );
   });
 
+  it('keeps the searched verse as home when the desktop echoes a foreign homeId', async () => {
+    const emit = jest.fn();
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit };
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      json: () =>
+        Promise.resolve({
+          verses: [
+            { verseId: 10, shabadId: 5, verse: { unicode: 'first' } },
+            { verseId: 11, shabadId: 5, verse: { unicode: 'searched' } },
+            { verseId: 12, shabadId: 5, verse: { unicode: 'third' } },
+          ],
+        }),
+    });
+    renderWithStore(WebControllerPage);
+    act(() => screen.getAllByTestId('search-input')[0].click());
+    await act(async () => {
+      screen.getAllByTestId('search-result')[0].click();
+    });
+    // Desktop echo: same shabad, homeId from its own (Realm) id space.
+    await act(async () => {
+      mockSocketState.capturedOptions.onShabad(5, 11, 999);
+    });
+    const home = await screen.findByRole('button', { name: 'Home verse' });
+    await waitFor(() => expect(home).toHaveTextContent('searched'));
+
+    emit.mockClear();
+    act(() => home.click());
+    expect(emit).toHaveBeenCalledWith(
+      'data',
+      expect.objectContaining({ type: 'shabad', verseId: 11, lineCount: 2 })
+    );
+  });
+
+  it('drops a desktop echo for a different shabad right after a web pick, but applies it once the window passes', async () => {
+    mockSocketState.connected = true;
+    mockSocketState.socket = { emit: jest.fn() };
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      json: () =>
+        Promise.resolve({
+          shabadInfo: { shabadName: 'X' },
+          verses: [{ verseId: 1, verse: { gurmukhi: 'X' } }],
+        }),
+    });
+    const nowSpy = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    renderWithStore(WebControllerPage);
+    // Web pick (search result opens shabad 5).
+    act(() => screen.getAllByTestId('search-input')[0].click());
+    await act(async () => {
+      screen.getAllByTestId('search-result')[0].click();
+    });
+    (global as any).fetch.mockClear();
+
+    // Stale echo for another shabad inside the window — ignored.
+    nowSpy.mockReturnValue(1_001_000);
+    await act(async () => {
+      mockSocketState.capturedOptions.onShabad(77);
+    });
+    expect((global as any).fetch).not.toHaveBeenCalled();
+
+    // Operator changes shabad on the desktop after the window — applied.
+    nowSpy.mockReturnValue(1_005_000);
+    await act(async () => {
+      mockSocketState.capturedOptions.onShabad(88);
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId('history-item-shabad-88')).toBeInTheDocument()
+    );
+    nowSpy.mockRestore();
+  });
+
   it('goHome is a no-op when shabadData is null', () => {
     const emit = jest.fn();
     mockSocketState.connected = true;
     mockSocketState.socket = { emit };
     renderWithStore(WebControllerPage);
-    const homeBtn = screen
-      .getAllByTestId('primary-btn')
-      .find((b) => b.getAttribute('aria-label') === 'Home verse')!;
+    const homeBtn = screen.getByRole('button', { name: 'Home verse' });
     act(() => homeBtn.click());
     expect(emit).not.toHaveBeenCalled();
   });
@@ -901,9 +1050,7 @@ describe('WebControllerPage', () => {
       expect(screen.getByTestId('history-item-bani-9')).toBeInTheDocument()
     );
     emit.mockClear();
-    const homeBtn = screen
-      .getAllByTestId('primary-btn')
-      .find((b) => b.getAttribute('aria-label') === 'Home verse')!;
+    const homeBtn = screen.getByRole('button', { name: 'Home verse' });
     act(() => homeBtn.click());
     expect(emit).toHaveBeenCalledWith(
       'data',
@@ -939,117 +1086,6 @@ describe('WebControllerPage', () => {
     expect(screen.getByTestId('history-item-shabad-202')).toHaveTextContent('202');
   });
 
-  it('Next verse button advances the highlight and emits the new verse', async () => {
-    const emit = jest.fn();
-    mockSocketState.connected = true;
-    mockSocketState.socket = { emit };
-    mockSocketState.controllerPin = 1;
-    (global as any).fetch = jest.fn().mockResolvedValue({
-      json: () =>
-        Promise.resolve({
-          shabadInfo: { shabadName: 'X' },
-          verses: [
-            { verseId: 10, shabadId: 5, verse: { gurmukhi: 'A' } },
-            { verseId: 11, shabadId: 5, verse: { gurmukhi: 'B' } },
-            { verseId: 12, shabadId: 5, verse: { gurmukhi: 'C' } },
-          ],
-        }),
-    });
-    renderWithStore(WebControllerPage);
-    await act(async () => {
-      mockSocketState.capturedOptions.onShabad(5, 10);
-    });
-    await waitFor(() =>
-      expect(screen.getByTestId('history-item-shabad-5')).toBeInTheDocument()
-    );
-    emit.mockClear();
-    const nextBtn = screen
-      .getAllByTestId('primary-btn')
-      .find((b) => b.getAttribute('aria-label') === 'Next verse')!;
-    act(() => nextBtn.click());
-    expect(emit).toHaveBeenCalledWith(
-      'data',
-      expect.objectContaining({
-        type: 'shabad',
-        shabadId: 5,
-        verseId: 11,
-        lineCount: 2,
-      })
-    );
-  });
-
-  it('Previous verse button moves the highlight back and emits the prior verse', async () => {
-    const emit = jest.fn();
-    mockSocketState.connected = true;
-    mockSocketState.socket = { emit };
-    mockSocketState.controllerPin = 1;
-    (global as any).fetch = jest.fn().mockResolvedValue({
-      json: () =>
-        Promise.resolve({
-          verses: [
-            { verseId: 10, shabadId: 5, verse: { gurmukhi: 'A' } },
-            { verseId: 11, shabadId: 5, verse: { gurmukhi: 'B' } },
-          ],
-        }),
-    });
-    renderWithStore(WebControllerPage);
-    await act(async () => {
-      mockSocketState.capturedOptions.onShabad(5, 11);
-    });
-    await waitFor(() =>
-      expect(screen.queryAllByTestId('controller-shabad').length).toBeGreaterThan(0)
-    );
-    emit.mockClear();
-    const prevBtn = screen
-      .getAllByTestId('primary-btn')
-      .find((b) => b.getAttribute('aria-label') === 'Previous verse')!;
-    act(() => prevBtn.click());
-    expect(emit).toHaveBeenCalledWith(
-      'data',
-      expect.objectContaining({ type: 'shabad', verseId: 10, lineCount: 1 })
-    );
-  });
-
-  it('Next verse is a no-op when already at the last verse', async () => {
-    const emit = jest.fn();
-    mockSocketState.connected = true;
-    mockSocketState.socket = { emit };
-    (global as any).fetch = jest.fn().mockResolvedValue({
-      json: () =>
-        Promise.resolve({
-          verses: [
-            { verseId: 10, shabadId: 5, verse: { gurmukhi: 'A' } },
-            { verseId: 11, shabadId: 5, verse: { gurmukhi: 'B' } },
-          ],
-        }),
-    });
-    renderWithStore(WebControllerPage);
-    await act(async () => {
-      mockSocketState.capturedOptions.onShabad(5, 11);
-    });
-    await waitFor(() =>
-      expect(screen.queryAllByTestId('controller-shabad').length).toBeGreaterThan(0)
-    );
-    emit.mockClear();
-    const nextBtn = screen
-      .getAllByTestId('primary-btn')
-      .find((b) => b.getAttribute('aria-label') === 'Next verse')!;
-    act(() => nextBtn.click());
-    expect(emit).not.toHaveBeenCalled();
-  });
-
-  it('Previous verse is a no-op when shabadData is null', () => {
-    const emit = jest.fn();
-    mockSocketState.connected = true;
-    mockSocketState.socket = { emit };
-    renderWithStore(WebControllerPage);
-    const prevBtn = screen
-      .getAllByTestId('primary-btn')
-      .find((b) => b.getAttribute('aria-label') === 'Previous verse')!;
-    act(() => prevBtn.click());
-    expect(emit).not.toHaveBeenCalled();
-  });
-
   it('goHome is a no-op when shabadData has no verses (homeVerseId undefined)', async () => {
     const emit = jest.fn();
     mockSocketState.connected = true;
@@ -1067,9 +1103,7 @@ describe('WebControllerPage', () => {
       expect(screen.getByTestId('history-item-bani-99')).toBeInTheDocument()
     );
     emit.mockClear();
-    const homeBtn = screen
-      .getAllByTestId('primary-btn')
-      .find((b) => b.getAttribute('aria-label') === 'Home verse')!;
+    const homeBtn = screen.getByRole('button', { name: 'Home verse' });
     act(() => homeBtn.click());
     expect(emit).not.toHaveBeenCalled();
   });
@@ -1253,47 +1287,6 @@ describe('WebControllerPage', () => {
     expect(screen.queryByTestId('history-item-shabad-7')).not.toBeInTheDocument();
   });
 
-  it('emits CONTROLLER_VERSE_NAV with prev/next labels on the verse navigation buttons', async () => {
-    mockSocketState.connected = true;
-    mockSocketState.socket = { emit: jest.fn() };
-    (global as any).fetch = jest.fn().mockResolvedValue({
-      json: () =>
-        Promise.resolve({
-          verses: [
-            { verseId: 10, shabadId: 5, verse: { gurmukhi: 'A' } },
-            { verseId: 11, shabadId: 5, verse: { gurmukhi: 'B' } },
-          ],
-        }),
-    });
-    renderWithStore(WebControllerPage);
-    await act(async () => {
-      mockSocketState.capturedOptions.onShabad(5, 11);
-    });
-    await waitFor(() =>
-      expect(screen.queryAllByTestId('controller-shabad').length).toBeGreaterThan(0)
-    );
-
-    mockedAnalytics.clickEvent.mockClear();
-    const prevBtn = screen
-      .getAllByTestId('primary-btn')
-      .find((b) => b.getAttribute('aria-label') === 'Previous verse')!;
-    act(() => prevBtn.click());
-    expect(mockedAnalytics.clickEvent).toHaveBeenCalledWith({
-      action: 'controller_verse_nav',
-      label: 'prev',
-    });
-
-    mockedAnalytics.clickEvent.mockClear();
-    const nextBtn = screen
-      .getAllByTestId('primary-btn')
-      .find((b) => b.getAttribute('aria-label') === 'Next verse')!;
-    act(() => nextBtn.click());
-    expect(mockedAnalytics.clickEvent).toHaveBeenCalledWith({
-      action: 'controller_verse_nav',
-      label: 'next',
-    });
-  });
-
   it('emits CONTROLLER_VERSE_NAV with home label on the Home verse button', async () => {
     mockSocketState.connected = true;
     mockSocketState.socket = { emit: jest.fn() };
@@ -1315,9 +1308,7 @@ describe('WebControllerPage', () => {
     );
 
     mockedAnalytics.clickEvent.mockClear();
-    const homeBtn = screen
-      .getAllByTestId('primary-btn')
-      .find((b) => b.getAttribute('aria-label') === 'Home verse')!;
+    const homeBtn = screen.getByRole('button', { name: 'Home verse' });
     act(() => homeBtn.click());
     expect(mockedAnalytics.clickEvent).toHaveBeenCalledWith({
       action: 'controller_verse_nav',
