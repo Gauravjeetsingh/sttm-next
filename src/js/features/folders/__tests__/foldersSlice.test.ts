@@ -79,6 +79,7 @@ describe('foldersSlice', () => {
         items: [],
         createdAt: NOW,
         updatedAt: NOW,
+        unsynced: true,
       });
     });
   });

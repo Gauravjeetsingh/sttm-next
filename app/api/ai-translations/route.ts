@@ -39,7 +39,9 @@ export async function POST(request: NextRequest) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ verse_ids: verse_id, 
         bani_type,
-        translation_types: ['pss', 'pss-padarth', 'pss_simple'], }),
+        translation_types: ['pss', 'pss-padarth', 'pss_simple'],
+        // `dev` on the dev deployment only; when unset JSON.stringify drops it.
+        node_env: process.env.APP_ENV || undefined, }),
     });
     const data = await response.json();
     return NextResponse.json(data);

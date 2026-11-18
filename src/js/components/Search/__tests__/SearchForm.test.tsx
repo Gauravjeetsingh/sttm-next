@@ -42,6 +42,7 @@ jest.mock('@/constants', () => {
     TYPES: { 0: 'First Letters (Start)', 1: 'First Letters (Anywhere)', 2: 'Gurmukhi Word', 3: 'English Word', 4: 'Romanized', 5: 'Ang', 6: 'Main Letters', 7: 'Romanized First Letters (Anywhere)', 8: 'Auto Detect', 9: 'Ask a Question' },
     SOURCES: { all: 'All Sources', G: 'Guru Granth Sahib', D: 'Dasam Granth' },
     SOURCES_WITH_ANG: { G: 'Guru Granth Sahib', D: 'Dasam Granth', B: 'Bhai Gurdas', A: 'Amrit Keertan', S: 'S', N: 'N' },
+    toSearchSource: jest.requireActual('@/constants/misc').toSearchSource,
     LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE: 'searchSource',
     LOCAL_STORAGE_KEY_FOR_SEARCH_TYPE: 'searchType',
     LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER: 'searchWriter',
@@ -174,6 +175,14 @@ describe('SearchForm — filter persistence', () => {
     renderSearchForm();
 
     expect(screen.getByTestId('source').textContent).toBe('G');
+  });
+
+  it('drops a saved source the filter no longer offers', () => {
+    localStorage.setItem('searchSource', 'A');
+
+    renderSearchForm();
+
+    expect(screen.getByTestId('source').textContent).toBe('all');
   });
 
   it('restores writer from localStorage', () => {

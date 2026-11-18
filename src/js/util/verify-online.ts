@@ -10,16 +10,13 @@
 // Uses AbortController + setTimeout (universally supported) rather than
 // AbortSignal.timeout — the latter has browser gaps and would fail *closed*
 // (report offline) where missing, which defeats the purpose of this check.
-const apiBase = process.env.API_URL || 'https://api.banidb.com/v2/';
-const HEALTH_URL = `${apiBase}health`;
-
 export async function verifyOnline(timeoutMs = 5000): Promise<boolean> {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return true;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(`${HEALTH_URL}?_=${Date.now()}`, {
+    const response = await fetch(`${process.env.API_URL}health?_=${Date.now()}`, {
       method: 'GET',
       cache: 'no-store',
       signal: controller.signal,

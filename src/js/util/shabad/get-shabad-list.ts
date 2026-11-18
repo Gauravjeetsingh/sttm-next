@@ -1,4 +1,5 @@
 import { buildApiUrl } from '@sttm/banidb';
+import { unicode } from 'anvaad-js';
 import { SEARCH_TYPES } from '@/constants';
 import type { GurbaniVerse } from '@/types/shabad';
 import { toShabadURL } from '../url';
@@ -46,8 +47,11 @@ export const getShabadList = (q: string, { type, source, writer, raag, isGurmukh
   const isSearchTypeRomanizedFirstLetters =
     type === SEARCH_TYPES.ROMANIZED_FIRST_LETTERS_ANYWHERE;
 
+  // The search input renders Unicode, so the query may be Unicode or a
+  // Unicode/ASCII mix; the API expects the ASCII (Gurbani font) encoding.
+  const asciiQuery = unicode(q, true);
   // If LiveSearch is disabled, then we get all the shabad's information including the verse, translation, etc.
-  const apiParams: Record<string, string | number | boolean | undefined> = { q, type, source, writer, offset, API_URL: process.env.API_URL, livesearch };
+  const apiParams: Record<string, string | number | boolean | undefined> = { q: asciiQuery, type, source, writer, offset, API_URL: process.env.API_URL, livesearch };
   // Add raag parameter if provided and not 'all'
   if (raag && raag !== 'all') {
     apiParams.raag = raag;

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { GlobalHotKeys } from 'react-hotkeys';
 import { Divider } from '@khalisfoundation/sikhi-ui';
@@ -6,6 +6,7 @@ import { Divider } from '@khalisfoundation/sikhi-ui';
 import Meta from '@/components/Meta';
 import ProgressBar from '@/components/ProgressBar';
 import Baani from '@/components/Baani';
+import { useShabadContext } from '@/hooks';
 
 import { ViewerShortcuts, ViewerShortcutHanders } from '../../Shortcuts';
 
@@ -68,6 +69,33 @@ const ListOfShabads: React.FC<ListOfShabadsProps> = ({
     visraamStyle,
     showFullScreen,
   };
+
+  const { setShabadData } = useShabadContext();
+
+  // Publish the whole Multi View to the shared shabad context so the layout's
+  // full-screen (Present) shows every shabad's verses in sequence, and the
+  // layout header (ShabadMeta) is suppressed via `isMultiView` — ListOfShabads
+  // renders its own per-shabad Meta above. Without this the context kept the
+  // previously-viewed single shabad, so full-screen showed one shabad and a
+  // stale header stacked on the first shabad (#153). Clear on unmount so the
+  // next single shabad isn't shadowed by it.
+  useEffect(() => {
+    const allVerses = shabads.flatMap((shabad) => shabad?.verses ?? []);
+    setShabadData({
+      type,
+      info: null,
+      gurbani: allVerses,
+      isMultiView: true,
+      // Keep each shabad as its own group so full-screen (Present) can render a
+      // header + divider between them, rather than one continuous run of verses.
+      multiViewShabads: shabads.map((shabad) => ({
+        info: shabad?.shabadInfo,
+        nav: shabad?.navigation,
+        verses: shabad?.verses ?? [],
+      })),
+    });
+    return () => setShabadData(null);
+  }, [shabads, type, setShabadData]);
 
   const isShowMetaData = hideMeta === false;
   const highlightsArray = highlights.split(',');

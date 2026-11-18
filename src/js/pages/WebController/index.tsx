@@ -134,13 +134,17 @@ const WebControllerPage: React.FC<WebControllerPageProps> = (props) => {
         const next = [{ id, type, label, addedAt: Date.now() }, ...filtered];
         return next.length > MAX_HISTORY ? next.slice(0, MAX_HISTORY) : next;
       });
-      historyEmitRef.current?.('data', {
-        host: 'sttm-web',
-        type: 'history',
-        pin: controllerPinRef.current,
-        action: 'add',
-        entry: { shabadId: id, label, kind: type },
-      });
+      // NOTE: we deliberately do NOT broadcast `type: 'history'` over the socket
+      // yet. The currently-released STTM Desktop dispatches an incoming control
+      // message as `listenerActions[socketData.type](socketData)` with no guard,
+      // so a type it doesn't know — `history` is web-only; the old web never sent
+      // it — resolves to `undefined(...)` and crashes the desktop the moment a
+      // shabad/bani/ceremony is selected. History sync is web↔web only (no
+      // desktop version emits or consumes it), so suppressing the emit costs
+      // nothing user-facing while keeping the local history list working.
+      // Re-enable this once the guarded desktop (which ignores unknown types)
+      // is released. See KhalisFoundation/sttm-next controller work + the
+      // desktop `use-socket-listeners` handler guard.
     },
     []
   );

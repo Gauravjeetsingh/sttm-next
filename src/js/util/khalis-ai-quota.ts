@@ -109,21 +109,25 @@ async function callUserStore(
   const { tokens = false, amount = 0 } = options;
   const base = tokens ? '/quota/tokens' : '/quota';
   const { authHeader, deviceId, ipHash } = identity;
-  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  // Always send the anonymous identity too, not just the token: the store counts
+  // a valid token as the user, and falls back to the device when the token is
+  // expired or invalid. Without it, a stale token left in the browser after the
+  // session ended got a 403 here, which fails closed and blocked every question.
+  const headers: Record<string, string> = {
+    'content-type': 'application/json',
+    'x-internal-secret': INTERNAL_SECRET,
+  };
   if (authHeader) headers.authorization = authHeader;
-  else headers['x-internal-secret'] = INTERNAL_SECRET;
 
   let res: Response;
   try {
     if (action === 'peek') {
-      const qs = authHeader
-        ? ''
-        : `?deviceId=${encodeURIComponent(deviceId)}&ipHash=${encodeURIComponent(ipHash)}`;
+      const qs = `?deviceId=${encodeURIComponent(deviceId)}&ipHash=${encodeURIComponent(ipHash)}`;
       res = await fetch(`${USER_STORE}${base}${qs}`, { headers });
     } else {
       // A token consume carries the turn's chargeable-token `amount`; a question
       // consume carries nothing but the anonymous identity.
-      const anonFields = authHeader ? {} : { deviceId, ipHash };
+      const anonFields = { deviceId, ipHash };
       const body = tokens ? { amount, ...anonFields } : anonFields;
       res = await fetch(`${USER_STORE}${base}/consume`, {
         method: 'POST',

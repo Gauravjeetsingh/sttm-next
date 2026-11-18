@@ -16,19 +16,40 @@ import { Present } from '@/components/Present';
 import ProgressBar from '@/components/ProgressBar';
 import AutoScrollControl from '@/components/AutoScrollControl';
 import { ShabadProvider, useImmersiveReading } from '@/hooks';
-import { setSearchPanelOpen } from '@/features/actions';
+import { setSearchPanelOpen, setMultiViewPanel } from '@/features/actions';
 import { setSearchTabIndex, setRailSidePanel, setKhalisAiLayout, RailSidePanel, KhalisAiLayout } from '@/features/search/searchSlice';
 import { SEARCH_TYPES } from '@/constants';
 import { isShowAutoScrollRoute } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { BetaBadge } from '@/components/BetaBadge';
 
 // Side panels reachable from the shabad-page rail. Search / Khalis AI reuse the
 // existing SearchSidePanel (its two tabs); Gutka / Index are their own panels.
-type RailKey = 'search' | 'khalis-ai' | 'gutka' | 'index';
+type RailKey = 'search' | 'khalis-ai' | 'gutka' | 'index' | 'multi-view';
+
+// Only surfaced in the rail once the Multi View has shabads/banis in it — an
+// empty Multi View has nothing to open (appended to RAIL_ITEMS below).
+const MULTI_VIEW_ITEM: { key: RailKey; label: string; icon: React.ReactNode } = {
+  key: 'multi-view',
+  label: 'Multi View',
+  icon: <Icon name="list" size={24} />,
+};
 
 const RAIL_ITEMS: { key: RailKey; label: string; icon: React.ReactNode }[] = [
   { key: 'search', label: 'Search', icon: <Icon name="search" size={24} /> },
-  { key: 'khalis-ai', label: 'Khalis AI', icon: <Icon name="asterisk-waves" size={24} /> },
+  {
+    key: 'khalis-ai',
+    label: 'Khalis AI',
+    // The Beta marker is pinned to the icon's top-right corner (see
+    // .shabad-rail__beta-icon) so the rail's width and the label's centring
+    // stay as they are. Decorative: the item is still named "Khalis AI".
+    icon: (
+      <span className="shabad-rail__beta-icon">
+        <Icon name="asterisk-waves" size={24} />
+        <BetaBadge ariaHidden />
+      </span>
+    ),
+  },
   { key: 'gutka', label: 'Gutka', icon: <Icon name="sundar-gutka" size={24} /> },
   { key: 'index', label: 'Index', icon: <Icon name="bani-index" size={24} /> },
 ];
@@ -55,6 +76,15 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
   const immersiveReading = useAppSelector((state) => state.immersiveReading);
   const fullScreenMode = useAppSelector((state) => state.fullScreenMode);
+  // Multi View: the rail icon only appears once shabads/banis have been added,
+  // and marks itself active while the Multi View panel is open.
+  const showMultiViewPanel = useSelector(
+    (state: { showMultiViewPanel?: boolean }) => Boolean(state.showMultiViewPanel),
+  );
+  const hasMultiViewItems = useSelector(
+    (state: { multipleShabads?: unknown[] }) => (state.multipleShabads?.length ?? 0) > 0,
+  );
+  const railItems = hasMultiViewItems ? [...RAIL_ITEMS, MULTI_VIEW_ITEM] : RAIL_ITEMS;
 
   // Khalis AI opens as a full-width reading surface: the panel takes the whole
   // row beside the rail and the shabad content is hidden behind it (desktop
@@ -168,13 +198,15 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   // Which rail item is highlighted: a Gutka/Index panel wins, else the open
   // search panel maps to its active tab.
   const activeRailKey: RailKey | undefined =
-    railSidePanel === 'gutka'
-      ? 'gutka'
-      : railSidePanel === 'index'
-        ? 'index'
-        : isSearchPanelOpen
-          ? searchTabIndex === 1 ? 'khalis-ai' : 'search'
-          : undefined;
+    showMultiViewPanel
+      ? 'multi-view'
+      : railSidePanel === 'gutka'
+        ? 'gutka'
+        : railSidePanel === 'index'
+          ? 'index'
+          : isSearchPanelOpen
+            ? searchTabIndex === 1 ? 'khalis-ai' : 'search'
+            : undefined;
 
   const openRailPanel = (key: RailKey) => {
     switch (key) {
@@ -208,6 +240,14 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
 
   const handleRailSelect = (key: string) => {
     clickEvent({ action: ACTIONS.SHOW_RESULTS_CLICKED, label: `rail:${key}` });
+    // Multi View is a separate global overlay (not a rail side panel): toggle it,
+    // and close any open rail panel so the two don't stack.
+    if (key === 'multi-view') {
+      dispatch(setSearchPanelOpen(false));
+      dispatch(setRailSidePanel(null));
+      dispatch(setMultiViewPanel(!showMultiViewPanel));
+      return;
+    }
     // Clicking the active item closes the open panel.
     if (key === activeRailKey) {
       dispatch(setSearchPanelOpen(false));
@@ -228,7 +268,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
         {!isMobile && (
           <SideNav
             className="shabad-rail"
-            items={RAIL_ITEMS}
+            items={railItems}
             activeKey={activeRailKey}
             onSelect={handleRailSelect}
           />

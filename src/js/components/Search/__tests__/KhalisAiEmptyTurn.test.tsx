@@ -5,7 +5,9 @@ import '@testing-library/jest-dom';
 
 const mockOpenWidget = jest.fn();
 const mockClickEvent = jest.fn();
+const mockLogin = jest.fn();
 jest.mock('@/util/freshworks', () => ({ openFreshworksWidget: () => mockOpenWidget() }));
+jest.mock('@/util/auth', () => ({ loginWithSso: (...args: unknown[]) => mockLogin(...args) }));
 jest.mock('@/util/analytics', () => ({
   clickEvent: (...args: unknown[]) => mockClickEvent(...args),
   ACTIONS: { ASK_REPORT_UNANSWERED: 'ask_report_unanswered' },
@@ -17,6 +19,20 @@ describe('KhalisAiEmptyTurn', () => {
   beforeEach(() => {
     mockOpenWidget.mockClear();
     mockClickEvent.mockClear();
+    mockLogin.mockClear();
+  });
+
+  it('offers the sign-in when an explain needs one', async () => {
+    render(
+      <KhalisAiEmptyTurn
+        turn={{ status: 'error', code: 'LOGIN_REQUIRED', message: 'Sign in to use Explain this Shabad.' }}
+      />,
+    );
+    expect(screen.getByText('Sign in to use Explain this Shabad.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in to continue' }));
+    expect(mockLogin).toHaveBeenCalledTimes(1);
+    // Not a call that could have been wrong — no "let us know".
+    expect(screen.queryByRole('button', { name: 'let us know' })).not.toBeInTheDocument();
   });
 
   it('offers to report an off-topic call, opening the support widget', async () => {

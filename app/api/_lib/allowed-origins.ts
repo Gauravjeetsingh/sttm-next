@@ -6,7 +6,10 @@ import { NextRequest } from 'next/server';
  * The `_lib` folder is a Next.js private folder, so it is excluded from routing.
  */
 export const allowedOrigins =
-  process.env.NODE_ENV === 'development'
+  // APP_ENV, not NODE_ENV: NODE_ENV is `production` for every `next build`
+  // (dev deployment included) and is inlined at build time. APP_ENV is `dev`
+  // in development and unset in production.
+  process.env.APP_ENV === 'dev'
     ? [
         'http://localhost:8081',
         'http://localhost:3000',

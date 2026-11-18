@@ -3,7 +3,7 @@ import type { GurbaniVerse, ShabadInfo } from '@/types/shabad';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { ROUTES } from '@/routes';
 import { ShabadCard, useScrollLock, useMediaQuery, PrimaryButton, Icon, cn } from '@khalisfoundation/sikhi-ui';
 import { setSearchTabIndex, setKhalisAiLayout } from '@/features/search/searchSlice';
@@ -19,7 +19,13 @@ import type { ShabadListItem as Suggestion } from '@/util/shabad/get-shabad-list
 import SearchForm, { type SearchFormRenderProps } from './SearchForm';
 import SearchBarGroup from './SearchBarGroup';
 import { useShabadContext } from '@/hooks';
-import { type ConversationTurn, explainCommand, isExplainTurn } from '@/hooks/use-khalis-ai-turn';
+import {
+  type ConversationTurn,
+  explainCommand,
+  isExplainTurn,
+  isFindTurn,
+} from '@/hooks/use-khalis-ai-turn';
+import type { FoundShabad } from '@/util/find-api';
 import { toExplainVerses } from '@/util/explain-api';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import {
@@ -366,6 +372,81 @@ function scrollToHighlightedVerse(): void {
 }
 
 /**
+ * Opens a shabad in the reading pane, its verse highlighted. The URL gets `id`,
+ * the verse as `highlight` and `type=ask`: BaaniPageLayout resets the panel on
+ * every URL change and keeps it open only for an ask URL, so without `type`
+ * the chat would close under the reader (a shabad page opened from the rail
+ * carries none). On the shabad page the URL is amended in place, keeping the
+ * chat params; from any other page it navigates there.
+ *
+ * `closePanel` is for small screens, where the panel covers the reading pane:
+ * it closes the panel to reveal the shabad, then scrolls to the verse.
+ */
+function useOpenInReadingPane() {
+  const dispatch = useDispatch();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const { shabadData } = useShabadContext();
+  const isPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
+  // When the URL changes the close has to wait for the change to land: the
+  // layout's effect re-opens the panel on the ask URL, and runs after this
+  // component's effects, so the close is queued behind that flush.
+  const closePanelOnParamsRef = useRef<string | null>(null);
+  useEffect(() => {
+    const pending = closePanelOnParamsRef.current;
+    if (pending === null) return;
+    closePanelOnParamsRef.current = null;
+    if (pending !== searchParams.toString()) return;
+    queueMicrotask(() => dispatch(setSearchPanelOpen(false)));
+  }, [searchParams, dispatch]);
+  // The shabad to scroll to once the panel is closed and the pane has loaded
+  // it, in whichever order those land. Baani scrolls to its own highlight, but
+  // behind the open panel the page is scroll-locked, and closing it restores
+  // the old offset — so the scroll is done here, after the close.
+  const scrollOnCloseRef = useRef<string | null>(null);
+  useEffect(() => {
+    const target = scrollOnCloseRef.current;
+    if (target === null || isPanelOpen) return;
+    if (!shabadData?.info || String(getShabadId(shabadData.info)) !== target) return;
+    scrollOnCloseRef.current = null;
+    scrollToHighlightedVerse();
+  }, [isPanelOpen, shabadData]);
+
+  return (
+    shabadId: string | null,
+    verseId: string | null,
+    { closePanel = false }: { closePanel?: boolean } = {},
+  ) => {
+    if (!shabadId) {
+      if (closePanel) dispatch(setSearchPanelOpen(false));
+      scrollToHighlightedVerse();
+      return;
+    }
+    const onShabadPage = pathname === ROUTES.SHABAD;
+    const params = new URLSearchParams(onShabadPage ? searchParams.toString() : '');
+    params.set('type', String(SEARCH_TYPES.ASK_A_QUESTION));
+    params.set('id', shabadId);
+    if (verseId) params.set('highlight', verseId);
+    else params.delete('highlight');
+    const next = params.toString();
+    const sameShabad = onShabadPage && searchParams.get('id') === shabadId;
+    scrollOnCloseRef.current = closePanel ? shabadId : null;
+    if (next !== searchParams.toString()) {
+      if (closePanel) closePanelOnParamsRef.current = next;
+      const url = `${ROUTES.SHABAD}?${next}`;
+      if (onShabadPage) router.replace(url, { scroll: false });
+      else router.push(url);
+    } else if (closePanel) {
+      dispatch(setSearchPanelOpen(false));
+    }
+    // With the panel staying open (the split layout), the same shabad doesn't
+    // remount, so nothing else scrolls it; a different one Baani scrolls itself.
+    if (sameShabad && !closePanel) scrollToHighlightedVerse();
+  };
+}
+
+/**
  * A short run of lines centred on the answer verse — what the small-screen
  * layout shows in place of the scrollable full shabad. Falls back to the top of
  * the shabad when the answer verse isn't among the lines.
@@ -449,7 +530,15 @@ function useProfSahibSinghTranslation(verseId: string | null): string | null {
  * Clicking re-grounds this turn's answer in it (rather than navigating away):
  * the answer regenerates and the reading pane follows the new selected shabad.
  */
-const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string; preferVerseId?: string }> = ({ shabadId, turnLocalId, preferVerseId }) => {
+const AIShabadCard: React.FC<{
+  shabadId: string;
+  turnLocalId: string;
+  preferVerseId?: string;
+  /** In place of re-grounding the turn in this shabad (a /find result opens it instead). */
+  onOpen?: () => void;
+  /** Shown under the card, only once the card itself has loaded. */
+  footer?: React.ReactNode;
+}> = ({ shabadId, turnLocalId, preferVerseId, onOpen, footer }) => {
   const { regenerateForShabad } = useShabadContext();
   const larivaar = useAppSelector((state) => state.larivaar);
   const larivaarAssist = useAppSelector((state) => state.larivaarAssist);
@@ -460,33 +549,43 @@ const AIShabadCard: React.FC<{ shabadId: string; turnLocalId: string; preferVers
   const profSahibSingh = useProfSahibSinghTranslation(verse?.verseId || null);
   if (!verse) return null;
   return (
-    <ShabadCard
-      text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}
-      translations={[{
-        language: 'english',
-        text: profSahibSingh || verse.translation?.en?.bdb || '',
-      }]}
-      source={verse.source?.english || ''}
-      ang={verse.pageNo || ''}
-      writer={verse.writer?.english || ''}
-      onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${shabadId}` }); regenerateForShabad(turnLocalId, shabadId); }}
-      style={{ cursor: 'pointer' }}
-      displayOptions={{
-        // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
-        // which can't display the ASCII-mapped non-Unicode gurmukhi.
-        unicode: true,
-        larivaar,
-        larivaarAssist,
-        // Compact sizes — smaller than the full-size result cards, and
-        // independent of the reading-view font settings.
-        fontSize: AI_RELATED_GURBANI_FONT_SIZE / 16,
-        // Fixed Baloo Paaji (Unicode) font — independent of the setting.
-        fontFamily: CARD_GURBANI_FONT,
-        lineHeight,
-        translationFontSize: AI_RELATED_TRANSLATION_FONT_SIZE / 16,
-        transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,
-      }}
-    />
+    <>
+      <ShabadCard
+        text={{ unicode: verse.verse?.unicode || '', gurmukhi: verse.verse?.gurmukhi || '' }}
+        translations={[{
+          language: 'english',
+          text: profSahibSingh || verse.translation?.en?.bdb || '',
+        }]}
+        source={verse.source?.english || ''}
+        ang={verse.pageNo || ''}
+        writer={verse.writer?.english || ''}
+        onClick={() => {
+          if (onOpen) {
+            onOpen();
+            return;
+          }
+          clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${shabadId}` });
+          regenerateForShabad(turnLocalId, shabadId);
+        }}
+        style={{ cursor: 'pointer' }}
+        displayOptions={{
+          // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
+          // which can't display the ASCII-mapped non-Unicode gurmukhi.
+          unicode: true,
+          larivaar,
+          larivaarAssist,
+          // Compact sizes — smaller than the full-size result cards, and
+          // independent of the reading-view font settings.
+          fontSize: AI_RELATED_GURBANI_FONT_SIZE / 16,
+          // Fixed Baloo Paaji (Unicode) font — independent of the setting.
+          fontFamily: CARD_GURBANI_FONT,
+          lineHeight,
+          translationFontSize: AI_RELATED_TRANSLATION_FONT_SIZE / 16,
+          transliterationFontSize: DEFAULT_TRANSLITERATION_FONT_SIZE / 16,
+        }}
+      />
+      {footer}
+    </>
   );
 };
 
@@ -521,6 +620,12 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   // previewing a few lines, and its control closes the panel to reveal the
   // whole shabad on the page underneath.
   const isSmallScreen = useMediaQuery('(max-width: 1024px)');
+  // Every expand control opens THIS turn's shabad in the reading pane — not
+  // whatever the pane happens to show (the newest turn's, or the page the
+  // panel was opened on).
+  const openShabad = useOpenInReadingPane();
+  const openInReadingPane = ({ closePanel = false } = {}) =>
+    openShabad(turn.selectedShabadId, groundedVerseId, { closePanel });
   useEffect(() => {
     const column = shabadRef.current;
     const line = groundedRef.current;
@@ -548,8 +653,7 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
             title="Open the full Shabad"
             onClick={() => {
               clickEvent({ action: ACTIONS.SIDE_PANEL_CLOSED, label: 'khalis-ai:open-shabad' });
-              dispatch(setSearchPanelOpen(false));
-              scrollToHighlightedVerse();
+              openInReadingPane({ closePanel: true });
             }}
           >
             <Icon name="maximize" />
@@ -570,34 +674,37 @@ const AIAnswerCard: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
         </div>
       )}
       <div className="ai-answer-card">
-        {/* Only offered in the full-width chat — the split layout already has the
-          Shabad open, so it carries no control of its own, and small screens
-          carry theirs on the shabad block above instead. */}
-        {turn.answer && isFullWidth && !isSmallScreen && (
+        {/* Opens this turn's Shabad in the reading pane beside the chat — from
+          the full-width chat that also switches to the split layout. Small
+          screens carry theirs on the shabad block above instead. */}
+        {turn.answer && !isSmallScreen && (
           <PrimaryButton
             className="ai-answer-card__expand"
             variant="ghost"
             mode="icon"
             size="sm"
-            aria-label="Open the Shabad beside the chat"
-            title="Open the Shabad beside the chat"
+            aria-label="Open this Shabad beside the chat"
+            title="Open this Shabad beside the chat"
             onClick={() => {
               clickEvent({
                 action: ACTIONS.SIDE_PANEL_TAB_CHANGED,
-                label: 'khalis-ai-layout:split',
+                label: isFullWidth ? 'khalis-ai-layout:split' : `khalis-ai:open-shabad:${turn.selectedShabadId}`,
               });
-              dispatch(setKhalisAiLayout('split'));
-              scrollToHighlightedVerse();
+              if (isFullWidth) dispatch(setKhalisAiLayout('split'));
+              openInReadingPane();
             }}
           >
             <Icon name="maximize" />
           </PrimaryButton>
         )}
         <div className="ai-answer-card__body">
-          {/* Only in the full-width chat: the split layout has the whole Shabad
-            open in the reading pane beside it. First in the row, so the
-            shabad reads before the answer drawn from it. */}
-          {turn.answer && isFullWidth && !isSmallScreen && lines.length > 0 && (
+          {/* The grounded shabad, first so it reads before the answer drawn
+            from it: beside the answer in the full-width chat, stacked above
+            it in the split layout's narrow panel (the reading pane beside the
+            chat shows the whole Shabad, but the highlighted verses should
+            still sit with the answer). Small screens carry their own
+            preview block above the card instead. */}
+          {turn.answer && !isSmallScreen && lines.length > 0 && (
             <div className="ai-answer-card__shabad" ref={shabadRef}>
               {lines.map((line) => (
                 <p
@@ -669,6 +776,88 @@ const AITurnExplain: React.FC<{ turn: ConversationTurn; busy: boolean }> = ({ tu
   );
 };
 
+/**
+ * The answer to a `/find <description>` turn: the Shabads the description
+ * matched, best first, each opening in the reading pane, with a way to explain
+ * it. Rendered from BaniDB by id, so nothing here is written by the model.
+ */
+const FindResults: React.FC<{ turn: ConversationTurn; found: FoundShabad[]; busy: boolean }> = ({
+  turn,
+  found,
+  busy,
+}) => {
+  const { askFollowUp, answerInstead } = useShabadContext();
+  const dispatch = useDispatch();
+  const openShabad = useOpenInReadingPane();
+  // Small screens: the chat covers the reading pane, so it closes to reveal
+  // the shabad. Desktop: the full-width chat hides the reading pane, so it
+  // moves to the split layout (both as the answer card's expand control does).
+  const isSmallScreen = useMediaQuery('(max-width: 1024px)');
+  const open = ({ shabadId, verseId }: FoundShabad, rank: number) => {
+    clickEvent({ action: ACTIONS.FIND_RESULT_CLICKED, label: `shabad:${shabadId}:rank:${rank}` });
+    if (!isSmallScreen) dispatch(setKhalisAiLayout('split'));
+    openShabad(shabadId, verseId, { closePanel: isSmallScreen });
+  };
+  const explain = (shabadId: string) => (
+    <div className="khalis-ai-chat__explain">
+      <PrimaryButton
+        variant="outline"
+        size="sm"
+        shape="circle"
+        type="button"
+        className="khalis-ai-chat__command"
+        leftIcon={<Icon name="sparkles" className="sui-icon--sm" />}
+        onClick={() => {
+          clickEvent({ action: ACTIONS.FIND_RESULT_EXPLAIN_CLICKED, label: `shabad:${shabadId}` });
+          askFollowUp(explainCommand(shabadId));
+        }}
+      >
+        Explain this Shabad
+      </PrimaryButton>
+    </div>
+  );
+  return (
+    <>
+      {turn.routedToFind && (
+        // The message read as a search, not a question: say so, and let the
+        // reader have it answered instead.
+        <div className="khalis-ai-chat__routed-find">
+          <p>Khalis AI took this as a search for a Shabad, so it found matching Shabads instead of writing an answer.</p>
+          <PrimaryButton
+            variant="outline"
+            size="sm"
+            shape="circle"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              clickEvent({ action: ACTIONS.FIND_ANSWER_INSTEAD_CLICKED, label: `turn:${turn.id}` });
+              answerInstead(turn.id);
+            }}
+          >
+            Write an answer instead
+          </PrimaryButton>
+        </div>
+      )}
+      <p className="search-side-panel__other-answers">
+        {found.length === 1 ? 'The Shabad that matches:' : 'Shabads that match, best first:'}
+      </p>
+      <div className="khalis-ai-chat__related">
+        {found.map((result, index) => (
+          <div key={result.shabadId} className="khalis-ai-chat__found">
+            <AIShabadCard
+              shabadId={result.shabadId}
+              turnLocalId={turn.id}
+              preferVerseId={result.verseId ?? undefined}
+              onOpen={() => open(result, index + 1)}
+              footer={busy ? null : explain(result.shabadId)}
+            />
+          </div>
+        ))}
+      </div>
+    </>
+  );
+};
+
 const AITurnRelated: React.FC<{ turn: ConversationTurn }> = ({ turn }) => {
   // relatedShabadIds already excludes the selected shabad; `?? []` also guards
   // turns persisted before this field existed (same as groundedVerseIds above).
@@ -711,6 +900,8 @@ const AITurn: React.FC<{ turn: ConversationTurn; busy: boolean }> = ({ turn, bus
             instead, and nothing is kept once the explanation lands. */}
         {isExplainTurn(turn) ? (
           turn.status === 'loading' && <KhalisAiExplainProgress />
+        ) : isFindTurn(turn) ? (
+          turn.status === 'loading' && <KhalisAiExplainProgress label="Searching Gurbani…" />
         ) : (
           <KhalisAiThinking steps={turn.thinking} running={turn.status === 'loading'} />
         )}
@@ -728,6 +919,8 @@ const AITurn: React.FC<{ turn: ConversationTurn; busy: boolean }> = ({ turn, bus
             shabadId={turn.selectedShabadId ?? ''}
             explanation={turn.explanation}
           />
+        ) : turn.foundShabads?.length ? (
+          <FindResults turn={turn} found={turn.foundShabads} busy={busy} />
         ) : isTerminalEmpty ? (
           <KhalisAiEmptyTurn turn={turn} />
         ) : (
@@ -868,7 +1061,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                     onSubmit={askFollowUp}
                     // Footnote under the input, where a standing note belongs —
                     // above it, it sat between the command chip and the box.
-                    footnote="Khalis AI doesn't generate Gurbani — answers are rephrased from published Shabad translations."
+                    footnote="Khalis AI can make mistakes. It doesn't generate Gurbani — answers are rephrased from published Shabad translations."
 
                     // Disable the composer and block sending while a turn is
                     // streaming, so a follow-up can't abort the in-flight answer.

@@ -15,6 +15,7 @@ import { buildApiUrl } from '@sttm/banidb';
 
 import type { Verse } from '@/components/ShabadReview/interfaces';
 import type { AiTranslationEntry, AiTranslationsResponse } from '@/types/ai-translations';
+import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants/local-storage-keys';
 
 const BASE = '/api/khalis-ai';
 
@@ -281,4 +282,91 @@ export async function fetchShabadExplanation(
   }
 
   return toShabadExplanation(await res.json());
+}
+
+/**
+ * A reader's suggested improvement to an explanation: the explanation as
+ * they edited it, beside the one they were shown, with why and on what
+ * authority. Both whole explanations are sent so the change can be reviewed
+ * as a diff.
+ */
+export interface ExplainSuggestion {
+  original: ShabadExplanation;
+  suggested: ShabadExplanation;
+  /** Why the change is needed. Required. */
+  note: string;
+  /** The book, teeka or link the change rests on. Optional. */
+  source: string;
+}
+
+// Suggestions are kept by the Sodh API, not the Khalis AI backend, reached
+// through sttm-next's own /api/explain-suggestions routes. Sodh identifies the
+// reader from their SSO token, so these send it — unlike the explain request
+// above, which the Khalis AI proxy authenticates by cookie.
+const SUGGESTIONS = '/api/explain-suggestions';
+
+function ssoAuthHeader(): Record<string, string> {
+  const token = window.localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN);
+  return token ? { authorization: `Bearer ${token}` } : {};
+}
+
+// Sodh answers failures with { status: 'error', message }.
+async function suggestionError(res: Response): Promise<Error> {
+  const body = await res.json().catch(() => null);
+  const message = typeof body?.message === 'string' ? body.message : null;
+  return new Error(
+    message ? `${message} (${res.status})` : `suggestion request failed: ${res.status}`,
+  );
+}
+
+/**
+ * Save a suggestion. Sodh keeps one open suggestion per reader per shabad, so
+ * sending again before it's reviewed replaces the earlier one.
+ */
+export async function submitExplainSuggestion(
+  shabadId: number,
+  suggestion: ExplainSuggestion,
+  signal?: AbortSignal,
+): Promise<void> {
+  const res = await fetch(SUGGESTIONS, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...ssoAuthHeader() },
+    body: JSON.stringify({
+      shabadId,
+      original: suggestion.original,
+      suggested: suggestion.suggested,
+      note: suggestion.note.trim(),
+      source: suggestion.source.trim(),
+    }),
+    signal,
+  });
+
+  if (!res.ok) throw await suggestionError(res);
+}
+
+/**
+ * The reader's open (not yet reviewed) suggestion for this shabad, or null if
+ * they have none — to open "Suggest improvements" with what they already sent.
+ */
+export async function fetchExplainSuggestion(
+  shabadId: number,
+  signal?: AbortSignal,
+): Promise<ExplainSuggestion | null> {
+  const res = await fetch(`${SUGGESTIONS}/${shabadId}`, {
+    headers: ssoAuthHeader(),
+    signal,
+  });
+
+  if (!res.ok) throw await suggestionError(res);
+
+  const saved = (await res.json())?.suggestion;
+  if (!saved || typeof saved !== 'object') return null;
+  // Through the same shaper as a served explanation, so the client can compare
+  // `original` with what it's showing field for field.
+  return {
+    original: toShabadExplanation(saved.original),
+    suggested: toShabadExplanation(saved.suggested),
+    note: str(saved.note),
+    source: str(saved.source),
+  };
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
@@ -14,8 +14,11 @@ jest.mock('next/navigation', () => ({
 // Mock library components — render children and labels without styles/icons
 jest.mock('@khalisfoundation/sikhi-ui', () => ({
   Sidebar: Object.assign(
-    ({ children }: { children: React.ReactNode }) => (
-      <aside data-testid="sidebar">{children}</aside>
+    ({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) => (
+      <aside data-testid="sidebar">
+        {children}
+        {footer}
+      </aside>
     ),
     {
       Item: ({ label, onClick }: { label: string; onClick?: () => void }) => (
@@ -25,6 +28,9 @@ jest.mock('@khalisfoundation/sikhi-ui', () => ({
     }
   ),
   Icon: () => <span />,
+  PrimaryButton: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) => (
+    <button onClick={onClick}>{children}</button>
+  ),
   DoodleLogo: () => <span />,
   useKeyboardShortcut: jest.fn(),
 }));
@@ -33,6 +39,11 @@ jest.mock('../DonateButton', () => {
   const DonateButton = () => <div>Donate</div>;
   return DonateButton;
 });
+
+const mockForgetNewDesign = jest.fn();
+jest.mock('@/util/design-preference', () => ({
+  forgetNewDesign: () => mockForgetNewDesign(),
+}));
 
 // Control what useGetUser returns per test
 const mockUseGetUser = jest.fn();
@@ -77,5 +88,19 @@ describe('AppSidebar auth states', () => {
     expect(screen.getByText('My Favorites')).toBeInTheDocument();
     expect(screen.getByText('Settings')).toBeInTheDocument();
     expect(screen.queryByText('Login')).not.toBeInTheDocument();
+  });
+});
+
+describe('AppSidebar "Go back to old version"', () => {
+  it('clears the new-design preference and opens the old site in the same tab', () => {
+    mockUseGetUser.mockReturnValue({ user: null, isLoading: false });
+    renderSidebar();
+
+    const link = screen.getByText('Go back to old version');
+    expect(link).toHaveAttribute('href', 'https://sikhitothemax.org');
+    expect(link).not.toHaveAttribute('target');
+
+    fireEvent.click(link);
+    expect(mockForgetNewDesign).toHaveBeenCalledTimes(1);
   });
 });

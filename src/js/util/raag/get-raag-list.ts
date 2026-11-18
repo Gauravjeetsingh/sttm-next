@@ -1,5 +1,5 @@
 export const getRaagList = () => {
-  const url = process.env.RAAGS_API_URL || 'https://api.banidb.com/v2/raags';
+  const url = `${process.env.RAAGS_API_URL}`;
 
   return new Promise((resolve, reject) => {
     const json = fetch(url).then((response) => response.json());

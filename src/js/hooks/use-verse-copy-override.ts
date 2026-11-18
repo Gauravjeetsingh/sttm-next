@@ -1,12 +1,13 @@
-// Hook: override ⌘C / Ctrl+C inside a verse container so it emits the
-// data-built gurbani block (gurmukhi in native unicode + the user's
-// enabled translations/transliterations/steek) instead of whatever
-// `Selection.toString()` would normally give. Also returns the
-// closure so an in-app "Copy" button can call the same builder.
+// Hook: override ⌘C / Ctrl+C inside a verse container so it copies exactly
+// what's selected, with gurmukhi drawn in the legacy gurbani font converted
+// to unicode (the page holds ASCII like "siq nwmu", which `Selection.toString()`
+// would give as-is). Also returns the same builder so an in-app "Copy" button
+// produces the same text, and a full-verse builder for "Share", which sends
+// each selected verse with the user's enabled translations/transliterations.
 //
 // Usage:
 //   const ref = useRef<HTMLDivElement>(null);
-//   const { expandSelectionToVerses } = useVerseCopyOverride({
+//   const { getSelectionText, getSelectedVersesText } = useVerseCopyOverride({
 //     containerRef: ref,
 //     verses,
 //     displayPrefs,
@@ -18,6 +19,7 @@ import {
   VerseBlockOptions,
   buildVerseBlock,
   findSelectedVerses,
+  getSelectedText,
 } from '@/util/shabad/verse-copy';
 import type { GurbaniVerse } from '@/types/shabad';
 
@@ -27,16 +29,19 @@ interface UseVerseCopyOverrideArgs<T extends GurbaniVerse> {
   containerRef: RefObject<HTMLElement | null>;
   /** Source-data verses in the same order they're rendered. */
   verses: T[];
-  /** The user's enabled languages/sources. */
+  /** The user's enabled languages/sources, for `getSelectedVersesText`. */
   displayPrefs: VerseBlockOptions;
 }
 
 interface UseVerseCopyOverrideReturn<T extends GurbaniVerse> {
-  /** Run the same builder as the native copy override — useful for
-   *  in-app "Copy"/"Share" buttons that produce their text via
-   *  `selectionActions` rather than through the OS clipboard. */
-  expandSelectionToVerses: (fallback: string) => string;
-  /** The source verses the current selection touches, in render order —
+  /** The selected text as the native copy override emits it — for in-app
+   *  "Copy"/"Share" buttons. `fallback` when nothing in here is selected. */
+  getSelectionText: (fallback: string) => string;
+  /** Every verse the selection covers, in full with the user's enabled
+   *  translations/transliterations — for the in-app "Share" button.
+   *  `fallback` when nothing in here is selected. */
+  getSelectedVersesText: (fallback: string) => string;
+  /** The source verses the current selection covers, in render order —
    *  for a selection action that wants the verses themselves rather than
    *  their text. Empty when nothing in here is selected. */
   selectedVerses: () => T[];
@@ -47,16 +52,32 @@ export function useVerseCopyOverride<T extends GurbaniVerse>({
   verses,
   displayPrefs,
 }: UseVerseCopyOverrideArgs<T>): UseVerseCopyOverrideReturn<T> {
-  const selectedVerses = useCallback((): T[] => {
-    if (typeof window === 'undefined') return [];
+  // The selection's range when it sits inside this container, else null.
+  const selectedRange = useCallback((): Range | null => {
+    if (typeof window === 'undefined') return null;
     const root = containerRef.current;
-    if (!root) return [];
     const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0) return [];
-    return findSelectedVerses(root, selection.getRangeAt(0), verses);
-  }, [containerRef, verses]);
+    if (!root || !selection || selection.rangeCount === 0) return null;
+    const range = selection.getRangeAt(0);
+    return root.contains(range.commonAncestorContainer) ? range : null;
+  }, [containerRef]);
 
-  const expandSelectionToVerses = useCallback(
+  const selectedVerses = useCallback((): T[] => {
+    const root = containerRef.current;
+    const range = selectedRange();
+    return root && range ? findSelectedVerses(root, range, verses) : [];
+  }, [containerRef, selectedRange, verses]);
+
+  const getSelectionText = useCallback(
+    (fallback: string): string => {
+      const root = containerRef.current;
+      const range = selectedRange();
+      return (root && range && getSelectedText(root, range)) || fallback;
+    },
+    [containerRef, selectedRange],
+  );
+
+  const getSelectedVersesText = useCallback(
     (fallback: string): string => {
       const matched = selectedVerses();
       if (matched.length === 0) return fallback;
@@ -70,22 +91,16 @@ export function useVerseCopyOverride<T extends GurbaniVerse>({
 
   useEffect(() => {
     const handleCopy = (e: ClipboardEvent) => {
-      const root = containerRef.current;
-      if (!root) return;
-      const selection = window.getSelection();
-      if (!selection || selection.rangeCount === 0) return;
-      const range = selection.getRangeAt(0);
-      // Only intervene when the selection sits inside this container.
-      if (!root.contains(range.commonAncestorContainer)) return;
-      const fallback = selection.toString();
-      const expanded = expandSelectionToVerses(fallback);
-      if (!expanded || expanded === fallback) return;
-      e.clipboardData?.setData('text/plain', expanded);
+      if (!selectedRange()) return;
+      const fallback = window.getSelection()?.toString() ?? '';
+      const text = getSelectionText(fallback);
+      if (!text || text === fallback) return;
+      e.clipboardData?.setData('text/plain', text);
       e.preventDefault();
     };
     document.addEventListener('copy', handleCopy);
     return () => document.removeEventListener('copy', handleCopy);
-  }, [containerRef, expandSelectionToVerses]);
+  }, [selectedRange, getSelectionText]);
 
-  return { expandSelectionToVerses, selectedVerses };
+  return { getSelectionText, getSelectedVersesText, selectedVerses };
 }

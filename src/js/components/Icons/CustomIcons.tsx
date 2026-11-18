@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
 interface IconProps {
   className?: string;
@@ -9,23 +8,6 @@ interface IconProps {
   options?: number[];
   [key: string]: unknown;
 }
-
-const propTypes = {
-  onClick: PropTypes.func,
-  onChange: PropTypes.func,
-  className: PropTypes.string,
-  value: PropTypes.number,
-};
-
-const iconPropTypes = {
-  ...propTypes,
-  value: PropTypes.bool,
-};
-
-const multiSelectPropTypes = {
-  ...propTypes,
-  options: PropTypes.arrayOf(PropTypes.number),
-};
 
 const defaultMultiSelectOptions = [12, 16, 20, 24, 28, 32];
 
@@ -37,7 +19,6 @@ export const PlusIcon = (props: IconProps) => (
     +
   </span>
 );
-PlusIcon.propTypes = propTypes;
 
 const fontControlCommonStyles: React.CSSProperties = {
   height: '42px',
@@ -69,7 +50,6 @@ export const SizeControl = (props: IconProps) => {
     </select>
   );
 };
-SizeControl.propTypes = multiSelectPropTypes;
 
 export const MinusIcon = (props: IconProps) => (
   <span
@@ -79,7 +59,6 @@ export const MinusIcon = (props: IconProps) => (
     -
   </span>
 );
-MinusIcon.propTypes = propTypes;
 
 export const AlignCenterIcon = (props: IconProps) => (
   <span
@@ -102,7 +81,6 @@ export const AlignCenterIcon = (props: IconProps) => (
     </svg>
   </span>
 );
-AlignCenterIcon.propTypes = iconPropTypes;
 
 export const AlignLeftIcon = (props: IconProps) => (
   <span
@@ -125,7 +103,6 @@ export const AlignLeftIcon = (props: IconProps) => (
     </svg>
   </span>
 );
-AlignLeftIcon.propTypes = iconPropTypes;
 
 export const LarivaarIcon = (props: IconProps) => (
   <span
@@ -135,7 +112,6 @@ export const LarivaarIcon = (props: IconProps) => (
     ੳਅ
   </span>
 );
-LarivaarIcon.propTypes = iconPropTypes;
 
 export const LarivaarAssistIcon = (props: IconProps) => (
   <span
@@ -146,7 +122,6 @@ export const LarivaarAssistIcon = (props: IconProps) => (
     ੳ
   </span>
 );
-LarivaarAssistIcon.propTypes = iconPropTypes;
 
 export const DarkModeIcon = (props: IconProps) => {
   return (
@@ -228,7 +203,6 @@ export const DarkModeIcon = (props: IconProps) => {
     </span>
   )
 }
-DarkModeIcon.propTypes = iconPropTypes;
 
 export const MahaanKoshTooltipIcon = (props: IconProps) => (
   <span onClick={props.onClick} className={props.className}>
@@ -243,7 +217,6 @@ export const MahaanKoshTooltipIcon = (props: IconProps) => (
     </svg>
   </span>
 );
-MahaanKoshTooltipIcon.propTypes = iconPropTypes;
 
 export const SplitViewIcon = (props: IconProps) => (
   <span onClick={props.onClick} className={props.className}>
@@ -279,7 +252,6 @@ export const SplitViewIcon = (props: IconProps) => (
     </svg>
   </span>
 );
-SplitViewIcon.propTypes = iconPropTypes;
 
 export const VishraamIcon = (props: IconProps) => (
   <span onClick={props.onClick} className={props.className}>
@@ -290,7 +262,6 @@ export const VishraamIcon = (props: IconProps) => (
     </svg>
   </span>
 );
-VishraamIcon.propTypes = iconPropTypes;
 
 export const AkhandPaathIcon = (props: IconProps) => (
   <span onClick={props.onClick} className={props.className}>
@@ -303,7 +274,6 @@ export const AkhandPaathIcon = (props: IconProps) => (
     </svg>
   </span>
 );
-AkhandPaathIcon.propTypes = iconPropTypes;
 
 export const ParagraphIcon = (props: IconProps) => (
   <span onClick={props.onClick} className={props.className}>
@@ -317,7 +287,6 @@ export const ParagraphIcon = (props: IconProps) => (
     </svg>
   </span>
 );
-ParagraphIcon.propTypes = iconPropTypes;
 
 export const GearsIcon = (props: IconProps) => (
   <span onClick={props.onClick} className="add-icon">
@@ -333,7 +302,6 @@ export const GearsIcon = (props: IconProps) => (
     </svg>
   </span>
 );
-GearsIcon.propTypes = iconPropTypes;
 
 export const DownArrowIcon = () => (
   <span className={`downarrow-key`}>
@@ -350,6 +318,3 @@ export const DownArrowIcon = () => (
 );
 
 export const IconLabel = (props: IconProps) => <span>{props.value}</span>;
-IconLabel.propTypes = {
-  value: PropTypes.number,
-};

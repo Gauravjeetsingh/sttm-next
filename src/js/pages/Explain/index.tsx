@@ -2,13 +2,16 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { PrimaryButton, Icon, Skeleton } from '@khalisfoundation/sikhi-ui';
+import { PrimaryButton, Icon, Skeleton, cn } from '@khalisfoundation/sikhi-ui';
 
 import { KhalisAiExplainProgress } from '@/components/KhalisAiExplainProgress';
 import { ShabadExplain } from '@/components/ShabadExplain/ShabadExplain';
+import { ShabadExplainSuggest } from '@/components/ShabadExplain/ShabadExplainSuggest';
+import { KHALIS_AI_DISCLAIMER } from '@/constants/khalis-ai';
 import { ROUTES } from '@/routes';
 import { toShabadURL } from '@/util';
 import { clickEvent, pageView, ACTIONS } from '@/util/analytics';
+import { hasSessionToken, loginWithSso } from '@/util/auth';
 import {
   fetchShabadExplanation,
   loadExplainVerses,
@@ -24,6 +27,7 @@ interface ExplainProps {
 type ExplainState =
   | { status: 'loading' }
   | { status: 'ready'; explanation: ShabadExplanation }
+  | { status: 'login_required' }
   | { status: 'not_found' }
   | { status: 'error'; message: string | null };
 
@@ -35,18 +39,31 @@ type ExplainState =
  * straight from the cache. A shared link or a cleared browser has no cache,
  * and then the page runs the same request the chat would (banidb verses →
  * explain endpoint) and caches the result itself.
+ *
+ * Explaining is for signed-in users only (the same gate the chat's explain
+ * turn applies): signed out, the page asks for a sign-in that returns here,
+ * and requests nothing — not even the cache is read.
  */
 const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
   const router = useRouter();
   const [state, setState] = useState<ExplainState>({ status: 'loading' });
   // Bumped by "Try again" so the effect re-runs the request.
   const [attempt, setAttempt] = useState(0);
+  // "Suggest improvements": the article gives way to an editable copy beside
+  // a form; once a suggestion is sent, the article returns with a thank-you.
+  const [suggesting, setSuggesting] = useState(false);
+  const [suggestionSent, setSuggestionSent] = useState(false);
 
   useEffect(() => {
     pageView(`${ROUTES.EXPLAIN}/${shabadId}`);
   }, [shabadId]);
 
   useEffect(() => {
+    if (!hasSessionToken()) {
+      setState({ status: 'login_required' });
+      return undefined;
+    }
+
     const cached = readCachedExplanation(shabadId);
     if (cached) {
       setState({ status: 'ready', explanation: cached });
@@ -77,6 +94,12 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
     router.push(toShabadURL({ shabad: { shabadId } }));
   };
 
+  const startSuggesting = () => {
+    clickEvent({ action: ACTIONS.EXPLAIN_SUGGEST_CLICKED, label: `shabad:${shabadId}` });
+    setSuggestionSent(false);
+    setSuggesting(true);
+  };
+
   const backButton = (
     <PrimaryButton
       variant="outline"
@@ -103,9 +126,24 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
   }, [firstLine]);
 
   return (
-    <main className="explain-page">
+    <main className={cn('explain-page', suggesting && 'explain-page--suggesting')}>
       <header className="explain-page__header">
-        <div className="explain-page__toolbar">{backButton}</div>
+        <div className="explain-page__toolbar">
+          {backButton}
+          {state.status === 'ready' && !suggesting && (
+            <PrimaryButton
+              variant="outline"
+              size="sm"
+              shape="circle"
+              type="button"
+              className="explain-page__suggest"
+              leftIcon={<Icon name="edit" className="sui-icon--sm" />}
+              onClick={startSuggesting}
+            >
+              Suggest improvements
+            </PrimaryButton>
+          )}
+        </div>
         <p className="explain-page__eyebrow">Khalis AI · Shabad explained</p>
         {firstLine ? (
           <h1 className="explain-page__title explain-page__title--gurmukhi">{firstLine}</h1>
@@ -116,6 +154,7 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
           An explanation to read alongside the Shabad and the teeka, not in
           place of them.
         </p>
+        <p className="explain-page__meta">{KHALIS_AI_DISCLAIMER}</p>
       </header>
 
       {/* The same paced status the chat shows for an explain turn (the
@@ -124,6 +163,23 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
         <div className="explain-page__state">
           <KhalisAiExplainProgress className="explain-page__progress" />
           <Skeleton count={4} width="100%" />
+        </div>
+      )}
+
+      {state.status === 'login_required' && (
+        <div className="explain-page__state explain-page__state--error" role="alert">
+          <p className="explain-page__state-text">
+            Sign in to use Explain this Shabad. It is only available to signed-in users.
+          </p>
+          <PrimaryButton
+            variant="default"
+            size="sm"
+            shape="circle"
+            type="button"
+            onClick={() => loginWithSso()}
+          >
+            Sign in to continue
+          </PrimaryButton>
         </div>
       )}
 
@@ -153,8 +209,25 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
         </div>
       )}
 
-      {state.status === 'ready' && (
+      {state.status === 'ready' && suggesting && (
+        <ShabadExplainSuggest
+          shabadId={shabadId}
+          explanation={state.explanation}
+          onCancel={() => setSuggesting(false)}
+          onSubmitted={() => {
+            setSuggesting(false);
+            setSuggestionSent(true);
+          }}
+        />
+      )}
+
+      {state.status === 'ready' && !suggesting && (
         <>
+          {suggestionSent && (
+            <p className="explain-page__notice" role="status">
+              Thank you — your suggestion has been sent for review.
+            </p>
+          )}
           <ShabadExplain explanation={state.explanation} />
           <footer className="explain-page__footer">{backButton}</footer>
         </>

@@ -85,6 +85,9 @@ describe('emptyTurnMessage', () => {
       expect(
         emptyTurnMessage({ status: 'error', code: 'INVALID_EXPLAIN_COMMAND', message: 'Type /explain…' }),
       ).toBe('Type /explain…');
+      expect(
+        emptyTurnMessage({ status: 'error', code: 'LOGIN_REQUIRED', message: 'Sign in to use…' }),
+      ).toBe('Sign in to use…');
     });
 
     it('reads a failure with no code as the request not getting through', () => {
