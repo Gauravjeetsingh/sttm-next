@@ -1,29 +1,29 @@
 import React from 'react';
-import PropTypes from 'prop-types';
-import Fetch from '../components/Fetch';
+import Fetch, { type FetchState } from '../components/Fetch';
 import { throwError } from '../util';
 import { Stub } from './Search/Layout';
 
-const PageLoader = ({ url, children }) => {
+interface PageLoaderProps {
+  url: string;
+  /** Called with `loading` set while loading, then with the `data`. */
+  children: (state: { loading: boolean; data: FetchState['data'] }) => React.ReactNode;
+}
+
+const PageLoader = ({ url, children }: PageLoaderProps) => {
   if (url) {
     return (
       <Fetch url={url}>
         {({ data, error, loading }) =>
           loading
-            ? children({ loading })
+            ? children({ loading, data: undefined })
             : error
               ? throwError("Can't load page", error)
-              : children({ data })
+              : children({ loading, data })
         }
       </Fetch>
     );
   }
   return <Stub />
-};
-
-PageLoader.propTypes = {
-  url: PropTypes.string.isRequired,
-  children: PropTypes.func.isRequired,
 };
 
 export default PageLoader;

@@ -36,6 +36,15 @@ interface ShabadData {
   hideAddButton?: boolean;
   nav?: { previous?: number | string; next?: number | string };
   isMultiPage?: boolean;
+  /** Multi View (multiple shabads on one page): `gurbani` holds every shabad's
+   *  verses in sequence so Present shows them all, and the layout header
+   *  (ShabadMeta) is suppressed since ListOfShabads renders its own per-shabad
+   *  meta. */
+  isMultiView?: boolean;
+  /** Multi View only: the shabads kept as structured groups so full-screen
+   *  (Present) can render each with its own header + divider instead of one
+   *  undifferentiated verse run. */
+  multiViewShabads?: { info: any; nav?: any; verses: any[] }[];
 }
 
 interface RephrasedTranslation {
@@ -60,7 +69,9 @@ const DEFAULT_REVIEW_ELIGIBILITY: ReviewEligibility = {
 
 interface ShabadContextValue {
   shabadData: ShabadData | null;
-  setShabadData: (data: ShabadData) => void;
+  // Accepts null to clear the context — e.g. on unmount, so a stale single
+  // shabad doesn't leak into the Multi View page's header / full-screen.
+  setShabadData: (data: ShabadData | null) => void;
   handleCopyAll: () => void;
   handleEmbed: () => void;
   rephrasedTranslation: RephrasedTranslation | null;
@@ -92,6 +103,8 @@ interface ShabadContextValue {
   regenerateForShabad: (turnId: string, banidbShabadId: string) => void;
   /** The reader's vote on a turn's answer, sent to the backend. */
   rateTurn: (turnId: string, feedback: TurnFeedback) => Promise<void>;
+  /** Answer a message that was routed to /find as a question instead. */
+  answerInstead: (turnId: string) => void;
 }
 
 const ShabadContext = createContext<ShabadContextValue>({
@@ -116,6 +129,7 @@ const ShabadContext = createContext<ShabadContextValue>({
   explainShabad: () => {},
   regenerateForShabad: () => {},
   rateTurn: () => Promise.resolve(),
+  answerInstead: () => {},
 });
 
 export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -136,6 +150,7 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     explain: explainShabad,
     regenerate: regenerateForShabad,
     rate: rateTurn,
+    answerInstead,
   } = useKhalisAiConversation();
 
   const translationLanguages = useSelector((state: { translationLanguages: string[] }) => state.translationLanguages);
@@ -230,7 +245,8 @@ export const ShabadProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     explainShabad,
     regenerateForShabad,
     rateTurn,
-  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility, isDeepDivePicking, conversation, currentTurn, conversationHydrated, startConversation, askFollowUp, resetConversation, explainShabad, regenerateForShabad, rateTurn]);
+    answerInstead,
+  }), [shabadData, handleCopyAll, handleEmbed, rephrasedTranslation, isRephrasedTranslationLoading, reviewEligibility, isDeepDivePicking, conversation, currentTurn, conversationHydrated, startConversation, askFollowUp, resetConversation, explainShabad, regenerateForShabad, rateTurn, answerInstead]);
 
   return (
     <ShabadContext.Provider value={value}>

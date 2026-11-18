@@ -1,6 +1,5 @@
 import type { GurbaniVerse } from '@/types/shabad';
 import React from 'react';
-import PropTypes from 'prop-types';
 import ShabadContent from '../../components/ShabadContent';
 import { buildApiUrl } from '@sttm/banidb';
 import { SYNC_TYPES, TEXTS } from '../../constants';
@@ -41,15 +40,6 @@ interface ViewerState {
 }
 
 export default class Viewer extends React.PureComponent<ViewerProps, ViewerState> {
-  /**
-   * @typedef {object} ViewerProps
-   * @property {{ shabadid: number, highlight: number }} data
-   */
-  static propTypes = {
-    data: PropTypes.object.isRequired,
-    showFullScreen: PropTypes.bool,
-  };
-
   state: ViewerState = {
     response: null,
     type: null,

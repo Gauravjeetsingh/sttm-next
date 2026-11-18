@@ -5,6 +5,9 @@ import { explainStageLabel } from '@/util/explain-progress';
 
 interface KhalisAiExplainProgressProps {
   className?: string;
+  /** A fixed status in place of the paced explain stages, for another
+   *  command that streams no progress (/find). */
+  label?: string;
 }
 
 /**
@@ -18,6 +21,7 @@ interface KhalisAiExplainProgressProps {
  */
 export const KhalisAiExplainProgress: React.FC<KhalisAiExplainProgressProps> = ({
   className,
+  label,
 }) => {
   // One run per mount: the clock starts when the wait does, and a retry
   // remounts it.
@@ -37,7 +41,7 @@ export const KhalisAiExplainProgress: React.FC<KhalisAiExplainProgressProps> = (
         </span>
         {/* A live region, so a screen reader hears the label move on. */}
         <span className="khalis-ai-thinking__status" role="status">
-          {explainStageLabel(elapsedMs)}
+          {label ?? explainStageLabel(elapsedMs)}
         </span>
       </div>
     </div>

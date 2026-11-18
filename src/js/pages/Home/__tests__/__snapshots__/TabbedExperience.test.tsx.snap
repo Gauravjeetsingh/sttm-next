@@ -61,27 +61,36 @@ exports[`Home — snapshots snapshot: Ask Khalis AI tab active 1`] = `
           data-testid="tab-panel-1"
         >
           <div
-            class="ask-khalis-ai ask-khalis-ai--empty search-bar-with-voice"
-            data-testid="ask-search-bar"
-            data-variant="chat"
+            class="ask-khalis-ai-field"
           >
-            <textarea
-              data-testid="ask-input"
-              placeholder="Ask a question from Gurbani..."
-            />
-            <button
-              data-testid="mic-btn"
-              type="button"
+            <div
+              class="ask-khalis-ai ask-khalis-ai--empty search-bar-with-voice"
+              data-testid="ask-search-bar"
+              data-variant="chat"
             >
-              Mic
-            </button>
-            <button
-              data-testid="ask-submit"
-              type="button"
-            >
-              Search
-            </button>
+              <textarea
+                data-testid="ask-input"
+                placeholder="Ask a question from Gurbani, or type /find to search for a Shabad..."
+              />
+              <button
+                data-testid="mic-btn"
+                type="button"
+              >
+                Mic
+              </button>
+              <button
+                data-testid="ask-submit"
+                type="button"
+              >
+                Search
+              </button>
+            </div>
           </div>
+          <p
+            class="khalis-ai-composer-footnote"
+          >
+            Khalis AI can make mistakes. Please check answers against Gurbani and its translations.
+          </p>
         </div>
       </div>
     </form>
@@ -119,8 +128,6 @@ exports[`Home — snapshots snapshot: Ask Khalis AI tab active 1`] = `
       <a
         class="banner-glass-link"
         href="https://sikhitothemax.org"
-        rel="noopener noreferrer"
-        target="_blank"
       >
         Go back to old version
       </a>
@@ -190,27 +197,36 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with filters selected 1`] = 
           data-testid="tab-panel-1"
         >
           <div
-            class="ask-khalis-ai ask-khalis-ai--empty search-bar-with-voice"
-            data-testid="ask-search-bar"
-            data-variant="chat"
+            class="ask-khalis-ai-field"
           >
-            <textarea
-              data-testid="ask-input"
-              placeholder="Ask a question from Gurbani..."
-            />
-            <button
-              data-testid="mic-btn"
-              type="button"
+            <div
+              class="ask-khalis-ai ask-khalis-ai--empty search-bar-with-voice"
+              data-testid="ask-search-bar"
+              data-variant="chat"
             >
-              Mic
-            </button>
-            <button
-              data-testid="ask-submit"
-              type="button"
-            >
-              Search
-            </button>
+              <textarea
+                data-testid="ask-input"
+                placeholder="Ask a question from Gurbani, or type /find to search for a Shabad..."
+              />
+              <button
+                data-testid="mic-btn"
+                type="button"
+              >
+                Mic
+              </button>
+              <button
+                data-testid="ask-submit"
+                type="button"
+              >
+                Search
+              </button>
+            </div>
           </div>
+          <p
+            class="khalis-ai-composer-footnote"
+          >
+            Khalis AI can make mistakes. Please check answers against Gurbani and its translations.
+          </p>
         </div>
       </div>
     </form>
@@ -248,8 +264,6 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with filters selected 1`] = 
       <a
         class="banner-glass-link"
         href="https://sikhitothemax.org"
-        rel="noopener noreferrer"
-        target="_blank"
       >
         Go back to old version
       </a>
@@ -319,27 +333,36 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with voice error state 1`] =
           data-testid="tab-panel-1"
         >
           <div
-            class="ask-khalis-ai ask-khalis-ai--empty search-bar-with-voice"
-            data-testid="ask-search-bar"
-            data-variant="chat"
+            class="ask-khalis-ai-field"
           >
-            <textarea
-              data-testid="ask-input"
-              placeholder="Ask a question from Gurbani..."
-            />
-            <button
-              data-testid="mic-btn"
-              type="button"
+            <div
+              class="ask-khalis-ai ask-khalis-ai--empty search-bar-with-voice"
+              data-testid="ask-search-bar"
+              data-variant="chat"
             >
-              Mic
-            </button>
-            <button
-              data-testid="ask-submit"
-              type="button"
-            >
-              Search
-            </button>
+              <textarea
+                data-testid="ask-input"
+                placeholder="Ask a question from Gurbani, or type /find to search for a Shabad..."
+              />
+              <button
+                data-testid="mic-btn"
+                type="button"
+              >
+                Mic
+              </button>
+              <button
+                data-testid="ask-submit"
+                type="button"
+              >
+                Search
+              </button>
+            </div>
           </div>
+          <p
+            class="khalis-ai-composer-footnote"
+          >
+            Khalis AI can make mistakes. Please check answers against Gurbani and its translations.
+          </p>
         </div>
       </div>
     </form>
@@ -377,8 +400,6 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with voice error state 1`] =
       <a
         class="banner-glass-link"
         href="https://sikhitothemax.org"
-        rel="noopener noreferrer"
-        target="_blank"
       >
         Go back to old version
       </a>
@@ -489,8 +510,6 @@ exports[`Home — snapshots snapshot: Search tab active 1`] = `
       <a
         class="banner-glass-link"
         href="https://sikhitothemax.org"
-        rel="noopener noreferrer"
-        target="_blank"
       >
         Go back to old version
       </a>
@@ -560,29 +579,38 @@ exports[`Home — snapshots snapshot: long question text layout 1`] = `
           data-testid="tab-panel-1"
         >
           <div
-            class="ask-khalis-ai search-bar-with-voice"
-            data-testid="ask-search-bar"
-            data-variant="chat"
+            class="ask-khalis-ai-field"
           >
-            <textarea
-              data-testid="ask-input"
-              placeholder="Ask a question from Gurbani..."
+            <div
+              class="ask-khalis-ai search-bar-with-voice"
+              data-testid="ask-search-bar"
+              data-variant="chat"
             >
-              What does Guru Nanak Dev Ji say about the importance of meditation and remembering Waheguru in daily life, especially during the early morning hours of Amrit Vela, and how can one incorporate these teachings into a modern lifestyle while maintaining the spiritual discipline described in Japji Sahib?
-            </textarea>
-            <button
-              data-testid="mic-btn"
-              type="button"
-            >
-              Mic
-            </button>
-            <button
-              data-testid="ask-submit"
-              type="button"
-            >
-              Search
-            </button>
+              <textarea
+                data-testid="ask-input"
+                placeholder="Ask a question from Gurbani, or type /find to search for a Shabad..."
+              >
+                What does Guru Nanak Dev Ji say about the importance of meditation and remembering Waheguru in daily life, especially during the early morning hours of Amrit Vela, and how can one incorporate these teachings into a modern lifestyle while maintaining the spiritual discipline described in Japji Sahib?
+              </textarea>
+              <button
+                data-testid="mic-btn"
+                type="button"
+              >
+                Mic
+              </button>
+              <button
+                data-testid="ask-submit"
+                type="button"
+              >
+                Search
+              </button>
+            </div>
           </div>
+          <p
+            class="khalis-ai-composer-footnote"
+          >
+            Khalis AI can make mistakes. Please check answers against Gurbani and its translations.
+          </p>
         </div>
       </div>
     </form>
@@ -620,8 +648,6 @@ exports[`Home — snapshots snapshot: long question text layout 1`] = `
       <a
         class="banner-glass-link"
         href="https://sikhitothemax.org"
-        rel="noopener noreferrer"
-        target="_blank"
       >
         Go back to old version
       </a>

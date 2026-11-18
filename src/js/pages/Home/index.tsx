@@ -17,6 +17,7 @@ import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo, Icon } fr
 import { AskKhalisAI } from '@/components/Search/AskKhalisAI';
 import { BetaBadge } from '@/components/BetaBadge';
 import { useSyncShortcuts } from '@/hooks/use-sync-shortcuts';
+import { KHALIS_AI_DISCLAIMER } from '@/constants/khalis-ai';
 
 interface DoodleData {
   // Daily artwork hosted on S3. Width/Height are intrinsic dimensions
@@ -270,6 +271,7 @@ const Home: React.FC<HomeProps> = ({ history }) => {
                   <AskKhalisAI
                     className="search-bar-with-voice"
                     wrapperVariant={searchWrapperVariant}
+                    footnote={KHALIS_AI_DISCLAIMER}
                   />
                 </FatehTabPanel>
               </FatehTabs>

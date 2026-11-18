@@ -5,6 +5,7 @@ import {
   DEFAULT_SEARCH_RAAG,
 } from '../../constants';
 
+import { unicode } from 'anvaad-js';
 import { objectToQueryParams } from '../misc';
 import { ROUTES } from '@/routes';
 interface IToSearchURLArguments {
@@ -28,7 +29,9 @@ export const toSearchURL = ({
   autoDetectGurmukhi,
 }: IToSearchURLArguments) => {
   const params: Record<string, string | number> = {
-    q,
+    // Normalize to the ASCII (Gurbani font) encoding: the search page reads
+    // `q` straight off the URL and forwards it to the API.
+    q: unicode(q, true),
     type,
     source,
     writer,

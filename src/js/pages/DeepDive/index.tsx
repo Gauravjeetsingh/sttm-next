@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { PrimaryButton, Icon } from '@khalisfoundation/sikhi-ui';
 
 import { DeepDive as DeepDiveArticle } from '@/components/DeepDive/DeepDive';
+import { KHALIS_AI_DISCLAIMER } from '@/constants/khalis-ai';
 import { ROUTES } from '@/routes';
 import { toShabadURL } from '@/util';
 import { clickEvent, pageView, ACTIONS } from '@/util/analytics';
@@ -216,6 +217,9 @@ const DeepDive: React.FC<DeepDiveProps> = ({ verseIds, shabadHint = null }) => {
             Gurbani that reinforces or develops what{' '}
             {several ? 'these lines teach' : 'this line teaches'}, based on
             Prof. Sahib Singh&apos;s translation.
+          </p>
+          <p className="deep-dive-page__meta">
+            {KHALIS_AI_DISCLAIMER}
           </p>
         </header>
 

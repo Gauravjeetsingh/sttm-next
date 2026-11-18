@@ -28,12 +28,14 @@ import { readCachedExplanation } from '@/util/explain-cache';
 import { EXPLANATION } from '@/util/test-fixtures/explain';
 import {
   INVALID_EXPLAIN_COMMAND,
+  LOGIN_REQUIRED,
   SHABAD_NOT_FOUND,
   parseExplainCommand,
   useKhalisAiConversation,
 } from '../use-khalis-ai-turn';
 
 const VERSES = [{ gurmukhi: 'ਸਤਿਗੁਰ', puu_ss: 'ਅਰਥ', translation: 'English' }];
+const TOKEN_KEY = '__khalis_auth_token__';
 
 describe('useKhalisAiConversation — /explain turns', () => {
   beforeEach(() => {
@@ -43,6 +45,33 @@ describe('useKhalisAiConversation — /explain turns', () => {
     // Settled turns are persisted, and the hook rehydrates them on mount — so
     // without this each test would start with the previous test's thread.
     window.localStorage.clear();
+    // Explaining is for signed-in users; the signed-out cases clear this.
+    window.localStorage.setItem(TOKEN_KEY, 'test-token');
+  });
+
+  describe('signed out', () => {
+    beforeEach(() => window.localStorage.removeItem(TOKEN_KEY));
+
+    it('asks the reader to sign in instead of explaining', () => {
+      const { result } = renderHook(() => useKhalisAiConversation());
+      act(() => result.current.explain(189, VERSES));
+      expect(result.current.turns[0]).toMatchObject({
+        question: '/explain 189',
+        status: 'error',
+        code: LOGIN_REQUIRED,
+        message: expect.stringMatching(/sign in/iu),
+      });
+      expect(mockFetchExplanation).not.toHaveBeenCalled();
+    });
+
+    it('gates a typed command the same way, without fetching the shabad', () => {
+      const { result } = renderHook(() => useKhalisAiConversation());
+      act(() => result.current.ask('/explain 23'));
+      expect(result.current.turns[0]).toMatchObject({ status: 'error', code: LOGIN_REQUIRED });
+      expect(mockLoadExplainVerses).not.toHaveBeenCalled();
+      expect(mockFetchExplanation).not.toHaveBeenCalled();
+      expect(mockAskTurn).not.toHaveBeenCalled();
+    });
   });
 
   it('posts the slash command as the user message', async () => {
@@ -155,5 +184,38 @@ describe('parseExplainCommand', () => {
   it('leaves an ordinary question alone', () => {
     expect(parseExplainCommand('explain shabad 23')).toBeNull();
     expect(parseExplainCommand('What is seva?')).toBeNull();
+  });
+});
+
+describe('useKhalisAiConversation — restoring saved /explain turns', () => {
+  const saved = (explanation: unknown) => ({
+    id: 'turn-1',
+    question: '/explain 189',
+    status: 'answered',
+    explanation,
+    selectedShabadId: '189',
+  });
+
+  const restore = (turn: unknown) => {
+    window.localStorage.clear();
+    window.localStorage.setItem(TOKEN_KEY, 'test-token');
+    window.localStorage.setItem('khalis-ai:conversation', JSON.stringify([turn]));
+    window.localStorage.setItem('khalis-ai:conversation-auth', 'in');
+    return renderHook(() => useKhalisAiConversation());
+  };
+
+  it('restores an explanation saved in the current shape', async () => {
+    const { result } = restore(saved(EXPLANATION));
+    await waitFor(() => expect(result.current.hydrated).toBe(true));
+    expect(result.current.turns).toHaveLength(1);
+    expect(result.current.turns[0].explanation?.teaching).toBe(EXPLANATION.teaching);
+  });
+
+  it('drops an explanation saved under the old shape instead of crashing on it', async () => {
+    const { result } = restore(
+      saved({ summary: 'old', verses: [], key_takeaways: [], daily_routine: [] }),
+    );
+    await waitFor(() => expect(result.current.hydrated).toBe(true));
+    expect(result.current.turns).toEqual([]);
   });
 });

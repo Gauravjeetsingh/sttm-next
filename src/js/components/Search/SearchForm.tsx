@@ -1,9 +1,7 @@
 import React from 'react';
-import PropTypes from 'prop-types';
+import { unicode } from 'anvaad-js';
 
 import {
-  TYPES,
-  SOURCES,
   LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE,
   LOCAL_STORAGE_KEY_FOR_SEARCH_TYPE,
   LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER,
@@ -15,6 +13,7 @@ import {
   SEARCH_TYPES,
   SEARCH_TYPES_NOT_ALLOWED_KEYS,
   SOURCES_WITH_ANG,
+  toSearchSource,
   DEFAULT_SEARCH_WRITER,
   DEFAULT_SEARCH_WRITERS,
   DEFAULT_SEARCH_RAAG,
@@ -50,6 +49,7 @@ interface SearchFormProps {
   defaultWriter?: number | string;
   defaultRaag?: string;
   defaultAutoDetectGurmukhi?: boolean;
+  /** Fields whose change submits the form; needs `onSubmit`. */
   submitOnChangeOf?: Array<'type' | 'source' | 'query' | 'writer' | 'raag'>;
   onSubmit?: (
     state: Pick<SearchFormState, 'source' | 'type' | 'query' | 'writer'>
@@ -112,59 +112,6 @@ export default class SearchForm extends React.PureComponent<
   private currentPlaceholderIndex = 0;
   private _mounted = false;
 
-  /**
-   * @typedef {object} SearchFormRenderProps
-   * @property {string} pattern attribute of input field
-   * @property {string} title of input field
-   * @property {string} className className of input field
-   * @property {string} action of form
-   * @property {string} name of input field
-   * @property {string} inputType Search type chosen by used
-   * @property {function} setGurmukhiKeyboardVisibilityAs
-   * @property {function} setQueryAs
-   * @property {function} handleSearchChange
-   * @property {function} handleSearchSourceChange
-   * @property {function} handleSearchTypeChange
-   * @property {function} handleSearchWriterChange
-   * @property {function} handleReset
-   * @property {function} handleSubmit
-   *
-   * @typedef {object} SearchFormProps
-   * @property {SearchFormRenderProps => React.Element} children as a function
-   * @property {string} defaultQuery to initialize with
-   * @property {number} defaultType to initialize with
-   * @property {string} defaultSource to initiaize with
-   * @property {number} defaultWriter to intilaize with
-   * @property {Array<'type'|'source'|'query'|'writer'>} submitOnChangeOf given fields
-   * @property {function} onSubmit event handler
-   *
-   * @static
-   * @memberof SearchForm
-   */
-  static propTypes = {
-    children: PropTypes.func.isRequired,
-    defaultQuery: PropTypes.string,
-    defaultType: PropTypes.oneOf(
-      Object.keys(TYPES).map((type) => parseInt(type))
-    ),
-    defaultSource: PropTypes.oneOf(Object.keys(SOURCES)),
-    defaultWriter: PropTypes.number,
-    defaultAutoDetectGurmukhi: PropTypes.string,
-    submitOnChangeOf: PropTypes.arrayOf(
-      PropTypes.oneOf(['type', 'source', 'query', 'writer'])
-    ),
-    onSubmit: (props: any) => {
-      if (
-        props.submitOnChangeOf.length !== 0 &&
-        typeof props.onSubmit !== 'function'
-      ) {
-        return new Error(
-          `"onSubmit" is required when "submitOnChange" isn't empty`
-        );
-      }
-    },
-  };
-
   state = {
     displayGurmukhiKeyboard: false,
     query: this.props.defaultQuery ?? '',
@@ -175,10 +122,10 @@ export default class SearchForm extends React.PureComponent<
         LOCAL_STORAGE_KEY_FOR_SEARCH_TYPE,
         DEFAULT_SEARCH_TYPE
       ),
-    source:
-      this.props.defaultSource ||
-      localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE) ||
+    source: toSearchSource(
+      this.props.defaultSource || localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_SOURCE),
       DEFAULT_SEARCH_SOURCE,
+    ),
     writer: String(
       this.props.defaultWriter ||
         localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SEARCH_WRITER) ||
@@ -711,6 +658,12 @@ export default class SearchForm extends React.PureComponent<
         displayGurmukhiKeyboard: !prevState.autoDetectGurmukhi
           ? prevState.displayGurmukhiKeyboard
           : false,
+        // Gurmukhi mode renders the input as Unicode, so the query may hold
+        // Unicode; switching to English shows the raw value, so normalize it
+        // back to the ASCII (Gurbani font) encoding.
+        query: prevState.autoDetectGurmukhi
+          ? unicode(prevState.query, true)
+          : prevState.query,
       }),
       () => {
         this.currentPlaceholderIndex = 0;

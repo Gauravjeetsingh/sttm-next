@@ -1,15 +1,18 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { askTurn, regenerateTurn, resetKhalisAiSession, sendTurnFeedback, TurnEvent, TurnStage, KhalisAiQuotaError, type QuotaInfo, type SupportResources, type TurnFeedback } from '@/util/khalis-ai-api';
 import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from '@/util/khalis-ai-ids';
-import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN } from '@/constants';
+import { hasSessionToken } from '@/util/auth';
 import {
   fetchShabadExplanation,
   loadExplainVerses,
   ShabadNotFoundError,
+  toShabadExplanation,
   type ExplainVerseInput,
   type ShabadExplanation,
 } from '@/util/explain-api';
 import { cacheExplanation } from '@/util/explain-cache';
+import { findShabads, type FoundShabad } from '@/util/find-api';
+import { routeMessage } from '@/util/route-api';
 import {
   appendThinkingStep,
   closeLastThinkingStep,
@@ -79,6 +82,13 @@ export interface KhalisAiTurnState {
   // Set only on a `/explain <shabadId>` turn: the structured explanation from the
   // explain endpoint, rendered in place of the usual grounded answer.
   explanation?: ShabadExplanation | null;
+  // Set only on a `/find <description>` turn: the Shabads the description
+  // matched, best first. The first is also the turn's selectedShabadId.
+  foundShabads?: FoundShabad[] | null;
+  // Set when a plain message was routed to /find because it reads as a search
+  // for a Shabad or Bani rather than a question. The reader can still ask for
+  // an answer instead.
+  routedToFind?: boolean;
   // Append-only record of the passes this turn took, built from the progress
   // events' `detail`. Kept after the turn settles so the answer can be read
   // back against how it was reached. Empty for an explain turn, which answers
@@ -329,11 +339,40 @@ export function parseExplainCommand(question: string): ExplainCommand | null {
   return /^\d+$/u.test(arg) ? { shabadId: Number(arg) } : { invalid: true };
 }
 
+/** Whether a turn is a find command. Like an explain turn it is answered by
+ *  its own endpoint, not the chat backend. */
+export const isFindTurn = (turn: Pick<ConversationTurn, 'question' | 'routedToFind'>) =>
+  turn.routedToFind === true || /^\/find(?:\s|$)/iu.test(turn.question);
+
+// "/find tu thakur tum peh ardas" typed into the composer. Everything after
+// the command is the reader's description of the Shabad.
+const FIND_COMMAND = /^\/find(?:\s+([\s\S]*))?$/iu;
+
+export type FindCommand = { query: string } | { invalid: true };
+
+/** Reads a find command out of a typed question; null when it is not one. */
+export function parseFindCommand(question: string): FindCommand | null {
+  const match = FIND_COMMAND.exec(question.trim());
+  if (!match) return null;
+  const query = match[1]?.trim() ?? '';
+  return query ? { query } : { invalid: true };
+}
+
 // Client-side reasons an explain command ends without an explanation. Not
 // backend codes: the copy is composed here (it names the id) and shown as-is
 // by util/ai-turn-notice.
 export const SHABAD_NOT_FOUND = 'SHABAD_NOT_FOUND';
 export const INVALID_EXPLAIN_COMMAND = 'INVALID_EXPLAIN_COMMAND';
+export const LOGIN_REQUIRED = 'LOGIN_REQUIRED';
+export const INVALID_FIND_COMMAND = 'INVALID_FIND_COMMAND';
+
+/** What a signed-out reader is told when they try to explain a shabad. */
+export const LOGIN_REQUIRED_MESSAGE =
+  'Sign in to use Explain this Shabad. It is only available to signed-in users.';
+
+/** Shown when a find matched nothing. */
+export const FIND_NO_MATCH_MESSAGE =
+  'No shabad matched that description. Try other words you remember, or add the raag, writer or Ang.';
 
 export interface KhalisAiConversation {
   turns: ConversationTurn[];
@@ -362,6 +401,9 @@ export interface KhalisAiConversation {
    *  with the turn. Rejects when the backend refuses it (rate limit, session
    *  gone); the turn is left as it was. No-op for a turn with no answer. */
   rate: (turnId: string, feedback: TurnFeedback) => Promise<void>;
+  /** A turn routed to /find that the reader wants answered as a question
+   *  instead: re-sent to the chat backend in place. No-op for other turns. */
+  answerInstead: (turnId: string) => void;
 }
 
 function conversationTurnId(): string {
@@ -385,14 +427,7 @@ const CONVERSATION_AUTH_KEY = 'khalis-ai:conversation-auth';
 // the resolved `user`, so it's stable from first paint and unaffected by the
 // async /user fetch.
 function currentAuthStamp(): 'in' | 'out' {
-  try {
-    if (typeof window === 'undefined') return 'out';
-    const stored = window.localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN);
-    const queryToken = new URLSearchParams(window.location.search).get('token');
-    return stored || queryToken ? 'in' : 'out';
-  } catch {
-    return 'out';
-  }
+  return hasSessionToken() ? 'in' : 'out';
 }
 
 // A turn is worth persisting only once it reaches a terminal state — a
@@ -427,7 +462,12 @@ function loadStoredTurns(): ConversationTurn[] {
         groundedVerseIds: Array.isArray(t.groundedVerseIds) ? t.groundedVerseIds : [],
         relatedShabadIds: Array.isArray(t.relatedShabadIds) ? t.relatedShabadIds : [],
         relatedVerseIds: t.relatedVerseIds ?? {},
-      }));
+        ...(t.explanation ? { explanation: toShabadExplanation(t.explanation) } : {}),
+      }))
+      // An explanation saved under the old schema (summary / verses /
+      // key_takeaways) normalises to nothing the preview can show, so that
+      // turn is dropped rather than restored.
+      .filter((t) => !t.explanation || t.explanation.teaching || t.explanation.passages.length);
   } catch {
     return [];
   }
@@ -532,6 +572,10 @@ export function useKhalisAiConversation(): KhalisAiConversation {
   // from the explain endpoint, which bypasses runFor entirely: no tester
   // routing, no legacy fallback, no backend chat session. `load` supplies the
   // verses — the reading pane's own, or a fetch by id for a typed command.
+  //
+  // Explaining is for signed-in users only. A signed-out reader still gets the
+  // command posted as their message, answered by a sign-in notice in place of
+  // the explanation (see KhalisAiEmptyTurn), and nothing is requested.
   const runExplain = useCallback(
     (
       shabadId: number,
@@ -540,6 +584,18 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     ) => {
       const id = conversationTurnId();
       const question = explainCommand(shabadId);
+      if (!hasSessionToken()) {
+        const notice: ConversationTurn = {
+          id,
+          question,
+          ...INITIAL,
+          status: 'error',
+          code: LOGIN_REQUIRED,
+          message: LOGIN_REQUIRED_MESSAGE,
+        };
+        setTurns((prev) => (replace ? [notice] : [...prev, notice]));
+        return;
+      }
       const turn: ConversationTurn = { id, question, ...INITIAL, status: 'loading' };
       setTurns((prev) => (replace ? [turn] : [...prev, turn]));
 
@@ -589,6 +645,146 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     [],
   );
 
+  // Answers an existing (loading) turn from the find endpoint. `otherwise`
+  // takes over when the find comes back empty or fails (a routed message that
+  // was a question after all); without it those show as a no-match or error.
+  const findInto = useCallback((id: string, query: string, otherwise?: () => void) => {
+    const controller = new AbortController();
+    controllersRef.current.set(id, controller);
+
+    findShabads(query, controller.signal)
+      .then((found) => {
+        if (found.length === 0 && otherwise) {
+          otherwise();
+          return;
+        }
+        setTurns((prev) =>
+          prev.map((t) =>
+            t.id !== id
+              ? t
+              : found.length === 0
+                ? { ...t, status: 'no_match', message: FIND_NO_MATCH_MESSAGE, foundShabads: [] }
+                : // The best match becomes the turn's shabad, so the reading
+                  // pane opens it the way an answered question does.
+                  {
+                    ...t,
+                    status: 'answered',
+                    foundShabads: found,
+                    selectedShabadId: found[0].shabadId,
+                    groundedVerseId: found[0].verseId ? Number(found[0].verseId) : null,
+                    groundedVerseIds: found[0].verseId ? [Number(found[0].verseId)] : [],
+                  },
+          ),
+        );
+      })
+      .catch((error: Error) => {
+        if (error?.name === 'AbortError') return;
+        if (otherwise) {
+          otherwise();
+          return;
+        }
+        setTurns((prev) =>
+          prev.map((t) =>
+            t.id === id ? { ...t, status: 'error', code: null, message: error?.message ?? null } : t,
+          ),
+        );
+      })
+      .finally(() => {
+        // `otherwise` may have started a new request for this turn.
+        if (controllersRef.current.get(id) === controller) controllersRef.current.delete(id);
+      });
+  }, []);
+
+  // Appends (or, replacing the thread, begins) a find turn and answers it from
+  // the find endpoint. Open to every reader: a find is a lookup, not an answer,
+  // so it isn't held back for sign-in the way explain is.
+  const runFind = useCallback((question: string, query: string, replace: boolean) => {
+    const id = conversationTurnId();
+    const turn: ConversationTurn = { id, question, ...INITIAL, status: 'loading' };
+    setTurns((prev) => (replace ? [turn] : [...prev, turn]));
+    findInto(id, query);
+  }, [findInto]);
+
+  // With routing on, asks whether a plain message is a question or a search for
+  // a Shabad, and answers it the matching way. Every routing failure answers it
+  // as a question, as before.
+  const routeThenRun = useCallback(
+    (id: string, question: string) => {
+      const controller = new AbortController();
+      controllersRef.current.set(id, controller);
+      routeMessage(question, controller.signal)
+        .then((routed) => {
+          if (controller.signal.aborted) return;
+          controllersRef.current.delete(id);
+          if (routed.route === 'find') {
+            setTurns((prev) => prev.map((t) => (t.id === id ? { ...t, routedToFind: true } : t)));
+            // Nothing found: it was probably a question after all, so answer it.
+            findInto(id, routed.query, () => {
+              setTurns((prev) =>
+                prev.map((t) => (t.id === id ? { ...t, routedToFind: false } : t)),
+              );
+              runFor(id, question);
+            });
+          } else {
+            runFor(id, question);
+          }
+        })
+        .catch(() => {
+          // Cancelled while routing (reset or a new chat): the turn is gone.
+          controllersRef.current.delete(id);
+        });
+    },
+    [findInto, runFor],
+  );
+
+  // Every plain message is routed, signed in or not: find is open to all.
+  const send = useCallback(
+    (id: string, question: string) => routeThenRun(id, question),
+    [routeThenRun],
+  );
+
+  // A routed find the reader would rather have answered: replace it with a
+  // normal question turn, sent straight to the chat backend.
+  const answerInstead = useCallback(
+    (turnLocalId: string) => {
+      const turn = turnsRef.current.find((t) => t.id === turnLocalId);
+      if (!turn?.routedToFind) return;
+      controllersRef.current.get(turnLocalId)?.abort();
+      controllersRef.current.delete(turnLocalId);
+      setTurns((prev) =>
+        prev.map((t) =>
+          t.id === turnLocalId ? { id: t.id, question: t.question, ...INITIAL, status: 'loading' } : t,
+        ),
+      );
+      runFor(turnLocalId, turn.question);
+    },
+    [runFor],
+  );
+
+  // A typed find command, routed away from the chat backend. Returns false
+  // when the question is not one, so the caller sends it on.
+  const handleFindCommand = useCallback(
+    (question: string, replace: boolean): boolean => {
+      const command = parseFindCommand(question);
+      if (!command) return false;
+      if ('invalid' in command) {
+        const turn: ConversationTurn = {
+          id: conversationTurnId(),
+          question,
+          ...INITIAL,
+          status: 'error',
+          code: INVALID_FIND_COMMAND,
+          message: 'Type /find followed by what you remember of the shabad — for example, /find tu thakur tum peh ardas.',
+        };
+        setTurns((prev) => (replace ? [turn] : [...prev, turn]));
+        return true;
+      }
+      runFind(question, command.query, replace);
+      return true;
+    },
+    [runFind],
+  );
+
   // A typed explain command, routed away from the chat backend. Returns false
   // when the question is not one, so the caller sends it as a question.
   const handleExplainCommand = useCallback(
@@ -618,14 +814,15 @@ export function useKhalisAiConversation(): KhalisAiConversation {
       const q = question.trim();
       if (!q) return;
       if (handleExplainCommand(q, false)) return;
+      if (handleFindCommand(q, false)) return;
       const id = conversationTurnId();
       // The daily question limit is enforced server-side (see khalis-ai-quota);
       // the client just sends the turn and renders the 'rate_limited' notice if
       // the server rejects it.
       setTurns((prev) => [...prev, { id, question: q, ...INITIAL, status: 'loading' }]);
-      runFor(id, q);
+      send(id, q);
     },
-    [handleExplainCommand, runFor],
+    [handleExplainCommand, handleFindCommand, send],
   );
 
   const start = useCallback(
@@ -638,11 +835,12 @@ export function useKhalisAiConversation(): KhalisAiConversation {
         return;
       }
       if (handleExplainCommand(q, true)) return;
+      if (handleFindCommand(q, true)) return;
       const id = conversationTurnId();
       setTurns([{ id, question: q, ...INITIAL, status: 'loading' }]);
-      runFor(id, q);
+      send(id, q);
     },
-    [abortAll, handleExplainCommand, runFor],
+    [abortAll, handleExplainCommand, handleFindCommand, send],
   );
 
   const reset = useCallback(() => {
@@ -699,5 +897,5 @@ export function useKhalisAiConversation(): KhalisAiConversation {
 
   const currentTurn = turns.length > 0 ? turns[turns.length - 1] : null;
 
-  return { turns, currentTurn, hydrated, ask, start, reset, explain, regenerate, rate };
+  return { turns, currentTurn, hydrated, ask, start, reset, explain, regenerate, rate, answerInstead };
 }

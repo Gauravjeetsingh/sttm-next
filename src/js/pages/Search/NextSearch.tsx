@@ -19,6 +19,7 @@ import {
   DEFAULT_SEARCH_WRITER,
   DEFAULT_SEARCH_RAAG,
   SEARCH_TYPES,
+  toSearchSource,
 } from '@/constants';
 
 configure({
@@ -32,7 +33,7 @@ export default function NextSearch() {
   const searchParams = useSearchParams();
 
   const type = searchParams.get('type') || String(DEFAULT_SEARCH_TYPE);
-  const source = searchParams.get('source') || String(DEFAULT_SEARCH_SOURCE);
+  const source = toSearchSource(searchParams.get('source'), String(DEFAULT_SEARCH_SOURCE));
   const q = searchParams.get('q') || '';
   const offset = searchParams.get('offset') || '1';
   const writer = searchParams.get('writer') || String(DEFAULT_SEARCH_WRITER);

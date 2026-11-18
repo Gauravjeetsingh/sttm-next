@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { useRouter } from 'next/navigation';
 import { TEXTS } from '@/constants';
 import { pageView } from '@/util/analytics';
@@ -44,10 +43,6 @@ const Layout = ({ data }: { data: { error?: unknown; data?: { errorDescription?:
       source={shabad.shabadInfo.source}
     />
   );
-};
-
-Layout.propTypes = {
-  data: PropTypes.object.isRequired,
 };
 
 export default Layout;

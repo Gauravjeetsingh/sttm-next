@@ -1,10 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useId } from 'react';
 import { useRouter } from 'next/navigation';
 import { SearchBar } from '@khalisfoundation/sikhi-ui';
 import type { SearchBarProps } from '@khalisfoundation/sikhi-ui';
 import { fetchQuota, type QuotaInfo } from '@/util/khalis-ai-api';
-import { useGetUser } from '@/hooks/use-get-user';
-import type { IUser } from '@/types/user';
 // Filters (source / writer / raag) are hidden for Khalis AI for now. The code is
 // kept, commented, so it can be re-enabled — imports, state, the writer/raag
 // fetch, the `filters` object, and the SearchBar props are all commented below.
@@ -13,6 +11,12 @@ import { SEARCH_TYPES } from '@/constants';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 import { markFreshAsk } from '@/util/khalis-ai-fresh-ask';
 import { ROUTES } from '@/routes';
+import {
+  KhalisAiCommandMenu,
+  commandOptionId,
+  matchingCommands,
+  type KhalisAiCommand,
+} from './KhalisAiCommandMenu';
 
 // interface Writer {
 //   writerID: number | string;
@@ -82,12 +86,14 @@ export const AskKhalisAI = ({
   const router = useRouter();
   const [query, setQuery] = useState(defaultQuery);
   const [source] = useState(defaultSource);
+  // The slash-command menu's highlighted option, and whether Escape closed it.
+  const [activeCommand, setActiveCommand] = useState(0);
+  const [commandMenuDismissed, setCommandMenuDismissed] = useState(false);
 
-  // Small "N left today" hint. Fetched read-only (no consume) on mount, and
-  // refreshed shortly after asking a follow-up in place. Shown only to a
-  // logged-in reader: the anonymous allowance is a single question, so a count
-  // tells them nothing the limit notice won't when they hit it.
-  const { user } = useGetUser<IUser>();
+  // Small usage hint ("N% usage left"). Fetched read-only (no consume) on mount,
+  // and refreshed shortly after asking a follow-up in place. Shown to everyone,
+  // logged in or not: anonymous callers have their own daily token budget too,
+  // so the percentage is just as meaningful for them.
   const [quota, setQuota] = useState<QuotaInfo | null>(null);
   const refreshQuota = useCallback(() => {
     fetchQuota().then((q) => {
@@ -147,6 +153,9 @@ export const AskKhalisAI = ({
   const handleChange = (values: Record<string, string | undefined>) => {
     if (values.query !== undefined && values.query !== query) {
       setQuery(values.query);
+      // Typing brings a dismissed command menu back, from its first option.
+      setActiveCommand(0);
+      setCommandMenuDismissed(false);
     }
     // Filters hidden — source/writer/raag changes are commented out.
     // if (values.source !== undefined && values.source !== source) {
@@ -207,51 +216,114 @@ export const AskKhalisAI = ({
   //   onError: (error) => errorEvent({ action: ACTIONS.ASK_VOICE_INPUT_FAILED, label: error }),
   // });
 
+  // Slash commands: a "/" (and the start of a command name) opens a menu of
+  // them above the input. Choosing one fills in the command, ready for what
+  // follows it; Escape closes the menu until the text changes.
+  const commandMenuId = useId();
+  const commands = busy || commandMenuDismissed ? [] : matchingCommands(query);
+  const isCommandMenuOpen = commands.length > 0;
+  const activeIndex = Math.min(activeCommand, commands.length - 1);
+
+  const selectCommand = (command: KhalisAiCommand) => {
+    clickEvent({ action: ACTIONS.ASK_COMMAND_SELECTED, label: command.name });
+    setQuery(`/${command.name} `);
+  };
+
+  // Replaces the SearchBar's own textarea key handling (textareaProps are
+  // spread after it), so its Enter-to-send is kept at the end.
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (isCommandMenuOpen) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        setActiveCommand((activeIndex + step + commands.length) % commands.length);
+        return;
+      }
+      if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') {
+        e.preventDefault();
+        selectCommand(commands[activeIndex]);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setCommandMenuDismissed(true);
+        return;
+      }
+    }
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSearch();
+    }
+  };
+
   const quotaText =
-    user && quota && Number.isFinite(quota.remaining) ? quotaHintText(quota) : null;
+    quota && Number.isFinite(quota.remaining) ? quotaHintText(quota) : null;
 
   return (
     <>
-      <SearchBar
-        // `ask-khalis-ai` opens the box two lines tall wherever the asker is
-        // rendered — home page, search page, side panel — and `--empty` keeps
-        // the end of the box bare until there is something to send, when the
-        // enter key appears (see _search-page.scss).
-        className={[
-          'ask-khalis-ai',
-          !query?.trim() && 'ask-khalis-ai--empty',
-          className,
-        ]
-          .filter(Boolean)
-          .join(' ')}
-        variant="chat"
-        wrapperVariant={wrapperVariant}
-        values={{ query, source }}
-        // Filters hidden for Khalis AI for now.
-        // filters={filters}
-        onChange={handleChange}
-        onSearch={() => handleSearch()}
-        // Voice input hidden for Khalis AI for now (see above).
-        // onMicClick={!busy && speech.isSupported ? () => {
-        //   clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' });
-        //   speech.toggle();
-        // } : undefined}
-        // isRecording={speech.isListening}
-        // stream={speech.stream}
-        placeholder={busy ? 'Please wait for the current answer…' : 'Ask a question from Gurbani...'}
-        // enableFilters
-        textareaProps={{
-          'aria-label': 'Ask a question from Gurbani',
-          autoFocus,
-          autoCapitalize: 'none',
-          autoComplete: 'off',
-          autoCorrect: 'off',
-          spellCheck: false,
-          rows: 2,
-          // Natively disable the textarea while a turn streams (can't type/focus).
-          disabled: busy,
-        }}
-      />
+      <div className="ask-khalis-ai-field">
+        {isCommandMenuOpen && (
+          <KhalisAiCommandMenu
+            id={commandMenuId}
+            commands={commands}
+            activeIndex={activeIndex}
+            onSelect={selectCommand}
+            onActivate={setActiveCommand}
+          />
+        )}
+        <SearchBar
+          // `ask-khalis-ai` opens the box two lines tall wherever the asker is
+          // rendered — home page, search page, side panel — and `--empty` keeps
+          // the end of the box bare until there is something to send, when the
+          // enter key appears (see _search-page.scss).
+          className={[
+            'ask-khalis-ai',
+            !query?.trim() && 'ask-khalis-ai--empty',
+            className,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          variant="chat"
+          wrapperVariant={wrapperVariant}
+          values={{ query, source }}
+          // Filters hidden for Khalis AI for now.
+          // filters={filters}
+          onChange={handleChange}
+          onSearch={() => handleSearch()}
+          // Voice input hidden for Khalis AI for now (see above).
+          // onMicClick={!busy && speech.isSupported ? () => {
+          //   clickEvent({ action: ACTIONS.ASK_VOICE_INPUT_STARTED, label: 'ask_tab' });
+          //   speech.toggle();
+          // } : undefined}
+          // isRecording={speech.isListening}
+          // stream={speech.stream}
+          placeholder={
+            busy
+              ? 'Please wait for the current answer…'
+              : 'Ask a question from Gurbani, or type /find to search for a Shabad...'
+          }
+          // enableFilters
+          textareaProps={{
+            'aria-label': 'Ask a question from Gurbani',
+            autoFocus,
+            autoCapitalize: 'none',
+            autoComplete: 'off',
+            autoCorrect: 'off',
+            spellCheck: false,
+            rows: 2,
+            // Natively disable the textarea while a turn streams (can't type/focus).
+            disabled: busy,
+            onKeyDown: handleKeyDown,
+            role: 'combobox',
+            'aria-autocomplete': 'list',
+            'aria-expanded': isCommandMenuOpen,
+            'aria-controls': isCommandMenuOpen ? commandMenuId : undefined,
+            'aria-activedescendant': isCommandMenuOpen
+              ? commandOptionId(commandMenuId, commands[activeIndex])
+              : undefined,
+          }}
+        />
+      </div>
       {(footnote || quotaText) && (
         <p className="khalis-ai-composer-footnote">
           {footnote}

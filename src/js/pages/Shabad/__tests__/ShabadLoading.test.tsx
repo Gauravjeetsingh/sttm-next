@@ -176,7 +176,9 @@ describe('Shabad loading state', () => {
     expect(screen.getByTestId('list-of-shabads')).toBeInTheDocument();
   });
 
-  it("keeps props.id authoritative while router synchronization catches up", () => {
+  it('keeps the Shabad in the URL on mount, even when the newest turn chose another', () => {
+    // A reload on — or a navigation to — an earlier turn's Shabad opened from
+    // the chat: the pane must stay on it rather than snap to the newest turn.
     mockCurrentTurn = {
       id: 'turn-2',
       question: 'A follow-up',
@@ -198,6 +200,50 @@ describe('Shabad loading state', () => {
     expect(mockBuildApiUrl).toHaveBeenCalledWith(
       expect.objectContaining({ id: '1' })
     );
+    expect(mockRouterReplace).not.toHaveBeenCalled();
+  });
+
+  it('follows a newly resolved turn to its Shabad, dropping a pinned highlight', () => {
+    mockCurrentTurn = {
+      id: 'turn-1',
+      question: 'Initial question',
+      status: 'answered',
+      selectedShabadId: '1',
+      answer: 'Answer',
+    };
+    const { rerender } = render(
+      <Shabad random={false} highlight="" id="1" q="Initial question" type="9" />
+    );
+    expect(mockRouterReplace).not.toHaveBeenCalled();
+
+    mockCurrentTurn = {
+      id: 'turn-2',
+      question: 'A follow-up',
+      status: 'answered',
+      selectedShabadId: '2',
+      answer: 'Answer',
+    };
+    rerender(
+      <Shabad random={false} highlight="" id="1" q="Initial question" type="9" />
+    );
+
+    expect(mockRouterReplace).toHaveBeenCalledWith(
+      '/shabad?type=9&q=Initial+question&id=2',
+      { scroll: false }
+    );
+  });
+
+  it('follows the first turn when the URL has no Shabad yet', () => {
+    mockCurrentTurn = {
+      id: 'turn-1',
+      question: 'Initial question',
+      status: 'answered',
+      selectedShabadId: '2',
+      answer: 'Answer',
+    };
+
+    render(<Shabad random={false} highlight="" id="" q="Initial question" type="9" />);
+
     expect(mockRouterReplace).toHaveBeenCalledWith(
       '/shabad?type=9&q=Initial+question&id=2',
       { scroll: false }

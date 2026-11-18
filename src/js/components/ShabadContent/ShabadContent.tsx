@@ -245,6 +245,11 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
     }
   }, [type, info, processedGurbani, highlight, isAskQuestion, hideAddButton]);
 
+  // Clear the shabad context when this single-shabad view unmounts, so
+  // navigating to the Multi View page (which renders ListOfShabads, not this)
+  // doesn't leave a stale shabad driving the layout header + full-screen (#153).
+  useEffect(() => () => setShabadData(null), [setShabadData]);
+
   // Display settings from Redux
   const splitView = useAppSelector((state) => state.splitView);
   const translationLanguages = useAppSelector((state) => state.translationLanguages);
