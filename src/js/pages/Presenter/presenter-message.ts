@@ -3,6 +3,7 @@ import type {
   PresenterLine,
   PresenterSlideSettings,
 } from '@khalisfoundation/sikhi-ui';
+import type { DesktopTheme } from './presenter-defaults';
 
 // An embedded /presenter?embed=1 shows what the page embedding it posts:
 // it posts READY once it listens, and the parent then posts the slide.
@@ -15,6 +16,8 @@ export interface PresenterSlideMessage {
   line: PresenterLine | null;
   announcement: PresenterAnnouncement | null;
   settings?: PresenterSlideSettings;
+  /** The desktop's theme colours; without them the page takes the site's theme. */
+  theme?: DesktopTheme;
 }
 
 const isOwnMessage = (event: MessageEvent, type: string) =>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Icon, PrimaryButton, Tooltip, type GurbaniVerse } from '@khalisfoundation/sikhi-ui';
 import ShabadControls from '@/components/ShabadControls';
-import type { DesktopFontSizes } from '@/pages/Presenter/presenter-defaults';
+import type { DesktopDisplay, DesktopFontSizes } from '@/pages/Presenter/presenter-defaults';
 import PresenterPreview from './PresenterPreview';
 
 interface ControllerPaneShabadData {
@@ -67,6 +67,7 @@ const ControllerPane: React.FC<ControllerPaneProps> = ({
         verse={activeVerse}
         announcement={activeAnnouncement}
         fontSizes={desktopSettings?.fontSizes as DesktopFontSizes | undefined}
+        display={desktopSettings?.display as DesktopDisplay | undefined}
       />
     </div>
   );

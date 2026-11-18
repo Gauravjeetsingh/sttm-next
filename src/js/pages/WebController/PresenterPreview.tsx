@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
+  settingsFromDisplay,
   withDesktopFontSizes,
+  type DesktopDisplay,
   type DesktopFontSizes,
 } from '@/pages/Presenter/presenter-defaults';
 import {
@@ -17,6 +19,11 @@ interface PresenterPreviewProps {
   announcement?: string | null;
   /** The desktop's font sizes, so the preview is sized like the projector. */
   fontSizes?: DesktopFontSizes;
+  /**
+   * How the desktop's viewer shows a slide (its settings and theme colours).
+   * Older desktops don't send it; then the preview uses the font sizes alone.
+   */
+  display?: DesktopDisplay;
 }
 
 const escapeHtml = (text: string) =>
@@ -27,7 +34,12 @@ const escapeHtml = (text: string) =>
  * slide sizes itself in vh, so it runs in its own page (/presenter?embed=1)
  * in an iframe, and this posts it the slide.
  */
-const PresenterPreview: React.FC<PresenterPreviewProps> = ({ verse, announcement, fontSizes }) => {
+const PresenterPreview: React.FC<PresenterPreviewProps> = ({
+  verse,
+  announcement,
+  fontSizes,
+  display,
+}) => {
   const frameRef = useRef<HTMLIFrameElement>(null);
 
   const message = useMemo<PresenterSlideMessage>(
@@ -35,9 +47,10 @@ const PresenterPreview: React.FC<PresenterPreviewProps> = ({ verse, announcement
       type: PRESENTER_SLIDE,
       line: verse && !announcement ? toPresenterLine(verse) : null,
       announcement: announcement ? { text: escapeHtml(announcement), isGurmukhi: false } : null,
-      settings: withDesktopFontSizes(fontSizes),
+      settings: display ? settingsFromDisplay(display) : withDesktopFontSizes(fontSizes),
+      theme: display?.theme,
     }),
-    [verse, announcement, fontSizes],
+    [verse, announcement, fontSizes, display],
   );
 
   const post = useCallback(() => {

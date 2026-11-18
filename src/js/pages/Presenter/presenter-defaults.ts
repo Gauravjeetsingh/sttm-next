@@ -55,3 +55,43 @@ export const withDesktopFontSizes = (
     }),
   };
 };
+
+/** A desktop viewer theme's colours, as the desktop sends them. */
+export interface DesktopTheme {
+  key?: string;
+  backgroundColor?: string;
+  gurbaniColor?: string;
+  translationColor?: string;
+  teekaColor?: string;
+  transliterationColor?: string;
+}
+
+/** How the desktop's viewer shows a slide, as it sends it to the controller. */
+export interface DesktopDisplay extends PresenterSlideSettings {
+  theme?: DesktopTheme;
+}
+
+/** The slide settings from the desktop's display (everything but its theme). */
+export const settingsFromDisplay = (display: DesktopDisplay): PresenterSlideSettings => {
+  const settings: DesktopDisplay = { ...PRESENTER_SETTINGS, ...display };
+  delete settings.theme;
+  return settings;
+};
+
+/**
+ * The page's style: the site's theme, or the desktop's theme colours where it
+ * sent them.
+ */
+export const presenterThemeStyle = (theme?: DesktopTheme): CSSProperties => {
+  if (!theme) return PRESENTER_THEME;
+  const colors: Record<string, string | undefined> = {
+    background: theme.backgroundColor,
+    color: theme.translationColor,
+    '--sui-presenter-gurbani-color': theme.gurbaniColor,
+    '--sui-presenter-translation-color': theme.translationColor,
+    '--sui-presenter-teeka-color': theme.teekaColor,
+    '--sui-presenter-transliteration-color': theme.transliterationColor,
+  };
+  const set = Object.fromEntries(Object.entries(colors).filter(([, value]) => value));
+  return { ...PRESENTER_THEME, ...set } as CSSProperties;
+};
