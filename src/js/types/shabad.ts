@@ -131,6 +131,15 @@ export type IShabad = {
         gurmukhi: string,
         unicode: string
       },
+      // Bhai Veer Singh's teeka and its word meanings (Bhai Gurdas Vaaran only).
+      bvs?: {
+        gurmukhi: string,
+        unicode: string
+      },
+      bvs_p?: {
+        gurmukhi: string,
+        unicode: string
+      },
     };
     hi: {
       ss: string,

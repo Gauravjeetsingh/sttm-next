@@ -142,6 +142,14 @@ describe('shabad accessors', () => {
       } as Partial<IShabad>);
       expect(hasTranslationSource([blank], 'punjabi', 'fareedkot')).toBe(false);
     });
+    it('finds Bhai Veer Singh only where the verses carry it (the Vaaran)', () => {
+      const vaar = makeShabad({
+        translation: { pu: { bvs: { unicode: 'ਟੀਕਾ', gurmukhi: 'tIkw' }, bvs_p: { unicode: '', gurmukhi: '' } } },
+      } as Partial<IShabad>);
+      expect(hasTranslationSource([vaar], 'punjabi', 'bhai veer singh')).toBe(true);
+      expect(hasTranslationSource([vaar], 'punjabi', 'bhai veer singh pad arth')).toBe(false);
+      expect(hasTranslationSource([makeShabad()], 'punjabi', 'bhai veer singh')).toBe(false);
+    });
     it('checks Hindi and Spanish, and is false when the language block is missing', () => {
       const shabad = makeShabad();
       expect(hasTranslationSource([shabad], 'hindi', 'sant singh')).toBe(true);
