@@ -118,6 +118,14 @@
   position: relative;
 }
 
+// The projector preview (/presenter?embed=1) fills the pane.
+.presenter-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 // Akhand Path Bhog row hosts an inline Raagmala toggle to the right of
 // the gurmukhi label; the toggle stops click propagation so it doesn't
 // also trigger the ceremony pick.
@@ -628,11 +636,10 @@ $controller-bottom-tabs-height: 60px;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: auto;
+    overflow: hidden;
     // Static so the gear anchors to the .controller card corner instead of
-    // this scrolling preview; side padding keeps verse text out from under it.
+    // the preview.
     position: static;
-    padding: 0 48px;
 
     @include xl-tall {
       aspect-ratio: 16 / 7;

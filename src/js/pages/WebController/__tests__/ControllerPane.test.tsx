@@ -4,16 +4,21 @@ import '@testing-library/jest-dom';
 import ControllerPane from '../ControllerPane';
 import { type GurbaniVerse } from '@khalisfoundation/sikhi-ui';
 
+jest.mock('../PresenterPreview', () => {
+  const Mock = ({ verse, announcement, fontSizes }: any) => (
+    <div
+      data-testid="presenter-preview"
+      data-announcement={announcement ?? ''}
+      data-gurbani-size={fontSizes?.gurbani ?? ''}
+    >
+      {verse && <span data-testid={`verse-${verse.verseId}`}>{verse.gurmukhi}</span>}
+    </div>
+  );
+  Mock.displayName = 'MockPresenterPreview';
+  return { __esModule: true, default: Mock };
+});
+
 jest.mock('@khalisfoundation/sikhi-ui', () => ({
-  GurbaniVerseList: ({ verses, fontSize }: any) => (
-    <ul data-testid="verse-list" data-font-size={fontSize}>
-      {verses.map((v: any) => (
-        <li key={v.verseId} data-testid={`verse-${v.verseId}`}>
-          {v.gurmukhi}
-        </li>
-      ))}
-    </ul>
-  ),
   Icon: ({ name, className }: any) => (
     <span data-testid="icon" data-name={name} className={className} />
   ),
@@ -74,7 +79,7 @@ describe('ControllerPane', () => {
     expect(screen.getByTestId('verse-100')).toBeInTheDocument();
   });
 
-  it('renders nothing in place of the verse list when shabadData is null', () => {
+  it('previews no verse when shabadData is null', () => {
     render(
       <ControllerPane
         shabadData={null}
@@ -83,30 +88,22 @@ describe('ControllerPane', () => {
         shabadControlsProps={{}}
       />
     );
-    expect(screen.queryByTestId('verse-list')).not.toBeInTheDocument();
+    expect(screen.getByTestId('presenter-preview')).toBeEmptyDOMElement();
   });
 
-  it('forwards fontSize to GurbaniVerseList (default 2, override respected)', () => {
-    const { rerender } = render(
+  it('passes the announcement and the desktop font sizes to the preview', () => {
+    render(
       <ControllerPane
         shabadData={{ verses: VERSES, highlight: 100 }}
-        desktopSettings={null}
+        desktopSettings={{ fontSizes: { gurbani: 11 } }}
         updateSettings={() => {}}
         shabadControlsProps={{}}
+        activeAnnouncement="Langar is ready"
       />
     );
-    expect(screen.getByTestId('verse-list')).toHaveAttribute('data-font-size', '2');
-
-    rerender(
-      <ControllerPane
-        shabadData={{ verses: VERSES, highlight: 100 }}
-        desktopSettings={null}
-        updateSettings={() => {}}
-        shabadControlsProps={{}}
-        fontSize={1.125}
-      />
-    );
-    expect(screen.getByTestId('verse-list')).toHaveAttribute('data-font-size', '1.125');
+    const preview = screen.getByTestId('presenter-preview');
+    expect(preview).toHaveAttribute('data-announcement', 'Langar is ready');
+    expect(preview).toHaveAttribute('data-gurbani-size', '11');
   });
 
   it('renders ShabadControls inside the cog tooltip with isBaniController', () => {
