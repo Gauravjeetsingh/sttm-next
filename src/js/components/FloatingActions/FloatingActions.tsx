@@ -8,6 +8,7 @@ import {
   setPothiTocOpen,
 } from '@/features/actions';
 import { clickEvent, ACTIONS } from '@/util/analytics';
+import { rememberPageReadingPlace } from '@/components/Present/reading-position';
 
 type FullscreenDocument = Document & {
   webkitFullscreenElement?: Element | null;
@@ -163,6 +164,7 @@ export const FloatingActions: React.FC<Props> = ({
 
     try {
       if (shouldEnterFullscreen) {
+        rememberPageReadingPlace();
         if (canUseNativeFullscreen()) {
           await requestNativeFullscreen();
         }

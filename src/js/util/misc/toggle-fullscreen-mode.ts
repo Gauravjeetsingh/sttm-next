@@ -1,7 +1,9 @@
+import { rememberPageReadingPlace } from '@/components/Present/reading-position';
 
 export const toggleFullScreenMode = (isFullScreenMode: boolean) => {
   try {
     if (isFullScreenMode) {
+      rememberPageReadingPlace();
       document.body.classList.add('fullscreen-view');
       document.documentElement.requestFullscreen();
     } else {
