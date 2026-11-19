@@ -1,7 +1,7 @@
 import React, { FormEvent, useMemo, useState } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useDispatch, useSelector } from 'react-redux';
-import { Dialog, Icon, PrimaryButton, SimpleSelect, CloseButton } from '@khalisfoundation/sikhi-ui';
+import { Dialog, Icon, PrimaryButton, SimpleSelect, CloseButton, UnicodeText } from '@khalisfoundation/sikhi-ui';
 import { buildApiUrl } from '@sttm/banidb';
 
 import { setModalOpen } from '@/features/actions';
@@ -229,7 +229,9 @@ const AddToPothiModal = (props: Props) => {
       <form onSubmit={handleSave} className="favourite-modal__form">
         <div className="favourite-modal__field">
           <label className="favourite-modal__label">Saving</label>
-          <p className="favourite-modal__preview">{title}</p>
+          <p className="favourite-modal__preview">
+            <UnicodeText>{title}</UnicodeText>
+          </p>
         </div>
 
         <div className="favourite-modal__field">

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Dialog, Icon, PrimaryButton, CloseButton } from '@khalisfoundation/sikhi-ui';
+import { Box, Dialog, UnicodeText, Icon, PrimaryButton, CloseButton } from '@khalisfoundation/sikhi-ui';
 
 import { Verse } from './interfaces';
 import { DiffInput } from '../DiffInput';
@@ -146,7 +146,7 @@ const VerseReview: React.FC<VerseReviewProps> = ({
       className={`verse-review-card${status ? ` verse-review-card--${status}` : ''}`}
     >
       <div className="verse-review-card__content">
-        <p className="verse-review-card__gurmukhi">{verse.verse.unicode}</p>
+        <p className="verse-review-card__gurmukhi"><UnicodeText>{verse.verse.unicode}</UnicodeText></p>
         {verse.translation?.pu?.ss?.gurmukhi && (
           <div className="verse-review-card__teeka">
             <span className="verse-review-card__caption">Prof Sahib Singh&apos;s teeka</span>
@@ -200,7 +200,7 @@ const VerseReview: React.FC<VerseReviewProps> = ({
         headerLeft={<h3 className="verse-review-dialog__title">Feedback on this verse</h3>}
         headerRight={<CloseButton label="Close" onClick={closePopup} />}
       >
-        <h4 className="verse-review-dialog__gurmukhi">{verse.verse.unicode}</h4>
+        <h4 className="verse-review-dialog__gurmukhi"><UnicodeText>{verse.verse.unicode}</UnicodeText></h4>
         {verse.translation?.pu?.ss?.gurmukhi && (
           <p className="verse-review-dialog__teeka gurbani-font">
             {verse.translation.pu.ss.gurmukhi}

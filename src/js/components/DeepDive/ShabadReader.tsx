@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { UnicodeText } from '@khalisfoundation/sikhi-ui';
 
 import type { DeepDiveRelatedShabad } from '@/util/deep-dive-api';
 import {
@@ -207,7 +208,7 @@ export const ShabadReader: React.FC<ShabadReaderProps> = ({
                 >
                   {line.gurmukhi && (
                     <p className="deep-dive-graph__gurmukhi" lang="pa">
-                      {line.gurmukhi}
+                      <UnicodeText>{line.gurmukhi}</UnicodeText>
                     </p>
                   )}
                   {line.text && (
