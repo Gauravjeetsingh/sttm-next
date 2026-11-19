@@ -185,14 +185,14 @@ describe('useControllerSocket', () => {
 
     act(() => {
       fakeSocket.fire('data', { type: 'shabad', id: 5, highlight: 100, homeId: 99, host: 'sttm-desktop' });
-      fakeSocket.fire('data', { type: 'ceremony', id: 3, highlight: 200, host: 'sttm-desktop' });
-      fakeSocket.fire('data', { type: 'bani', id: 7, highlight: 300, baniLength: 'long', mangalPosition: 'above', host: 'sttm-desktop' });
+      fakeSocket.fire('data', { type: 'ceremony', id: 3, highlight: 200, lineCount: 4, host: 'sttm-desktop' });
+      fakeSocket.fire('data', { type: 'bani', id: 7, highlight: 300, baniLength: 'long', mangalPosition: 'above', lineCount: 2, host: 'sttm-desktop' });
       fakeSocket.fire('data', { type: 'settings', settings: { foo: 'bar' }, host: 'sttm-desktop' });
     });
 
     expect(onShabad).toHaveBeenCalledWith(5, 100, 99);
-    expect(onCeremony).toHaveBeenCalledWith(3, 200);
-    expect(onBani).toHaveBeenCalledWith(7, 300, 'long', 'above');
+    expect(onCeremony).toHaveBeenCalledWith(3, 200, 4);
+    expect(onBani).toHaveBeenCalledWith(7, 300, 'long', 'above', 2);
     expect(onSettings).toHaveBeenCalledWith({ foo: 'bar' });
     expect(result.current.desktopSettings).toEqual({ foo: 'bar' });
   });

@@ -24,6 +24,8 @@ import type { GurbaniVerse } from '@/types/shabad';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
 
+export type AiSources = { ss: boolean; pss: boolean; pssSimple: boolean };
+
 interface ShabadData {
   type: ShabadContentType;
   // Loosely-typed shabad/ang metadata and verse list: consumers (ShabadActions,
@@ -41,6 +43,12 @@ interface ShabadData {
    *  (ShabadMeta) is suppressed since ListOfShabads renders its own per-shabad
    *  meta. */
   isMultiView?: boolean;
+  /** Which Prof Sahib Singh (AI) translations the shabad has, keyed by their
+   *  `translation.ai` field. These come from /api/ai-translations, separately
+   *  from the shabad itself, so they can't be judged from `gurbani` alone.
+   *  Unset until that fetch succeeds (and on views that don't make it), in
+   *  which case the Meanings panel treats them as available. */
+  aiSources?: AiSources;
   /** Multi View only: the shabads kept as structured groups so full-screen
    *  (Present) can render each with its own header + divider instead of one
    *  undifferentiated verse run. */

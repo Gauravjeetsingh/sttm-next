@@ -16,6 +16,8 @@ interface GurmukhiSearchInputProps {
   shape?: Shape;
   className?: string;
   inputClassName?: string;
+  /** Drop the keyboard toggle and search icon for a plain text filter. */
+  hideActions?: boolean;
 }
 
 const GurmukhiSearchInput: React.FC<GurmukhiSearchInputProps> = ({
@@ -25,6 +27,7 @@ const GurmukhiSearchInput: React.FC<GurmukhiSearchInputProps> = ({
   shape = 'circle',
   className,
   inputClassName,
+  hideActions = false,
 }) => {
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
@@ -37,31 +40,35 @@ const GurmukhiSearchInput: React.FC<GurmukhiSearchInputProps> = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rightActions={
-          <>
-            <PrimaryButton
-              variant="ghost"
-              mode="icon"
-              size="xs"
-              className="sui-gurmukhi-keyboard-toggle gurmukhi-search-input__keyboard-toggle"
-              onClick={() => setIsKeyboardOpen((v) => !v)}
-              aria-label="Toggle Gurmukhi keyboard"
-            >
-              <Icon name="keyboard" className="sui-icon--sm" />
-            </PrimaryButton>
-            <Icon
-              name="search"
-              className="sui-icon--sm gurmukhi-search-input__icon"
-            />
-          </>
+          hideActions ? undefined : (
+            <>
+              <PrimaryButton
+                variant="ghost"
+                mode="icon"
+                size="xs"
+                className="sui-gurmukhi-keyboard-toggle gurmukhi-search-input__keyboard-toggle"
+                onClick={() => setIsKeyboardOpen((v) => !v)}
+                aria-label="Toggle Gurmukhi keyboard"
+              >
+                <Icon name="keyboard" className="sui-icon--sm" />
+              </PrimaryButton>
+              <Icon
+                name="search"
+                className="sui-icon--sm gurmukhi-search-input__icon"
+              />
+            </>
+          )
         }
       />
-      <GurmukhiKeyboard
-        value={value}
-        active={isKeyboardOpen}
-        onKeyClick={onChange}
-        onClose={() => setIsKeyboardOpen(false)}
-        className="gurmukhi-search-input__keyboard"
-      />
+      {!hideActions && (
+        <GurmukhiKeyboard
+          value={value}
+          active={isKeyboardOpen}
+          onKeyClick={onChange}
+          onClose={() => setIsKeyboardOpen(false)}
+          className="gurmukhi-search-input__keyboard"
+        />
+      )}
     </div>
   );
 };

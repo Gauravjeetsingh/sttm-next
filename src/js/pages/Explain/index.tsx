@@ -7,6 +7,7 @@ import { PrimaryButton, Icon, Skeleton, UnicodeText, cn } from '@khalisfoundatio
 import { KhalisAiExplainProgress } from '@/components/KhalisAiExplainProgress';
 import { ShabadExplain } from '@/components/ShabadExplain/ShabadExplain';
 import { ShabadExplainSuggest } from '@/components/ShabadExplain/ShabadExplainSuggest';
+import { KHALIS_AI_DISCLAIMER } from '@/constants/khalis-ai';
 import { ROUTES } from '@/routes';
 import { toShabadURL } from '@/util';
 import { clickEvent, pageView, ACTIONS } from '@/util/analytics';
@@ -155,6 +156,7 @@ const Explain: React.FC<ExplainProps> = ({ shabadId }) => {
           An explanation to read alongside the Shabad and the teeka, not in
           place of them.
         </p>
+        <p className="explain-page__meta">{KHALIS_AI_DISCLAIMER}</p>
       </header>
 
       {/* The same paced status the chat shows for an explain turn (the

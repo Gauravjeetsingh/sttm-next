@@ -36,3 +36,46 @@
     font-size: 2em !important;
   }
 }
+
+// Thin scrollbar whose thumb appears while the pointer is over the scroller,
+// or over any ancestor selector in $reveal-on (one selector or a list).
+// Chromium prefers the standard scrollbar-* properties over ::-webkit-scrollbar,
+// and on macOS those render as overlay bars that only show mid-scroll — so the
+// standard properties are reset here and only handed to Firefox below.
+@mixin hover-scrollbar($reveal-on: null) {
+  --hover-scrollbar-thumb: transparent;
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+
+  &::-webkit-scrollbar {
+    display: block;
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--hover-scrollbar-thumb);
+    border-radius: var(--sui-radii-full);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--hover-scrollbar-thumb) transparent;
+  }
+
+  &:hover {
+    --hover-scrollbar-thumb: color-mix(in srgb, var(--sui-semantic-accent-default) 30%, transparent);
+  }
+
+  @if $reveal-on {
+    @each $ancestor in $reveal-on {
+      #{$ancestor}:hover & {
+        --hover-scrollbar-thumb: color-mix(in srgb, var(--sui-semantic-accent-default) 30%, transparent);
+      }
+    }
+  }
+}

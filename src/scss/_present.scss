@@ -101,6 +101,12 @@ body.present-open {
     overflow-y: auto;
     @include scrollbar;
 
+    // Focused on opening so the keyboard scrolls it (see Present.tsx); it's a
+    // scrolling area, not a control, so no focus ring.
+    &:focus {
+      outline: none;
+    }
+
     // Multi View: a scrolling stack of shabads, each with its Meta header and a
     // divider between them. Children span the full width so each shabad keeps
     // its own alignment (the reader's left/centre setting is honoured), rather
