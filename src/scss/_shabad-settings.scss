@@ -262,6 +262,36 @@
     }
   }
 
+  // A source the open shabad has no text for: the card stays in the grid
+  // (so every shabad shows the same cards) but is disabled — dashed border,
+  // faded contents, no hover tint — with a quiet "Not available" note above
+  // its label. The note isn't faded (it's already muted), so it stays
+  // readable.
+  &__source-card--unavailable.sui-button-card {
+    border-style: dashed;
+    // Fainter dashes, so a disabled card recedes behind the live ones.
+    border-color: color-mix(in srgb, var(--sui-semantic-border-default) 50%, transparent);
+    cursor: not-allowed;
+
+    &:hover {
+      background: var(--sui-semantic-background-page);
+    }
+
+    > :not(.meanings-settings__source-card-unavailable) {
+      opacity: 0.35;
+    }
+  }
+
+  // Same quiet style as the tagline, in italic, sitting above the label.
+  &__source-card-unavailable {
+    max-width: 100%;
+    font-size: var(--sui-typography-font-sizes-xs);
+    font-weight: var(--sui-typography-font-weights-normal);
+    font-style: italic;
+    color: var(--sui-semantic-foreground-muted);
+    opacity: 0.7;
+  }
+
   &__source-card-label {
     max-width: 100%;
   }

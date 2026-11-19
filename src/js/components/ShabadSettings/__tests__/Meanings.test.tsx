@@ -28,12 +28,20 @@ jest.mock('@khalisfoundation/sikhi-ui', () => {
   };
 });
 
+let mockAiSources: Record<string, boolean> | undefined;
 jest.mock('@/hooks', () => ({
-  useShabadContext: () => ({ shabadData: { gurbani: [] } }),
+  useShabadContext: () => ({ shabadData: { gurbani: [], aiSources: mockAiSources } }),
 }));
 
+// "lang:source" (or just "lang" for Spanish) keys the shabad has no text for.
+let mockUnavailable: string[] = [];
 jest.mock('@/util/api/shabad', () => ({
-  hasTranslationSource: () => true,
+  hasTranslationSource: (_gurbani: unknown, lang: string, source?: string) =>
+    !mockUnavailable.includes(source ? `${lang}:${source}` : lang),
+  getAiSourceField: (lang: string, source?: string) =>
+    lang === 'english'
+      ? ({ 'prof sahib singh': 'pss', 'sahib singh english': 'ss', 'prof sahib singh short': 'pssSimple' } as Record<string, string>)[source ?? '']
+      : undefined,
 }));
 
 import { Meanings } from '../Meanings';
@@ -51,7 +59,11 @@ const setState = (overrides: Record<string, unknown> = {}) => {
 };
 
 describe('Meanings', () => {
-  beforeEach(() => setState());
+  beforeEach(() => {
+    setState();
+    mockUnavailable = [];
+    mockAiSources = undefined;
+  });
 
   it('orders the language tabs English, Punjabi, Hindi, Spanish', () => {
     render(<Meanings />);
@@ -110,6 +122,74 @@ describe('Meanings', () => {
 
       fireEvent.mouseDown(screen.getByText('Translations'));
       expect(screen.queryByRole('list', { name: 'More selected translations' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('with sources the shabad has no text for', () => {
+    const card = (name: string) =>
+      screen.getAllByRole('button').find((b) => b.classList.contains('meanings-settings__source-card') && b.textContent?.includes(name)) as HTMLElement;
+
+    beforeEach(() => {
+      mockUnavailable = ['english:manmohan singh', 'punjabi:fareedkot', 'hindi:sant singh', 'spanish'];
+      setState({
+        translationLanguages: ['english', 'punjabi'],
+        englishTranslationLanguages: ['BaniDB', 'manmohan singh'],
+        steekLanguages: ['fareedkot'],
+      });
+    });
+
+    it('keeps every language tab', () => {
+      render(<Meanings />);
+      const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent?.replace(/\d+$/, ''));
+      expect(tabs).toEqual(['English', 'Punjabi', 'Hindi', 'Spanish']);
+    });
+
+    it('shows them as disabled, unselected cards marked "Not available" in every language', () => {
+      render(<Meanings />);
+      for (const name of ['Dr. Manmohan Singh', 'Fareedkot Teeka', 'Bhai Sant Singh', 'Spanish']) {
+        const c = card(name);
+        expect(c).toBeDisabled();
+        expect(c).toHaveAttribute('aria-pressed', 'false');
+        expect(c).toHaveTextContent('Not available');
+      }
+      expect(card('Prof Sahib Singh')).not.toBeDisabled();
+      expect(screen.getAllByText('Not available')).toHaveLength(4);
+    });
+
+    it('leaves unavailable selections out of the tab counts', () => {
+      render(<Meanings />);
+      const counts = Object.fromEntries(
+        screen.getAllByRole('tab').map((tab) => [tab.textContent?.replace(/\d+$/, ''), tab.textContent?.match(/\d+$/)?.[0]]),
+      );
+      expect(counts).toEqual({ English: '1', Punjabi: undefined, Hindi: undefined, Spanish: undefined });
+    });
+  });
+
+  describe('Prof Sahib Singh AI sources', () => {
+    const card = (label: string, tagline: string) =>
+      screen.getAllByRole('button').find(
+        (b) =>
+          b.getAttribute('data-language') === 'english' &&
+          b.textContent?.includes(label) &&
+          b.textContent?.includes(tagline),
+      ) as HTMLElement;
+
+    it('stay available until the AI translations have loaded, whatever the verses hold', () => {
+      // The verses never carry these on their own, so the verse check alone
+      // would mark them unavailable.
+      mockUnavailable = ['english:prof sahib singh', 'english:sahib singh english', 'english:prof sahib singh short'];
+      render(<Meanings />);
+      expect(card('Pad Arth', 'by Prof Sahib Singh')).not.toBeDisabled();
+      expect(card('Prof Sahib Singh', 'Full version')).not.toBeDisabled();
+      expect(card('Prof Sahib Singh', 'Shorter version')).not.toBeDisabled();
+    });
+
+    it('follow what the AI translations response had once loaded', () => {
+      mockAiSources = { ss: true, pss: false, pssSimple: true };
+      render(<Meanings />);
+      expect(card('Pad Arth', 'by Prof Sahib Singh')).toBeDisabled();
+      expect(card('Prof Sahib Singh', 'Full version')).not.toBeDisabled();
+      expect(card('Prof Sahib Singh', 'Shorter version')).not.toBeDisabled();
     });
   });
 });
