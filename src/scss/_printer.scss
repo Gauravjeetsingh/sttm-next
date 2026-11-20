@@ -23,12 +23,36 @@
   .shabad-content-viewer__nav,
   .rail-side-panel,
   .sui-side-nav,
-  .sui-dialog {
+  .sui-dialog,
+  // Phone layout: the header's buttons, the bottom settings bar, the shabad's
+  // "⋮" menu and the slide-in panels. The closed panels are only moved past
+  // the edge of the screen, and Safari prints a page wider than the phone, so
+  // without this the menu lands on the printed page.
+  .shabad-header__right,
+  .settings-bottom-bar,
+  .metadata__actions-menu,
+  .meta-audio__baani-length,
+  .sui-sidebar,
+  .search-side-panel,
+  .multiple-shabads-display__overlay,
+  .multiple-shabads-display__panel,
+  #progressbar-root {
     display: none !important;
   }
   
   .sui-dialog-overlay {
     background-color: transparent !important;
+  }
+
+  // An open menu insets the page as a rounded card on the menu's background
+  // (see _layout.scss); the menu itself isn't printed, so neither is that.
+  .app-main-content {
+    padding: 0 !important;
+    background: none !important;
+
+    .layout {
+      border-radius: 0 !important;
+    }
   }
 
   .display .highlight {

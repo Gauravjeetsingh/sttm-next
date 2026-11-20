@@ -49,6 +49,7 @@ export const BaniList: React.FC<BaniListProps> = ({
           className="bani-list__input-wrap"
           inputClassName="bani-list__search-input"
           placeholder="Search banis..."
+          hideActions
           shape="circle"
           value={query}
           onChange={setQuery}

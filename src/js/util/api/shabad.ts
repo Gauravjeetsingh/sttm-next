@@ -69,6 +69,9 @@ export const steekMap: ITransProps = {
   'BaniDB': shabad => asShabad(shabad).translation.pu.bdb,
   'manmohan singh': shabad => asShabad(shabad).translation.pu.ms,
   'prof sahib singh': shabad => asShabad(shabad).translation.pu.pss,
+  // Only the Bhai Gurdas Vaaran carry these.
+  'bhai veer singh': shabad => asShabad(shabad).translation.pu.bvs ?? '',
+  'bhai veer singh pad arth': shabad => asShabad(shabad).translation.pu.bvs_p ?? '',
 };
 
 export const getRaag = (shabad: GurbaniVerse) => {
@@ -94,68 +97,87 @@ export const getWriterId = (shabad: GurbaniVerse) => {
   return s.writer && s.writer.writerId;
 };
 
-type Lang = 'en' | 'pu' | 'hi' | 'ai';
+type Lang = 'en' | 'pu' | 'hi' | 'ai' | 'es';
 
-type SourceConfig = {
-  lang: Lang;
-  field: string;
-  hasValue: (value: unknown) => boolean;
-};
-
-const SOURCE_MAP: Record<string, SourceConfig> = {
-  'prof sahib singh': {
-    lang: 'ai',
-    field: 'pss',
-    hasValue: Boolean,
+// Where each translation source lives on a verse, per language. Keyed by
+// language first because the same source key means different fields in
+// different languages (e.g. 'BaniDB' is translation.en.bdb under English but
+// translation.pu.bdb under Punjabi). Spanish has a single source, keyed by
+// the language name itself.
+const SOURCE_FIELDS: Record<string, Record<string, [Lang, string]>> = {
+  english: {
+    BaniDB: ['en', 'bdb'],
+    'manmohan singh': ['en', 'ms'],
+    'sant singh khalsa': ['en', 'ssk'],
+    'prof sahib singh': ['ai', 'pss'],
+    'sahib singh english': ['ai', 'ss'],
+    'prof sahib singh short': ['ai', 'pssSimple'],
   },
-  'sahib singh english': {
-    lang: 'ai',
-    field: 'ss',
-    hasValue: Boolean,
+  punjabi: {
+    BaniDB: ['pu', 'bdb'],
+    'sahib singh': ['pu', 'ss'],
+    fareedkot: ['pu', 'ft'],
+    'manmohan singh': ['pu', 'ms'],
+    'prof sahib singh': ['pu', 'pss'],
+    'bhai veer singh': ['pu', 'bvs'],
+    'bhai veer singh pad arth': ['pu', 'bvs_p'],
   },
-  'prof sahib singh short': {
-    lang: 'ai',
-    field: 'pssSimple',
-    hasValue: Boolean,
+  hindi: {
+    'sahib singh': ['hi', 'ss'],
+    'sant singh': ['hi', 'sts'],
   },
-  'BaniDB': {
-    lang: 'en',
-    field: 'bdb',
-    hasValue: Boolean,
-  },
-  'manmohan singh': {
-    lang: 'en',
-    field: 'ms',
-    hasValue: Boolean,
-  },
-  'sant singh khalsa': {
-    lang: 'en',
-    field: 'ssk',
-    hasValue: Boolean,
+  spanish: {
+    spanish: ['es', 'sn'],
   },
 };
 
+/**
+ * The `translation.ai` field a source reads (e.g. 'ss' for English
+ * 'sahib singh english'), or undefined for a source that comes with the
+ * shabad itself. AI sources are fetched separately from /api/ai-translations,
+ * so callers check those against that response instead of the verses.
+ */
+export const getAiSourceField = (lang: string, source: string = lang): string | undefined => {
+  const field = SOURCE_FIELDS[lang]?.[source];
+  return field?.[0] === 'ai' ? field[1] : undefined;
+};
+
+// A translation value is either a plain string or a { gurmukhi, unicode } pair
+// (Punjabi steeks) — present if any of its text is non-blank.
+const hasText = (value: unknown): boolean => {
+  if (typeof value === 'string') return value.trim().length > 0;
+  if (value && typeof value === 'object') {
+    const { gurmukhi, unicode } = value as { gurmukhi?: unknown; unicode?: unknown };
+    return hasText(gurmukhi) || hasText(unicode);
+  }
+  return false;
+};
+
+/**
+ * Whether any verse of the shabad carries text for a translation source.
+ * `source` defaults to `lang` for single-source languages (Spanish).
+ * Returns true while there's nothing to check yet (empty/undefined gurbani,
+ * e.g. still loading) and for a source with no known field, so neither case
+ * marks a source unavailable by mistake.
+ */
 export const hasTranslationSource = (
   gurbani: Array<IShabad | { shabad: IShabad }> | undefined,
-  source: string
+  lang: string,
+  source: string = lang,
 ): boolean => {
   if (!gurbani?.length) {
     return true;
   }
 
-  const config = SOURCE_MAP[source];
-  if (!config) {
+  const field = SOURCE_FIELDS[lang]?.[source];
+  if (!field) {
     return true;
   }
+  const [fieldLang, key] = field;
 
   return gurbani.some(item => {
     const shabad = 'shabad' in item ? item.shabad : item;
-    const translation = asShabad(shabad).translation?.[config.lang];
-
-    if (!translation) return false;
-
-    const value = translation[config.field as keyof typeof translation];
-
-    return config.hasValue(value);
+    const translation = (asShabad(shabad).translation as unknown as Record<string, Record<string, unknown> | undefined> | undefined)?.[fieldLang];
+    return hasText(translation?.[key]);
   });
 };

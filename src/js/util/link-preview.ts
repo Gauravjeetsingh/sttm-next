@@ -10,6 +10,7 @@ import {
 } from '@/pages/MyPothi/build-verse-preview';
 import { baaniNameToIdMapper } from '@/pages/SundarGutka/utils/baani-name-to-id-mapper';
 import type { SundarGutkaBaani } from '@/pages/SundarGutka/use-sundar-gutka';
+import { toShapeableUnicode } from '@/util/gurbani/shapeable-unicode';
 
 const SITE = 'https://www.sikhitothemax.org';
 // The STTM banner/logo shown as the preview image on every card.
@@ -109,10 +110,11 @@ function card(
 ): Metadata {
   const verse = pickPreviewVerse(verses as PreviewVerse[], highlightId);
   if (!verse) return {};
-  const gurmukhi = verseGurmukhi(verse);
+  // The title and card draw in the system font, so reorder marks it can't shape.
+  const gurmukhi = toShapeableUnicode(verseGurmukhi(verse));
   if (!gurmukhi) return {};
   const english = verseEnglish(verse);
-  const t = title ? `${title} | SikhiToTheMax` : `${gurmukhi} | SikhiToTheMax`;
+  const t = `${title ? toShapeableUnicode(title) : gurmukhi} | SikhiToTheMax`;
   const description = english || gurmukhi;
   return {
     title: t,

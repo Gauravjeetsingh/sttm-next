@@ -12,6 +12,7 @@ import { ShabadNavArrowLeft, ShabadNavArrowRight } from '@/components/ShabadNavA
 import { MultiPageBaani } from './MultiPageBaani';
 import ShabadSkeleton from '@/pages/Shabad/ShabadSkeleton';
 import { useShabadContext } from '@/hooks';
+import type { AiSources } from '@/hooks/use-shabad-context';
 
 import {
   getShabadId,
@@ -88,6 +89,11 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   // translation/pad-arth without blocking the initial paint.
   const [processedGurbani, setProcessedGurbani] = useState<GurbaniVerse[] | undefined>(gurbani);
   const [processedPages, setProcessedPages] = useState<AngPage[] | undefined>(pages);
+  // Which AI translation types the response had for this shabad, for the
+  // Meanings panel — read off the response itself rather than the merged
+  // verses, so it holds in multi-page (ang) mode too, where the merge lands in
+  // `processedPages` and the context's `gurbani` never carries it.
+  const [aiSources, setAiSources] = useState<AiSources | undefined>(undefined);
 
   // AI translations arrive as a flat array per verse, each entry tagged with a
   // `type`:
@@ -166,6 +172,7 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
 
     setProcessedGurbani(gurbani);
     setProcessedPages(pages);
+    setAiSources(undefined);
     // Reset until the fetch confirms eligibility for the new shabad, so
     // the banner doesn't carry over from the previous load.
     setReviewEligibility({
@@ -192,6 +199,16 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
             Array.isArray(entries) &&
             entries.some((entry: AiTranslationEntry) => entry?.type === 'pss' && entry.translation_text),
         );
+
+        const allEntries = Object.values(data.verses).flatMap((entries) =>
+          Array.isArray(entries) ? entries : [],
+        );
+        const hasType = (type: string) =>
+          allEntries.some(
+            (entry: AiTranslationEntry) =>
+              entry?.type === type && (Boolean(entry.translation_text) || Boolean(entry.words?.length)),
+          );
+        setAiSources({ ss: hasType('pss'), pss: hasType('pss-padarth'), pssSimple: hasType('pss_simple') });
 
         let scholarStatus = false;
         if (isMultiPage && pages) {
@@ -241,9 +258,10 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
         hideAddButton,
         nav,
         isMultiPage,
+        aiSources,
       });
     }
-  }, [type, info, processedGurbani, highlight, isAskQuestion, hideAddButton]);
+  }, [type, info, processedGurbani, highlight, isAskQuestion, hideAddButton, aiSources]);
 
   // Clear the shabad context when this single-shabad view unmounts, so
   // navigating to the Multi View page (which renders ListOfShabads, not this)

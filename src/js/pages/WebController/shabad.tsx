@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { GurbaniVerseList, type GurbaniVerse } from '@khalisfoundation/sikhi-ui';
+import { positionOf } from './verse-position';
 
 export interface ControllerVerse extends GurbaniVerse {
   [key: string]: unknown;
@@ -45,11 +46,12 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
     setActiveVerseId(highlight);
   }, [highlight]);
 
-  // Keep the latest callback in a ref so the socket listener below can depend
-  // only on `socket` — otherwise it re-registered on every render (the wrapped
-  // ControllerSocket has no `off`), leaking a listener each time and processing
-  // every desktop message N times.
-  const onActiveVerseChangeRef = React.useRef(onActiveVerseChange);
+  // Keep the latest callback in a ref so the socket listener is registered once
+  // per socket (deps [socket]) rather than re-subscribing — and stacking a new
+  // 'data' handler — on every parent render, since onActiveVerseChange is a
+  // fresh inline arrow each render. The old code re-ran this effect constantly,
+  // accumulating listeners (highlight jitter that worsened over a session).
+  const onActiveVerseChangeRef = useRef(onActiveVerseChange);
   useEffect(() => {
     onActiveVerseChangeRef.current = onActiveVerseChange;
   }, [onActiveVerseChange]);
@@ -64,19 +66,23 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
     });
   }, [socket]);
 
+  // GurbaniVerseList calls this with the active verse's DOM node whenever the
+  // highlight moves (verse click, arrow-key navigation, or a controller/socket
+  // update). Scroll it into view so the selection never walks off-screen — the
+  // list wasn't following the highlight during arrow-key navigation.
+  const scrollHighlightIntoView = useCallback((node: HTMLDivElement | null) => {
+    node?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, []);
+
   const handleVerseClick = useCallback(
     (verseId: number) => {
       const lineIndex = data.verses?.findIndex((v) => v.verseId === verseId) ?? -1;
       if (lineIndex < 0) return;
       const verse = data.verses[lineIndex];
-      // Description-only rows (Anand Karaj section labels promoted from
+      // Description rows (Anand Karaj's English section rows, promoted from
       // <h1> HTML) carry synthetic verseIds (1, 2, 3, …) that collide with
-      // real BaniDB verses on desktop. Treat the click as visual-only.
-      if ((verse as { isDescription?: boolean }).isDescription) {
-        setActiveVerseId(verseId);
-        onActiveVerseChange?.(verseId);
-        return;
-      }
+      // real BaniDB verses on desktop, so they're sent by position only.
+      const isDescription = (verse as { isDescription?: boolean }).isDescription;
       const isItCeremony = data.ceremonyInfo;
       const isItBani = data.baniInfo;
       socket?.emit('data', {
@@ -86,8 +92,8 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
         ceremonyId: isItCeremony ? isItCeremony.ceremonyID : null,
         baniId: isItBani ? isItBani.baniID : null,
         shabadId: verse.shabadId,
-        verseId,
-        lineCount: lineIndex + 1,
+        verseId: isDescription ? undefined : verseId,
+        lineCount: positionOf(data.verses, lineIndex),
       });
       setActiveVerseId(verseId);
       onActiveVerseChange?.(verseId);
@@ -101,6 +107,7 @@ const ControllerShabad: React.FC<ControllerShabadProps> = ({
         verses={data.verses}
         unicode
         highlight={activeVerseId}
+        highlightRef={scrollHighlightIntoView}
         fontSize={1.125}
         translationFontSize={0.8}
         transliterationFontSize={0.8}

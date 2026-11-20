@@ -14,6 +14,7 @@ import {
   transliterationMap,
   translationMap,
   hasTranslationSource,
+  getAiSourceField,
 } from '../shabad';
 
 /** Minimal, overridable IShabad fixture covering the fields the accessors read. */
@@ -110,21 +111,67 @@ describe('shabad accessors', () => {
 
   describe('hasTranslationSource', () => {
     it('returns true for empty/undefined gurbani (nothing to gate)', () => {
-      expect(hasTranslationSource(undefined, 'BaniDB')).toBe(true);
-      expect(hasTranslationSource([], 'BaniDB')).toBe(true);
+      expect(hasTranslationSource(undefined, 'english', 'BaniDB')).toBe(true);
+      expect(hasTranslationSource([], 'english', 'BaniDB')).toBe(true);
     });
-    it('returns true for an unknown source key', () => {
-      expect(hasTranslationSource([makeShabad()], 'not-a-real-source')).toBe(true);
+    it('returns true for an unknown language or source key', () => {
+      expect(hasTranslationSource([makeShabad()], 'english', 'not-a-real-source')).toBe(true);
+      expect(hasTranslationSource([makeShabad()], 'klingon', 'BaniDB')).toBe(true);
     });
     it('is true when at least one shabad has the source value, false otherwise', () => {
       const present = makeShabad();
       const absent = makeShabad({
         translation: { en: { bdb: '' } },
       } as Partial<IShabad>);
-      expect(hasTranslationSource([present], 'BaniDB')).toBe(true);
-      expect(hasTranslationSource([absent], 'BaniDB')).toBe(false);
+      expect(hasTranslationSource([present], 'english', 'BaniDB')).toBe(true);
+      expect(hasTranslationSource([absent], 'english', 'BaniDB')).toBe(false);
+      expect(hasTranslationSource([absent, present], 'english', 'BaniDB')).toBe(true);
       // also accepts the { shabad } wrapper shape
-      expect(hasTranslationSource([{ shabad: present }], 'BaniDB')).toBe(true);
+      expect(hasTranslationSource([{ shabad: present }], 'english', 'BaniDB')).toBe(true);
+    });
+    it('reads the same source key from a different field per language', () => {
+      const punjabiOnly = makeShabad({
+        translation: { en: { bdb: '' }, pu: { bdb: { unicode: 'ਪੰਜਾਬੀ', gurmukhi: 'pMjwbI' } } },
+      } as Partial<IShabad>);
+      expect(hasTranslationSource([punjabiOnly], 'english', 'BaniDB')).toBe(false);
+      expect(hasTranslationSource([punjabiOnly], 'punjabi', 'BaniDB')).toBe(true);
+    });
+    it('treats a { gurmukhi, unicode } pair with no text as missing', () => {
+      const blank = makeShabad({
+        translation: { pu: { ft: { unicode: '', gurmukhi: ' ' } } },
+      } as Partial<IShabad>);
+      expect(hasTranslationSource([blank], 'punjabi', 'fareedkot')).toBe(false);
+    });
+    it('finds Bhai Veer Singh only where the verses carry it (the Vaaran)', () => {
+      const vaar = makeShabad({
+        translation: { pu: { bvs: { unicode: 'ਟੀਕਾ', gurmukhi: 'tIkw' }, bvs_p: { unicode: '', gurmukhi: '' } } },
+      } as Partial<IShabad>);
+      expect(hasTranslationSource([vaar], 'punjabi', 'bhai veer singh')).toBe(true);
+      expect(hasTranslationSource([vaar], 'punjabi', 'bhai veer singh pad arth')).toBe(false);
+      expect(hasTranslationSource([makeShabad()], 'punjabi', 'bhai veer singh')).toBe(false);
+    });
+    it('checks Hindi and Spanish, and is false when the language block is missing', () => {
+      const shabad = makeShabad();
+      expect(hasTranslationSource([shabad], 'hindi', 'sant singh')).toBe(true);
+      expect(hasTranslationSource([shabad], 'spanish')).toBe(true);
+      const bare = makeShabad({ translation: {} } as Partial<IShabad>);
+      expect(hasTranslationSource([bare], 'hindi', 'sant singh')).toBe(false);
+      expect(hasTranslationSource([bare], 'spanish')).toBe(false);
+    });
+  });
+
+
+  describe('getAiSourceField', () => {
+    it('names the translation.ai field for the Prof Sahib Singh AI sources', () => {
+      expect(getAiSourceField('english', 'sahib singh english')).toBe('ss');
+      expect(getAiSourceField('english', 'prof sahib singh')).toBe('pss');
+      expect(getAiSourceField('english', 'prof sahib singh short')).toBe('pssSimple');
+    });
+    it('is undefined for sources that come with the shabad', () => {
+      expect(getAiSourceField('english', 'BaniDB')).toBeUndefined();
+      // Same key under Punjabi is the shabad's own pu.pss, not the AI feed.
+      expect(getAiSourceField('punjabi', 'prof sahib singh')).toBeUndefined();
+      expect(getAiSourceField('spanish')).toBeUndefined();
     });
   });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@/features/store/hooks';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -15,6 +15,11 @@ import { toggleSettingsPanel, setFullScreenMode } from '@/features/actions';
 import { toggleFullScreenMode } from '@/util';
 import { ROUTES } from '@/routes';
 import { SG_BAANIS_LENGTH_TO_EXISTS_MAP, MAX_PRESENT_VERSES_PER_PAGE } from '@/constants';
+import {
+  scrollPageToReadingPlace,
+  scrollStageToPageReadingPlace,
+  stageReadingPlace,
+} from './reading-position';
 
 // How long the top bar / verse counter stay visible after the last mouse
 // move or key press, before fading out.
@@ -185,6 +190,24 @@ export const Present: React.FC = () => {
     return () => document.body.classList.remove('present-open');
   }, [isOpen]);
 
+  // On opening: take keyboard focus, so Page Up/Down and the arrow keys scroll
+  // the stage rather than the locked page beneath, and scroll to the verse the
+  // reader was at on the page. On closing: leave the page at the verse now at
+  // the top of the stage, once the window is back to its normal size.
+  const stageRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return undefined;
+    stage.focus({ preventScroll: true });
+    scrollStageToPageReadingPlace(stage);
+    return () => {
+      const place = stageReadingPlace(stage);
+      const scroll = () => scrollPageToReadingPlace(place);
+      if (document.fullscreenElement) document.addEventListener('fullscreenchange', scroll, { once: true });
+      else requestAnimationFrame(scroll);
+    };
+  }, [isOpen]);
+
   // Mirrors the Actions "Present" button's enter path (see
   // ShabadSettings/Actions.tsx) in reverse: drop the redux flag and exit the
   // native Fullscreen API / body class together.
@@ -348,6 +371,8 @@ export const Present: React.FC = () => {
       </PrimaryButton>
 
       <div
+        ref={stageRef}
+        tabIndex={-1}
         className={cn(
           'present-overlay__stage',
           isMultiViewMode && 'present-overlay__stage--multiview',

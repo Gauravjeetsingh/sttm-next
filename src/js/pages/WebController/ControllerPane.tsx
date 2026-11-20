@@ -1,6 +1,8 @@
 import React from 'react';
-import { GurbaniVerseList, Icon, PrimaryButton, Tooltip, type GurbaniVerse } from '@khalisfoundation/sikhi-ui';
+import { Icon, PrimaryButton, Tooltip, type GurbaniVerse } from '@khalisfoundation/sikhi-ui';
 import ShabadControls from '@/components/ShabadControls';
+import type { DesktopDisplay, DesktopFontSizes } from '@/pages/Presenter/presenter-defaults';
+import PresenterPreview from './PresenterPreview';
 
 interface ControllerPaneShabadData {
   verses?: GurbaniVerse[];
@@ -12,11 +14,10 @@ interface ControllerPaneProps {
   desktopSettings: Record<string, unknown> | null;
   updateSettings: (settings: Record<string, unknown>) => void;
   shabadControlsProps: Record<string, unknown>;
-  fontSize?: number;
   className?: string;
   compactIcon?: boolean;
-  /** Currently-announced text. When set, replaces the verse preview with a
-   *  large centered announcement display (mirrors the desktop projection). */
+  /** Currently-announced text. When set, the preview shows it instead of the
+   *  verse (as the desktop projects it). */
   activeAnnouncement?: string | null;
 }
 
@@ -27,7 +28,6 @@ const ControllerPane: React.FC<ControllerPaneProps> = ({
   desktopSettings,
   updateSettings,
   shabadControlsProps,
-  fontSize = 2,
   className,
   compactIcon = false,
   activeAnnouncement,
@@ -59,29 +59,16 @@ const ControllerPane: React.FC<ControllerPaneProps> = ({
           mode="icon"
           aria-label="Open shabad controls"
         >
-          <Icon name="cog-four-solid" className={compactIcon ? 'sui-icon--base' : 'sui-icon--lg'} />
+          <Icon name="cog-four-solid" className={compactIcon ? 'sui-icon--base' : 'sui-icon--md'} />
         </PrimaryButton>
       </Tooltip>
 
-      {activeAnnouncement !== null && activeAnnouncement !== undefined ? (
-        <div className="announcement-display">
-          <p className="announcement-display__text">{activeAnnouncement}</p>
-        </div>
-      ) : (
-        activeVerse && (
-          <GurbaniVerseList
-            className="controller-shabad"
-            verses={[activeVerse]}
-            unicode
-            fontSize={fontSize}
-            translationFontSize={0.8}
-            transliterationFontSize={0.8}
-            transliterationLanguages={['english']}
-            translationLanguages={['english']}
-            englishTranslationSources={['BaniDB']}
-          />
-        )
-      )}
+      <PresenterPreview
+        verse={activeVerse}
+        announcement={activeAnnouncement}
+        fontSizes={desktopSettings?.fontSizes as DesktopFontSizes | undefined}
+        display={desktopSettings?.display as DesktopDisplay | undefined}
+      />
     </div>
   );
 };
