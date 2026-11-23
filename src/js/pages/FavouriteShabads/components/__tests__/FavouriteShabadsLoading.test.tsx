@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 interface SkeletonMockProps {
@@ -9,10 +9,18 @@ interface SkeletonMockProps {
 
 let mockUserLoading = true;
 let mockFavourites: Array<{ shabadId: number }> = [];
+let mockFavouritesLoading = false;
+let mockFavouritesError = false;
+const mockRefetchFavourites = jest.fn();
 const mockApiClient = jest.fn();
 
 jest.mock('@/hooks', () => ({
-  useFavourite: () => ({ favourites: mockFavourites }),
+  useFavourite: () => ({
+    favourites: mockFavourites,
+    isFavouritesLoading: mockFavouritesLoading,
+    isFavouritesError: mockFavouritesError,
+    refetchFavourites: mockRefetchFavourites,
+  }),
   useGetUser: () => ({ isLoading: mockUserLoading }),
 }));
 
@@ -54,6 +62,9 @@ describe('Favourite Shabads loading states', () => {
   beforeEach(() => {
     mockUserLoading = true;
     mockFavourites = [];
+    mockFavouritesLoading = false;
+    mockFavouritesError = false;
+    mockRefetchFavourites.mockReset();
     mockApiClient.mockReset();
   });
 
@@ -79,5 +90,52 @@ describe('Favourite Shabads loading states', () => {
       .toHaveAttribute('aria-busy', 'true');
     expect(screen.queryByText('Loading Shabads...')).not.toBeInTheDocument();
     expect(container.querySelectorAll('.search-results-skeleton__item')).toHaveLength(6);
+  });
+
+  // The bug: the user loaded first, the favourites had not arrived yet, and the
+  // page said there were none, so people refreshed until the list showed up.
+  it('does not say there are no favourites while they are still loading', () => {
+    mockUserLoading = false;
+    mockFavouritesLoading = true;
+
+    render(<FavouriteShabads />);
+
+    expect(screen.getByRole('status', { name: 'Loading favourite Shabads' })).toBeInTheDocument();
+    expect(screen.queryByText(/There is no favourite shabad selected/)).not.toBeInTheDocument();
+  });
+
+  it('says the favourites could not load, and tries again on request', () => {
+    mockUserLoading = false;
+    mockFavouritesError = true;
+
+    render(<FavouriteShabads />);
+
+    expect(screen.getByText(/We couldn.t load your favourite Shabads/)).toBeInTheDocument();
+    expect(screen.queryByText(/There is no favourite shabad selected/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(mockRefetchFavourites).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers to try again when the shabads themselves fail to load', async () => {
+    mockUserLoading = false;
+    mockFavourites = [{ shabadId: 1 }];
+    mockApiClient.mockResolvedValueOnce(undefined);
+
+    render(<FavouriteShabads />);
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument(),
+    );
+    mockApiClient.mockReturnValue(new Promise(() => undefined));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(mockApiClient).toHaveBeenCalledTimes(2);
+  });
+
+  it('still says there are none when the list really is empty', () => {
+    mockUserLoading = false;
+
+    render(<FavouriteShabads />);
+
+    expect(screen.getByText(/There is no favourite shabad selected/)).toBeInTheDocument();
   });
 });

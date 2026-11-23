@@ -2,12 +2,9 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
-import { useQuery, useQueryClient } from 'react-query';
 import { Icon, SideLabeledButton, PrimaryButton, DoodleLogo, SttmMark, useTheme, PopupMenu, useIsMobile } from '@khalisfoundation/sikhi-ui';
 
-import { fetchProfile, updateProfile, uploadAvatar, deleteAvatar } from '@/util/profile-api';
-
-import { UserSettingsModal } from './Modals/UserSettingsModal';
+import { UserSettingsDialog, useProfile } from './Modals/UserSettingsDialog';
 import { NotificationsDropdown } from './NotificationsDropdown';
 
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
@@ -39,16 +36,9 @@ const HeaderActions: React.FC = () => {
   const nextThemeKey = themeKeys[(currentThemeIndex + 1) % themeKeys.length] ?? themeKeys[0];
   const nextTheme = themes.find((t) => t.key === nextThemeKey);
   const loginUrl = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
-  const queryClient = useQueryClient();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  // Display name + avatar both live server-side in the user-store, fetched here
-  // so the avatar button and settings modal share one source of truth.
-  const { data: profile } = useQuery({
-    queryKey: ['khalis-profile'],
-    queryFn: fetchProfile,
-    enabled: !!user,
-    staleTime: 5 * 60 * 1000,
-  });
+  // Display name + avatar, shared with the settings dialog.
+  const { data: profile } = useProfile(!!user);
   const displayName = profile?.name || '';
   const avatar = profile?.avatar || '';
   const profilePicture = avatar;
@@ -130,23 +120,7 @@ const HeaderActions: React.FC = () => {
             {!profilePicture && <Icon name="user" className="sui-icon--sm" />}
           </PrimaryButton>
         </PopupMenu>
-        <UserSettingsModal
-          isOpen={settingsOpen}
-          onClose={() => setSettingsOpen(false)}
-          user={user}
-          displayName={displayName}
-          avatar={avatar}
-          onSave={async ({ displayName: dn, avatarBlob }) => {
-            await updateProfile({ name: dn });
-            if (avatarBlob === null) {
-              await deleteAvatar();
-            } else if (avatarBlob) {
-              await uploadAvatar(avatarBlob);
-            }
-            await queryClient.invalidateQueries(['khalis-profile']);
-          }}
-          changePasswordUrl={process.env.CHANGE_PASSWORD_URL || ''}
-        />
+        <UserSettingsDialog isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
       </>
     );
   }

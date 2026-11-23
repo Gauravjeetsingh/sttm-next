@@ -15,7 +15,6 @@ import { pageView, clickEvent, ACTIONS } from '../../util/analytics';
 import { setSearchTabIndex } from '@/features/search/searchSlice';
 import { FatehTabs, FatehTabList, FatehTab, FatehTabPanel, DoodleLogo, Icon } from '@khalisfoundation/sikhi-ui';
 import { AskKhalisAI } from '@/components/Search/AskKhalisAI';
-import { BetaBadge } from '@/components/BetaBadge';
 import { useSyncShortcuts } from '@/hooks/use-sync-shortcuts';
 import { KHALIS_AI_DISCLAIMER } from '@/constants/khalis-ai';
 
@@ -223,7 +222,6 @@ const Home: React.FC<HomeProps> = ({ history }) => {
                     <FatehTab>Search Gurbani</FatehTab>
                     <FatehTab>
                       Ask Khalis AI
-                      <BetaBadge />
                     </FatehTab>
                   </FatehTabList>
                   <a

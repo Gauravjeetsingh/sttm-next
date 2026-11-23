@@ -61,7 +61,7 @@ describe('ShabadActions deep dive', () => {
   it.each(['menu', 'icons'] as const)('turns deep dive mode on from the %s overflow', (mode) => {
     render(<ShabadActions mode={mode} />);
     const item = screen.getByRole('button', { name: 'Explore Gurbani' });
-    expect(item).toHaveTextContent('Beta');
+    expect(item).not.toHaveTextContent('Beta');
     // Last in the desktop overflow; just ahead of "Report a Problem" on mobile.
     const labels = screen.getAllByRole('listitem').map((li) => li.textContent);
     const expectedNext = mode === 'menu' ? 'Report a Problem' : undefined;

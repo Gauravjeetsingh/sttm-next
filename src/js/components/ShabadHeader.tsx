@@ -8,7 +8,6 @@ import { LabeledButton, Icon, SttmMark, useTheme } from '@khalisfoundation/sikhi
 import { setSidebarOpen, setSearchPanelOpen } from '@/features/actions';
 import { setSearchTabIndex, setRailSidePanel } from '@/features/search/searchSlice';
 import { clickEvent, ACTIONS } from '@/util/analytics';
-import { BetaBadge } from '@/components/BetaBadge';
 
 // Dedicated header for shabad-viewer pages: the STTM mark (linking home) on
 // the left; Search, Khalis AI and Menu labeled buttons on the right.
@@ -48,15 +47,7 @@ export const ShabadHeader: React.FC = () => {
         />
         <LabeledButton
           title="Khalis AI"
-          // The Beta marker sits on the button's top-right corner (see
-          // .shabad-header__beta-icon), the mobile counterpart of the desktop
-          // rail's. Decorative: the button is still titled "Khalis AI".
-          icon={
-            <span className="shabad-header__beta-icon">
-              <Icon name="message" className="sui-icon--sm" />
-              <BetaBadge ariaHidden />
-            </span>
-          }
+          icon={<Icon name="message" className="sui-icon--sm" />}
           variant="frost"
           shape="circle"
           size="sm"

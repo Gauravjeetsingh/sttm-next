@@ -13,24 +13,32 @@ function getToken() {
 
 const queryKey = () => ['favourite-shabads', getToken()];
 
-function useFavouriteShabads(): FavoriteShabad[] {
-  const { data } = useQuery({
+class FavouritesAuthError extends Error {}
+
+function useFavouriteShabads() {
+  const token = getToken();
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: queryKey(),
     queryFn: async () => {
       const { data: rows, error, response } = await khalisUserStore.GET('/favorite-shabads');
       if (response.status === 401) {
-        throw new Error('Please re-authenticate.');
+        throw new FavouritesAuthError('Please re-authenticate.');
       }
-      if (error) {
-        // eslint-disable-next-line no-console
-        console.log(error, 'ERROR OBJECT..');
-        return [];
+      // Any other failure (the Users API can't reach the SSO to check the
+      // token, a cold start, a network blip) is not "no favourites". Throw so
+      // the query retries and the page can say it couldn't load, instead of
+      // caching an empty list that only a refresh replaces.
+      if (error || !response.ok) {
+        throw new Error(`Couldn't load favourites (${response.status})`);
       }
       return rows ?? [];
     },
+    enabled: !!token,
+    // A rejected token won't get better by asking again.
+    retry: (failures, err) => !(err instanceof FavouritesAuthError) && failures < 3,
   });
 
-  return data ?? [];
+  return { favourites: data ?? [], isLoading, isError, refetch };
 }
 
 interface CreateInput {
@@ -162,7 +170,12 @@ function useRemoveFavouriteBani() {
 }
 
 export function useFavourite(shabadId?: number, baniId?: number) {
-  const favourites = useFavouriteShabads();
+  const {
+    favourites,
+    isLoading: isFavouritesLoading,
+    isError: isFavouritesError,
+    refetch: refetchFavourites,
+  } = useFavouriteShabads();
   const isFavourite =
     baniId != null
       ? favourites.some((s) => s.baniId === baniId)
@@ -173,5 +186,14 @@ export function useFavourite(shabadId?: number, baniId?: number) {
   const removeFavourite = useRemoveFavouriteShabad();
   const removeFavouriteBani = useRemoveFavouriteBani();
 
-  return { favourites, isFavourite, addFavourite, removeFavourite, removeFavouriteBani };
+  return {
+    favourites,
+    isFavouritesLoading,
+    isFavouritesError,
+    refetchFavourites,
+    isFavourite,
+    addFavourite,
+    removeFavourite,
+    removeFavouriteBani,
+  };
 }

@@ -21,6 +21,17 @@
     }
   }
 
+  // "Try again" after a failed load, read as a link inside the message.
+  &-retry {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sui-semantic-accent-default);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   &-heading {
     font-family: var(--sui-typography-fonts-primary);
     font-size: 2rem;

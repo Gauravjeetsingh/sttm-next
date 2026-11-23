@@ -38,11 +38,6 @@ exports[`Home — snapshots snapshot: Ask Khalis AI tab active 1`] = `
               role="tab"
             >
               Ask Khalis AI
-              <span
-                class="feature-beta-badge"
-              >
-                Beta
-              </span>
             </button>
           </div>
           <a
@@ -89,7 +84,7 @@ exports[`Home — snapshots snapshot: Ask Khalis AI tab active 1`] = `
           <p
             class="khalis-ai-composer-footnote"
           >
-            Khalis AI can make mistakes. Please check answers against Gurbani and its translations.
+            Khalis AI is an experimental feature. It can make mistakes. Please check answers against Gurbani and its translations.
           </p>
         </div>
       </div>
@@ -174,11 +169,6 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with filters selected 1`] = 
               role="tab"
             >
               Ask Khalis AI
-              <span
-                class="feature-beta-badge"
-              >
-                Beta
-              </span>
             </button>
           </div>
           <a
@@ -225,7 +215,7 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with filters selected 1`] = 
           <p
             class="khalis-ai-composer-footnote"
           >
-            Khalis AI can make mistakes. Please check answers against Gurbani and its translations.
+            Khalis AI is an experimental feature. It can make mistakes. Please check answers against Gurbani and its translations.
           </p>
         </div>
       </div>
@@ -310,11 +300,6 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with voice error state 1`] =
               role="tab"
             >
               Ask Khalis AI
-              <span
-                class="feature-beta-badge"
-              >
-                Beta
-              </span>
             </button>
           </div>
           <a
@@ -361,7 +346,7 @@ exports[`Home — snapshots snapshot: Ask Khalis AI with voice error state 1`] =
           <p
             class="khalis-ai-composer-footnote"
           >
-            Khalis AI can make mistakes. Please check answers against Gurbani and its translations.
+            Khalis AI is an experimental feature. It can make mistakes. Please check answers against Gurbani and its translations.
           </p>
         </div>
       </div>
@@ -446,11 +431,6 @@ exports[`Home — snapshots snapshot: Search tab active 1`] = `
               role="tab"
             >
               Ask Khalis AI
-              <span
-                class="feature-beta-badge"
-              >
-                Beta
-              </span>
             </button>
           </div>
           <a
@@ -556,11 +536,6 @@ exports[`Home — snapshots snapshot: long question text layout 1`] = `
               role="tab"
             >
               Ask Khalis AI
-              <span
-                class="feature-beta-badge"
-              >
-                Beta
-              </span>
             </button>
           </div>
           <a
@@ -609,7 +584,7 @@ exports[`Home — snapshots snapshot: long question text layout 1`] = `
           <p
             class="khalis-ai-composer-footnote"
           >
-            Khalis AI can make mistakes. Please check answers against Gurbani and its translations.
+            Khalis AI is an experimental feature. It can make mistakes. Please check answers against Gurbani and its translations.
           </p>
         </div>
       </div>
