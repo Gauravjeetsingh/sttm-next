@@ -21,7 +21,6 @@ import {
   multiviewFormattedShabad,
 } from '@/util';
 import { TEXTS } from '@/constants';
-import { BetaBadge } from '@/components/BetaBadge';
 
 type IconName = React.ComponentProps<typeof Icon>['name'];
 
@@ -116,28 +115,14 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     onClick: () => void;
     /** Design-system icon name. */
     name?: IconName;
-    /** Marks an experimental action inside the overflow menu. */
-    beta?: boolean;
   };
 
   const actionIcon = ({ name }: ActionItem): React.ReactNode =>
     name ? <Icon name={name} className="sui-icon--sm" /> : null;
 
-  // PopupMenu currently types labels as strings even though it renders any
-  // React node. Keep normal labels untouched and use a node only where the
-  // Beta badge must sit after the Explore Gurbani text.
-  const actionLabel = (action: ActionItem): string =>
-    (action.beta ? (
-      <span className="shabad-actions__menu-label">
-        {action.label}
-        <BetaBadge ariaHidden />
-      </span>
-    ) : action.label) as unknown as string;
-
   const deepDiveAction: ActionItem = {
     name: 'sparkles',
     label: isDeepDivePicking ? 'Exit Explore Gurbani' : 'Explore Gurbani',
-    beta: true,
     onClick: handleDeepDive,
   };
 
@@ -188,7 +173,7 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
         placement="bottom-end"
         items={[...actions, ...menuOnlyActions].map((action) => ({
           key: action.label,
-          label: actionLabel(action),
+          label: action.label,
           icon: actionIcon(action),
           onClick: action.onClick,
         }))}
@@ -226,7 +211,7 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
         placement="bottom-end"
         items={overflowActions.map((action) => ({
           key: action.label,
-          label: actionLabel(action),
+          label: action.label,
           icon: actionIcon(action),
           onClick: action.onClick,
         }))}

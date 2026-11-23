@@ -21,7 +21,6 @@ import { setSearchTabIndex, setRailSidePanel, setKhalisAiLayout, RailSidePanel, 
 import { SEARCH_TYPES } from '@/constants';
 import { isShowAutoScrollRoute } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
-import { BetaBadge } from '@/components/BetaBadge';
 
 // Side panels reachable from the shabad-page rail. Search / Khalis AI reuse the
 // existing SearchSidePanel (its two tabs); Gutka / Index are their own panels.
@@ -40,15 +39,7 @@ const RAIL_ITEMS: { key: RailKey; label: string; icon: React.ReactNode }[] = [
   {
     key: 'khalis-ai',
     label: 'Khalis AI',
-    // The Beta marker is pinned to the icon's top-right corner (see
-    // .shabad-rail__beta-icon) so the rail's width and the label's centring
-    // stay as they are. Decorative: the item is still named "Khalis AI".
-    icon: (
-      <span className="shabad-rail__beta-icon">
-        <Icon name="asterisk-waves" size={24} />
-        <BetaBadge ariaHidden />
-      </span>
-    ),
+    icon: <Icon name="asterisk-waves" size={24} />,
   },
   { key: 'gutka', label: 'Gutka', icon: <Icon name="sundar-gutka" size={24} /> },
   { key: 'index', label: 'Index', icon: <Icon name="bani-index" size={24} /> },
