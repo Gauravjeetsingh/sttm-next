@@ -9,6 +9,7 @@ import { ShabadCard, UnicodeText, useScrollLock, useMediaQuery, PrimaryButton, I
 import { setSearchTabIndex, setKhalisAiLayout } from '@/features/search/searchSlice';
 import { setSearchPanelOpen } from '@/features/actions';
 import { SEARCH_TYPES } from '@/constants';
+import { KHALIS_AI_DISCLAIMER } from '@/constants/khalis-ai';
 import { getShabadId, getShabadList, translationMap, transliterationMap } from '@/util';
 import { AskKhalisAI } from './AskKhalisAI';
 import { KhalisAiEmptyTurn } from './KhalisAiEmptyTurn';
@@ -1061,7 +1062,7 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
                     onSubmit={askFollowUp}
                     // Footnote under the input, where a standing note belongs —
                     // above it, it sat between the command chip and the box.
-                    footnote="Khalis AI can make mistakes. It doesn't generate Gurbani — answers are rephrased from published Shabad translations."
+                    footnote={KHALIS_AI_DISCLAIMER}
 
                     // Disable the composer and block sending while a turn is
                     // streaming, so a follow-up can't abort the in-flight answer.
