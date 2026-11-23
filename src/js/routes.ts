@@ -20,5 +20,4 @@ export const ROUTES = {
   MY_POTHI: '/mypothi',
   PUBLIC_POTHI: '/public/pothi',
   FAVOURITES: '/user/favourite-shabads',
-  SETTINGS: '/settings',
 } as const;

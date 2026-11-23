@@ -11,6 +11,7 @@ import DonateButton from './DonateButton';
 import { openFreshworksWidget } from '@/util/freshworks';
 import { logout } from '@/util/auth';
 import { forgetNewDesign } from '@/util/design-preference';
+import { UserSettingsDialog } from './Modals/UserSettingsDialog';
 
 // Same target as the desktop footer's "Go back to old version" link.
 const OLD_VERSION_URL = 'https://sikhitothemax.org';
@@ -19,7 +20,7 @@ interface NavRoute {
   icon: IconName;
   label: string;
   to?: string;
-  action?: 'login' | 'logout';
+  action?: 'login' | 'logout' | 'settings';
   divider?: boolean;
   auth?: 'loggedIn' | 'loggedOut';
 }
@@ -35,7 +36,7 @@ const navRoutes: NavRoute[] = [
   { icon: 'bani-controller', label: 'Bani Controller', to: ROUTES.CONTROLLER, divider: true },
   { icon: 'pothi', label: 'My Pothi', to: ROUTES.MY_POTHI },
   { icon: 'star', label: 'My Favorites', to: ROUTES.FAVOURITES, auth: 'loggedIn' },
-  { icon: 'cog', label: 'Settings', to: ROUTES.SETTINGS, auth: 'loggedIn', divider: true },
+  { icon: 'cog', label: 'Settings', action: 'settings', auth: 'loggedIn', divider: true },
   { icon: 'power', label: 'Login', action: 'login', auth: 'loggedOut', divider: true },
   { icon: 'power', label: 'Logout', action: 'logout', auth: 'loggedIn', divider: true },
   { icon: 'sundar-gutka', label: 'Help', to: ROUTES.HELP },
@@ -47,6 +48,7 @@ export const AppSidebar = () => {
   const dispatch = useDispatch();
   const isSidebarOpen = useSelector((state: { isSidebarOpen: boolean }) => state.isSidebarOpen);
   const { user } = useGetUser<IUser>();
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (isSidebarOpen) {
@@ -71,13 +73,21 @@ export const AppSidebar = () => {
     window.location.href = `${process.env.SP_API}/login/sso?redirect_url=${encodeURIComponent(window.location.origin)}`;
   };
 
+  // Settings opens the same user settings dialog as the header's avatar menu.
+  // Close the menu first so the dialog isn't stacked over it.
+  const handleSettings = () => {
+    dispatch(setSidebarOpen(false));
+    setSettingsOpen(true);
+  };
+
   const handleLogout = () => {
     clickEvent({ action: ACTIONS.SIDEBAR_LOGOUT, label: `page:${pathname}` });
     logout();
   };
 
   return (
-    <Sidebar
+    <>
+      <Sidebar
       isOpen={isSidebarOpen}
       onClose={handleClose}
       header={<DoodleLogo height={84} width={204} />}
@@ -129,13 +139,16 @@ export const AppSidebar = () => {
                 clickEvent({ action: ACTIONS.SIDEBAR_ITEM_CLICKED, label: `page:${pathname},item_id:${itemId},is_logged_in:${!!user}` });
                 if (route.action === 'login') handleLogin();
                 else if (route.action === 'logout') handleLogout();
+                else if (route.action === 'settings') handleSettings();
                 else if (route.to) handleNavClick(route.to);
               }}
             />
             {route.divider && <Sidebar.Divider />}
           </React.Fragment>
         ))}
-    </Sidebar>
+      </Sidebar>
+      <UserSettingsDialog isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
+    </>
   );
 };
 

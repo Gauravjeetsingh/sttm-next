@@ -6,8 +6,9 @@ import configureStore from 'redux-mock-store';
 import { AppSidebar } from '../AppSidebar';
 
 // Mock next/navigation
+const mockPush = jest.fn();
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ push: mockPush, replace: jest.fn() }),
   usePathname: () => '/',
 }));
 
@@ -49,6 +50,13 @@ jest.mock('@/util/design-preference', () => ({
 const mockUseGetUser = jest.fn();
 jest.mock('@/hooks', () => ({
   useGetUser: () => mockUseGetUser(),
+}));
+
+// The real dialog needs react-query and the profile API; a stand-in shows
+// whether the side menu opened it.
+jest.mock('../Modals/UserSettingsDialog', () => ({
+  UserSettingsDialog: ({ isOpen }: { isOpen: boolean }) =>
+    isOpen ? <div role="dialog" aria-label="User settings" /> : null,
 }));
 
 const mockStore = configureStore([]);
@@ -102,5 +110,19 @@ describe('AppSidebar "Go back to old version"', () => {
 
     fireEvent.click(link);
     expect(mockForgetNewDesign).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('AppSidebar Settings', () => {
+  it('opens the user settings dialog instead of going to a page', () => {
+    mockUseGetUser.mockReturnValue({ user: { id: '1', name: 'Test User' }, isLoading: false });
+    mockPush.mockClear();
+    renderSidebar();
+
+    expect(screen.queryByRole('dialog', { name: 'User settings' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Settings'));
+
+    expect(screen.getByRole('dialog', { name: 'User settings' })).toBeInTheDocument();
+    expect(mockPush).not.toHaveBeenCalled();
   });
 });
