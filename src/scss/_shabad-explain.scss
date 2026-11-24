@@ -408,98 +408,15 @@
     color: var(--sui-semantic-foreground-muted);
   }
 
-  // Other readings: one card per source, its four fields as a definition list.
+  // Other readings: a short prose paragraph comparing the other teekas.
   &__readings {
     margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: var(--sui-spacing-3);
-  }
-
-  &__reading {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sui-spacing-2);
-    padding: var(--sui-spacing-3);
-    border: 1px solid var(--sui-semantic-border-muted);
-    border-radius: var(--sui-radii-lg);
-    background: var(--sui-semantic-background-surface);
-  }
-
-  &__reading-source {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sui-spacing-1);
     font-size: var(--sui-typography-font-sizes-base);
     line-height: var(--sui-typography-line-heights-base);
-    font-weight: var(--sui-typography-font-weights-semibold);
     color: var(--sui-semantic-foreground-default);
 
-    a {
-      color: var(--sui-semantic-accent-default);
-      text-decoration: none;
-
-      &:hover,
-      &:focus-visible {
-        text-decoration: underline;
-      }
-    }
-  }
-
-  &__reading-verse {
-    font-weight: var(--sui-typography-font-weights-normal);
-    color: var(--sui-semantic-foreground-muted);
-  }
-
-  &__reading-kind {
-    margin-left: auto;
-    padding: 0 var(--sui-spacing-2);
-    border-radius: var(--sui-radii-full);
-    font-size: var(--sui-typography-font-sizes-xs);
-    line-height: var(--sui-typography-line-heights-sm);
-    font-weight: var(--sui-typography-font-weights-semibold);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--sui-semantic-foreground-muted);
-    border: 1px solid var(--sui-semantic-border-default);
-
-    // A substantive difference is the one worth the reader's attention.
-    &--substantive {
-      color: var(--sui-semantic-accent-default);
-      border-color: var(--sui-semantic-accent-muted);
-    }
-  }
-
-  &__reading-detail {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--sui-spacing-2);
-
-    > div {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    dt {
-      font-size: var(--sui-typography-font-sizes-xs);
-      line-height: var(--sui-typography-line-heights-xs);
-      font-weight: var(--sui-typography-font-weights-semibold);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--sui-semantic-foreground-muted);
-    }
-
-    dd {
-      margin: 0;
-      font-size: var(--sui-typography-font-sizes-base);
-      line-height: var(--sui-typography-line-heights-base);
-      color: var(--sui-semantic-foreground-default);
+    & + & {
+      margin-top: var(--sui-spacing-3);
     }
   }
 

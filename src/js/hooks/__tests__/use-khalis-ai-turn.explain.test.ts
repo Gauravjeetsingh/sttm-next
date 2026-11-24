@@ -2,7 +2,6 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 
 const mockAskTurn = jest.fn();
 const mockFetchExplanation = jest.fn();
-const mockLoadExplainVerses = jest.fn();
 
 jest.mock('@/util/khalis-ai-api', () => ({
   askTurn: (...args: unknown[]) => mockAskTurn(...args),
@@ -19,7 +18,6 @@ jest.mock('@/util/explain-api', () => ({
   // The cache normalises through the real shaper; only the requests are mocked.
   toShabadExplanation: jest.requireActual('@/util/explain-api').toShabadExplanation,
   fetchShabadExplanation: (...args: unknown[]) => mockFetchExplanation(...args),
-  loadExplainVerses: (...args: unknown[]) => mockLoadExplainVerses(...args),
   ShabadNotFoundError: class ShabadNotFoundError extends Error {},
 }));
 
@@ -34,14 +32,12 @@ import {
   useKhalisAiConversation,
 } from '../use-khalis-ai-turn';
 
-const VERSES = [{ gurmukhi: 'ਸਤਿਗੁਰ', puu_ss: 'ਅਰਥ', translation: 'English' }];
 const TOKEN_KEY = '__khalis_auth_token__';
 
 describe('useKhalisAiConversation — /explain turns', () => {
   beforeEach(() => {
     mockAskTurn.mockClear();
     mockFetchExplanation.mockReset().mockResolvedValue(EXPLANATION);
-    mockLoadExplainVerses.mockReset().mockResolvedValue(VERSES);
     // Settled turns are persisted, and the hook rehydrates them on mount — so
     // without this each test would start with the previous test's thread.
     window.localStorage.clear();
@@ -54,7 +50,7 @@ describe('useKhalisAiConversation — /explain turns', () => {
 
     it('asks the reader to sign in instead of explaining', () => {
       const { result } = renderHook(() => useKhalisAiConversation());
-      act(() => result.current.explain(189, VERSES));
+      act(() => result.current.explain(189));
       expect(result.current.turns[0]).toMatchObject({
         question: '/explain 189',
         status: 'error',
@@ -68,7 +64,6 @@ describe('useKhalisAiConversation — /explain turns', () => {
       const { result } = renderHook(() => useKhalisAiConversation());
       act(() => result.current.ask('/explain 23'));
       expect(result.current.turns[0]).toMatchObject({ status: 'error', code: LOGIN_REQUIRED });
-      expect(mockLoadExplainVerses).not.toHaveBeenCalled();
       expect(mockFetchExplanation).not.toHaveBeenCalled();
       expect(mockAskTurn).not.toHaveBeenCalled();
     });
@@ -76,28 +71,28 @@ describe('useKhalisAiConversation — /explain turns', () => {
 
   it('posts the slash command as the user message', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.explain(189, VERSES));
+    act(() => result.current.explain(189));
     await waitFor(() => expect(result.current.turns[0].status).toBe('answered'));
     expect(result.current.turns[0].question).toBe('/explain 189');
   });
 
   it('answers from the explain endpoint, never the chat backend', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.explain(189, VERSES));
+    act(() => result.current.explain(189));
     await waitFor(() => expect(result.current.turns[0].status).toBe('answered'));
-    expect(mockFetchExplanation).toHaveBeenCalledWith(189, VERSES, expect.anything());
+    expect(mockFetchExplanation).toHaveBeenCalledWith(189, expect.anything());
     expect(mockAskTurn).not.toHaveBeenCalled();
   });
 
   it('carries the explanation on the turn for the chat to render', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.explain(189, VERSES));
+    act(() => result.current.explain(189));
     await waitFor(() => expect(result.current.turns[0].explanation).toEqual(EXPLANATION));
   });
 
   it('caches the explanation for the /explain/<shabadId> article page', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.explain(189, VERSES));
+    act(() => result.current.explain(189));
     await waitFor(() => expect(result.current.turns[0].status).toBe('answered'));
     expect(readCachedExplanation(189)).toEqual(EXPLANATION);
   });
@@ -105,7 +100,7 @@ describe('useKhalisAiConversation — /explain turns', () => {
   it('appends to an existing thread rather than replacing it', async () => {
     const { result } = renderHook(() => useKhalisAiConversation());
     act(() => result.current.ask('What is seva?'));
-    act(() => result.current.explain(189, VERSES));
+    act(() => result.current.explain(189));
     await waitFor(() => expect(result.current.turns).toHaveLength(2));
     expect(result.current.turns[0].question).toBe('What is seva?');
     expect(result.current.turns[1].question).toBe('/explain 189');
@@ -114,18 +109,17 @@ describe('useKhalisAiConversation — /explain turns', () => {
   it('surfaces a failure as an error turn carrying the reason', async () => {
     mockFetchExplanation.mockRejectedValue(new Error('The request is invalid (400)'));
     const { result } = renderHook(() => useKhalisAiConversation());
-    act(() => result.current.explain(189, VERSES));
+    act(() => result.current.explain(189));
     await waitFor(() => expect(result.current.turns[0].status).toBe('error'));
     expect(result.current.turns[0].message).toBe('The request is invalid (400)');
   });
 
   describe('typed as a command', () => {
-    it('explains the shabad with that id, fetched rather than taken from the page', async () => {
+    it('explains the shabad with that id', async () => {
       const { result } = renderHook(() => useKhalisAiConversation());
       act(() => result.current.ask('/explain 23'));
       await waitFor(() => expect(result.current.turns[0].status).toBe('answered'));
-      expect(mockLoadExplainVerses).toHaveBeenCalledWith(23, expect.anything());
-      expect(mockFetchExplanation).toHaveBeenCalledWith(23, VERSES, expect.anything());
+      expect(mockFetchExplanation).toHaveBeenCalledWith(23, expect.anything());
       expect(mockAskTurn).not.toHaveBeenCalled();
       expect(result.current.turns[0]).toMatchObject({
         question: '/explain 23',
@@ -136,7 +130,7 @@ describe('useKhalisAiConversation — /explain turns', () => {
     });
 
     it('says the shabad was not found when there is no such id', async () => {
-      mockLoadExplainVerses.mockRejectedValue(new ShabadNotFoundError(99999999));
+      mockFetchExplanation.mockRejectedValue(new ShabadNotFoundError(99999999));
       const { result } = renderHook(() => useKhalisAiConversation());
       act(() => result.current.ask('/explain 99999999'));
       await waitFor(() => expect(result.current.turns[0].status).toBe('error'));
@@ -144,7 +138,6 @@ describe('useKhalisAiConversation — /explain turns', () => {
         code: SHABAD_NOT_FOUND,
         message: 'No shabad with ID 99999999 was found. Check the number and try again.',
       });
-      expect(mockFetchExplanation).not.toHaveBeenCalled();
     });
 
     it('rejects a command with no usable id without asking the backend', () => {
@@ -154,7 +147,7 @@ describe('useKhalisAiConversation — /explain turns', () => {
         status: 'error',
         code: INVALID_EXPLAIN_COMMAND,
       });
-      expect(mockLoadExplainVerses).not.toHaveBeenCalled();
+      expect(mockFetchExplanation).not.toHaveBeenCalled();
       expect(mockAskTurn).not.toHaveBeenCalled();
     });
 

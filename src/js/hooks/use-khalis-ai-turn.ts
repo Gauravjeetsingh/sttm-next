@@ -4,10 +4,8 @@ import { banidbVerseIdFromEvidenceId, toBanidbShabadId, toKhalisShabadId } from 
 import { hasSessionToken } from '@/util/auth';
 import {
   fetchShabadExplanation,
-  loadExplainVerses,
   ShabadNotFoundError,
   toShabadExplanation,
-  type ExplainVerseInput,
   type ShabadExplanation,
 } from '@/util/explain-api';
 import { cacheExplanation } from '@/util/explain-cache';
@@ -390,9 +388,9 @@ export interface KhalisAiConversation {
   /** Clear the thread and drop the session. */
   reset: () => void;
   /** Append an explain turn: posts `/explain <shabadId>` as the question and
-   *  answers it from the explain endpoint rather than the chat backend. The
-   *  verses are the ones the reading pane already holds, so nothing is refetched. */
-  explain: (shabadId: number, verses: ExplainVerseInput[]) => void;
+   *  answers it from the explain endpoint rather than the chat backend. Only
+   *  the id is sent; the backend looks the shabad up itself. */
+  explain: (shabadId: number) => void;
   /** Re-ground an existing turn's answer in a different (user-chosen) shabad,
    *  by its banidb ShabadID. Updates that turn in place. No-op if the turn is
    *  unsettled, already grounded there, or its backend identity is unknown. */
@@ -570,18 +568,14 @@ export function useKhalisAiConversation(): KhalisAiConversation {
 
   // Appends (or, replacing the thread, begins) an explain turn and answers it
   // from the explain endpoint, which bypasses runFor entirely: no tester
-  // routing, no legacy fallback, no backend chat session. `load` supplies the
-  // verses — the reading pane's own, or a fetch by id for a typed command.
+  // routing, no legacy fallback, no backend chat session. Only the shabad id
+  // is sent; the backend looks up the verses itself.
   //
   // Explaining is for signed-in users only. A signed-out reader still gets the
   // command posted as their message, answered by a sign-in notice in place of
   // the explanation (see KhalisAiEmptyTurn), and nothing is requested.
   const runExplain = useCallback(
-    (
-      shabadId: number,
-      load: (signal: AbortSignal) => Promise<ExplainVerseInput[]>,
-      replace = false,
-    ) => {
+    (shabadId: number, replace = false) => {
       const id = conversationTurnId();
       const question = explainCommand(shabadId);
       if (!hasSessionToken()) {
@@ -602,8 +596,7 @@ export function useKhalisAiConversation(): KhalisAiConversation {
       const controller = new AbortController();
       controllersRef.current.set(id, controller);
 
-      load(controller.signal)
-        .then((verses) => fetchShabadExplanation(shabadId, verses, controller.signal))
+      fetchShabadExplanation(shabadId, controller.signal)
         .then((explanation) => {
           // The chat shows only the summary; the full article at
           // /explain/<shabadId> reads this back rather than refetching.
@@ -803,7 +796,7 @@ export function useKhalisAiConversation(): KhalisAiConversation {
         setTurns((prev) => (replace ? [turn] : [...prev, turn]));
         return true;
       }
-      runExplain(command.shabadId, (signal) => loadExplainVerses(command.shabadId, signal), replace);
+      runExplain(command.shabadId, replace);
       return true;
     },
     [runExplain],
@@ -849,11 +842,10 @@ export function useKhalisAiConversation(): KhalisAiConversation {
     setTurns([]);
   }, [abortAll]);
 
-  // The chip's explain: the reading pane already holds the verses, so nothing
-  // is refetched.
+  // The chip's explain: same as a typed `/explain <id>`.
   const explain = useCallback(
-    (shabadId: number, verses: ExplainVerseInput[]) => {
-      runExplain(shabadId, () => Promise.resolve(verses));
+    (shabadId: number) => {
+      runExplain(shabadId);
     },
     [runExplain],
   );

@@ -7,7 +7,6 @@ import { PrimaryButton, Icon, useMediaQuery } from '@khalisfoundation/sikhi-ui';
 import { useAppSelector } from '@/features/store/hooks';
 import { useShabadContext } from '@/hooks';
 import { getShabadId } from '@/util';
-import { toExplainVerses } from '@/util/explain-api';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 /**
@@ -15,8 +14,7 @@ import { clickEvent, ACTIONS } from '@/util/analytics';
  * `/explain <shabadId>` into the chat as the user's message, answered by the
  * explain endpoint.
  *
- * The verses it sends are the ones the reading pane already fetched and merged
- * the AI translations into (shabadData.gurbani), so nothing is refetched.
+ * Only the shabad id is sent; the backend looks the shabad up itself.
  *
  * On desktop it's offered only in the split layout, where the Shabad sits beside
  * the chat — the full-width takeover covers it, so "this Shabad" would refer to
@@ -26,7 +24,7 @@ import { clickEvent, ACTIONS } from '@/util/analytics';
  *
  * Hidden either way when there's no single shabad to explain: before the shabad
  * loads, on Sundar Gutka banis (where `getShabadId` returns the baniID, not a
- * shabad id), and when no verse carries a meaning to explain from.
+ * shabad id).
  */
 export const ExplainShabadChip: React.FC = () => {
   const { shabadData, explainShabad } = useShabadContext();
@@ -43,11 +41,10 @@ export const ExplainShabadChip: React.FC = () => {
   const isSundarGutka = !!pathname?.startsWith('/sundar-gutka/');
   const info = shabadData?.info;
   const shabadId = !isSundarGutka && info ? getShabadId(info) || undefined : undefined;
-  const verses = toExplainVerses(shabadData?.gurbani ?? []);
 
   // The layout gate is desktop-only; on mobile a loaded shabad is enough.
   if (!isSmallScreen && !isSplit) return null;
-  if (!shabadId || !verses.length) return null;
+  if (!shabadId) return null;
 
   return (
     <div className="khalis-ai-chat__commands">
@@ -60,7 +57,7 @@ export const ExplainShabadChip: React.FC = () => {
         leftIcon={<Icon name="sparkles" className="sui-icon--sm" />}
         onClick={() => {
           clickEvent({ action: ACTIONS.EXPLAIN_SHABAD_CLICKED, label: `chat-command:${shabadId}` });
-          explainShabad(shabadId, verses);
+          explainShabad(shabadId);
         }}
       >
         Explain this Shabad

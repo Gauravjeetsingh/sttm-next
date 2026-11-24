@@ -19,7 +19,6 @@ import {
 } from '@/hooks/use-khalis-ai-turn';
 import type { TurnFeedback } from '@/util/khalis-ai-api';
 
-import type { ExplainVerseInput } from '@/util/explain-api';
 import type { GurbaniVerse } from '@/types/shabad';
 
 type ShabadContentType = 'shabad' | 'ang' | 'hukamnama' | 'sync';
@@ -105,8 +104,8 @@ interface ShabadContextValue {
   askFollowUp: (question: string) => void;
   resetConversation: () => void;
   /** Post a `/explain <shabadId>` turn into the chat, answered by the explain
-   *  endpoint. Verses come from the reading pane's merged copy. */
-  explainShabad: (shabadId: number, verses: ExplainVerseInput[]) => void;
+   *  endpoint. Only the shabad id is sent. */
+  explainShabad: (shabadId: number) => void;
   /** Re-ground a turn's answer in a user-chosen shabad (banidb ShabadID). */
   regenerateForShabad: (turnId: string, banidbShabadId: string) => void;
   /** The reader's vote on a turn's answer, sent to the backend. */
