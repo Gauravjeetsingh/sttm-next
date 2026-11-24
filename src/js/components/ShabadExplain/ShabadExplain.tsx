@@ -91,7 +91,7 @@ const ExplainContents: React.FC<{ explanation: ShabadExplanation }> = ({ explana
   if (explanation.living_this_teaching.length) {
     entries.push({ id: SECTION_IDS.living, label: SECTION_TITLES.living });
   }
-  if (explanation.other_interpretations.length) {
+  if (explanation.other_interpretations) {
     entries.push({ id: SECTION_IDS.interpretations, label: SECTION_TITLES.interpretations });
   }
   if (explanation.one_thought) {
@@ -211,61 +211,16 @@ export const ShabadExplain: React.FC<{ explanation: ShabadExplanation }> = ({ ex
       </Section>
     )}
 
-    {explanation.other_interpretations.length > 0 && (
+    {explanation.other_interpretations && (
       <Section id={SECTION_IDS.interpretations} title={SECTION_TITLES.interpretations}>
         <p className="shabad-explain__note">
-          Where a published translation reads a line differently from Prof. Sahib Singh, whose
-          teeka this explanation follows.
+          Where other teekas read the shabad differently from Prof. Sahib Singh, whose teeka this
+          explanation follows.
         </p>
-        <ul className="shabad-explain__readings">
-          {explanation.other_interpretations.map((reading, index) => (
-            <li key={`${reading.source}-${index}`} className="shabad-explain__reading">
-              <p className="shabad-explain__reading-source">
-                {reading.url ? (
-                  <a href={reading.url} target="_blank" rel="noopener noreferrer">
-                    {reading.source}
-                  </a>
-                ) : (
-                  reading.source
-                )}
-                {reading.verse && (
-                  <span className="shabad-explain__reading-verse"> · {reading.verse}</span>
-                )}
-                <span
-                  className={`shabad-explain__reading-kind shabad-explain__reading-kind--${reading.kind}`}
-                >
-                  {reading.kind === 'grammatical' ? 'Grammatical' : 'Substantive'}
-                </span>
-              </p>
-              <dl className="shabad-explain__reading-detail">
-                {reading.sahib_singh_reading && (
-                  <div>
-                    <dt>Prof. Sahib Singh</dt>
-                    <dd>{reading.sahib_singh_reading}</dd>
-                  </div>
-                )}
-                {reading.other_reading && (
-                  <div>
-                    <dt>{reading.source}</dt>
-                    <dd>{reading.other_reading}</dd>
-                  </div>
-                )}
-                {reading.difference && (
-                  <div>
-                    <dt>The difference</dt>
-                    <dd>{reading.difference}</dd>
-                  </div>
-                )}
-                {reading.effect_on_meaning && (
-                  <div>
-                    <dt>Effect on the teaching</dt>
-                    <dd>{reading.effect_on_meaning}</dd>
-                  </div>
-                )}
-              </dl>
-            </li>
-          ))}
-        </ul>
+        <Paragraphs
+          text={explanation.other_interpretations}
+          className="shabad-explain__readings"
+        />
       </Section>
     )}
 

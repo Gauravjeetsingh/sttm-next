@@ -18,18 +18,8 @@ export const EXPLANATION: ShabadExplanation = {
     { kind: 'notice', text: 'Notice one' },
     { kind: 'practice', text: 'Practice one' },
   ],
-  other_interpretations: [
-    {
-      source: 'Bhai Vir Singh (via SriGranth.org)',
-      url: 'https://www.srigranth.org/example',
-      verse: 'Verse 3',
-      kind: 'substantive',
-      sahib_singh_reading: 'How Prof. Sahib Singh reads the line.',
-      other_reading: 'How this source reads it.',
-      difference: 'What the two readings disagree about.',
-      effect_on_meaning: 'How this changes the central teaching.',
-    },
-  ],
+  other_interpretations:
+    'In verse 3, the Faridkot Teeka reads the line as addressed to the seeker.\n\nNeither reading changes the central teaching.',
   one_thought: 'The whole teaching in one thought.',
 };
 
@@ -39,6 +29,6 @@ export const EMPTY_EXPLANATION: ShabadExplanation = {
   passages: [],
   key_terms: [],
   living_this_teaching: [],
-  other_interpretations: [],
+  other_interpretations: '',
   one_thought: '',
 };

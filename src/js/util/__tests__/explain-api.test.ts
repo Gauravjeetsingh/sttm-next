@@ -73,10 +73,8 @@ describe('fetchShabadExplanation', () => {
         passages: [{ gurmukhi: 'not-a-list', explanation: 'kept' }, null, { gurmukhi: [1, 'ਸਤਿਗੁਰ'] }],
         key_terms: [{ term: 'Naam' }, { term: 'Hukam', meaning: 'Will' }],
         living_this_teaching: [{ kind: 'shout', text: 'dropped' }, { kind: 'notice', text: 'kept' }],
-        other_interpretations: [
-          { source: 'Someone', url: 'javascript:alert(1)', kind: 'odd', other_reading: 'reads it so' },
-          { source: '', other_reading: 'no source, dropped' },
-        ],
+        // The list a backend sent before the paragraph: nothing to show.
+        other_interpretations: [{ source: 'Someone', other_reading: 'reads it so' }],
         one_thought: ['not', 'a', 'string'],
       }),
     });
@@ -89,19 +87,7 @@ describe('fetchShabadExplanation', () => {
       ],
       key_terms: [{ term: 'Hukam', meaning: 'Will' }],
       living_this_teaching: [{ kind: 'notice', text: 'kept' }],
-      other_interpretations: [
-        {
-          source: 'Someone',
-          // Not http(s), so never rendered as a link.
-          url: '',
-          verse: '',
-          kind: 'substantive',
-          sahib_singh_reading: '',
-          other_reading: 'reads it so',
-          difference: '',
-          effect_on_meaning: '',
-        },
-      ],
+      other_interpretations: '',
       one_thought: '',
     });
   });

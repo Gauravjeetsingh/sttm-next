@@ -27,18 +27,29 @@ describe('explain cache', () => {
     jest.restoreAllMocks();
   });
 
-  it('ignores an entry cached under the old response shape', () => {
+  it('ignores an entry cached under an older response shape', () => {
+    // v1 had summary / verses / key_takeaways; v2 listed other readings as
+    // sourced entries rather than one paragraph.
+    window.localStorage.setItem(
+      'khalis-ai:explanations',
+      JSON.stringify({
+        189: { explanation: { summary: 'old', verses: [], key_takeaways: [] }, savedAt: 1 },
+      }),
+    );
     window.localStorage.setItem(
       'khalis-ai:explanations:v2',
       JSON.stringify({
-        189: { explanation: { summary: 'old', verses: [], key_takeaways: [] }, savedAt: 1 },
+        189: {
+          explanation: { ...EXPLANATION, other_interpretations: [{ source: 'Someone' }] },
+          savedAt: 1,
+        },
       }),
     );
     expect(readCachedExplanation(189)).toBeNull();
   });
 
   it('survives a garbled store', () => {
-    window.localStorage.setItem('khalis-ai:explanations:v2', '[not json');
+    window.localStorage.setItem('khalis-ai:explanations:v3', '[not json');
     expect(readCachedExplanation(189)).toBeNull();
     cacheExplanation(189, EXPLANATION);
     expect(readCachedExplanation(189)).toEqual(EXPLANATION);

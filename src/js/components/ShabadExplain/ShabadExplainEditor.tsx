@@ -251,59 +251,14 @@ export const ShabadExplainEditor: React.FC<ShabadExplainEditorProps> = ({
         </Section>
       )}
 
-      {explanation.other_interpretations.length > 0 && (
+      {original.other_interpretations && (
         <Section title={SECTION_TITLES.interpretations}>
-          <ul className="shabad-explain__readings">
-            {explanation.other_interpretations.map((reading, index) => {
-              const served = original.other_interpretations[index];
-              const edit = (patch: Partial<typeof reading>) =>
-                set({
-                  other_interpretations: replaceAt(explanation.other_interpretations, index, patch),
-                });
-              return (
-                <li key={index} className="shabad-explain__reading">
-                  <p className="shabad-explain__reading-source">
-                    {reading.source}
-                    {reading.verse && (
-                      <span className="shabad-explain__reading-verse"> · {reading.verse}</span>
-                    )}
-                  </p>
-                  {served?.sahib_singh_reading && (
-                    <EditableText
-                      label={`${reading.source}: Prof. Sahib Singh's reading`}
-                      original={served.sahib_singh_reading}
-                      value={reading.sahib_singh_reading}
-                      onChange={(sahib_singh_reading) => edit({ sahib_singh_reading })}
-                    />
-                  )}
-                  {served?.other_reading && (
-                    <EditableText
-                      label={`${reading.source}: its reading`}
-                      original={served.other_reading}
-                      value={reading.other_reading}
-                      onChange={(other_reading) => edit({ other_reading })}
-                    />
-                  )}
-                  {served?.difference && (
-                    <EditableText
-                      label={`${reading.source}: the difference`}
-                      original={served.difference}
-                      value={reading.difference}
-                      onChange={(difference) => edit({ difference })}
-                    />
-                  )}
-                  {served?.effect_on_meaning && (
-                    <EditableText
-                      label={`${reading.source}: effect on the teaching`}
-                      original={served.effect_on_meaning}
-                      value={reading.effect_on_meaning}
-                      onChange={(effect_on_meaning) => edit({ effect_on_meaning })}
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <EditableText
+            label={SECTION_TITLES.interpretations}
+            original={original.other_interpretations}
+            value={explanation.other_interpretations}
+            onChange={(other_interpretations) => set({ other_interpretations })}
+          />
         </Section>
       )}
 

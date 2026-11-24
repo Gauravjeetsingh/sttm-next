@@ -43,18 +43,6 @@ export interface ExplainPractice {
   text: string;
 }
 
-/** Where another published reading of a line departs from Prof. Sahib Singh's. */
-export interface ExplainInterpretation {
-  source: string;
-  url: string;
-  verse: string;
-  kind: 'grammatical' | 'substantive';
-  sahib_singh_reading: string;
-  other_reading: string;
-  difference: string;
-  effect_on_meaning: string;
-}
-
 /**
  * Response body — mirrors EXPLAIN_SHABAD_SCHEMA on the backend. `teaching`
  * and each passage's `explanation` are Markdown (paragraphs + inline
@@ -70,8 +58,11 @@ export interface ShabadExplanation {
   passages: ExplainedPassage[];
   key_terms: ExplainKeyTerm[];
   living_this_teaching: ExplainPractice[];
-  /** Empty when nothing differs, or the source lookup failed. */
-  other_interpretations: ExplainInterpretation[];
+  /** A short paragraph on where the other teekas in BaniDB (Faridkot Teeka,
+   *  Bhai Manmohan Singh, Sant Singh Khalsa, Giani Harbans Singh) read the
+   *  shabad differently from Prof. Sahib Singh. Plain prose, no links. Empty
+   *  when none differs, or the comparison failed. */
+  other_interpretations: string;
   /** The whole teaching in one memorable thought. */
   one_thought: string;
 }
@@ -130,23 +121,6 @@ function toPractices(value: unknown): ExplainPractice[] {
     .filter((practice) => practice.text);
 }
 
-function toInterpretations(value: unknown): ExplainInterpretation[] {
-  return toRecords(value)
-    .map((item) => ({
-      source: str(item.source),
-      // Only an http(s) link is rendered as one — anything else is shown as
-      // text, so a garbled url can't become a javascript: href.
-      url: /^https?:\/\//iu.test(str(item.url)) ? str(item.url) : '',
-      verse: str(item.verse),
-      kind: item.kind === 'grammatical' ? ('grammatical' as const) : ('substantive' as const),
-      sahib_singh_reading: str(item.sahib_singh_reading),
-      other_reading: str(item.other_reading),
-      difference: str(item.difference),
-      effect_on_meaning: str(item.effect_on_meaning),
-    }))
-    .filter((entry) => entry.source && (entry.other_reading || entry.difference));
-}
-
 /** A body from the endpoint (or the cache) shaped into a ShabadExplanation. */
 export function toShabadExplanation(data: unknown): ShabadExplanation {
   const body = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
@@ -156,7 +130,9 @@ export function toShabadExplanation(data: unknown): ShabadExplanation {
     passages: toPassages(body.passages),
     key_terms: toKeyTerms(body.key_terms),
     living_this_teaching: toPractices(body.living_this_teaching),
-    other_interpretations: toInterpretations(body.other_interpretations),
+    // A body from before the paragraph (a list of sourced readings, say from
+    // a saved suggestion) has no paragraph to show, so it reads as empty.
+    other_interpretations: str(body.other_interpretations).trim(),
     one_thought: str(body.one_thought),
   };
 }
