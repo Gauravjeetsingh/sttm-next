@@ -13,6 +13,7 @@ import {
 export interface ControllerSocket {
   emit: (event: string, payload: unknown) => void;
   on: (event: string, cb: (data: SocketMessage) => void) => void;
+  disconnect?: () => void;
 }
 
 interface SocketWindow {
@@ -246,8 +247,14 @@ export function useControllerSocket({
           handlersRef.current.onDisconnect?.();
         });
 
+        // Everyone on the session hears the desktop's answer to anyone's PIN,
+        // so only the first answer after this socket asked is its own.
+        let awaitingAnswer = true;
+
         newSocket.on('data', (d) => {
           if (d.type === 'response-control') {
+            if (!awaitingAnswer) return;
+            awaitingAnswer = false;
             if (d.success) {
               clickEvent({ action: ACTIONS.CONTROLLER_CONNECTED, label: ns });
               setConnected(true);
@@ -265,6 +272,8 @@ export function useControllerSocket({
               setPinError(true);
               setCodeError(false);
               setLoading(false);
+              // Refused: leave the session rather than keep listening to it.
+              newSocket.disconnect?.();
             }
             return;
           }
