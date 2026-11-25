@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { OtpInput, PrimaryButton, Box, Icon, useIsMobile } from '@khalisfoundation/sikhi-ui';
 import { TEXTS, LOCAL_STORAGE_KEY_FOR_SYNC_CODE } from '../../constants';
 import Viewer from './Viewer';
+import { viewerData } from './viewer-data';
 import { saveToLocalStorage, getStringFromLocalStorage } from '@/util';
 import { clickEvent, errorEvent, ACTIONS } from '@/util/analytics';
 import { useDispatch, useSelector } from 'react-redux';
@@ -261,13 +262,14 @@ const Sync: React.FC<SyncProps> = ({ initialCode }) => {
             socketRef.current = socket;
 
             socket.on('data', (d: unknown) => {
-              const payload = (d as Record<string, unknown>) || {};
+              const message = (d as Record<string, unknown>) || {};
               if (pausedRef.current) {
                 // Hold the latest payload until the user resumes.
-                pendingDataRef.current = payload;
+                pendingDataRef.current =
+                  viewerData(pendingDataRef.current ?? {}, message) ?? pendingDataRef.current;
                 return;
               }
-              safeSet(setData, payload);
+              safeSet(setData, (shown: Record<string, unknown>) => viewerData(shown, message) ?? shown);
             });
             socket.on('close', () => {
               safeSet(setConnected, false);
