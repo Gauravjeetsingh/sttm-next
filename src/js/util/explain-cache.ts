@@ -9,7 +9,9 @@ import { toShabadExplanation, type ShabadExplanation } from '@/util/explain-api'
 // Versioned with the response shape: an entry cached under the old schema
 // (summary / verses / key_takeaways) has nothing the article can render, so a
 // new shape gets a new key and the old entries are simply never read again.
-const STORAGE_KEY = 'khalis-ai:explanations:v2';
+// v3: other_interpretations became one paragraph rather than a list of
+// sourced readings; a v2 entry would show the article without that section.
+const STORAGE_KEY = 'khalis-ai:explanations:v3';
 // Enough for a reading session; explanations are a few KB each, and the store
 // is one JSON blob so it must stay well inside the localStorage quota.
 const MAX_ENTRIES = 20;

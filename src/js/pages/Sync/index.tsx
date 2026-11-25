@@ -14,6 +14,7 @@ import {
 } from '@/features/sync/syncSlice';
 import BaaniPageLayout from '@/components/BaaniPageLayout';
 import { SyncConnectLayout } from '@/components/SyncConnectLayout';
+import { ROUTES } from '@/routes';
 
 interface SyncFormProps {
   onSubmit: (code: string) => void;
@@ -99,7 +100,21 @@ const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
   );
 };
 
-const Sync: React.FC = () => {
+// Sync codes look like `ABC-DEF` (the dash is optional in the URL).
+const SYNC_CODE_REGEX = /^([A-Za-z0-9]{3})-?([A-Za-z0-9]{3})$/;
+
+/** Normalizes a code from the URL to `ABC-DEF`, or returns '' if invalid. */
+export const normalizeSyncCode = (raw?: string): string => {
+  const match = SYNC_CODE_REGEX.exec(decodeURIComponent(raw || '').trim());
+  return match ? `${match[1]}-${match[2]}`.toUpperCase() : '';
+};
+
+interface SyncProps {
+  /** Code from `/sync/[code]`; when valid, connects without showing the form. */
+  initialCode?: string;
+}
+
+const Sync: React.FC<SyncProps> = ({ initialCode }) => {
   const dispatch = useDispatch();
   const fullScreenMode = useSelector((state: { fullScreenMode: boolean }) => state.fullScreenMode);
   const syncDisconnectRequested = useSelector(
@@ -113,6 +128,9 @@ const Sync: React.FC = () => {
   const [connected, setConnected] = useState(false);
   const [namespaceString, setNamespaceString] = useState('');
   const [error, setError] = useState<unknown>(null);
+  // True while the code from `/sync/[code]` is still being joined, so the URL
+  // isn't rewritten to `/sync` before that attempt finishes.
+  const [autoConnecting, setAutoConnecting] = useState(() => Boolean(normalizeSyncCode(initialCode)));
   const [data, setData] = useState<Record<string, unknown>>({});
 
   const mountedRef = useRef(false);
@@ -143,10 +161,27 @@ const Sync: React.FC = () => {
   useEffect(() => {
     mountedRef.current = true;
     const src = `${process.env.SYNC_API_URL}socket.io/socket.io.js`;
-    if (document.querySelector(`script[src="${src}"]`) === null) {
-      const script = document.createElement('script');
+    let script = document.querySelector<HTMLScriptElement>(`script[src="${src}"]`);
+    if (script === null) {
+      script = document.createElement('script');
       script.src = src;
       document.body.appendChild(script);
+    }
+
+    // Auto-connect when the code came from the URL. The socket.io client
+    // script loads asynchronously, so wait for `window.io` before joining.
+    const autoCode = normalizeSyncCode(initialCode);
+    const connectFromUrl = () => {
+      if (mountedRef.current && autoCode) handleSubmit(autoCode);
+    };
+    if (autoCode) {
+      if ((window as unknown as { io?: unknown }).io !== undefined) {
+        connectFromUrl();
+      } else {
+        script.addEventListener('load', connectFromUrl, { once: true });
+        // Still try to join if the script fails; handleSubmit surfaces errors.
+        script.addEventListener('error', connectFromUrl, { once: true });
+      }
     }
 
     const alertOnExit = (e: BeforeUnloadEvent) => {
@@ -160,6 +195,8 @@ const Sync: React.FC = () => {
     return () => {
       mountedRef.current = false;
       window.removeEventListener('beforeunload', alertOnExit);
+      script?.removeEventListener('load', connectFromUrl);
+      script?.removeEventListener('error', connectFromUrl);
     };
   }, []);
 
@@ -248,8 +285,18 @@ const Sync: React.FC = () => {
         safeSet(setError, err);
         safeSet(setData, {});
         safeSet(setConnected, false);
-      });
+      })
+      .finally(() => safeSet(setAutoConnecting, false));
   };
+
+  // Whenever the code form is showing, keep the URL at plain `/sync` so a
+  // refresh after stopping (or a failed auto-connect) doesn't rejoin the code.
+  // replaceState (not router.replace) avoids remounting and losing the error.
+  useEffect(() => {
+    if (!connected && !autoConnecting && window.location.pathname !== ROUTES.SYNC) {
+      window.history.replaceState(window.history.state, '', ROUTES.SYNC);
+    }
+  }, [connected, autoConnecting]);
 
   return connected ? (
     <BaaniPageLayout showMeta={false}>

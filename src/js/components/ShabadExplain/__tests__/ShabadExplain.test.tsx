@@ -26,14 +26,11 @@ describe('ShabadExplain', () => {
     expect(screen.getByText('Notice')).toBeInTheDocument();
     expect(screen.getByText('Notice one')).toBeInTheDocument();
     expect(screen.getByText('Practice')).toBeInTheDocument();
-    // Other readings, with the source linked out.
-    expect(screen.getByRole('link', { name: 'Bhai Vir Singh (via SriGranth.org)' })).toHaveAttribute(
-      'href',
-      'https://www.srigranth.org/example',
-    );
-    expect(screen.getByText('Substantive')).toBeInTheDocument();
-    expect(screen.getByText('How Prof. Sahib Singh reads the line.')).toBeInTheDocument();
-    expect(screen.getByText('What the two readings disagree about.')).toBeInTheDocument();
+    // Other readings: the comparison paragraph, split at its paragraph break.
+    expect(
+      screen.getByText('In verse 3, the Faridkot Teeka reads the line as addressed to the seeker.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Neither reading changes the central teaching.')).toBeInTheDocument();
     // The closing thought.
     expect(screen.getByText('The whole teaching in one thought.')).toBeInTheDocument();
   });
@@ -85,17 +82,19 @@ describe('ShabadExplain', () => {
     expect(within(contents).getAllByRole('link')).toHaveLength(1);
   });
 
-  it('shows an unlinkable source as plain text rather than a bad href', () => {
+  it('shows other readings as prose, with no links', () => {
     render(
       <ShabadExplain
         explanation={{
           ...EMPTY_EXPLANATION,
-          other_interpretations: [{ ...EXPLANATION.other_interpretations[0], url: '' }],
+          other_interpretations: 'Bhai Manmohan Singh reads verse 1 in the first person.',
         }}
       />,
     );
-    expect(screen.queryByRole('link', { name: /Bhai Vir Singh/ })).not.toBeInTheDocument();
-    expect(screen.getAllByText('Bhai Vir Singh (via SriGranth.org)').length).toBeGreaterThan(0);
+    expect(
+      screen.getByText('Bhai Manmohan Singh reads verse 1 in the first person.'),
+    ).toBeInTheDocument();
+    expect(document.getElementById('other-readings')?.querySelector('a')).toBeNull();
   });
 
   it('renders no contents when there is nothing to list', () => {
