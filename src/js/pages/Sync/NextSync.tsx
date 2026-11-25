@@ -15,13 +15,13 @@ configure({
   defaultTabIndex: -1,
 });
 
-export default function NextSync() {
+export default function NextSync({ code }: { code?: string }) {
   return (
     <div id="app-root">
       <GlobalHotKeys keyMap={GlobalShortcuts} handlers={GlobalHandlers}>
         <div className="app-main-content">
           <Layout title="Sync - SikhiToTheMax">
-            <Sync />
+            <Sync initialCode={code} />
           </Layout>
           <Notifier />
         </div>
