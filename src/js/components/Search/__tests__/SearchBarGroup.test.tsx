@@ -231,3 +231,55 @@ describe('SearchBarGroup — snapshots', () => {
     expect(container).toMatchSnapshot();
   });
 });
+
+describe('SearchBarGroup — caret while editing the query', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+    mockCapturedProps = {};
+  });
+
+  // Like SearchForm: the query lands in state a tick after the keystroke.
+  const AsyncQueryHarness = ({ initial }: { initial: string }) => {
+    const [query, setQuery] = React.useState(initial);
+    const setQueryAs = (value: string) => () =>
+      Promise.resolve().then(() => act(() => setQuery(value)));
+    return <SearchBarGroup {...defaultProps} query={query} setQueryAs={setQueryAs} />;
+  };
+
+  // Types into the input the way a browser does: the value changes and the
+  // caret sits right after the new character when the input event fires.
+  const typeAt = (input: HTMLInputElement, value: string, caret: number) => {
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    setValue.call(input, value);
+    input.setSelectionRange(caret, caret);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  it('keeps the caret where the user typed in the middle of the query', async () => {
+    render(<AsyncQueryHarness initial="truth" />);
+    const input = screen.getByTestId('search-input') as HTMLInputElement;
+    input.focus();
+
+    await act(async () => {
+      typeAt(input, 'trkuth', 3);
+      await Promise.resolve();
+    });
+
+    expect(input.value).toBe('trkuth');
+    expect(input.selectionStart).toBe(3);
+  });
+
+  it('keeps the caret after deleting in the middle of the query', async () => {
+    render(<AsyncQueryHarness initial="truth" />);
+    const input = screen.getByTestId('search-input') as HTMLInputElement;
+    input.focus();
+
+    await act(async () => {
+      typeAt(input, 'tuth', 1);
+      await Promise.resolve();
+    });
+
+    expect(input.value).toBe('tuth');
+    expect(input.selectionStart).toBe(1);
+  });
+});
