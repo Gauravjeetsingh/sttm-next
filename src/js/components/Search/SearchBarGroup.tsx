@@ -166,7 +166,18 @@ const SearchBarGroup: React.FC<SearchBarGroupProps> = ({
   const handleChange = (values: SearchBarValues) => {
     if (voiceError) setVoiceError(null);
     if (values.query !== query) {
-      setQueryAs(values.query || '')();
+      // The query lands in state a tick after the keystroke, and Gurmukhi
+      // types show it converted to Unicode, so React rewrites the input and
+      // the caret jumps to the end. Put it back where the user was typing.
+      const active = typeof document === 'undefined' ? null : document.activeElement;
+      const input = active instanceof HTMLInputElement ? active : null;
+      const start = input?.selectionStart ?? null;
+      const end = input?.selectionEnd ?? start;
+      Promise.resolve(setQueryAs(values.query || '')()).then(() => {
+        if (!input || start === null || document.activeElement !== input) return;
+        const length = input.value.length;
+        input.setSelectionRange(Math.min(start, length), Math.min(end ?? start, length));
+      });
     }
     if (values.type !== String(type)) {
       handleSearchTypeChange({
