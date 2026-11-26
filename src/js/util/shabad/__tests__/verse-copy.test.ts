@@ -122,6 +122,22 @@ describe('getSelectedText', () => {
     );
   });
 
+  it('keeps the spaces between words rendered as their own text nodes', () => {
+    // The app's word renderer emits `<span>{' '}<word/>{' '}</span>` per word,
+    // so the spaces are whitespace-only text nodes beside each word's node.
+    const root = mount(`
+      <div class="sui-mixed-view-baani-wrapper">
+        <div class="sui-mixed-view-baani-paragraph"><div class="sui-gurbani-line">
+          <div class="sui-gurmukhi sui-gurbani-font">${['siq', 'nwmu', 'krqw']
+            .map((word) => `<span> <span>${word}</span> </span>`)
+            .join('')}</div>
+        </div></div>
+      </div>`);
+    const range = document.createRange();
+    range.selectNodeContents(root.querySelector('.sui-gurmukhi')!);
+    expect(getSelectedText(root, range)).toBe('ਸਤਿ ਨਾਮੁ ਕਰਤਾ');
+  });
+
   it('copies part of a line as it reads', () => {
     const root = mountVerses();
     const text = root.querySelector('blockquote')!.firstChild!;
