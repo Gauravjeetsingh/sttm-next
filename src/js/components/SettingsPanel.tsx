@@ -12,6 +12,7 @@ import {
   SectionNavToggle,
   ScrollRow,
   useIsMobile,
+  useKeyboardShortcut,
   useScrollSpy,
 } from '@khalisfoundation/sikhi-ui';
 import { RESET_SETTING } from './ControlsSettings/ControlSettings';
@@ -89,6 +90,10 @@ const SettingsPanel = () => {
   });
 
   const close = () => dispatch(closeSettingsPanel());
+
+  // Escape closes the panel, as it does the Meanings and Display popups (the
+  // library Dialog doesn't listen for it itself).
+  useKeyboardShortcut('escape', close, { enabled: showSettingsPanel });
 
   // Bottom bar: open the panel scrolled to a section (Meanings / Display).
   const openSection = useCallback(
