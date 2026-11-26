@@ -78,6 +78,9 @@ import {
   DEFAULT_CARTOONIFIED_PAGES,
   DEFAULT_SHABAD_AUDIO_PLAYER,
   LOCAL_STORAGE_KEY_FOR_MAHAAN_KOSH_TOOLTIP,
+  LOCAL_STORAGE_KEY_FOR_SHABAD_WIDTH,
+  DEFAULT_SHABAD_WIDTH,
+  toShabadWidth,
 } from '../../constants';
 import {
   getArrayFromLocalStorage,
@@ -208,6 +211,9 @@ export const initialState = {
   rightAlignGurbani: getBooleanFromLocalStorage(
     LOCAL_STORAGE_KEY_FOR_RIGHT_ALIGN_VIEW,
     DEFAULT_RIGHT_ALIGN_GURBANI
+  ),
+  shabadWidth: toShabadWidth(
+    getStringFromLocalStorage(LOCAL_STORAGE_KEY_FOR_SHABAD_WIDTH, DEFAULT_SHABAD_WIDTH)
   ),
   sehajPaathMode: getBooleanFromLocalStorage(
     LOCAL_STORAGE_KEY_FOR_SEHAJ_PAATH_MODE,
