@@ -152,9 +152,16 @@ export function getSelectedText(root: HTMLElement, range: Range): string {
 
   for (const node of textNodesIn(root)) {
     const text = coveredText(range, node);
-    if (!text.trim()) continue;
+    if (!text) continue;
     const parent = node.parentElement;
     const key = parent?.closest(LINE) ?? parent;
+    if (!text.trim()) {
+      // A whitespace-only node inside the line being built is the space
+      // between words (the word renderer emits `{' '}<word>{' '}` per word),
+      // so keep it; whitespace elsewhere is just markup between blocks.
+      if (current?.key === key) current.text += text;
+      continue;
+    }
     const gurbaniFont = !!parent?.closest(GURBANI_FONT);
     if (!current || current.key !== key || current.gurbaniFont !== gurbaniFont) {
       finish();
