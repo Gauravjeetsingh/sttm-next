@@ -9,12 +9,12 @@ describe('getActiveVerseId', () => {
     expect(getActiveVerseId(verses, null)).toBe(11);
   });
 
-  it('marks the highlighted verse instead of the first one', () => {
-    expect(getActiveVerseId(verses, 13)).toBe(13);
+  it('marks no verse when one is highlighted, so the first is not drawn too', () => {
+    expect(getActiveVerseId(verses, 13)).toBeUndefined();
   });
 
   it('accepts the highlight as a string (from the URL)', () => {
-    expect(getActiveVerseId(verses, '12')).toBe(12);
+    expect(getActiveVerseId(verses, '12')).toBeUndefined();
   });
 
   it('falls back to the first verse when the highlight is not in the list', () => {
