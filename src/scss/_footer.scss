@@ -11,6 +11,11 @@
   margin-top: auto;
   background: var(--sui-semantic-background-page);
   gap: 12px 24px;
+  // The footer's width depends on whether the menu is open as well as on the
+  // viewport, so its pieces react to the footer's own width (container
+  // queries below) rather than to viewport breakpoints. Without this the row
+  // wrapped and left the Donate button alone on a second line.
+  container: footer / inline-size;
 
   &__help-button {
     padding-left: 6px;
@@ -71,9 +76,36 @@
     line-height: var(--sui-typography-line-heights-sm);
     color: var(--sui-semantic-foreground-disabled);
     text-align: right;
+  }
 
-    @include tablet {
+  // Too narrow for the copyright: drop it so Donate stays on the row.
+  @container footer (max-width: 1080px) {
+    &__copyright {
       display: none;
+    }
+  }
+
+  // Narrower still: stack the two "new design" links.
+  @container footer (max-width: 792px) {
+    &__whatsnew {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0;
+    }
+
+    &__whatsnew-sep {
+      display: none;
+    }
+  }
+
+  // Narrowest (menu open on a tablet): the links take their own row under
+  // Help and Donate instead of pushing Donate down.
+  @container footer (max-width: 720px) {
+    &__whatsnew {
+      order: 1;
+      flex-basis: 100%;
+      flex-direction: row;
+      gap: 12px;
     }
   }
 
