@@ -40,13 +40,7 @@ const ReviewTranslationsBanner: React.FC = () => {
       <p className="review-translations-banner__body">
         {reviewEligibility.scholarReviewed
           ? TEXTS.SHABAD_REVIEW.BANNER_BODY_REVIEWED
-          : TEXTS.SHABAD_REVIEW.BANNER_BODY_NOT_REVIEWED}{' '}
-        <a
-          className="review-translations-link review-translations-banner__process"
-          href={TEXTS.SHABAD_REVIEW.LEARN_ABOUT_PROCESS_URL}
-        >
-          {TEXTS.SHABAD_REVIEW.LEARN_ABOUT_PROCESS}
-        </a>
+          : TEXTS.SHABAD_REVIEW.BANNER_BODY_NOT_REVIEWED}
       </p>
     </div>
   );
