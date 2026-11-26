@@ -4,8 +4,9 @@ import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 
+const mockPush = jest.fn();
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: jest.fn() }),
+  useRouter: () => ({ push: mockPush }),
   usePathname: () => '/shabad',
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -138,6 +139,20 @@ describe('BaaniPageLayout', () => {
     ['search', 'khalis-ai', 'gutka', 'index'].forEach((key) => {
       expect(screen.getByTestId(`rail-${key}`)).toBeInTheDocument();
     });
+  });
+
+  it('opens a random shabad from the rail item below Index', () => {
+    mockPush.mockClear();
+    const { store } = renderLayout();
+    const keys = screen.getAllByTestId(/^rail-/).map((el) => el.dataset.testid);
+    expect(keys.indexOf('rail-random')).toBe(keys.indexOf('rail-index') + 1);
+
+    store.clearActions();
+    fireEvent.click(screen.getByTestId('rail-random'));
+
+    expect(mockPush).toHaveBeenCalledWith('/random');
+    // It goes to a page rather than opening a side panel.
+    expect(store.getActions().map((a: { type: string }) => a.type)).not.toContain('search/setRailSidePanel');
   });
 
   it('hides the Multi View rail item when Multi View is empty', () => {
