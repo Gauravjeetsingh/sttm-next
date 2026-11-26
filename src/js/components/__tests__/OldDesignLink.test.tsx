@@ -53,4 +53,23 @@ describe('OldDesignLink', () => {
     expect(mockForgetNewDesign).toHaveBeenCalledTimes(1);
     expect(mockClickEvent).toHaveBeenCalledWith({ action: 'old_version_clicked', label: 'sidebar' });
   });
+
+  it.each([
+    ['hover', fireEvent.mouseEnter],
+    ['focus', fireEvent.focus],
+    ['mouse-down (middle-click)', fireEvent.mouseDown],
+    ['right-click (open in new tab, copy link)', fireEvent.contextMenu],
+  ])('points at the current page before %s uses the link', (_, fire) => {
+    window.history.replaceState(null, '', '/shabad?id=1');
+    render(<OldDesignLink source="footer" />);
+    window.history.replaceState(null, '', '/shabad?id=2');
+
+    const link = screen.getByText('Go back to old version');
+    fire(link);
+
+    expect(link).toHaveAttribute('href', 'https://sikhitothemax.org/shabad?id=2');
+    // Only a click counts as switching designs.
+    expect(mockForgetNewDesign).not.toHaveBeenCalled();
+    expect(mockClickEvent).not.toHaveBeenCalled();
+  });
 });

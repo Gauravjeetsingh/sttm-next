@@ -24,16 +24,32 @@ export const OldDesignLink: React.FC<OldDesignLinkProps> = ({ className, source 
     setHref(toOldDesignUrl(window.location));
   }, [pathname]);
 
+  // The query can change without the path (e.g. the next Shabad), so read the
+  // URL again whenever the link is about to be used: hover (the status bar),
+  // focus, mouse-down (middle-click) and right-click ("Open in new tab",
+  // "Copy link"). Setting the element's href directly takes effect at once.
+  const refreshHref = (event: React.SyntheticEvent<HTMLAnchorElement>) => {
+    const target = toOldDesignUrl(window.location);
+    event.currentTarget.href = target;
+    setHref(target);
+  };
+
   const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    // The query can change without the path (e.g. the next Shabad), so read the
-    // URL again at click time; the browser follows the updated href.
-    event.currentTarget.href = toOldDesignUrl(window.location);
+    refreshHref(event);
     clickEvent({ action: ACTIONS.NEW_DESIGN_BANNER_OLD_VERSION_CLICKED, label: source });
     forgetNewDesign();
   };
 
   return (
-    <a className={className} href={href} onClick={handleClick}>
+    <a
+      className={className}
+      href={href}
+      onClick={handleClick}
+      onMouseEnter={refreshHref}
+      onFocus={refreshHref}
+      onMouseDown={refreshHref}
+      onContextMenu={refreshHref}
+    >
       Go back to old version
     </a>
   );
