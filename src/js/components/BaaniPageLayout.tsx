@@ -71,6 +71,9 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
   const immersiveReading = useAppSelector((state) => state.immersiveReading);
   const fullScreenMode = useAppSelector((state) => state.fullScreenMode);
+  // Display settings → Width: sets the reading column's width (see
+  // .shabad-page-content in _shabad-page.scss).
+  const shabadWidth = useAppSelector((state) => state.shabadWidth);
   // Multi View: the rail icon only appears once shabads/banis have been added,
   // and marks itself active while the Multi View panel is open.
   const showMultiViewPanel = useSelector(
@@ -324,7 +327,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
             </div>
           </div>
         </div>
-        <div className="shabad-page-content">
+        <div className={cn('shabad-page-content', `shabad-page-content--${shabadWidth}`)}>
           <ShabadSettings />
           {showMeta && <ShabadMeta />}
           <ReviewTranslationsBanner />

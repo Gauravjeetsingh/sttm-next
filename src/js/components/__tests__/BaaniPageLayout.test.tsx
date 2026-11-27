@@ -127,6 +127,13 @@ describe('BaaniPageLayout', () => {
     expect(screen.queryByTestId('shabad-meta')).not.toBeInTheDocument();
   });
 
+  it('sizes the reading column from the Width display setting', () => {
+    const { container } = renderLayout({}, { shabadWidth: 'wide' });
+    expect(container.querySelector('.shabad-page-content')).toHaveClass(
+      'shabad-page-content--wide',
+    );
+  });
+
   it('renders children inside content viewer', () => {
     renderLayout();
     expect(screen.getByTestId('children')).toBeInTheDocument();
