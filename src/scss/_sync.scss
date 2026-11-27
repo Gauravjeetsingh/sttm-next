@@ -45,6 +45,11 @@
       min-width: 264px;
       width: 100%;
     }
+
+    // Room under the example for the Reconnect link pinned to the corner.
+    &--reconnect {
+      padding-bottom: 48px;
+    }
   }
 
   &__back-btn {
@@ -142,6 +147,20 @@
     line-height: 100%;
     text-align: center;
     color: var(--sui-semantic-accent-default);
+  }
+
+  // Example code under the slots; turns into the letters-only message when a
+  // digit is typed.
+  &__code-hint {
+    margin: 12px 0 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: 100%;
+    color: color-mix(in srgb, var(--sui-semantic-accent-default) 50%, transparent);
+
+    &--error {
+      color: var(--sui-colors-error);
+    }
   }
 
   &-error {

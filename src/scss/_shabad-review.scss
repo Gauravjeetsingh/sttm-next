@@ -428,9 +428,6 @@
     margin: 0 0 var(--sui-spacing-1);
     font-size: var(--sui-typography-font-sizes-lg);
     text-align: center;
-    // Explicit theme-aware colour — without it the heading inherited a dark
-    // value and was unreadable in dark mode.
-    color: var(--sui-semantic-foreground-default);
   }
 
   &__teeka {
@@ -445,7 +442,6 @@
     margin: var(--sui-spacing-2) 0 var(--sui-spacing-1);
     font-size: var(--sui-typography-font-sizes-sm);
     font-weight: var(--sui-typography-font-weights-bold);
-    color: var(--sui-semantic-foreground-default);
   }
 
   &__select,

@@ -25,6 +25,9 @@ export const TEXTS = {
   CONTROLLER_DESC: 'Whether at Gurudwara, Live Telecast or at home, you can control it remotely.',
   CONTROLLER_ERROR: (type: string = 'code/pin') =>
     `We aren't able to connect to the desktop with the entered ${type}. Make sure it's correct or try again later.`,
+  SYNC_CODE_LABEL: 'Enter your 6 letter code',
+  SYNC_CODE_EXAMPLE: (example: string) => `For example ${example}`,
+  SYNC_CODE_LETTERS_ONLY: 'The code has letters only, no numbers.',
   SYNC_TITLE: 'Sangat Sync',
   SYNC_SUBTITLE: '- Follow Along',
   SYNC_DESCRIPTION: 'Whether at Gurudwara, Live Telecast or at home, you can follow along',

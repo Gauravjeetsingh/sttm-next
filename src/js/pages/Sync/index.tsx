@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { OtpInput, PrimaryButton, Box, Icon, useIsMobile } from '@khalisfoundation/sikhi-ui';
+import cx from 'classnames';
+import { PrimaryButton, Box, Icon, useIsMobile } from '@khalisfoundation/sikhi-ui';
 import { TEXTS, LOCAL_STORAGE_KEY_FOR_SYNC_CODE } from '../../constants';
 import Viewer from './Viewer';
 import { viewerData } from './viewer-data';
@@ -14,6 +15,8 @@ import {
 } from '@/features/sync/syncSlice';
 import BaaniPageLayout from '@/components/BaaniPageLayout';
 import { SyncConnectLayout } from '@/components/SyncConnectLayout';
+import { SyncCodeInput } from '@/components/SyncCodeInput';
+import { isValidSyncCode } from '@/util/sync-code';
 import { ROUTES } from '@/routes';
 
 interface SyncFormProps {
@@ -24,7 +27,7 @@ interface SyncFormProps {
 
 const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
   const [code, setCode] = useState('');
-  const isValid = code.length === 6;
+  const isValid = isValidSyncCode(code);
   const isMobile = useIsMobile();
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -41,28 +44,11 @@ const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
       description={TEXTS.SYNC_DESCRIPTION}
     >
       <form className="sync-form" onSubmit={handleSubmit}>
-        <Box variant="warm" className="sync-form__otp-box">
-          <p className="sync-form__otp-label">
-            Enter your 6 digit code{' '}
-            <a
-              className="sync-form__otp-label-hint"
-              href="https://support.khalisfoundation.org/support/solutions"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              (Where to find it?)
-            </a>
-          </p>
-          <OtpInput
-            groups={[3, 3]}
-            separator=""
-            type="alphanumeric"
-            size={isMobile ? 'sm' : 'lg'}
-            value={code}
-            onChange={(v) => setCode(v.toUpperCase())}
-            aria-label="Sync code"
-            autoFocus
-          />
+        <Box
+          variant="warm"
+          className={cx('sync-form__otp-box', { 'sync-form__otp-box--reconnect': !!getCode() })}
+        >
+          <SyncCodeInput value={code} onChange={setCode} aria-label="Sync code" />
           {getCode() ? (
             <PrimaryButton
               variant="link"

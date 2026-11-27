@@ -34,6 +34,12 @@
   &__links {
     font-size: var(--sui-typography-font-sizes-xs);
     gap: 12px;
+
+    .sui-fateh-link:hover,
+    .sui-fateh-link:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 
   &__right {
