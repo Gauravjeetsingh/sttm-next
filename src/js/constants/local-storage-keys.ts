@@ -34,6 +34,7 @@ export const LOCAL_STORAGE_KEY_FOR_VISRAAMS_STYLE = 'visraamStyle';
 export const LOCAL_STORAGE_KEY_FOR_PREVIOUSLY_READ_ANG = 'previouslyReadAng';
 export const LOCAL_STORAGE_KEY_FOR_CENTER_ALIGN_VIEW = 'centerAlignView';
 export const LOCAL_STORAGE_KEY_FOR_RIGHT_ALIGN_VIEW = 'rightAlignView';
+export const LOCAL_STORAGE_KEY_FOR_SHABAD_WIDTH = 'shabadWidth';
 export const LOCAL_STORAGE_KEY_FOR_SYNC_CODE = 'previous-sync';
 export const LOCAL_STORAGE_KEY_FOR_PARAGRAPH_MODE = 'paragraphMode';
 export const LOCAL_STORAGE_KEY_FOR_READING_MODE = 'readingMode';

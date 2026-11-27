@@ -15,6 +15,23 @@
   // below the header (70), which lives in a separate column.
   z-index: 65;
 
+  // The library pads the menu 144px top and bottom. The top clears the close
+  // button; the bottom only balances it, yet it made the menu scroll on
+  // ~800px-tall screens with every item already in view. Swap most of the
+  // bottom padding for a spacer that shrinks before the menu overflows.
+  // (Not `mobile-up`: that includes 768px, where the mobile overlay's own
+  // bottom padding must win.)
+  @media (min-width: #{$breakpoint-mobile + 1px}) {
+    .sui-sidebar__inner {
+      padding-bottom: 24px;
+
+      &::after {
+        content: '';
+        flex: 0 1 120px;
+      }
+    }
+  }
+
   @include mobile {
     position: fixed;
     right: 0;
