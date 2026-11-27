@@ -21,15 +21,20 @@ export function verseGurmukhi(v: PreviewVerse): string {
 // khalis-ai's isHeadingOnlyLine: a bare label line is short.
 const MAX_HEADING_WORDS = 8;
 
-/** Whether a line is a raag/mehla heading (sirlekh) or the ੴ mangal rather than
- *  a verse. BaniDB doesn't flag these, so they are detected by signature. */
+/** Whether a line is a heading rather than a verse: a raag/mehla heading
+ *  (sirlekh), the ੴ mangal, a bani title such as "॥ ਜਪੁ ॥", or a Dasam Granth
+ *  heading. BaniDB doesn't flag these, so they are detected by signature. */
 export function isRaagHeading(gurmukhi: string): boolean {
   if (!gurmukhi) return false;
-  // The ੴ mangal, or a raag/author designation: ਮਹਲਾ (mehla), its short form ਮਃ,
-  // or ਰਾਗੁ (raag). These tokens effectively never occur in a verse body, so
-  // match them anywhere in the line.
-  if (gurmukhi.startsWith('ੴ')) return true;
-  if (/ਮਹਲਾ|ਮਃ|ਰਾਗੁ/.test(gurmukhi)) return true;
+  // The ੴ mangal, or the Dasam Granth opening "ਸ੍ਰੀ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹ".
+  if (gurmukhi.startsWith('ੴ') || gurmukhi.startsWith('ਸ੍ਰੀ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹ')) return true;
+  // A title set between dandas, e.g. "॥ ਜਪੁ ॥": verses end with ॥ but never
+  // start with one.
+  if (gurmukhi.startsWith('॥')) return true;
+  // A raag/author designation: ਮਹਲਾ (mehla), its short form ਮਃ, ਰਾਗੁ (raag), or
+  // Dasam Granth's ਪਾਤਸਾਹੀ / ਪਾਤਿਸ਼ਾਹੀ (e.g. "ਰਾਮਕਲੀ ਪਾਤਸਾਹੀ ੧੦ ॥"). These
+  // tokens effectively never occur in a verse body, so match them anywhere.
+  if (/ਮਹਲਾ|ਮਃ|ਰਾਗੁ|ਪਾਤਸਾਹੀ|ਪਾਤਿਸਾਹੀ|ਪਾਤਿਸ਼ਾਹੀ/.test(gurmukhi)) return true;
   // Structural labels — ਸਲੋਕੁ (salok), ਪਉੜੀ (pauri), ਛੰਤ (chhant), ਅਸਟਪਦੀ
   // (ashtapadi), ਡਖਣੇ (dakhne) — can appear within a verse, so only treat a
   // short, label-only line as a heading (never a full verse that mentions one).

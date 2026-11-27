@@ -839,7 +839,11 @@ export function useKhalisAiConversation(
         runExplain(open.shabadId, replace, open.verse);
         return true;
       }
-      runExplain(command.shabadId, replace);
+      // A typed id: shown by its verse when it's the shabad open on the page
+      // (only that shabad's verses are at hand), otherwise by the id as typed.
+      const open = currentShabadRef.current?.() ?? null;
+      const verse = open && Number(open.shabadId) === command.shabadId ? open.verse : undefined;
+      runExplain(command.shabadId, replace, verse);
       return true;
     },
     [runExplain],

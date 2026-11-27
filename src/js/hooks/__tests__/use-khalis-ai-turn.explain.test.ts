@@ -192,11 +192,24 @@ describe('useKhalisAiConversation — /explain turns', () => {
       expect(mockAskTurn).not.toHaveBeenCalled();
     });
 
-    it('shows a typed id as typed, even for the open shabad', async () => {
+    it('shows a typed id by its verse when it is the open shabad', async () => {
       const currentShabad = () => ({ shabadId: 23, verse: 'ਸਭਨਾ ਮਰਣਾ ਆਇਆ ॥' });
       const { result } = renderHook(() => useKhalisAiConversation({ currentShabad }));
       act(() => result.current.ask('/explain 23'));
       await waitFor(() => expect(result.current.turns[0].status).toBe('answered'));
+      expect(mockFetchExplanation).toHaveBeenCalledWith(23, expect.anything());
+      expect(result.current.turns[0]).toMatchObject({
+        question: '/explain 23',
+        explainVerse: 'ਸਭਨਾ ਮਰਣਾ ਆਇਆ ॥',
+      });
+    });
+
+    it('shows a typed id for another shabad as typed', async () => {
+      const currentShabad = () => ({ shabadId: 2267, verse: 'ਸਭਨਾ ਮਰਣਾ ਆਇਆ ॥' });
+      const { result } = renderHook(() => useKhalisAiConversation({ currentShabad }));
+      act(() => result.current.ask('/explain 23'));
+      await waitFor(() => expect(result.current.turns[0].status).toBe('answered'));
+      expect(mockFetchExplanation).toHaveBeenCalledWith(23, expect.anything());
       expect(result.current.turns[0].question).toBe('/explain 23');
       expect(result.current.turns[0].explainVerse).toBeUndefined();
     });
