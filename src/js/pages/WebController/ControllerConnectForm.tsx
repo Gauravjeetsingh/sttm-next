@@ -5,6 +5,8 @@ import { OtpInput, PrimaryButton, Box, Icon, useIsMobile } from '@khalisfoundati
 import { TEXTS } from '../../constants';
 import { clickEvent, ACTIONS } from '../../util/analytics';
 import { SyncConnectLayout } from '@/components/SyncConnectLayout';
+import { SyncCodeInput } from '@/components/SyncCodeInput';
+import { isValidSyncCode } from '@/util/sync-code';
 
 export interface ControllerConnectFormProps {
   namespaceString: string;
@@ -27,7 +29,7 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({
   const [pin, setPin] = React.useState('');
   const [step, setStep] = React.useState(1);
   const isMobile = useIsMobile();
-  const isCodeValid = code.length === 6;
+  const isCodeValid = isValidSyncCode(code);
   const isPinValid = pin.length === 4;
 
   React.useEffect(() => {
@@ -76,34 +78,16 @@ const ControllerConnectForm: React.FC<ControllerConnectFormProps> = ({
             </PrimaryButton>
           )}
           {step === 1 ? (
-            <>
-              <p className="sync-form__otp-label">
-                Enter your 6 digit code{' '}
-                <a
-                  className="sync-form__otp-label-hint"
-                  href="https://support.khalisfoundation.org/support/solutions"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  (Where to find it?)
-                </a>
-              </p>
-              <OtpInput
-                key="controller-code"
-                groups={[3, 3]}
-                separator=""
-                type="alphanumeric"
-                size={isMobile ? 'sm' : 'lg'}
-                value={code}
-                onChange={(v) => {
-                  setCode(v.toUpperCase());
-                  onCodeChange(v.toUpperCase());
-                }}
-                aria-label="Controller code"
-                className={cx({ 'error-input': codeError })}
-                autoFocus
-              />
-            </>
+            <SyncCodeInput
+              key="controller-code"
+              value={code}
+              onChange={(v) => {
+                setCode(v);
+                onCodeChange(v);
+              }}
+              aria-label="Controller code"
+              className={cx({ 'error-input': codeError })}
+            />
           ) : (
             <>
               <p className="sync-form__otp-label">Enter your 4 digit PIN</p>

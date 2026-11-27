@@ -10,11 +10,13 @@ jest.mock('@khalisfoundation/sikhi-ui', () => ({
     </div>
   ),
   Icon: ({ name }: any) => <span data-testid="icon" data-name={name} />,
-  OtpInput: ({ value, onChange, className, length, groups, type }: any) => (
+  OtpInput: ({ value, onChange, className, length, groups, type, placeholder, invalid }: any) => (
     <input
       data-testid="otp-input"
       data-length={length ?? (groups ? groups.reduce((a: number, b: number) => a + b, 0) : '')}
       data-type={type}
+      data-placeholder={typeof placeholder === 'string' ? placeholder : undefined}
+      aria-invalid={invalid || undefined}
       className={className}
       value={value}
       onChange={(e) => onChange(e.target.value)}
@@ -75,16 +77,37 @@ describe('ControllerConnectForm', () => {
     expect(findSubmitBtn()).toHaveTextContent('Next');
   });
 
-  it('enables Next once a 6-char code is entered and uppercases it', () => {
+  it('enables Next once a 6-letter code is entered and uppercases it', () => {
+    render(<ControllerConnectForm {...baseProps} />);
+    fireEvent.change(screen.getByTestId('otp-input'), { target: { value: 'abcdef' } });
+    expect(baseProps.onCodeChange).toHaveBeenLastCalledWith('ABCDEF');
+    expect(findSubmitBtn()).not.toBeDisabled();
+  });
+
+  it('shows dash placeholders and an example code so it does not read as a PIN', () => {
+    render(<ControllerConnectForm {...baseProps} />);
+    expect(screen.getByTestId('otp-input')).toHaveAttribute('data-placeholder', '-');
+    expect(screen.getByText(/ABC-DEF/)).toBeInTheDocument();
+    expect(screen.getByText(/6 letter code/)).toBeInTheDocument();
+  });
+
+  it('says the code has no numbers as soon as a digit is typed', () => {
+    render(<ControllerConnectForm {...baseProps} />);
+    fireEvent.change(screen.getByTestId('otp-input'), { target: { value: 'A1' } });
+    expect(screen.getByText('The code has letters only, no numbers.')).toBeInTheDocument();
+    expect(screen.getByTestId('otp-input')).toHaveAttribute('aria-invalid', 'true');
+    expect(findSubmitBtn()).toBeDisabled();
+  });
+
+  it('keeps Next disabled for a full-length code with digits in it', () => {
     render(<ControllerConnectForm {...baseProps} />);
     fireEvent.change(screen.getByTestId('otp-input'), { target: { value: 'ab12c3' } });
-    expect(baseProps.onCodeChange).toHaveBeenLastCalledWith('AB12C3');
-    expect(findSubmitBtn()).not.toBeDisabled();
+    expect(findSubmitBtn()).toBeDisabled();
   });
 
   it('clicking Next advances to the PIN step (numeric, length 4)', () => {
     render(<ControllerConnectForm {...baseProps} />);
-    fireEvent.change(screen.getByTestId('otp-input'), { target: { value: 'ABC123' } });
+    fireEvent.change(screen.getByTestId('otp-input'), { target: { value: 'ABCDEF' } });
     fireEvent.click(findSubmitBtn());
     const pinInput = screen.getByTestId('otp-input');
     expect(pinInput).toHaveAttribute('data-length', '4');
@@ -96,11 +119,11 @@ describe('ControllerConnectForm', () => {
   it('PIN step Connect calls onSubmit with formatted code and pin', () => {
     const onSubmit = jest.fn();
     render(<ControllerConnectForm {...baseProps} onSubmit={onSubmit} />);
-    fireEvent.change(screen.getByTestId('otp-input'), { target: { value: 'ABC123' } });
+    fireEvent.change(screen.getByTestId('otp-input'), { target: { value: 'ABCDEF' } });
     fireEvent.click(findSubmitBtn());
     fireEvent.change(screen.getByTestId('otp-input'), { target: { value: '4321' } });
     fireEvent.click(findSubmitBtn());
-    expect(onSubmit).toHaveBeenCalledWith('ABC-123', '4321', expect.anything());
+    expect(onSubmit).toHaveBeenCalledWith('ABC-DEF', '4321', expect.anything());
   });
 
   it('back button on the PIN step returns to the code step', () => {
@@ -126,8 +149,9 @@ describe('ControllerConnectForm', () => {
   });
 
   it('hydrates the code from namespaceString prop (strips dash, uppercases)', () => {
-    render(<ControllerConnectForm {...baseProps} namespaceString="abc-123" />);
-    expect((screen.getByTestId('otp-input') as HTMLInputElement).value).toBe('ABC123');
+    render(<ControllerConnectForm {...baseProps} namespaceString="abc-def" />);
+    expect((screen.getByTestId('otp-input') as HTMLInputElement).value).toBe('ABCDEF');
+    expect(findSubmitBtn()).not.toBeDisabled();
   });
 
   it('opens the support page in a new tab when the instructions link is clicked', () => {
