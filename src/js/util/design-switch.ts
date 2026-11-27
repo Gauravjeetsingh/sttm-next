@@ -1,76 +1,42 @@
-// "Go back to old version" should land on the same page in the old design
-// (sikhitothemax.org), not its home page. Most routes exist there under the
-// same path and query; the rest map to the nearest page the old site has, or
-// fall back to its home page.
+// "Go back to old version" opens the same page in the old design: the same
+// path, query and hash on sikhitothemax.org. A few pages exist only in this
+// design (the old site would show "Page not found"); those go to the nearest
+// old page, or to its home page.
 
 /** Old (pre-redesign) SikhiToTheMax web app. */
 export const OLD_DESIGN_ORIGIN = 'https://sikhitothemax.org';
 
 type PageLocation = Pick<Location, 'pathname' | 'search' | 'hash'>;
 
-// Routes the old site serves with the same path and query string. A route
-// matches itself and anything below it (`/sync` covers `/sync/ABC-DEF`).
-const SHARED_ROUTES = [
-  '/shabad',
-  '/search',
-  '/ang',
-  '/hukamnama',
-  '/sundar-gutka',
-  '/amrit-keertan/shabads',
-  '/sync',
-  '/control',
-  '/help',
-  '/about',
-  '/terms-of-service',
-  '/review-shabad',
-  '/user/favourite-shabads',
-  '/random',
-  '/page.asp',
-];
-
-// Index pages the old site has. Others (e.g. Bhai Gurdas Vaaran) go to /index.
-const OLD_INDEX_PAGES = [
-  'sri-guru-granth-sahib',
-  'sri-dasam-granth-sahib',
-  'bhai-nand-lal-vaaran',
-  'amrit-keertan',
-];
-
-const isUnder = (pathname: string, route: string) =>
-  pathname === route || pathname.startsWith(`${route}/`);
-
 const shabadPath = (id: string | null) =>
   id && /^\d+$/.test(id) ? `/shabad?id=${id}` : '';
+
+// The old page for one that exists only in this design, or null for a page
+// the old site has under the same path.
+const oldPageFor = (path: string, search: string): string | null => {
+  // Home: without this design's query (e.g. ?mode=khalis-ai).
+  if (path === '/') return '';
+  // Pothi and the presenter: the old site has neither.
+  if (/^\/(mypothi|public\/pothi|presenter)(\/|$)/.test(path)) return '';
+  // Khalis AI pages: the Shabad they are about, when it's known.
+  const explain = path.match(/^\/explain\/([^/]+)$/);
+  if (explain) return shabadPath(explain[1]);
+  if (/^\/deep-dive(\/|$)/.test(path)) return shabadPath(new URLSearchParams(search).get('shabad'));
+  // The old site has no Bhai Gurdas Vaaran index, and one Rehat Maryada page
+  // without a language.
+  if (path === '/index/bhai-gurdas-vaaran') return '/index';
+  if (path.startsWith('/rehat-maryadha/')) return '/rehat-maryadha';
+  return null;
+};
 
 /**
  * The old design's path (with query and hash) for a page of this one, or ''
  * for its home page.
  */
 export const toOldDesignPath = ({ pathname, search, hash }: PageLocation): string => {
-  // `/index/...` is served from `/bani-index/...`; either spelling may show up.
+  // `/bani-index/...` is this design's other spelling of `/index/...`.
   const path = (pathname.replace(/\/+$/, '') || '/').replace(/^\/bani-index(?=\/|$)/, '/index');
-
-  if (SHARED_ROUTES.some((route) => isUnder(path, route))) {
-    return `${path}${search}${hash}`;
-  }
-
-  if (isUnder(path, '/index')) {
-    const page = path.split('/')[2];
-    return page && OLD_INDEX_PAGES.includes(page) ? path : '/index';
-  }
-
-  // The old site has a single Rehat Maryada page, without a language segment.
-  if (isUnder(path, '/rehat-maryadha')) return '/rehat-maryadha';
-
-  // Khalis AI pages: show the Shabad they are about, when it's known.
-  const explain = path.match(/^\/explain\/([^/]+)$/);
-  if (explain) return shabadPath(explain[1]);
-  if (isUnder(path, '/deep-dive')) {
-    return shabadPath(new URLSearchParams(search).get('shabad'));
-  }
-
-  // Home, and pages the old site doesn't have (Pothi, presenter, …).
-  return '';
+  return oldPageFor(path, search) ?? `${path}${search}${hash}`;
 };
 
 /** Full URL of the given page in the old design. */

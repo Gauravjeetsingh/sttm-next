@@ -53,7 +53,11 @@ describe('toOldDesignPath', () => {
     expect(toOldDesignPath(at('/mypothi/abc'))).toBe('');
     expect(toOldDesignPath(at('/public/pothi/1/2'))).toBe('');
     expect(toOldDesignPath(at('/presenter'))).toBe('');
-    expect(toOldDesignPath(at('/shabadx'))).toBe('');
+  });
+
+  it('keeps any other path as is (the old site has it, or shows its own not-found page)', () => {
+    expect(toOldDesignPath(at('/shabadx?id=1'))).toBe('/shabadx?id=1');
+    expect(toOldDesignPath(at('/rehat-maryadha'))).toBe('/rehat-maryadha');
   });
 
   it('ignores a trailing slash', () => {
