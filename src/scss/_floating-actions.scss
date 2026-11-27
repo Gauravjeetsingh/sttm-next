@@ -1,3 +1,7 @@
+// Width of the open side menu: sikhi-ui Sidebar's default, which AppSidebar
+// keeps.
+$app-sidebar-width: 188px;
+
 .floating-actions {
   display: flex;
   align-items: center;
@@ -6,7 +10,16 @@
   bottom: 24px;
   right: 24px;
   z-index: 99;
-  transition: bottom 0.2s ease;
+  transition: bottom 0.2s ease, right 0.3s ease;
+
+  // From tablet up the open menu sits beside the page rather than over it, so
+  // move the buttons left with the page's edge instead of leaving them over
+  // the menu.
+  #app-root:has(.sui-sidebar:not(.sui-sidebar--closed)) & {
+    @include mobile-up {
+      right: calc(#{$app-sidebar-width} + 24px);
+    }
+  }
 
   @include mobile {
     bottom: 84px;
