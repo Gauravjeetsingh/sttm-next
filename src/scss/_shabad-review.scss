@@ -7,7 +7,7 @@
   padding: var(--sui-spacing-2) var(--sui-spacing-3);
   margin: var(--sui-spacing-4) auto 0;
   width: 100%;
-  max-width: 746px;
+  max-width: var(--shabad-column-width, 746px);
   border-radius: var(--sui-radii-lg);
   border: 1px solid var(--sui-semantic-accent-muted);
   background-color: var(--sui-semantic-background-subtle, rgba(255, 255, 255, 0.04));
@@ -27,11 +27,6 @@
     font-style: italic;
     font-size: var(--sui-typography-font-sizes-sm);
     color: var(--sui-semantic-foreground-muted);
-  }
-
-  &__process {
-    font-size: var(--sui-typography-font-sizes-xs);
-    margin-left: var(--sui-spacing-1);
   }
 }
 

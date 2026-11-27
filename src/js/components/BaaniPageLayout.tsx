@@ -3,7 +3,7 @@
 import React, { useEffect, useCallback, useRef } from 'react';
 import { useAppSelector } from '@/features/store/hooks';
 import { useSelector, useDispatch } from 'react-redux';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Icon, PrimaryButton, SideNav, useIsMobile, cn, useEventListener } from '@khalisfoundation/sikhi-ui';
 import SearchSidePanel from '@/components/Search/SearchSidePanel';
 import { SundarGutkaSidePanel } from '@/pages/SundarGutka/SundarGutkaSidePanel';
@@ -19,12 +19,14 @@ import { ShabadProvider, useImmersiveReading } from '@/hooks';
 import { setSearchPanelOpen, setMultiViewPanel } from '@/features/actions';
 import { setSearchTabIndex, setRailSidePanel, setKhalisAiLayout, RailSidePanel, KhalisAiLayout } from '@/features/search/searchSlice';
 import { SEARCH_TYPES } from '@/constants';
+import { ROUTES } from '@/routes';
 import { isShowAutoScrollRoute } from '@/util';
 import { clickEvent, ACTIONS } from '@/util/analytics';
 
 // Side panels reachable from the shabad-page rail. Search / Khalis AI reuse the
 // existing SearchSidePanel (its two tabs); Gutka / Index are their own panels.
-type RailKey = 'search' | 'khalis-ai' | 'gutka' | 'index' | 'multi-view';
+// Random opens no panel: it goes to a random shabad.
+type RailKey = 'search' | 'khalis-ai' | 'gutka' | 'index' | 'random' | 'multi-view';
 
 // Only surfaced in the rail once the Multi View has shabads/banis in it — an
 // empty Multi View has nothing to open (appended to RAIL_ITEMS below).
@@ -43,6 +45,7 @@ const RAIL_ITEMS: { key: RailKey; label: string; icon: React.ReactNode }[] = [
   },
   { key: 'gutka', label: 'Gutka', icon: <Icon name="sundar-gutka" size={24} /> },
   { key: 'index', label: 'Index', icon: <Icon name="bani-index" size={24} /> },
+  { key: 'random', label: 'Random', icon: <Icon name="random" size={24} /> },
 ];
 
 interface BaaniPageLayoutProps {
@@ -57,6 +60,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   showMeta = true,
 }) => {
   const dispatch = useDispatch();
+  const router = useRouter();
   const pathname = usePathname();
   const isMobile = useIsMobile();
   const isSearchPanelOpen = useSelector((state: { isSearchPanelOpen: boolean }) => state.isSearchPanelOpen);
@@ -67,6 +71,9 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
   const isShowAutoScroll = isShowAutoScrollRoute(pathname) && autoScrollMode;
   const immersiveReading = useAppSelector((state) => state.immersiveReading);
   const fullScreenMode = useAppSelector((state) => state.fullScreenMode);
+  // Display settings → Width: sets the reading column's width (see
+  // .shabad-page-content in _shabad-page.scss).
+  const shabadWidth = useAppSelector((state) => state.shabadWidth);
   // Multi View: the rail icon only appears once shabads/banis have been added,
   // and marks itself active while the Multi View panel is open.
   const showMultiViewPanel = useSelector(
@@ -226,6 +233,10 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
         dispatch(setSearchPanelOpen(false));
         dispatch(setRailSidePanel('index'));
         break;
+      case 'random':
+        // Same route as the side menu's Random Shabad.
+        router.push(ROUTES.RANDOM);
+        break;
     }
   };
 
@@ -316,7 +327,7 @@ const BaaniPageLayout: React.FC<BaaniPageLayoutProps> = ({
             </div>
           </div>
         </div>
-        <div className="shabad-page-content">
+        <div className={cn('shabad-page-content', `shabad-page-content--${shabadWidth}`)}>
           <ShabadSettings />
           {showMeta && <ShabadMeta />}
           <ReviewTranslationsBanner />

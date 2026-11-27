@@ -24,7 +24,8 @@ import {
   DEFAULT_SG_BAANI_LENGTH,
   DEFAULT_CARTOONIFIED_PAGES,
   DEFAULT_SHABAD_AUDIO_PLAYER,
-  DEFAULT_PRESENT_VERSES_PER_PAGE
+  DEFAULT_PRESENT_VERSES_PER_PAGE,
+  DEFAULT_SHABAD_WIDTH,
 } from '../../constants';
 import type { AppDispatch, RootState } from '../store';
 
@@ -252,6 +253,7 @@ export const resetDisplayOptions = () => (dispatch: AppDispatch) => {
   dispatch(setVisraamSource(DEFAULT_VISRAAM_SOURCE));
   dispatch(setVisraamStyle(DEFAULT_VISRAAM_STYLE));
   dispatch(setCenterAlignOption(DEFAULT_CENTER_ALIGN_GURBANI));
+  dispatch(setShabadWidth(DEFAULT_SHABAD_WIDTH));
   dispatch(setLarivaarAssistStrength(DEFAULT_LARIVAAR_ASSIST_STRENGTH));
   dispatch(setSplitView(DEFAULT_SPLIT_VIEW));
   dispatch(setReadingMode(DEFAULT_READING_MODE));
@@ -284,6 +286,9 @@ export const toggleCenterAlignOption = () => (dispatch: AppDispatch, getState: (
 
 export const SET_RIGHT_ALIGN_OPTION = 'SET_RIGHT_ALIGN_OPTION';
 export const setRightAlignOption = createAction(SET_RIGHT_ALIGN_OPTION);
+
+export const SET_SHABAD_WIDTH = 'SET_SHABAD_WIDTH';
+export const setShabadWidth = createAction(SET_SHABAD_WIDTH);
 
 export const closeSettingsPanel = () => (dispatch: AppDispatch) => {
   dispatch(setSettingsPanel(false));

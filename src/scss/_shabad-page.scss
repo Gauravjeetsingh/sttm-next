@@ -99,6 +99,11 @@ body.khalis-ai-fullscreen {
 }
 
 .shabad-page-content {
+  // Width of the reading column, shared by everything stacked in it (the
+  // settings bar, meta, review banner and the shabad itself) so they line up.
+  // Set from Display settings → Width.
+  --shabad-column-width: #{$content-max-width + 120px};
+
   flex: 1;
   min-width: 0;
   transition: flex 0.3s ease;
@@ -110,6 +115,16 @@ body.khalis-ai-fullscreen {
 
   @include tablet {
     padding-top: 36px;
+  }
+
+  &--wide {
+    --shabad-column-width: 1080px;
+  }
+
+  // Fills the page, inside its padding — so it is never narrower than Wide,
+  // whatever the screen size.
+  &--full {
+    --shabad-column-width: 100%;
   }
 }
 
@@ -123,7 +138,7 @@ body.khalis-ai-fullscreen {
   flex: 1;
   min-width: 0;
   width: 100%;
-  max-width: calc($content-max-width + 120px);
+  max-width: var(--shabad-column-width, calc($content-max-width + 120px));
   margin-left: auto;
   margin-right: auto;
   margin-top: var(--sui-spacing-3);
