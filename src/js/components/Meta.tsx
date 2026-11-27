@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import {
   toAngURL,
   toNavURL,
+  toSourceURL,
   getSourceId,
   getWriter,
   clickEvent,
@@ -73,10 +74,11 @@ const Meta: React.FC<MetaProps> = ({
   const audioTitle = baniTitle ? (
     <span className="meta-audio__bani-title">{baniTitle}</span>
   ) : (
-    // Row 1 — slash-separated Source / Raag / Ang (source + ang hyperlinked;
-    // absent segments and their separator are skipped). Row 2 — the author.
+    // Row 1 — slash-separated Source / Raag / Ang (source links to its index,
+    // ang to that ang; absent segments and their separator are skipped).
+    // Row 2 — the author.
     <>
-      <Link href={toAngURL({ ang: 1, source: sourceId })}>
+      <Link href={toSourceURL(sourceId)}>
         {info.source?.english}
       </Link>
       {info.source?.pageNo != null && (
