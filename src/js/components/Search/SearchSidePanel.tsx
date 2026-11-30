@@ -880,7 +880,15 @@ const AITurn: React.FC<{ turn: ConversationTurn; busy: boolean }> = ({ turn, bus
   return (
     <div className="khalis-ai-chat__turn">
       <div className="khalis-ai-chat__message khalis-ai-chat__message--user">
-        {turn.question}
+        {/* An explain turn for the shabad open on the page reads by its verse
+            rather than its numeric id. */}
+        {turn.explainVerse ? (
+          <>
+            /explain <UnicodeText>{turn.explainVerse}</UnicodeText>
+          </>
+        ) : (
+          turn.question
+        )}
       </div>
       <div className="khalis-ai-chat__message khalis-ai-chat__message--assistant">
         {/* The turn's status while it streams (bouncing dots and the current
