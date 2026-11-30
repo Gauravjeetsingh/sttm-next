@@ -380,8 +380,6 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   const isParagraphMode = paragraphMode && isSundarGutkaRoute;
   const isShowFooterNav = !isMultiPage && type !== 'shabad' && type !== 'ang' && type !== 'hukamnama';
   const isShowRelatedShabads = !isAmritKeertanRoute && !isSundarGutkaRoute && !fullScreenMode;
-  // Don't render the next/prev arrows until the shabad text is actually
-  // on screen — otherwise they sit alone above the spinner during fetch.
   // With an AI English translation selected, a shabad waits for it before it
   // shows. Otherwise it arrives after the scroll to the highlighted verse and
   // pushes that verse out of view. Ang pages don't wait: loading the next ang
@@ -393,6 +391,8 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   const isWaitingForAi =
     !isMultiPage && showsAiTranslation && !!gurbaniKey && gurbaniKey !== aiSettledKey;
 
+  // Don't render the next/prev arrows until the shabad text is actually
+  // on screen — otherwise they sit alone above the spinner during fetch.
   const hasRenderedShabad = isMultiPage
     ? !!(processedPages && processedPages.length > 0)
     : !isWaitingForAi && !!(processedGurbani && processedGurbani.length > 0);
