@@ -25,6 +25,9 @@ export const TEXTS = {
   CONTROLLER_DESC: 'Whether at Gurudwara, Live Telecast or at home, you can control it remotely.',
   CONTROLLER_ERROR: (type: string = 'code/pin') =>
     `We aren't able to connect to the desktop with the entered ${type}. Make sure it's correct or try again later.`,
+  SYNC_CODE_LABEL: 'Enter your 6 letter code',
+  SYNC_CODE_EXAMPLE: (example: string) => `For example ${example}`,
+  SYNC_CODE_LETTERS_ONLY: 'The code has letters only, no numbers.',
   SYNC_TITLE: 'Sangat Sync',
   SYNC_SUBTITLE: '- Follow Along',
   SYNC_DESCRIPTION: 'Whether at Gurudwara, Live Telecast or at home, you can follow along',
@@ -117,8 +120,6 @@ export const TEXTS = {
     BANNER_HEADING: 'Help improve the new English Translations.',
     BANNER_BODY_NOT_REVIEWED: "These english translations are based on Professor Sahib Singh ji's teeka. Your feedback helps us improve clarity, accuracy, and faithfulness to the source.",
     BANNER_BODY_REVIEWED: "These english translations are based on Professor Sahib Singh ji's teeka and are being actively reviewed by Sikh scholars as part of our translation process. You can share feedback to help us improve clarity and accuracy.",
-    LEARN_ABOUT_PROCESS: 'Learn about our process',
-    LEARN_ABOUT_PROCESS_URL: '#',
   },
   SHABAD_RATING: {
     HEADING: 'Review the English Translation of Teeka',

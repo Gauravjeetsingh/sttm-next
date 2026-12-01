@@ -73,6 +73,7 @@ jest.mock('@/constants', () => ({
 }));
 
 import SearchBarGroup from '../SearchBarGroup';
+import { SEARCH_TYPES } from '@/constants';
 
 // ── Helpers ────────────────────────────────────────────────────────────
 
@@ -281,5 +282,35 @@ describe('SearchBarGroup — caret while editing the query', () => {
 
     expect(input.value).toBe('tuth');
     expect(input.selectionStart).toBe(1);
+  });
+});
+
+describe('SearchBarGroup — Auto Detect language switch', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+    mockCapturedProps = {};
+  });
+
+  // The header's inline bar draws the Gurmukhi/English button itself
+  // (sikhi-ui 1.40.0); this only checks the bar is told to show it.
+  it('asks the search bar for the language button on Auto Detect', () => {
+    const handleAutoDetectGurmukhiToggle = jest.fn();
+    renderSearchBarGroup({
+      type: SEARCH_TYPES.AUTO_DETECT,
+      autoDetectGurmukhi: true,
+      handleAutoDetectGurmukhiToggle,
+    });
+
+    expect(mockCapturedProps.showLanguageToggle).toBe(true);
+    expect(mockCapturedProps.enableKeyboard).toBe(true);
+    expect(mockCapturedProps.isGurmukhi).toBe(true);
+
+    mockCapturedProps.onLanguageToggle(false);
+    expect(handleAutoDetectGurmukhiToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('has no language button for other search types', () => {
+    renderSearchBarGroup({ type: SEARCH_TYPES.FIRST_LETTERS_ANYWHERE });
+    expect(mockCapturedProps.showLanguageToggle).toBe(false);
   });
 });

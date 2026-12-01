@@ -23,6 +23,7 @@ import {
   SET_VISRAAM_STYLE,
   SET_CENTER_ALIGN_OPTION,
   SET_RIGHT_ALIGN_OPTION,
+  SET_SHABAD_WIDTH,
   SET_UNICODE,
   SET_FONT_SIZE,
   SET_TRANSLATION_FONT_SIZE,
@@ -88,6 +89,8 @@ import {
   LOCAL_STORAGE_KEY_FOR_TRANSLITERATION_LANGUAGES,
   LOCAL_STORAGE_KEY_FOR_CENTER_ALIGN_VIEW,
   LOCAL_STORAGE_KEY_FOR_RIGHT_ALIGN_VIEW,
+  LOCAL_STORAGE_KEY_FOR_SHABAD_WIDTH,
+  toShabadWidth,
   LOCAL_STORAGE_KEY_FOR_SEHAJ_PAATH_MODE,
   LOCAL_STORAGE_KEY_FOR_SG_BAANI_LENGTH,
   LOCAL_STORAGE_KEY_FOR_PRESENT_VERSES_PER_PAGE,
@@ -913,6 +916,14 @@ export default function reducer(state, action: AnyAction) {
         ...state,
         rightAlignGurbani,
         centerAlignGurbani,
+      };
+    }
+    case SET_SHABAD_WIDTH: {
+      const shabadWidth = toShabadWidth(action.payload);
+      saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_SHABAD_WIDTH, shabadWidth);
+      return {
+        ...state,
+        shabadWidth,
       };
     }
 

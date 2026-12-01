@@ -10,6 +10,7 @@ export * from './maximum';
 export * from './misc';
 export * from './placeholders';
 export * from './search-types';
+export * from './shabad-width';
 export * from './sync-types';
 export * from './texts';
 export * from './timed-baani-links';

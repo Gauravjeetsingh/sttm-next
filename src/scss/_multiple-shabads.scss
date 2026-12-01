@@ -69,7 +69,8 @@
     margin: 0;
     font-size: 20px;
     font-weight: 700;
-    color: var(--sui-semantic-foreground-default);
+    // Same accent as the Sundar Gutka panel title.
+    color: var(--sui-semantic-accent-default);
     line-height: 1.2;
   }
 

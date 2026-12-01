@@ -111,7 +111,7 @@ export const KEYBOARD_SHORTCUTS = () =>{
     {
       type: 'keyboard-shortcut-options',
       label: 'FullScreen Mode',
-      shortcut: ['f'],
+      shortcut: ['shift+f'],
     },
     {
       type: 'keyboard-shortcut-options',

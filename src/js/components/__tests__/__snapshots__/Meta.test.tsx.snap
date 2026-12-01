@@ -19,7 +19,7 @@ exports[`<Meta /> <Meta type="ang" /> renders correctly 1`] = `
             class="meta-audio__title"
           >
             <a
-              href="/ang?ang=1&source=G"
+              href="/index/sri-guru-granth-sahib"
             >
               Sri Guru Granth Sahib Ji
             </a>
@@ -159,7 +159,7 @@ exports[`<Meta /> <Meta type="hukamnama" /> renders correctly 1`] = `
             class="meta-audio__title"
           >
             <a
-              href="/ang?ang=1&source=G"
+              href="/index/sri-guru-granth-sahib"
             >
               Sri Guru Granth Sahib Ji
             </a>
@@ -202,7 +202,7 @@ exports[`<Meta /> <Meta type="shabad" /> renders correctly 1`] = `
             class="meta-audio__title"
           >
             <a
-              href="/ang?ang=1&source=G"
+              href="/index/sri-guru-granth-sahib"
             >
               Sri Guru Granth Sahib Ji
             </a>

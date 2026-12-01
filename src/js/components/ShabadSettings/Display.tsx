@@ -18,6 +18,7 @@ import {
   setTransliterationFontSize,
 } from '@/features/actions';
 import { FONT_OPTIONS, VISRAAM } from '@/constants';
+import { ShabadWidthSetting } from './ShabadWidthSetting';
 
 interface DisplayProps {
   className?: string;
@@ -214,6 +215,8 @@ export const Display: React.FC<DisplayProps> = ({ className }) => {
             </PrimaryButton>
           </div>
         </div>
+
+        <ShabadWidthSetting />
 
         {[
           { label: 'Gurbani Text Size', value: fontSize, min: 16, max: 48, set: setFontSize },

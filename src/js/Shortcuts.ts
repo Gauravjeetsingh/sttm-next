@@ -12,7 +12,9 @@ const ViewerShortcuts: KeyMap = {
   toggleAutoScrollMode: ['a', 'f+a'],
   toggleDarkMode: ['o', 'f+o'],
   toggleSplitMode: ['/', 'f+/'],
-  toggleFullScreenMode: ['f'],
+  // Shift+F, not F: react-hotkeys also matches a bare key while Cmd is held,
+  // so F swallowed Cmd+F and opened full screen instead of the browser's Find.
+  toggleFullScreenMode: ['shift+f'],
   toggleReadingMode: ['r', 'f+r'], // SehajPaath Mode
   unicode: ['u', 'f+u'],
   centerAlign: ['meta+shift+c', 'ctrl+shift+c'],
@@ -73,7 +75,9 @@ const ViewerShortcutHanders = {
   toggleReadingMode: () => {
     store.dispatch({ type: 'TOGGLE_SEHAJ_PAATH_MODE' });
   },
-  toggleFullScreenMode: () => {
+  toggleFullScreenMode: (event?: KeyboardEvent) => {
+    // Leave browser shortcuts (Cmd/Ctrl+Shift+F and the like) alone.
+    if (event?.metaKey || event?.ctrlKey || event?.altKey) return;
     const state = store.getState();
     store.dispatch({
       type: 'SET_FULLSCREEN_MODE',

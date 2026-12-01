@@ -36,10 +36,21 @@
   .search-side-panel,
   .multiple-shabads-display__overlay,
   .multiple-shabads-display__panel,
+  // The "Help improve the new English Translations" call to action is for
+  // readers on screen, not for the printed shabad.
+  .review-translations-banner,
   #progressbar-root {
     display: none !important;
   }
   
+  // #app-root clips its overflow so the slide-in panels parked past the
+  // screen edge can't widen the page. Those panels aren't printed, and once
+  // the shabad runs over several pages the clip cut the end of the last
+  // verse off the last page.
+  #app-root {
+    overflow: visible !important;
+  }
+
   .sui-dialog-overlay {
     background-color: transparent !important;
   }
