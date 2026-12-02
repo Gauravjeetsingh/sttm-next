@@ -378,6 +378,8 @@ function postRegenerate(
       accept: 'text/event-stream',
       'x-csrf-token': csrf,
       'idempotency-key': clientRequestId,
+      // Like a turn: the quota is per signed-in user when there is one.
+      ...authHeader(),
     },
     body: JSON.stringify({ clientRequestId, expectedTurnVersion, selectedShabadId }),
     signal,
