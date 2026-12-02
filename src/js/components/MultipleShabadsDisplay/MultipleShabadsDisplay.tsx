@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { ReactSortable } from 'react-sortablejs';
@@ -48,7 +48,16 @@ const MultipleShabadsDisplay: React.FC = () => {
   const [isSaveOpen, setIsSaveOpen] = useState(false);
   const [saveName, setSaveName] = useState('');
 
-  useEscapeKeyEventHandler(() => dispatch(setMultiViewPanel(false)));
+  useEscapeKeyEventHandler(() => {
+    if (showMultiViewPanel) dispatch(setMultiViewPanel(false));
+  });
+
+  // Closed, the panel only slides off screen; inert keeps its buttons out of
+  // the Tab order and away from screen readers until it opens.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    rootRef.current?.toggleAttribute('inert', !showMultiViewPanel);
+  }, [showMultiViewPanel]);
 
   const handleClose = () => dispatch(setMultiViewPanel(false));
 
@@ -137,10 +146,11 @@ const MultipleShabadsDisplay: React.FC = () => {
 
   return (
     <div
+      ref={rootRef}
       className="multiple-shabads-display"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="multi-view-heading"
+      role={showMultiViewPanel ? 'dialog' : undefined}
+      aria-modal={showMultiViewPanel ? true : undefined}
+      aria-labelledby={showMultiViewPanel ? 'multi-view-heading' : undefined}
       data-testid="multi-view"
     >
       <div
