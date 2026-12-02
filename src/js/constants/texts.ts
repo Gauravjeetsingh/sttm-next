@@ -136,6 +136,7 @@ export const TEXTS = {
     APPROPRIATENESS: 'Spirtual/Interpretive Appropriateness',
     FEEDBACK: 'Additional comments (optional)',
     MISSING_RATING_ERROR: 'Please rate all categories before submitting.',
+    SUBMIT_ERROR: "Sorry, we couldn't save your review. Please try again.",
     SUBMIT_FEEDBACK: 'Submit Feedback',
   },
   VERSE_REVIEW_OPTIONS: {
