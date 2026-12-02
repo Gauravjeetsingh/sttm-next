@@ -42,6 +42,8 @@ import {
 } from '@/constants';
 import { ShabadExplainPreview } from '@/components/ShabadExplain/ShabadExplainPreview';
 import { inlineMarkdown } from '@/util/inline-markdown';
+import { asButton } from '@/util/dom/as-button';
+import { turnAnnouncement } from '@/util/ai-turn-notice';
 import { ExplainShabadChip } from './ExplainShabadChip';
 import { KhalisAiFeedback } from './KhalisAiFeedback';
 import { KhalisAiRateLimitNotice } from './KhalisAiRateLimitNotice';
@@ -207,7 +209,7 @@ export const SidePanelSearchContent: React.FC<{
             ang={s.ang || ''}
             writer={s.writerName || ''}
             isActive={String(s.shabadId) === currentShabadId && String(s.verseId) === currentHighlight}
-            onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_RESULT_CLICKED, label: `shabad:${s.shabadId}` }); router.push(s.url); }}
+            {...asButton(() => { clickEvent({ action: ACTIONS.SIDE_PANEL_RESULT_CLICKED, label: `shabad:${s.shabadId}` }); router.push(s.url); })}
             style={{ cursor: 'pointer' }}
             displayOptions={{
               // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
@@ -570,14 +572,14 @@ const AIShabadCard: React.FC<{
         source={verse.source?.english || ''}
         ang={verse.pageNo || ''}
         writer={verse.writer?.english || ''}
-        onClick={() => {
+        {...asButton(() => {
           if (onOpen) {
             onOpen();
             return;
           }
           clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${shabadId}` });
           regenerateForShabad(turnLocalId, shabadId);
-        }}
+        })}
         style={{ cursor: 'pointer' }}
         displayOptions={{
           // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
@@ -1033,6 +1035,12 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
           <div className="search-side-panel__tab-panel">
             {searchTabIndex === 1 ? (
               <div className="khalis-ai-chat">
+                {/* Screen readers hear when a turn settles; the thread itself
+                    isn't a live region, or a streaming answer would be read
+                    out piece by piece. */}
+                <p className="sr-only" role="status" aria-live="polite" data-testid="khalis-ai-announcement">
+                  {turnAnnouncement(conversation[conversation.length - 1])}
+                </p>
                 <div className="khalis-ai-chat__conversation" ref={conversationRef}>
                   {conversation.length === 0 ? (
                     <div className="khalis-ai-chat__empty">
