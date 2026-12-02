@@ -120,7 +120,7 @@ You can watch this project and code [walkthrough](https://www.youtube.com/watch?
 
 ## License
 
-[OSL-3.0](/LICENSE)
+[GSL](/LICENSE)
 
 All images and assets not covered under other licenses are covered under full Copyright © 2019 Khalis Foundation.
 
