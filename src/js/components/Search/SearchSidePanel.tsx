@@ -42,7 +42,6 @@ import {
 } from '@/constants';
 import { ShabadExplainPreview } from '@/components/ShabadExplain/ShabadExplainPreview';
 import { inlineMarkdown } from '@/util/inline-markdown';
-import { asButton } from '@/util/dom/as-button';
 import { turnAnnouncement } from '@/util/ai-turn-notice';
 import { ExplainShabadChip } from './ExplainShabadChip';
 import { KhalisAiFeedback } from './KhalisAiFeedback';
@@ -209,7 +208,7 @@ export const SidePanelSearchContent: React.FC<{
             ang={s.ang || ''}
             writer={s.writerName || ''}
             isActive={String(s.shabadId) === currentShabadId && String(s.verseId) === currentHighlight}
-            {...asButton(() => { clickEvent({ action: ACTIONS.SIDE_PANEL_RESULT_CLICKED, label: `shabad:${s.shabadId}` }); router.push(s.url); })}
+            onClick={() => { clickEvent({ action: ACTIONS.SIDE_PANEL_RESULT_CLICKED, label: `shabad:${s.shabadId}` }); router.push(s.url); }}
             style={{ cursor: 'pointer' }}
             displayOptions={{
               // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
@@ -572,14 +571,14 @@ const AIShabadCard: React.FC<{
         source={verse.source?.english || ''}
         ang={verse.pageNo || ''}
         writer={verse.writer?.english || ''}
-        {...asButton(() => {
+        onClick={() => {
           if (onOpen) {
             onOpen();
             return;
           }
           clickEvent({ action: ACTIONS.SIDE_PANEL_AI_RESULT_CLICKED, label: `shabad:${shabadId}` });
           regenerateForShabad(turnLocalId, shabadId);
-        })}
+        }}
         style={{ cursor: 'pointer' }}
         displayOptions={{
           // Force Unicode text — cards render in Baloo Paaji (a Unicode font),
