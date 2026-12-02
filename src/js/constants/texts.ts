@@ -62,9 +62,6 @@ export const TEXTS = {
   OPEN_PAGE: 'Open Page',
   PREVIOUS_PAGE: 'Previous Page',
   NEXT_PAGE: 'Next Page',
-  PAGE_NOT_FOUND_MESSAGE: 'These are not the Singhs you are looking for.',
-  URL_NOT_FOUND: (url: string) =>
-    `The requested URL "${url}" was not found on this server.`,
   EMPTY_QUERY: `Oh no! You can't just search for nothing.`,
   EMPTY_QUERY_DESCRIPTION:
     'Please enter your query in the search bar above to give us a chance to serve you.',
