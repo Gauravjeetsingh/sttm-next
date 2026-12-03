@@ -105,7 +105,7 @@
   &__card {
     border: 1px solid var(--sui-semantic-border-default);
     border-radius: var(--sui-radii-lg);
-    background: var(--sui-semantic-surface-default);
+    background: var(--sui-semantic-background-surface);
     margin-bottom: var(--sui-spacing-2);
     overflow: hidden;
     transition: box-shadow 0.15s ease;
@@ -201,8 +201,8 @@
   // reads as an at-a-glance status, not a brand badge.
   &__public-pill {
     gap: 4px;
-    background: color-mix(in srgb, var(--sui-semantic-feedback-success-default, #16a34a) 14%, transparent);
-    color: var(--sui-semantic-feedback-success-default, #16a34a);
+    background: color-mix(in srgb, var(--sui-colors-success, #16a34a) 14%, transparent);
+    color: var(--sui-colors-success, #16a34a);
   }
 
   &__open-link {
@@ -231,7 +231,7 @@
   &__card-body {
     padding: var(--sui-spacing-2) var(--sui-spacing-3) var(--sui-spacing-3);
     border-top: 1px solid var(--sui-semantic-border-default);
-    background: var(--sui-semantic-surface-subtle);
+    background: var(--sui-semantic-background-surface-alt);
   }
 
   // Unified item row inside the expanded card. Each row carries its
@@ -284,7 +284,7 @@
     text-transform: uppercase;
     padding: 6px 12px;
     border-radius: var(--sui-radii-full);
-    background: var(--sui-semantic-surface-default);
+    background: var(--sui-semantic-background-surface);
     color: var(--sui-semantic-foreground-muted);
 
     &--shabad {
@@ -457,7 +457,7 @@
     text-align: left;
 
     &:hover {
-      background: var(--sui-semantic-surface-subtle);
+      background: var(--sui-semantic-background-surface-alt);
       color: var(--sui-semantic-accent-default);
     }
   }
@@ -536,7 +536,7 @@
   }
 
   &__error {
-    color: var(--sui-semantic-feedback-danger-default);
+    color: var(--sui-colors-error);
     text-align: center;
     margin: var(--sui-spacing-3) 0;
   }
