@@ -25,7 +25,10 @@ out/
 next-env.d.ts
 
 plans/
-.claude/
+# Personal Claude Code settings and skills stay local; the shared project
+# settings (permission rules every contributor gets) are committed.
+.claude/*
+!.claude/settings.json
 
 # local build output
 tsconfig.tsbuildinfo
