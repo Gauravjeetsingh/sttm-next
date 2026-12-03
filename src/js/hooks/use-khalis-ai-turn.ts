@@ -241,7 +241,7 @@ function applyTurnEvent(
 // arrive (progress stage → sources → terminal), with ids mapped to banidb
 // ShabadIDs. Resolves when the stream closes. Never throws — a failure/abort
 // surfaces as a terminal 'error' state (aborts stay silent).
-export async function runKhalisAiTurn(
+async function runKhalisAiTurn(
   question: string,
   onUpdate: (state: KhalisAiTurnState) => void,
   signal?: AbortSignal,
@@ -274,7 +274,7 @@ export async function runKhalisAiTurn(
 // `sttm:shabad:<N>` id), streaming live state to `onUpdate` exactly like a fresh
 // turn. Keeps the backend turnId; the version bumps. Never throws — a failure
 // surfaces as 'error' (aborts stay silent).
-export async function runKhalisAiRegeneration(
+async function runKhalisAiRegeneration(
   turnId: string,
   expectedTurnVersion: number,
   selectedShabadId: string,
@@ -376,7 +376,7 @@ export const NO_OPEN_SHABAD_MESSAGE =
   'Open a shabad to explain it, or type /explain followed by a shabad ID — for example, /explain 23.';
 
 /** What a signed-out reader is told when they try to explain a shabad. */
-export const LOGIN_REQUIRED_MESSAGE =
+const LOGIN_REQUIRED_MESSAGE =
   'Sign in to use Explain this Shabad. It is only available to signed-in users.';
 
 /** Shown when a find matched nothing. */

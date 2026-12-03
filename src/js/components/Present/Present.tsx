@@ -478,5 +478,3 @@ export const Present: React.FC = () => {
     </div>
   );
 };
-
-export default Present;

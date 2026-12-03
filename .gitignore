@@ -14,8 +14,8 @@ yarn.lock
 cypress/screenshots/**/*.*
 cypress/videos/**/*.*
 .env
-.env.develop
-.env*.local
+.env.*
+!.env.example
 !.env.example
 venv-gyp/*
 

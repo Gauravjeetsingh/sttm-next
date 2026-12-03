@@ -90,7 +90,7 @@ const SyncForm: React.FC<SyncFormProps> = ({ onSubmit, error, getCode }) => {
 const SYNC_CODE_REGEX = /^([A-Za-z0-9]{3})-?([A-Za-z0-9]{3})$/;
 
 /** Normalizes a code from the URL to `ABC-DEF`, or returns '' if invalid. */
-export const normalizeSyncCode = (raw?: string): string => {
+const normalizeSyncCode = (raw?: string): string => {
   const match = SYNC_CODE_REGEX.exec(decodeURIComponent(raw || '').trim());
   return match ? `${match[1]}-${match[2]}`.toUpperCase() : '';
 };
