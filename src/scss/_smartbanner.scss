@@ -168,11 +168,6 @@
     }
 }
 
-// Hide banner when it's dismissed (add margin to body)
-body.smartbanner-hidden {
-    margin-top: 0;
-}
-
 // Animation for banner appearance
 @keyframes smartbanner-slide-down {
     from {
