@@ -1170,12 +1170,6 @@
     border: none;
     border-radius: var(--sui-radii-full);
 
-    // Selection is shown by the cloudy fill, so drop the focus ring that the
-    // pill picks up on tap.
-    &:focus-visible {
-      outline: none;
-    }
-
     // Unselected (plain) pill text — nearest token to #525252.
     &.sui-button--plain {
       color: var(--sui-semantic-foreground-muted);

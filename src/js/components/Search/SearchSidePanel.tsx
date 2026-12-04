@@ -42,6 +42,7 @@ import {
 } from '@/constants';
 import { ShabadExplainPreview } from '@/components/ShabadExplain/ShabadExplainPreview';
 import { inlineMarkdown } from '@/util/inline-markdown';
+import { turnAnnouncement } from '@/util/ai-turn-notice';
 import { ExplainShabadChip } from './ExplainShabadChip';
 import { KhalisAiFeedback } from './KhalisAiFeedback';
 import { KhalisAiRateLimitNotice } from './KhalisAiRateLimitNotice';
@@ -1033,6 +1034,12 @@ const SearchSidePanel: React.FC<SearchSidePanelProps> = ({ defaultQuery }) => {
           <div className="search-side-panel__tab-panel">
             {searchTabIndex === 1 ? (
               <div className="khalis-ai-chat">
+                {/* Screen readers hear when a turn settles; the thread itself
+                    isn't a live region, or a streaming answer would be read
+                    out piece by piece. */}
+                <p className="sr-only" role="status" aria-live="polite" data-testid="khalis-ai-announcement">
+                  {turnAnnouncement(conversation[conversation.length - 1])}
+                </p>
                 <div className="khalis-ai-chat__conversation" ref={conversationRef}>
                   {conversation.length === 0 ? (
                     <div className="khalis-ai-chat__empty">
