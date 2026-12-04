@@ -147,20 +147,6 @@
     background: transparent;
     cursor: pointer;
   }
-
-  &__date-input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-    padding: 0;
-    border: 0;
-
-    &::-webkit-calendar-picker-indicator {
-      display: none;
-    }
-  }
 }
 
 .theme-khalis-blue-dark .hukamnama-meta::before {
