@@ -1,0 +1,387 @@
+// Personal verse notes (components/VerseNotes), rendered under each verse
+// through GurbaniVerseList's `renderVerseFooter` slot. A soft amber card, so
+// a note never reads as one of the translations around it.
+
+.verse-notes-enabled {
+  --verse-note-bg: #fff7e0;
+  --verse-note-shared-bg: #fdf9ee;
+  --verse-note-accent: var(--sui-colors-amber);
+  --verse-note-shared-accent: #d9b35f;
+  --verse-note-fg: #4a3b12;
+  --verse-note-muted: #8a6d1f;
+
+  // The add-note button sits in the verse's top-right corner (the mixed-view
+  // wrapper is position: relative). Keep the Gurbani clear of it.
+  .sui-mixed-view-baani-paragraph {
+    padding-right: 32px;
+  }
+
+  // The footer boxes are only containers: let the add button be positioned
+  // against the verse, and keep a verse without notes from gaining a gap.
+  .sui-mixed-view-baani-footer,
+  .sui-mixed-view-baani-footer > .sui-gurbani-verse-footer,
+  .sui-split-view-baani-footer-group,
+  .sui-split-view-baani-footer-group > .sui-gurbani-verse-footer {
+    display: contents;
+  }
+}
+
+.theme-khalis-blue-dark .verse-notes-enabled {
+  --verse-note-bg: rgb(249 157 27 / 12%);
+  --verse-note-shared-bg: rgb(249 157 27 / 6%);
+  --verse-note-shared-accent: rgb(249 157 27 / 55%);
+  --verse-note-fg: #f3e6c4;
+  --verse-note-muted: #d9b36a;
+}
+
+// --- Add-note button: shown while the verse is hovered or focused ---
+
+.verse-notes__add {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sui-radii-full);
+  background: transparent;
+  color: var(--verse-note-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--sui-transitions-duration-normal) var(--sui-transitions-timing-ease),
+    background-color var(--sui-transitions-duration-fast) var(--sui-transitions-timing-ease);
+
+  &:hover {
+    background: var(--verse-note-bg);
+    color: var(--verse-note-accent);
+  }
+
+  &:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--sui-semantic-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+.sui-mixed-view-baani-wrapper:hover .verse-notes__add,
+.sui-mixed-view-baani-wrapper:focus-within .verse-notes__add {
+  opacity: 1;
+}
+
+// In split view the notes are their own column: the button sits in it.
+.sui-split-view-baani-footer {
+  position: relative;
+  min-height: 28px;
+
+  .verse-notes__add {
+    position: static;
+    opacity: 0.5;
+  }
+
+  &:hover .verse-notes__add {
+    opacity: 1;
+  }
+}
+
+// Touch screens can't hover: keep the button faintly visible.
+@media (hover: none) {
+  .verse-notes__add {
+    opacity: 0.45;
+  }
+}
+
+// --- Notes ---
+
+.verse-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sui-spacing-1);
+  margin-top: 4px;
+  text-align: left;
+}
+
+.verse-note {
+  padding: 8px 12px;
+  border-left: 3px solid var(--verse-note-accent);
+  border-radius: 0 var(--sui-radii-sm) var(--sui-radii-sm) 0;
+  background: var(--verse-note-bg);
+  color: var(--verse-note-fg);
+  font-family: var(--sui-typography-fonts-primary);
+
+  &--shared {
+    border-left-style: dashed;
+    border-left-color: var(--verse-note-shared-accent);
+    background: var(--verse-note-shared-bg);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 24px;
+    // Labels and buttons aren't part of what a reader copies.
+    user-select: none;
+  }
+
+  &__author {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--sui-typography-font-sizes-xs);
+    font-weight: var(--sui-typography-font-weights-semibold);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--verse-note-muted);
+  }
+
+  &__actions {
+    display: inline-flex;
+    gap: 2px;
+    color: var(--verse-note-muted);
+  }
+
+  &__text {
+    margin: 2px 0 0;
+    font-size: var(--sui-typography-font-sizes-sm);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &__confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: var(--sui-typography-font-sizes-sm);
+    user-select: none;
+  }
+}
+
+// --- Editor ---
+
+.verse-notes__editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--verse-note-accent);
+  border-radius: 0 var(--sui-radii-sm) var(--sui-radii-sm) 0;
+  background: var(--verse-note-bg);
+  font-family: var(--sui-typography-fonts-primary);
+}
+
+.verse-notes__label {
+  font-size: var(--sui-typography-font-sizes-xs);
+  font-weight: var(--sui-typography-font-weights-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--verse-note-muted);
+}
+
+.verse-notes__textarea {
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  border: 1px solid var(--sui-semantic-border-default);
+  border-radius: var(--sui-radii-sm);
+  background: var(--sui-semantic-background-surface);
+  color: var(--sui-semantic-foreground-default);
+  font: inherit;
+  font-size: var(--sui-typography-font-sizes-sm);
+  line-height: 1.5;
+  resize: vertical;
+
+  &:focus {
+    outline: 2px solid var(--sui-semantic-border-focus);
+    outline-offset: 0;
+  }
+}
+
+.verse-notes__editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.verse-notes__count {
+  margin-right: auto;
+  font-size: var(--sui-typography-font-sizes-xs);
+  color: var(--verse-note-muted);
+}
+
+.verse-notes__error {
+  margin: 0;
+  font-size: var(--sui-typography-font-sizes-xs);
+  color: var(--sui-semantic-status-error);
+}
+
+// --- Share dialog ---
+
+.share-notes-dialog {
+  width: min(480px, 92vw);
+
+  .sui-dialog__header,
+  .sui-dialog__body {
+    padding: var(--sui-spacing-2);
+  }
+
+  .sui-dialog__header-left h3 {
+    margin: 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-lg);
+    font-weight: var(--sui-typography-font-weights-bold);
+    color: var(--sui-semantic-accent-default);
+  }
+
+  &__intro {
+    margin: 0 0 var(--sui-spacing-2);
+    font-size: var(--sui-typography-font-sizes-sm);
+    color: var(--sui-semantic-foreground-secondary);
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__label,
+  &__heading {
+    margin: 0;
+    font-family: var(--sui-typography-fonts-primary);
+    font-size: var(--sui-typography-font-sizes-sm);
+    font-weight: var(--sui-typography-font-weights-bold);
+  }
+
+  &__row {
+    display: flex;
+    gap: 8px;
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--sui-semantic-border-default);
+    border-radius: var(--sui-radii-sm);
+    background: var(--sui-semantic-background-surface);
+    color: var(--sui-semantic-foreground-default);
+    font: inherit;
+    font-size: var(--sui-typography-font-sizes-sm);
+
+    &:focus {
+      outline: 2px solid var(--sui-semantic-border-focus);
+      outline-offset: 0;
+    }
+  }
+
+  &__error {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-xs);
+    color: var(--sui-semantic-status-error);
+  }
+
+  &__people {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: var(--sui-spacing-3);
+  }
+
+  &__empty {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-sm);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__person {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--sui-semantic-border-muted);
+    font-size: var(--sui-typography-font-sizes-sm);
+  }
+
+  &__email {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// --- Notes button in the shabad's action row, and its popover ---
+
+.notes-menu {
+  position: relative;
+  display: inline-flex;
+
+  // While notes are shown, the button takes the notes' amber.
+  .notes-menu__trigger.is-on {
+    color: var(--sui-colors-amber);
+  }
+}
+
+.notes-menu__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 260px;
+  padding: 8px;
+  transform: translateX(-50%);
+  border: 1px solid var(--sui-semantic-border-default, rgb(0 0 0 / 10%));
+  border-radius: 10px;
+  background: var(--sui-semantic-background-surface, #fff);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.notes-menu__toggle {
+  justify-content: space-between;
+  // A full-width row at least 44px tall, so each switch is easy to hit with
+  // a finger (the whole row is its label).
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sui-semantic-background-surface-alt, rgb(0 0 0 / 5%));
+  }
+}
+
+// Whose notes: under "Show notes", set in a little.
+.notes-menu__sources {
+  display: flex;
+  flex-direction: column;
+  margin-left: 12px;
+  padding-left: 8px;
+  border-left: 1px solid var(--sui-semantic-border-muted, rgb(0 0 0 / 8%));
+}
+
+.notes-menu__share {
+  align-self: stretch;
+  min-height: 44px;
+  justify-content: center;
+  margin-top: 4px;
+}

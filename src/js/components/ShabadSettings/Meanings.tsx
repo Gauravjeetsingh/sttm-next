@@ -5,6 +5,8 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Checkbox, Toggle, Badge, Icon, FatehTabs, FatehTabList, FatehTab, FatehTabPanel, ButtonCard } from '@khalisfoundation/sikhi-ui';
 
 import { useShabadContext } from '@/hooks';
+import { SharedNotesSetting } from '@/components/VerseNotes/SharedNotesSetting';
+import { VERSE_NOTES_REQUIRE_SIGN_IN } from '@/util/verse-notes-api';
 import type { AiSources } from '@/hooks/use-shabad-context';
 import {
   setTranslationLanguages,
@@ -21,6 +23,7 @@ import {
   STEEK_LANGUAGES,
   ENGLISH_TRANSLATION_LANGUAGES,
   HINDI_TRANSLATION_LANGUAGES,
+  LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN,
   TEXTS,
 } from '@/constants';
 
@@ -103,6 +106,13 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
   const hindiTranslationLanguages = useSelector((state: { hindiTranslationLanguages: string[] }) => state.hindiTranslationLanguages);
   const transliterationLanguages = useSelector((state: { transliterationLanguages: string[] }) => state.transliterationLanguages);
   const mahaanKoshTooltip = useSelector((state: { mahaanKoshTooltip: boolean }) => state.mahaanKoshTooltip);
+  // Notes are for signed-in readers: without a session there's nobody who
+  // could have shared any, so the setting (and its lookup) is left out.
+  // (In development notes show signed out too; see VERSE_NOTES_REQUIRE_SIGN_IN.)
+  const hasSession =
+    !VERSE_NOTES_REQUIRE_SIGN_IN ||
+    (typeof window !== 'undefined' &&
+      !!window.localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN));
 
   // The "+N" chip lists the sources it hides while hovered, or until clicked
   // again (or outside) once clicked. It's a plain absolutely-positioned list
@@ -358,6 +368,8 @@ export const Meanings: React.FC<MeaningsProps> = ({ className }) => {
           ))}
         </div>
       </section>
+
+      {hasSession && <SharedNotesSetting />}
 
       <section className="meanings-settings__group meanings-settings__mahankosh">
         <h4 className="meanings-settings__heading">Other</h4>

@@ -64,6 +64,10 @@ import { getLarivaarAssistColor } from '@/features/selectors';
 import { SET_MAHANKOSH_TOOLTIP_ACTIVE } from '@/features/actions';
 import { changeAng, prefetchAng, getActiveVerseId } from './utils';
 import { useVerseActions } from './use-verse-actions';
+import { useGetUser } from '@/hooks/use-get-user';
+import type { IUser } from '@/types/user';
+import { useVerseNotesFooter } from '@/components/VerseNotes';
+import { VERSE_NOTES_REQUIRE_SIGN_IN } from '@/util/verse-notes-api';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -133,6 +137,8 @@ interface BaaniProps {
   source?: string;
   history?: { push: (url: string, options?: { scroll?: boolean }) => void };
   ang?: number;
+  /** Show the signed-in reader's verse notes, and let them add more. Off by default (e.g. presenter, sync). */
+  showVerseNotes?: boolean;
 }
 
 const Baani: React.FC<BaaniProps> = (props) => {
@@ -167,6 +173,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
     source,
     history,
     ang,
+    showVerseNotes = false,
   } = props;
 
   // Redux state
@@ -388,6 +395,25 @@ const Baani: React.FC<BaaniProps> = (props) => {
     []
   );
 
+  // Personal verse notes, under each verse. Only for a signed-in reader, in
+  // the views that keep one block per verse (mixed and split), and not while
+  // picking a line for a deep dive. New notes are started per line, so not in
+  // paragraph mode, where a paragraph's lines run together.
+  // The reader can hide them all from the notes button in ShabadActions.
+  const { user } = useGetUser<IUser>();
+  const showNotes = useAppSelector((state) => state.showNotes);
+  const notesEnabled =
+    showVerseNotes &&
+    showNotes &&
+    (!!user || !VERSE_NOTES_REQUIRE_SIGN_IN) &&
+    !isDeepDivePicking &&
+    (viewMode === 'mixed' || viewMode === 'split');
+  const { renderVerseFooter } = useVerseNotesFooter({
+    verses: filteredGurbani,
+    enabled: notesEnabled,
+    allowAdd: !isParagraphMode,
+  });
+
   // Native ⌘C/Ctrl+C inside this Baani + the in-app Copy button copy
   // exactly the selected text, with gurmukhi as native unicode regardless
   // of the chosen font. Share sends the selected verses in full, with the
@@ -460,6 +486,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
             hasMultipleEnglishSources && 'multi-english-sources',
             hasMultiplePunjabiSources && 'multi-punjabi-sources',
             isDeepDivePicking && 'deep-dive-picking',
+            notesEnabled && 'verse-notes-enabled',
           ]
             .filter(Boolean)
             .join(' ') || undefined
@@ -508,6 +535,7 @@ const Baani: React.FC<BaaniProps> = (props) => {
         actions={verseActions}
         menuActions={verseMenuActions}
         renderPlainText={renderPlainText}
+        renderVerseFooter={renderVerseFooter}
         enableTextSelection
         selectionActions={[
           {

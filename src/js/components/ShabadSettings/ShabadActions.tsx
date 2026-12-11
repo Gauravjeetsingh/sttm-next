@@ -1,13 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { usePathname } from 'next/navigation';
 import { PrimaryButton, Icon, PopupMenu } from '@khalisfoundation/sikhi-ui';
 
 import { useShabadContext, useShabadFavouriteAction, useMultiView, useSundarGutkaBaniActions } from '@/hooks';
 import { useExplainOpenShabad } from '@/hooks/use-explainable-shabad';
-import { setGurbaniVerses, setModalOpen, setFullScreenMode, closeSettingsPanel } from '@/features/actions';
+import { setGurbaniVerses, setModalOpen, setFullScreenMode, closeSettingsPanel, toggleNotes } from '@/features/actions';
 import { setStagedBani } from '@/features/pothi/pothiSlice';
 import {
   getAng,
@@ -21,7 +21,10 @@ import {
   toggleFullScreenMode,
   multiviewFormattedShabad,
 } from '@/util';
-import { TEXTS } from '@/constants';
+import { LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN, TEXTS } from '@/constants';
+import { ShareNotesDialog } from '@/components/VerseNotes/ShareNotesDialog';
+import { NotesMenu, WithShowNotes } from '@/components/VerseNotes/NotesMenu';
+import { VERSE_NOTES_REQUIRE_SIGN_IN } from '@/util/verse-notes-api';
 
 type IconName = React.ComponentProps<typeof Icon>['name'];
 
@@ -116,6 +119,39 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     setDeepDivePicking(!isDeepDivePicking);
   };
 
+  // Verse notes are for a signed-in reader (or anyone in development; see
+  // VERSE_NOTES_REQUIRE_SIGN_IN). The notes button shows or hides them, and
+  // shares them a shabad at a time, so sharing is offered only where the page
+  // is one shabad (not a Sundar Gutka bani or an ang).
+  const hasNotes =
+    !VERSE_NOTES_REQUIRE_SIGN_IN ||
+    (typeof window !== 'undefined' &&
+      !!window.localStorage.getItem(LOCAL_STORAGE_KEY_FOR_SESSION_TOKEN));
+  const [isShareNotesOpen, setShareNotesOpen] = useState(false);
+  const firstShabadId = Number(gurbani[0]?.shabadId);
+  const notesShabadId =
+    hasNotes &&
+    !isBani &&
+    !isSundarGutka &&
+    Number.isInteger(firstShabadId) &&
+    firstShabadId > 0 &&
+    gurbani.every((verse) => Number(verse.shabadId) === firstShabadId)
+      ? firstShabadId
+      : null;
+  // The mobile menu has no room for the popover, so it lists both as items.
+  const notesMenuActions = (showNotes: boolean): ActionItem[] => hasNotes
+    ? [
+        {
+          name: 'edit',
+          label: showNotes ? 'Hide notes' : 'Show notes',
+          onClick: () => dispatch(toggleNotes()),
+        },
+        ...(notesShabadId != null
+          ? [{ name: 'share' as IconName, label: 'Share my notes on this shabad', onClick: () => setShareNotesOpen(true) }]
+          : []),
+      ]
+    : [];
+
   const handleReportProblem = () => {
     window.open('https://support.khalisfoundation.org/support/tickets/new', '_blank', 'noopener');
   };
@@ -168,8 +204,9 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
     label: 'Add to Pothi',
     onClick: isBani ? sgBani.addToPothi : handleAddToPothi,
   };
-  const menuOnlyActions: ActionItem[] = [
+  const menuOnlyActions = (showNotes: boolean): ActionItem[] => [
     pothiAction,
+    ...notesMenuActions(showNotes),
     ...(isSundarGutka
       ? []
       : [{ name: 'book-home' as IconName, label: 'Open Ang', onClick: handleOpenAng }]),
@@ -197,10 +234,10 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
   ];
 
   if (mode === 'menu') {
-    return (
+    const renderMenu = (showNotes: boolean) => (
       <PopupMenu
         placement="bottom-end"
-        items={[...actions, ...menuOnlyActions].map((action) => ({
+        items={[...actions, ...menuOnlyActions(showNotes)].map((action) => ({
           key: action.label,
           label: action.label,
           icon: actionIcon(action),
@@ -219,22 +256,34 @@ export const ShabadActions: React.FC<ShabadActionsProps> = ({ mode = 'icons', cl
         </PrimaryButton>
       </PopupMenu>
     );
+    return (
+      <>
+        {/* The notes setting is read only where notes are offered. */}
+        {hasNotes ? <WithShowNotes>{renderMenu}</WithShowNotes> : renderMenu(false)}
+        {isShareNotesOpen && notesShabadId != null && (
+        <ShareNotesDialog isOpen shabadId={notesShabadId} onClose={() => setShareNotesOpen(false)} />
+      )}
+      </>
+    );
   }
 
   return (
     <div className={['shabad-actions', className].filter(Boolean).join(' ')}>
-      {actions.map((action) => (
-        <PrimaryButton
-          key={action.label}
-          variant="outline"
-          mode="icon"
-          size="sm"
-          shape="rounded-md"
-          aria-label={action.label}
-          onClick={action.onClick}
-        >
-          {actionIcon(action)}
-        </PrimaryButton>
+      {actions.map((action, index) => (
+        <React.Fragment key={action.label}>
+          <PrimaryButton
+            variant="outline"
+            mode="icon"
+            size="sm"
+            shape="rounded-md"
+            aria-label={action.label}
+            onClick={action.onClick}
+          >
+            {actionIcon(action)}
+          </PrimaryButton>
+          {/* The notes button sits next to Favourite. */}
+          {index === 0 && hasNotes && <NotesMenu shabadId={notesShabadId} />}
+        </React.Fragment>
       ))}
       <PopupMenu
         placement="bottom-end"

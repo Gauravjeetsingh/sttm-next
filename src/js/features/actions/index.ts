@@ -64,6 +64,18 @@ export const toggleDarkMode = createAction(TOGGLE_DARK_MODE);
 export const TOGGLE_MAHAAN_KOSH_TOOLTIP = 'TOGGLE_MAHAAN_KOSH_TOOLTIP';
 export const toggleMahaanKoshTooltip = createAction(TOGGLE_MAHAAN_KOSH_TOOLTIP);
 
+// Payload: the email of the person whose shared notes to show or hide.
+export const TOGGLE_NOTE_SHARER = 'TOGGLE_NOTE_SHARER';
+export const toggleNoteSharer = createAction(TOGGLE_NOTE_SHARER);
+
+// Shows or hides all verse notes, and the button that adds one.
+export const TOGGLE_NOTES = 'TOGGLE_NOTES';
+export const toggleNotes = createAction(TOGGLE_NOTES);
+
+// Shows or hides the reader's own notes (and adding one), within all notes.
+export const TOGGLE_OWN_NOTES = 'TOGGLE_OWN_NOTES';
+export const toggleOwnNotes = createAction(TOGGLE_OWN_NOTES);
+
 export const TOGGLE_VISRAAMS = 'TOGGLE_VISRAAMS';
 export const toggleVisraams = createAction(TOGGLE_VISRAAMS);
 

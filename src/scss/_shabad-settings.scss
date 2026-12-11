@@ -175,6 +175,13 @@
     gap: 24px;
   }
 
+  // Quiet line under a toggle, e.g. who shares notes with the reader.
+  &__hint {
+    margin: 0;
+    font-size: var(--sui-typography-font-sizes-xs);
+    color: var(--sui-semantic-foreground-muted);
+  }
+
   // Tabs switching between per-language translation sources (Punjabi /
   // English / Hindi / Spanish). Punjabi is active by default.
   &__lang-tabs {

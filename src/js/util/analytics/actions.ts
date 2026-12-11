@@ -119,6 +119,13 @@ export const ACTIONS = {
   DEEP_DIVE_BACK_TO_SHABAD_CLICKED: 'deep_dive_back_to_shabad_clicked',
   DEEP_DIVE_RELATED_SHABAD_CLICKED: 'deep_dive_related_shabad_clicked',
 
+  // Personal verse notes
+  VERSE_NOTE_EDITOR_OPENED: 'verse_note_editor_opened',
+  VERSE_NOTE_SAVED: 'verse_note_saved',
+  VERSE_NOTE_DELETED: 'verse_note_deleted',
+  VERSE_NOTES_SHARED: 'verse_notes_shared',
+  VERSE_NOTES_UNSHARED: 'verse_notes_unshared',
+
   // Sidebar
   SIDEBAR_NEED_HELP: 'sidebar_need_help',
   SIDEBAR_LOGIN: 'sidebar_login',

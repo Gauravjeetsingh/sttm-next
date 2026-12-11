@@ -49,6 +49,7 @@ const ListOfShabads: React.FC<ListOfShabadsProps> = ({
   const visraamStyle = useAppSelector((state) => state.visraamStyle);
 
   const baniProps = {
+    showVerseNotes: true,
     type,
     splitView,
     translationLanguages,

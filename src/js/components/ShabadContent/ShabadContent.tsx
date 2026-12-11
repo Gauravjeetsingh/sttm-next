@@ -308,6 +308,9 @@ const ShabadContent: React.FC<ShabadContentProps> = ({
   const visraamStyle = useAppSelector((state) => state.visraamStyle);
 
   const baniProps = {
+    // Personal notes belong on the reader's own pages, not the sangat's
+    // shared sync screen.
+    showVerseNotes: type !== 'sync',
     info,
     highlight,
     gurbani: processedGurbani,

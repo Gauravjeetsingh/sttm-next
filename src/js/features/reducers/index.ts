@@ -6,6 +6,9 @@ import {
   TOGGLE_LARIVAAR_OPTION,
   TOGGLE_DARK_MODE,
   TOGGLE_MAHAAN_KOSH_TOOLTIP,
+  TOGGLE_NOTE_SHARER,
+  TOGGLE_NOTES,
+  TOGGLE_OWN_NOTES,
   TOGGLE_AUTO_SCROLL_MODE,
   TOGGLE_PARAGRAPH_MODE,
   TOGGLE_READING_MODE,
@@ -103,6 +106,9 @@ import {
   LOCAL_STORAGE_KEY_FOR_CARTOONIFIED_PAGES,
   LOCAL_STORAGE_KEY_FOR_SHABAD_AUDIO_PLAYER,
   LOCAL_STORAGE_KEY_FOR_MAHAAN_KOSH_TOOLTIP,
+  LOCAL_STORAGE_KEY_FOR_HIDDEN_NOTE_SHARERS,
+  LOCAL_STORAGE_KEY_FOR_SHOW_NOTES,
+  LOCAL_STORAGE_KEY_FOR_SHOW_OWN_NOTES,
 } from '@/constants';
 import {
   saveToLocalStorage,
@@ -252,6 +258,47 @@ export default function reducer(state: any, action: AnyAction) {
       return {
         ...state,
         mahaanKoshTooltip,
+      };
+    }
+
+    case TOGGLE_NOTE_SHARER: {
+      const email = String(action.payload);
+      const hidden: string[] = state.hiddenNoteSharers ?? [];
+      const isShown = !hidden.includes(email);
+      const hiddenNoteSharers = isShown
+        ? [...hidden, email]
+        : hidden.filter((e) => e !== email);
+      clickEvent({
+        action: TOGGLE_NOTE_SHARER,
+        label: isShown ? 'hide' : 'show',
+      });
+      saveToLocalStorage(
+        LOCAL_STORAGE_KEY_FOR_HIDDEN_NOTE_SHARERS,
+        JSON.stringify(hiddenNoteSharers)
+      );
+      return {
+        ...state,
+        hiddenNoteSharers,
+      };
+    }
+
+    case TOGGLE_NOTES: {
+      const showNotes = !state.showNotes;
+      clickEvent({ action: TOGGLE_NOTES, label: showNotes ? 1 : 0 });
+      saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_SHOW_NOTES, showNotes);
+      return {
+        ...state,
+        showNotes,
+      };
+    }
+
+    case TOGGLE_OWN_NOTES: {
+      const showOwnNotes = !state.showOwnNotes;
+      clickEvent({ action: TOGGLE_OWN_NOTES, label: showOwnNotes ? 1 : 0 });
+      saveToLocalStorage(LOCAL_STORAGE_KEY_FOR_SHOW_OWN_NOTES, showOwnNotes);
+      return {
+        ...state,
+        showOwnNotes,
       };
     }
 

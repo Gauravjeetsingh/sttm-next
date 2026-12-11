@@ -38,6 +38,13 @@ export const AI_RELATED_TRANSLATION_FONT_SIZE = 16;
 export const DEFAULT_PAGE_TITLE = 'SikhiToTheMax';
 export const DEFAULT_DARK_MODE = false;
 export const DEFAULT_MAHAAN_KOSH_TOOLTIP = true;
+// The people whose shared notes the reader has unticked in Meanings. Kept as
+// a "hidden" list so someone who newly shares notes shows by default.
+export const DEFAULT_HIDDEN_NOTE_SHARERS: string[] = [];
+// Verse notes (your own and shared ones) show under the verses.
+export const DEFAULT_SHOW_NOTES = true;
+// The reader's own notes, within those.
+export const DEFAULT_SHOW_OWN_NOTES = true;
 export const DEFAULT_AUTO_SCROLL_MODE = false;
 export const DEFAULT_IS_AUTOSCROLLING = false;
 export const DEFAULT_PARAGRAPH_MODE = false;
